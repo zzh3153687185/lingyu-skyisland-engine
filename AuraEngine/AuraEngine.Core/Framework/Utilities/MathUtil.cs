@@ -1,0 +1,320 @@
+﻿using Microsoft.Xna.Framework;
+using System;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+using System.Text;
+using static System.MathF;
+
+namespace AuraEngine.Utilities
+{
+    public static class MathUtil
+    {
+        internal static Random rander = new();
+        public const float PI = 3.141592f;
+
+        public static bool InTriangle(vec2 v1, vec2 v2, vec2 v3, vec2 target)
+        {
+            vec2 l1 = v2 - v1, l2 = v3 - v2, l3 = v1 - v3;
+            vec2 d1 = target - v1, d2 = target - v2, d3 = target - v3;
+            float re1 = l1.Cross(d1), re2 = l2.Cross(d2);
+            bool sg1 = re1 > 0, sg2 = re2 > 0;
+            if (sg1 ^ sg2) return false;
+            float re3 = l3.Cross(d3);
+            bool sg3 = re3 > 0;
+            if (sg1 ^ sg3) return false;
+            return true;
+        }
+        public static int DecimalPlace(float number)
+        {
+            string numberString = number.ToString();
+            int decimalPointIndex = numberString.IndexOf('.');
+            if (decimalPointIndex < 0)
+            {
+                return 0;
+            }
+            else
+            {
+                return numberString.Length - decimalPointIndex - 1;
+            }
+        } 
+        public static float RotationDist(float rot1, float rot2)
+        {
+            return Min((rot1 + 360 - rot2) % 360, (rot2 + 360 - rot1) % 360);
+        }
+        public static float Project(vec2 origin, vec2 vec)
+        {
+            return vec2.Dot(origin, vec) / origin.Length();
+        }
+        public static vec2 Transfer(Matrix matrix, vec2 origin)
+        {
+            return new(origin.X * matrix.M11 + origin.Y * matrix.M21 + matrix.M41, origin.X * matrix.M12 + origin.Y * matrix.M22 + matrix.M42);
+        }
+        public static vec2 Rotate(vec2 origin, float rot_deg)
+        {
+            float len = origin.Length(); float angle = origin.Direction();
+            return Polar(len, angle + rot_deg);
+        }
+        public static vec2 RotateRadian(vec2 origin, float rad)
+        {
+            float len = origin.Length(); float angle = Atan2(origin.Y, origin.X);
+            return new vec2(MathF.Cos(angle + rad) * len, Sin(angle + rad) * len);
+        }
+         
+        public static vec2 RHandNormal(this vec2 origin)
+        {
+            vec2 ans = new(-origin.Y, origin.X);
+            ans.Normalize();
+            return ans;
+        }
+
+        public static float MinRotate(float rot1, float rot2)
+        {
+            if (Abs(rot1 - rot2) <= 0.00001f) return 0.0f;
+            float a1 = (rot2 + 360 - rot1) % 360;
+            return a1 <= 180 ? a1 : -((rot1 + 360 - rot2) % 360);
+        }
+
+        public static float SignedPow(float timeDel, float v)
+        {
+            return timeDel >= 0 ? Pow(timeDel, v) : -Pow(-timeDel, v);
+        }
+         
+        public static float Direction(vec2 start, vec2 end)
+        {
+            return Atan2((end - start).Y, (end - start).X) / MathF.PI * 180;
+        } 
+        public static float Direction(this vec2 vec)
+        {
+            return Atan2(vec.Y, vec.X) / MathF.PI * 180;
+        } 
+        public static float Sigmoid01(float val)
+        {
+            return (Tanh(val * 6 - 3) / 0.99505f + 1) / 2f;
+        } 
+        public static float Cross(this vec2 vec, vec2 vec2)
+        {
+            return vec.X * vec2.Y - vec.Y * vec2.X;
+        }
+        public static int Clamp(int min, int val, int max)
+        {
+            if (min > max)
+            {
+                var tmp = min; min = max; max = tmp;
+            }
+            return val > max ? max : (val < min ? min : val);
+        }
+        public static float Clamp(float min, float val, float max)
+        {
+            if (min > max)
+            {
+                var tmp = min; min = max; max = tmp;
+            }
+            return val > max ? max : (val < min ? min : val);
+        }
+        /// <summary>
+        /// Degree -> Radian
+        /// </summary>
+        /// <param name="angleDeg"></param>
+        /// <returns></returns>
+        public static float AngleRad(float angleDeg)
+        {
+            return (float)(angleDeg / 180 * Math.PI);
+        }
+        /// <summary>
+        /// Radian -> Degree
+        /// </summary>
+        /// <param name="angleRad"></param>
+        /// <returns></returns>
+        public static float AngleDeg(float angleRad)
+        {
+            return (float)(angleRad / Math.PI * 180);
+        }
+        /// <summary>
+        /// Get a vector from polar coordinates. <br/>
+        /// </summary>
+        /// <param name="angleDeg"></param>
+        /// <param name="length"></param>
+        /// <returns></returns>
+        public static vec2 Polar(float angleDeg, float length)
+        {
+            return new vec2((float)Math.Cos(AngleRad(angleDeg)) * length, (float)Math.Sin(AngleRad(angleDeg)) * length);
+        }
+        public static float GetDistance(vec2 P1, vec2 P2)
+        {
+            float dx = P1.X - P2.X, dy = P1.Y - P2.Y;
+            return (float)Math.Sqrt(dx * dx + dy * dy);
+        }
+        public static float PointToLineDistance(vec2 P1, vec2 Line1, vec2 Line2)
+        {
+            vec2 linevec = Line2 - Line1, pointvec = P1 - Line1;
+            var d = vec2.Dot(linevec, pointvec) / linevec.Length();
+            return Sqrt(Pow(pointvec.Length(), 2) - Pow(d, 2));
+        }
+        public static float PointToSegDistance(vec2 P1, vec2 Line1, vec2 Line2)
+        {
+            vec2 linevec = Line2 - Line1, pointvec = P1 - Line1;
+            var c = vec2.Dot(linevec, pointvec);
+            if (c <= 0) return pointvec.Length();
+            var d = Pow(linevec.Length(), 2);
+            if (c >= d) return (P1 - Line2).Length();
+            var r = c / d;
+            var px = Line1.X + (Line2.X - Line1.X) * r;
+            var py = Line1.Y + (Line2.Y - Line1.Y) * r;
+            var point_shadow = new vec2(px, py);
+            return (P1 - point_shadow).Length();
+        }
+        /// <summary>
+        /// Get a random integer in the range [x, y]. <br/>
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
+        /// <returns></returns>
+        public static int GetRandom(int x, int y)
+        {
+            return rander.Next(x, y + 1);
+        }
+        public static float GetRandom(float x, float y)
+        {
+            return MathHelper.LerpPrecise(x, y, (float)rander.NextDouble());
+        } 
+        /// <summary>
+        /// Return random value in provided parameters
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="inputs"></param>
+        /// <returns></returns>
+        public static T RandIn<T>(params T[] inputs)
+        {
+            return inputs[GetRandom(0, inputs.Length - 1)];
+        } 
+        internal static float Cos(vec2 a, vec2 b)
+        {
+            return vec2.Dot(a, b) / (a.Length() * b.Length());
+        }
+
+        public static uint StringHashEx(string s)
+        {
+            ulong partA = GetHashCode(s);
+            ulong hashResult1 = QuickPow(97, partA);
+            uint hashResult2 = Convert.ToUInt32(hashResult1 % (1u << 31));
+            return hashResult2;
+        }
+        public static ulong StringHashExLong(string s)
+        {
+            ulong partA = GetHashCode(s);
+            ulong hashResult1 = QuickPow(97, partA); 
+            return hashResult1;
+        }
+        private static ulong GetHashCode(string s)
+        {
+            ulong res = 0;
+            for (int i = 0; i < s.Length; i++) { res = res * 131 + Convert.ToUInt64((int)s[i]); }
+            return res;
+        }
+        public static ulong QuickPow(ulong a, ulong b)
+        {
+            ulong ret = 1, pow = a;
+
+            while (b != 0)
+            {
+                if ((b & 1) == 1) ret *= pow;
+                pow *= pow;
+                b /= 2;
+            }
+            return ret;
+        }
+        public static ulong QuickPow(ulong a, ulong b, ulong mod)
+        {
+            ulong ret = 1, pow = a;
+
+            while (b != 0)
+            {
+                if ((b & 1) == 1) ret = pow * ret % mod;
+                pow = pow * pow % mod;
+                b /= 2;
+            }
+            return ret;
+        }
+        public static float Posmod(float a, float b)
+        {
+            var value = a % b;
+            while ((value < 0 && b > 0) || (value > 0 && b < 0))
+                value += b;
+            return value;
+        }
+        public static int Posmod(int a, int b)
+        {
+            var value = a % b;
+            while ((value < 0 && b > 0) || (value > 0 && b < 0))
+                value += b;
+            return value;
+        }
+        public static vec2 ClosestPointOnEdge(vec2 Point, vec2 LinePoint1, vec2 LinePoint2)
+        {
+            vec2 result;
+            var dx = LinePoint2.X - LinePoint1.X;
+            var dy = LinePoint2.Y - LinePoint1.Y;
+            var lengthSqr = dx * dx + dy * dy;
+             
+            if (lengthSqr <= 0)
+                result = new(LinePoint1.X, LinePoint1.Y);
+            else
+            {
+                var t = Clamp(0, dx * (Point.X - LinePoint1.X) + dy * (Point.Y - LinePoint1.Y), 1);
+                result = new(LinePoint1.X + t * dx, LinePoint1.Y + t * dy);
+            }
+            return result;
+        }
+        public static vec2 XYToVec2(this Vector3 src) => new(src.X, src.Y);
+        public static string Encrypt(string password, string rsaKeyPublic)
+        {
+            byte[] bytes = Encoding.ASCII.GetBytes(password);
+            RSACryptoServiceProvider rsa = new();
+            rsa.FromXmlString(rsaKeyPublic);
+            byte[] encrypted = rsa.Encrypt(bytes, false);
+            return Convert.ToBase64String(encrypted);
+        }
+        public static string Decrypt(string base64Origin, string rsaKeyPrivate)
+        {
+            RSACryptoServiceProvider rsa = new();
+            rsa.FromXmlString(rsaKeyPrivate);
+
+            byte[] buffer = Convert.FromBase64String(base64Origin);
+            byte[] DecryptBuffer = rsa.Decrypt(buffer, false); 
+            string str = Encoding.UTF8.GetString(DecryptBuffer); 
+
+            return str;
+        }
+
+        public static float InvLerp(float leftBound, float rightBound, float x)
+        {
+            return (x - leftBound) / (rightBound - leftBound);
+        } 
+        /// <summary>
+        /// Do a linear interpolation.
+        /// </summary>
+        /// <param name="left">Left bound</param>
+        /// <param name="right">Right bound</param>
+        /// <param name="scale">When it is 0, returns left. When it is 1, returns right.</param>
+        /// <returns>lerp result</returns>
+        public static float Lerp(float left, float right, float scale)
+        {
+            return left + (right - left) * scale;
+        }
+
+        /// <summary>
+        /// Given positive v1 and v2. <br/>
+        /// If value is positive, return MathHelper.Clamp(value, v1, v2), <br/> 
+        /// else return MathHelper.Clamp(value, -v2, -v1)
+        /// </summary>
+        /// <param name="minimum"></param>
+        /// <param name="value"></param>
+        /// <param name="maximum"></param>
+        /// <returns></returns>
+        public static float AbsClamp(float minimum, float value, float maximum)
+        {
+            if (value >= 0) return MathHelper.Clamp(value, minimum, maximum);
+            else return MathHelper.Clamp(value, -maximum, -minimum);
+        }
+    }
+}
