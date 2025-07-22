@@ -6,9 +6,9 @@ namespace AuraEngine.Framework.Render
 {
     public partial class AuraSpriteBatch
     {
-        private abstract class SpriteBatchItem(Texture2D tex, float key, IShader spriteShader) : IComparable<SpriteBatchItem>
+        private abstract class SpriteBatchItem(Texture2D tex, float key, IShader? spriteShader) : IComparable<SpriteBatchItem>
         {
-            public IShader SpriteShader { get; set; } = spriteShader;
+            public IShader? SpriteShader { get; set; } = spriteShader;
 
             public float SortKey { get; init; } = key;
             public Texture2D Texture { get; init; } = tex;
@@ -25,7 +25,7 @@ namespace AuraEngine.Framework.Render
 
         private class VertexItem : SpriteBatchItem
         {
-            public VertexItem(Texture2D tex, float key, VertexPositionColorTexture[] vertexs, IShader shader) : base(tex, key, shader)
+            public VertexItem(Texture2D tex, float key, VertexPositionColorTexture[] vertexs, IShader? shader) : base(tex, key, shader)
             {
                 this.Vertexs = vertexs;
                 int count = vertexs.Length - 2;
@@ -40,7 +40,7 @@ namespace AuraEngine.Framework.Render
                 }
                 PrimitiveCount = count;
             }
-            public VertexItem(Texture2D tex, float key, int[] indices, VertexPositionColorTexture[] vertexs, IShader shader) : base(tex, key, shader)
+            public VertexItem(Texture2D tex, float key, int[] indices, VertexPositionColorTexture[] vertexs, IShader? shader) : base(tex, key, shader)
             {
                 this.Vertexs = vertexs;
                 int count = vertexs.Length - 2;
@@ -57,14 +57,14 @@ namespace AuraEngine.Framework.Render
                 VertexPositionColorTexture topRight,
                 VertexPositionColorTexture bottomLeft,
                 VertexPositionColorTexture bottomRight,
-                Texture2D tex, float key, IShader shader) : base(tex, key, shader)
+                Texture2D tex, float key, IShader? shader) : base(tex, key, shader)
             {
                 this.Indices = _indices;
                 this.Vertexs = [topLeft, topRight, bottomLeft, bottomRight];
                 this.PrimitiveCount = 2;
             }
             public RectangleItem(float x, float y, float dx, float dy, float w, float h, float sin, float cos, Color color, Vector2 texCoordTL, Vector2 texCoordBR, float depth,
-                Texture2D tex, float key, IShader shader
+                Texture2D tex, float key, IShader? shader
                 ) : base(tex, key, shader)
             {
                 VertexPositionColorTexture vertexTL, vertexTR, vertexBL, vertexBR;
@@ -97,7 +97,7 @@ namespace AuraEngine.Framework.Render
                 this.PrimitiveCount = 2;
             }
             public RectangleItem(float x, float y, float w, float h, Color color, Vector2 texCoordTL, Vector2 texCoordBR, float depth,
-                       Texture2D tex, float key, IShader shader
+                       Texture2D tex, float key, IShader? shader
                 ) : base(tex, key, shader)
             {
                 VertexPositionColorTexture vertexTL, vertexTR, vertexBL, vertexBR;

@@ -15,7 +15,7 @@ namespace AuraEngine.Framework.Render
         private DepthStencilState _depthStencilState;
         private RasterizerState _rasterizerState;
 
-        private IShader _effect;
+        private IShader? _effect;
 
         protected GraphicsDevice _graphicDevice;
 
@@ -81,11 +81,11 @@ namespace AuraEngine.Framework.Render
 
         public void Begin( 
             SpriteSortMode sortMode = SpriteSortMode.Deferred,
-            BlendState blendState = null,
-            SamplerState samplerState = null,
-            DepthStencilState depthStencilState = null,
-            RasterizerState rasterizerState = null,
-            IShader effect = null,
+            BlendState? blendState = null,
+            SamplerState? samplerState = null,
+            DepthStencilState? depthStencilState = null,
+            RasterizerState? rasterizerState = null,
+            IShader? effect = null,
             Matrix? transform = null
         )
         {
@@ -142,7 +142,7 @@ namespace AuraEngine.Framework.Render
             _ => 0
         };
 
-        public void Draw(Texture2D texture, RectangleF origin, RectangleF? source, Color color, float rotation, Vector2 anchor, Vector2 scale, SpriteEffects effects, float depth, IShader specificShader = null)
+        public void Draw(Texture2D texture, RectangleF origin, RectangleF? source, Color color, float rotation, Vector2 anchor, Vector2 scale, SpriteEffects effects, float depth, IShader? specificShader = null)
         {
             specificShader ??= _effect;
             float sortKey = TextureSortKey(depth) + _depthBuffer;
@@ -202,7 +202,7 @@ namespace AuraEngine.Framework.Render
             _batcher.Insert(new RectangleItem(vTL, vTR, vBL, vBR, texture, sortKey, specificShader));
             FlushIfNeeded();
         }
-        public void Draw(Texture2D texture, Vector2 position, RectangleF? sourceRectangle, Color color, float rotation, Vector2 anchor, Vector2 scale, SpriteEffects effects, float depth, IShader specificShader = null)
+        public void Draw(Texture2D texture, Vector2 position, RectangleF? sourceRectangle, Color color, float rotation, Vector2 anchor, Vector2 scale, SpriteEffects effects, float depth, IShader? specificShader = null)
         {
             CheckValid(texture);
             Vector2 topLeft = position - anchor;
@@ -212,7 +212,7 @@ namespace AuraEngine.Framework.Render
 
             this.Draw(texture, rect, sourceRectangle, color, rotation, anchor, scale, effects, depth, specificShader);
         }
-        public void Draw(Texture2D texture, Vector2 centre, RectangleF? sourceRectangle, Color color, float rotation, Vector2 anchor, float scale, SpriteEffects effects, float depth, IShader specificShader = null)
+        public void Draw(Texture2D texture, Vector2 centre, RectangleF? sourceRectangle, Color color, float rotation, Vector2 anchor, float scale, SpriteEffects effects, float depth, IShader? specificShader = null)
         {
             Draw(texture, centre, sourceRectangle, color, rotation, anchor, new Vector2(scale, scale), effects, depth, specificShader);
         }
@@ -259,7 +259,7 @@ namespace AuraEngine.Framework.Render
         /// <param name="texture">the texture sprite</param>
         /// <param name="vertexs">The vertexs given. Make them in clockwise order! </param>
         /// <param name="depth">The depth to sort</param>
-        public void DrawVertex(Texture2D texture, float depth, int[] indices, IShader specificShader = null, params VertexPositionColorTexture[] vertexs)
+        public void DrawVertex(Texture2D texture, float depth, int[] indices, IShader? specificShader = null, params VertexPositionColorTexture[] vertexs)
         {
             _batcher.Insert(new VertexItem(texture, TextureSortKey(depth), indices, vertexs, specificShader ?? _effect));
         }
@@ -269,7 +269,7 @@ namespace AuraEngine.Framework.Render
         /// <param name="texture">the texture sprite</param>
         /// <param name="vertexs">The vertexs given. Make them in clockwise order! </param>
         /// <param name="depth">The depth to sort</param>
-        public void DrawVertex(Texture2D texture, float depth, IShader specificShader = null, params VertexPositionColor[] vertexs)
+        public void DrawVertex(Texture2D texture, float depth, IShader? specificShader = null, params VertexPositionColor[] vertexs)
         {
             VertexPositionColorTexture[] vpctVertexs = new VertexPositionColorTexture[vertexs.Length];
             float t = 99999f, b = -99999f, l = 99999f, r = -99999f;
@@ -296,7 +296,7 @@ namespace AuraEngine.Framework.Render
         /// <param name="texture">the texture sprite</param>
         /// <param name="vertexs">The vertexs given. Make them in clockwise order! </param>
         /// <param name="depth">The depth to sort</param>
-        public void DrawVertex(Texture2D texture, float depth, int[] indices, IShader specificShader = null, params VertexPositionColor[] vertexs)
+        public void DrawVertex(Texture2D texture, float depth, int[] indices, IShader? specificShader = null, params VertexPositionColor[] vertexs)
         {
             VertexPositionColorTexture[] vpctVertexs = new VertexPositionColorTexture[vertexs.Length];
             float t = 99999f, b = -99999f, l = 99999f, r = -99999f;
@@ -317,7 +317,7 @@ namespace AuraEngine.Framework.Render
 
             _batcher.Insert(new VertexItem(texture, TextureSortKey(depth), indices, vpctVertexs, specificShader ?? _effect));
         }
-        public unsafe void DrawString(FontWrapper font, string text, Vector2 position, Color color, IShader specificShader = null)
+        public unsafe void DrawString(FontWrapper font, string text, Vector2 position, Color color, IShader? specificShader = null)
         {
             SpriteFont spriteFont = font.Font;
             CheckValid(spriteFont, text);
@@ -374,13 +374,13 @@ namespace AuraEngine.Framework.Render
 
             FlushIfNeeded();
         }
-        public void DrawString(FontWrapper spriteFont, string text, Vector2 position, Color color, float rotation, Vector2 origin, float scale, SpriteEffects effects, float layerDepth, IShader specificShader = null)
+        public void DrawString(FontWrapper spriteFont, string text, Vector2 position, Color color, float rotation, Vector2 origin, float scale, SpriteEffects effects, float layerDepth, IShader? specificShader = null)
         {
             Vector2 scale2 = new(scale, scale);
             DrawString(spriteFont, text, position, color, rotation, origin, scale2, effects, layerDepth);
         }
 
-        public unsafe void DrawString(FontWrapper font, string text, Vector2 position, Color color, float rotation, Vector2 origin, Vector2 scale, SpriteEffects effects, float layerDepth, IShader specificShader = null)
+        public unsafe void DrawString(FontWrapper font, string text, Vector2 position, Color color, float rotation, Vector2 origin, Vector2 scale, SpriteEffects effects, float layerDepth, IShader? specificShader = null)
         {
             SpriteFont spriteFont = font.Font;
             CheckValid(spriteFont, text);
