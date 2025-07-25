@@ -35,6 +35,47 @@ namespace AuraEngine.Framework
                     throw new InvalidOperationException("No main scene type found. Please ensure a type is marked with MainSceneAttribute.");
                 }
                 return (Activator.CreateInstance(mainSceneTypes[0]) as IScene) ?? throw new InvalidOperationException("Failed to create main scene instance. Ensure the type has a parameterless constructor.");
+            } 
+
+            public static void CallInitializeMethods(List<Assembly> loadedAssemblies)
+            {
+                // call all static method with GameInitializerAttribute.
+                // If method is not static, it will not be called, and we should log to warn and continue.
+
+                foreach (Assembly assembly in loadedAssemblies)
+                {
+                    Type[] types = assembly.GetTypes();
+                    foreach (Type type in types)
+                    {
+                        MethodInfo[] methods = type.GetMethods(BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                        foreach (MethodInfo method in methods)
+                        {
+                            HandleMethod(type, method);
+                        }
+                    }
+                }
+
+                static void HandleMethod(Type type, MethodInfo method)
+                {
+                    if (method.GetCustomAttribute<GameInitializerAttribute>() != null)
+                    {
+                        if (method.IsStatic && method.ReturnType == typeof(void))
+                        {
+                            try
+                            {
+                                method.Invoke(null, null);
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"Error invoking initializer method {method.Name} in {type.FullName}: {ex.Message}");
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Method {method.Name} in {type.FullName} is not static or does not return void. It will not be called.");
+                        }
+                    }
+                }
             }
         }
     }

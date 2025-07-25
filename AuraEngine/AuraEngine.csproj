@@ -5,11 +5,16 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="Content\bin\**" />
+    <EmbeddedResource Remove="Content\bin\**" />
+    <None Remove="Content\bin\**" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*">
       <PrivateAssets>All</PrivateAssets>
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Framework\新文件夹\" />
+    <Folder Include="Framework\Scenes\" />
   </ItemGroup>
 </Project>

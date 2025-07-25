@@ -1,4 +1,6 @@
-﻿namespace AuraEngine.Framework.Objects
+﻿using AuraEngine.Framework.Render;
+
+namespace AuraEngine.Framework.Objects
 {
     public abstract partial class GameEntity<T> : GameObject<T>, IDrawableObject where T : class, ISceneData
     {

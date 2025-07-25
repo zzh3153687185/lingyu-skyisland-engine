@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace AuraEngine.Framework.Objects
 {
-    public abstract class Scene<T> : IScene where T:class,ISceneData
+    public abstract class Scene<T> : IScene where T : class, ISceneData
     {
         public required T Data { get; init; }
 

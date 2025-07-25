@@ -1,6 +1,7 @@
 ﻿using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
@@ -10,7 +11,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace AuraEngine.Framework
-{
+{ 
     public static partial class GameStates
     {
         public interface IGlobals
@@ -18,7 +19,8 @@ namespace AuraEngine.Framework
             GraphicsDevice Device { get;  }
             AuraSpriteBatch SpriteBatch { get;  }
             GameWindow Window { get;  }
-            IServiceProvider ServiceProvider { get; set; }
+            IServiceProvider ServiceProvider { get; }
+            ContentManager DefaultContents { get; }
         }
         private class Globals : IGlobals
         {
@@ -26,6 +28,7 @@ namespace AuraEngine.Framework
             public required GameWindow Window { get; set; }
             public required GraphicsDevice Device { get; set; }
             public required IServiceProvider ServiceProvider { get; set; }
+            public required ContentManager DefaultContents { get; set; }
         }
         public static IGlobals Global { get; private set; } = null!;
 
@@ -40,7 +43,8 @@ namespace AuraEngine.Framework
                 SpriteBatch = batch,
                 Window = game.Window,
                 Device = game.GraphicsDevice,
-                ServiceProvider = game.Services
+                ServiceProvider = game.Services,
+                DefaultContents = new(game.Services, "Content")
             };
 
             // force load all the assemblies from dlls in the root directory, then find the main scene by MainSceneAttribute.
@@ -62,6 +66,7 @@ namespace AuraEngine.Framework
                 }
             }
 
+            InitializeHelper.CallInitializeMethods(loadedAssemblies);
             CurrentScene = InitializeHelper.GetMainScene(loadedAssemblies);
         }
 
