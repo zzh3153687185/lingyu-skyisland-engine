@@ -116,11 +116,9 @@
   </resheader>
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </resheader>s
-  <data name="TapAnywhere" xml:space="preserve">
-    <value>Tap Anywhere</value>
-  </data>
-  <data name="ClickAnywhere" xml:space="preserve">
-    <value>Click Anywhere</value>
+  </resheader>
+  <data name="GameStartTip" xml:space="preserve">
+    <value>Press Any Key to Start!</value>
+    <comment>The text showed for player to start game</comment>
   </data>
 </root>

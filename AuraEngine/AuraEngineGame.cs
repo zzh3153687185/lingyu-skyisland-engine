@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using AuraEngine.Localization;
+using AuraEngine.Framework;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -54,18 +54,7 @@ namespace AuraEngine
         {
             base.Initialize();
 
-            // Load supported languages and set the default language.
-            List<CultureInfo> cultures = LocalizationManager.GetSupportedCultures();
-            var languages = new List<CultureInfo>();
-            for (int i = 0; i < cultures.Count; i++)
-            {
-                languages.Add(cultures[i]);
-            }
-
-            // TODO You should load this from a settings file or similar,
-            // based on what the user or operating system selected.
-            var selectedLanguage = LocalizationManager.DEFAULT_CULTURE_CODE;
-            LocalizationManager.SetCulture(selectedLanguage);
+            GameStates.Initialize(this);
         }
 
         /// <summary>
@@ -74,6 +63,9 @@ namespace AuraEngine
         protected override void LoadContent()
         {
             base.LoadContent();
+
+            var loader = Global.DefaultContents;
+            
         }
 
         /// <summary>

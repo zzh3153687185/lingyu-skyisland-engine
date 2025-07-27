@@ -12,7 +12,7 @@ namespace AuraEngine.Framework.Objects
 
         ISceneData IGameObject.SceneData => this.SceneData;
 
-        List<IGameObject>? _subObjects = null;
+        List<IGameObject>? _subObjects = null; 
 
         public void AddInstance(IGameObject subObject)
         {
@@ -20,20 +20,19 @@ namespace AuraEngine.Framework.Objects
             _subObjects.Add(subObject);
         }
 
-        public IEnumerable<IGameObject> Extract()
+        public void Extract(ICollection<IGameObject> target)
         {
-            if (_subObjects is null) return [];
+            target.Add(this);
+            if (_subObjects is null) return;
             _subObjects.RemoveAll(x => x.IsDestroyed);
-            
-            var extractedObjects = new List<IGameObject>(_subObjects);
+
             foreach (var subObject in _subObjects)
             {
-                extractedObjects.AddRange(subObject.Extract());
+                subObject.Extract(target);
             }
-            return extractedObjects;
         }
 
-        public void Initialize(ISceneData data)
+        public virtual void Initialize(ISceneData data)
         {
             if(data is T sceneData)
             {

@@ -30,10 +30,10 @@ namespace AuraEngine.Framework.Objects
         /// </summary>
         void Update(IFrameEventArgs args);
         /// <summary>
-        /// Remove the disposed sub-object, then recursively extracts the sub-objects instances.
+        /// Remove the disposed sub-object, then recursively extracts the sub-objects instances to target list.
         /// </summary>
         /// <returns></returns>
-        IEnumerable<IGameObject> Extract();
+        void Extract(ICollection<IGameObject> target);
         /// <summary>
         /// Destroys the game object instance, this is called when the game object is no longer needed.
         /// </summary>

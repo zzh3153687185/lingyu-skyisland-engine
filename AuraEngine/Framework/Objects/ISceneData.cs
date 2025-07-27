@@ -7,7 +7,8 @@ namespace AuraEngine.Framework.Objects
     /// </summary>
     public interface ISceneData
     {
-        public float SceneTime { get; }
-        public ISurfaceManager SurfaceManager { get; }
+        float SceneTime { get; }
+        ISurfaceManager SurfaceManager { get; }
+        IComponentManager ComponentManager { get; }
     }
 }

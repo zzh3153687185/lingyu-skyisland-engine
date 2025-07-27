@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 
 namespace AuraEngine.Framework.Render
@@ -13,26 +14,11 @@ namespace AuraEngine.Framework.Render
         /// Gets the name of the surface.
         /// </summary>
         public string Name { get; }
-
+          
         /// <summary>
-        /// Gets or sets the render target for the surface.
+        /// Gets the render target for the surface. This is where drawable objects will be rendered. If EndDraw is not called, this may be null.
         /// </summary>
-        public BlendState Blend { get; set; }
-
-        /// <summary>
-        /// Gets or sets the sort order for entities in this surface
-        /// </summary>
-        public SpriteSortMode RenderOrder { get; set; }
-
-        /// <summary>
-        /// Gets or sets the transformation matrix for the surface. This matrix is used to transform drawable objects before rendering them on the surface.
-        /// </summary>
-        public Matrix Transform { get; set; }
-
-        /// <summary>
-        /// Gets the render target for the surface. This is where drawable objects will be rendered.
-        /// </summary>
-        public RenderTarget2D RenderTarget { get; }
+        public RenderTarget2D? RenderTarget { get; }
 
         /// <summary>
         /// Begins the drawing process for the surface. This method is called at the start of each frame to prepare the surface for rendering drawable objects.
@@ -50,6 +36,7 @@ namespace AuraEngine.Framework.Render
         /// Appends a render production to the surface. Render productions are used for post effects or additional rendering steps on the surface.
         /// </summary>
         /// <param name="production"></param>
+        [MemberNotNull(nameof(RenderTarget))]
         public void AppendProduction(IRenderProduction production);
     }
 }
