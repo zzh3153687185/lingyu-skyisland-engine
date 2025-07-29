@@ -3,6 +3,9 @@ using System.Collections.Generic;
 
 namespace AuraEngine.Framework.Render
 {
+    /// <summary>
+    /// Defines the interface for managing surfaces in the Aura Engine framework.
+    /// </summary>
     public interface ISurfaceManager
     {
         /// <summary>
@@ -20,6 +23,6 @@ namespace AuraEngine.Framework.Render
         /// <summary>
         /// Draw all surfaces and merge other surfaces to default surface as output.
         /// </summary>
-        public void DrawAll(IEnumerable<IDrawableObject> objects);
+        public void DrawAll(ISurfaceDrawArgs args);
     }
 }

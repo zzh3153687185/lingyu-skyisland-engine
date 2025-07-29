@@ -15,9 +15,6 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Framework\Scenes\" />
-  </ItemGroup>
-  <ItemGroup>
     <Compile Update="AssetLoading\Localization.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>

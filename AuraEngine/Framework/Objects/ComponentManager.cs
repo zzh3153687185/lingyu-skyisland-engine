@@ -1,6 +1,8 @@
-﻿using AuraEngine.Utilities;
+﻿using AuraEngine.Framework.Render;
+using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -67,11 +69,65 @@ namespace AuraEngine.Framework.Objects
                 {
                     obj.Extract(this._extractedObjects);
                 }
-            }  
+            }
             // update all sub-objects in this scene.
             // Note that the children of component manager itself is not extracted,
             // so if you override this class you should manually update sub-objects of component manager.
-            this._extractedObjects.ForEach(s => s.Update(args)); 
+            this._extractedObjects.ForEach(s => s.Update(args));
+        }
+
+        private class DrawableArgs : ISurfaceDrawArgs
+        {
+            public required IFrameEventArgs Args { get; set; }
+            public required List<IDrawableObject> DrawableObjects { get; set; }
+
+            IEnumerable<IDrawableObject> ISurfaceDrawArgs.DrawableObjects => this.DrawableObjects;
+            public float TimeElapsed => this.Args.TimeElapsed;
+            public float SceneTime => this.Args.SceneTime;
+        }
+        private DrawableArgs? _drawableArgs = null;
+
+        public void RenderSurfaces(IFrameEventArgs args)
+        {
+            // extract all root objects and get all sub-objects in this scene.
+            this._extractedObjects.Clear();
+            foreach (var obj in this._rootObjects)
+            {
+                if (!obj.IsDestroyed)
+                {
+                    obj.Extract(this._extractedObjects);
+                }
+            }
+            // Get all IDrawables from extracted objects
+            List<IDrawableObject> drawableObjects = [];
+            foreach (var obj in this._extractedObjects)
+            {
+                if (obj is IDrawableObject drawable)
+                {
+                    drawableObjects.Add(drawable);
+                }
+            }
+            this.UpdateDrawArgs(args, drawableObjects);
+            ISurfaceManager surfManager = this.SceneData.SurfaceManager;
+            surfManager.DrawAll(this._drawableArgs);
+        }
+
+        [MemberNotNull(nameof(_drawableArgs))]
+        private void UpdateDrawArgs(IFrameEventArgs args, List<IDrawableObject> drawableObjects)
+        {
+            if (this._drawableArgs == null)
+            {
+                this._drawableArgs = new DrawableArgs
+                {
+                    Args = args,
+                    DrawableObjects = drawableObjects
+                };
+            }
+            else
+            {
+                this._drawableArgs.Args = args;
+                this._drawableArgs.DrawableObjects = drawableObjects;
+            }
         }
     }
 }

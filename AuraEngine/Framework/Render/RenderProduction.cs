@@ -34,7 +34,8 @@ namespace AuraEngine.Framework.Render
         /// <returns></returns>
         public static RenderTarget2D GetBuffer(int width, int height)
         {
-            throw new NotImplementedException("RenderProduction.GetBuffer is not implemented yet. You should implement a buffer pool to manage render targets.");
+            return new RenderTarget2D(Global.Device, width, height);
+          //  throw new NotImplementedException("RenderProduction.GetBuffer is not implemented yet. You should implement a buffer pool to manage render targets.");
         }
 
         /// <summary>
@@ -43,7 +44,9 @@ namespace AuraEngine.Framework.Render
         /// <param name="target"></param>
         public static void ReleaseBuffer(RenderTarget2D target)
         {
-            throw new NotImplementedException("RenderProduction.ReleaseBuffer is not implemented yet. You should implement a buffer pool to manage render targets.");
+            target.Dispose();
+            return;
+ //           throw new NotImplementedException("RenderProduction.ReleaseBuffer is not implemented yet. You should implement a buffer pool to manage render targets.");
         }
     }
 }

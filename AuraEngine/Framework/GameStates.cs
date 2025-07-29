@@ -51,11 +51,15 @@ namespace AuraEngine.Framework
             Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
 
             List<Assembly> loadedAssemblies = new();
+            string auraEnginePrefix = "AuraEngine";
             foreach (Assembly assembly in assemblies)
             {
                 try
                 {
-                    if (assembly.Location.StartsWith(AppDomain.CurrentDomain.BaseDirectory))
+                    if (
+                        assembly.Location.StartsWith(AppDomain.CurrentDomain.BaseDirectory) && 
+                        (assembly.FullName?.StartsWith(auraEnginePrefix) ?? false)
+                    )
                     {
                         loadedAssemblies.Add(assembly);
                     }

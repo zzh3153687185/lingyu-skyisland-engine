@@ -52,9 +52,8 @@ namespace AuraEngine
         /// </summary>
         protected override void Initialize()
         {
-            base.Initialize();
-
             GameStates.Initialize(this);
+            base.Initialize(); 
         }
 
         /// <summary>

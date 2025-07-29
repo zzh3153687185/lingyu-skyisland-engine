@@ -286,7 +286,25 @@ namespace AuraEngine.Utilities
             return str;
         }
 
+        /// <summary>
+        /// Inverse linear interpolation. <br/>
+        /// </summary>
+        /// <param name="leftBound"></param>
+        /// <param name="rightBound"></param>
+        /// <param name="x"></param>
+        /// <returns></returns>
         public static float InvLerp(float leftBound, float rightBound, float x)
+        {
+            return (x - leftBound) / (rightBound - leftBound);
+        } 
+        /// <summary>
+        /// Inverse linear interpolation. <br/>
+        /// </summary>
+        /// <param name="leftBound"></param>
+        /// <param name="rightBound"></param>
+        /// <param name="x"></param>
+        /// <returns></returns>
+        public static double InvLerp(double leftBound, double rightBound, double x)
         {
             return (x - leftBound) / (rightBound - leftBound);
         } 

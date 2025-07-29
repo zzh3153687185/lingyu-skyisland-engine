@@ -1,6 +1,5 @@
 ﻿using AuraEngine.Framework.Render;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -12,7 +11,7 @@ namespace AuraEngine.Framework.Objects
     /// </summary>
     public interface IDrawableObject : IGameObject
     {
-        ISurface Surface { get; set; }
+        ISurface Surface { get;  }
         void Draw(IFrameEventArgs args);
     }
 }
