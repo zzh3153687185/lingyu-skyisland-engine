@@ -22,6 +22,14 @@ namespace AuraEngine.Framework.Scenes
         public LoadingScene()
         {
             this.Data = new LoadingSceneData(this);
+            this.Initialize += this.LoadingScene_Initialize;
+        }
+
+        private void LoadingScene_Initialize()
+        {
+            ISurface surf = this.Data.SurfaceManager.Default;
+            var prod = surf.AppendProduction(new ShaderProduction<Shader>(Data.ShaderManager.Create(Shaders.AnimInit)));
+            prod.Shader.TickSpeed = 2 / 125f;
         }
     }
 }

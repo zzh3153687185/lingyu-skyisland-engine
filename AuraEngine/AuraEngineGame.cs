@@ -1,10 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
 using AuraEngine.Framework;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Security.Principal;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace AuraEngine
@@ -16,17 +17,17 @@ namespace AuraEngine
     public class AuraEngineGame : Game
     {
         // Resources for drawing.
-        private GraphicsDeviceManager graphicsDeviceManager;
+        private readonly GraphicsDeviceManager graphicsDeviceManager;
 
         /// <summary>
         /// Indicates if the game is running on a mobile platform.
         /// </summary>
-        public readonly static bool IsMobile = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS();
+        public static readonly bool IsMobile = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS();
 
         /// <summary>
         /// Indicates if the game is running on a desktop platform.
         /// </summary>
-        public readonly static bool IsDesktop = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
+        public static readonly bool IsDesktop = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
 
         /// <summary>
         /// Initializes a new instance of the game. Configures platform-specific settings, 
@@ -35,15 +36,16 @@ namespace AuraEngine
         /// </summary>
         public AuraEngineGame()
         {
-            graphicsDeviceManager = new GraphicsDeviceManager(this);
+            this.graphicsDeviceManager = new GraphicsDeviceManager(this);
+            this.Window.AllowUserResizing = true;
 
             // Share GraphicsDeviceManager as a service.
-            Services.AddService(typeof(GraphicsDeviceManager), graphicsDeviceManager);
+            this.Services.AddService(typeof(GraphicsDeviceManager), this.graphicsDeviceManager);
 
-            Content.RootDirectory = "Content";
+            this.Content.RootDirectory = "Content";
 
             // Configure screen orientations.
-            graphicsDeviceManager.SupportedOrientations = DisplayOrientation.LandscapeLeft | DisplayOrientation.LandscapeRight;
+            this.graphicsDeviceManager.SupportedOrientations = DisplayOrientation.LandscapeLeft | DisplayOrientation.LandscapeRight;
         }
 
         /// <summary>
@@ -53,7 +55,7 @@ namespace AuraEngine
         protected override void Initialize()
         {
             GameStates.Initialize(this);
-            base.Initialize(); 
+            base.Initialize();
         }
 
         /// <summary>
@@ -62,9 +64,6 @@ namespace AuraEngine
         protected override void LoadContent()
         {
             base.LoadContent();
-
-            var loader = Global.DefaultContents;
-            
         }
 
         /// <summary>
@@ -78,9 +77,10 @@ namespace AuraEngine
             // Exit the game if the Back button (GamePad) or Escape key (Keyboard) is pressed.
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed
                 || Keyboard.GetState().IsKeyDown(Keys.Escape))
-                Exit();
+                this.Exit();
 
             // TODO: Add your update logic here
+            GameStates.Update(gameTime);
 
             base.Update(gameTime);
         }
@@ -93,10 +93,28 @@ namespace AuraEngine
         /// </param>
         protected override void Draw(GameTime gameTime)
         {
-            // Clears the screen with the MonoGame orange color before drawing.
-            GraphicsDevice.Clear(Color.MonoGameOrange);
+            this.GraphicsDevice.Clear(Color.Silver);
 
-            // TODO: Add your drawing code here
+            RenderTarget2D target = GameStates.Draw(gameTime);
+            // draw the target to the screen.
+            this.GraphicsDevice.SetRenderTarget(null);
+            int targetWidth = target.Width, targetHeight = target.Height;
+            int screenWidth = this.Window.ClientBounds.Width, screenHeight = this.Window.ClientBounds.Height;
+            vec2 centre = new(screenWidth / 2f, screenHeight / 2f);
+            float scale = MathF.Min(screenWidth / targetWidth, screenHeight / targetHeight);
+            VertexPositionColorTexture[] vpts =
+            [
+                new(new Vector3(centre.X - targetWidth * scale / 2f, centre.Y - targetHeight * scale / 2f, 0), col.White, new Vector2(0, 0)),
+                new(new Vector3(centre.X + targetWidth * scale / 2f, centre.Y - targetHeight * scale / 2f, 0), col.White, new Vector2(1, 0)),
+                new(new Vector3(centre.X - targetWidth * scale / 2f, centre.Y + targetHeight * scale / 2f, 0), col.White, new Vector2(0, 1)),
+                new(new Vector3(centre.X + targetWidth * scale / 2f, centre.Y + targetHeight * scale / 2f, 0), col.White, new Vector2(1, 1))
+            ];
+            this.GraphicsDevice.DrawUserPrimitives(
+                PrimitiveType.TriangleStrip,
+                vpts,
+                0,
+                2
+            );
 
             base.Draw(gameTime);
         }

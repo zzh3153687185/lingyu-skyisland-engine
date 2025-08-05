@@ -13,6 +13,7 @@ namespace AuraEngine.Framework.Objects
 
         public TSurf SurfaceManager { get; } = new();
         public TCom ComponentManager { get; } = new();
+        public IShaderManager ShaderManager { get; } = new ShaderManager();
 
         ISurfaceManager ISceneData.SurfaceManager => this.SurfaceManager;
         IComponentManager ISceneData.ComponentManager => this.ComponentManager;

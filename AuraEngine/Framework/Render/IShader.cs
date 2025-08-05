@@ -9,9 +9,9 @@ namespace AuraEngine.Framework.Render
         bool Disposed { get; } 
 
         /// <summary>
-        /// Apply the effect and write uniform arguments.
+        /// Write uniform arguments.
         /// </summary>
-        void Apply();
+        void ApplyParameters();
         /// <summary>
         /// Write the register textures to graphic device
         /// </summary>

@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.Contracts;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -25,11 +26,14 @@ namespace AuraEngine.Framework.Objects
         private readonly SceneFrameArgs _args = new();
         private bool _initialized = false;
 
+        public event Action? Initialize;
+
         public virtual void Update(GameTime args)
         {
             if (!_initialized)
             {
                 this.Data.ComponentManager.InitializeScene(this.Data);
+                this.Initialize?.Invoke();
                 _initialized = true;
             }
             this._time += (float)args.ElapsedGameTime.TotalMilliseconds / 16f;

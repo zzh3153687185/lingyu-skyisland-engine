@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+﻿using AuraEngine.Utilities;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,13 +12,40 @@ namespace AuraEngine.Framework.Render
     /// The default implement of the IRenderProduction interface. 
     /// </summary>
     public abstract class RenderProduction : IRenderProduction
-    {
+    { 
+        protected void UseShader(IShader shader)
+        {
+            if (shader is null) throw new ArgumentNullException(nameof(shader), "Shader cannot be null.");
+            if (shader.Disposed) throw new ObjectDisposedException(nameof(shader), "Shader has been disposed and cannot be used.");
+            if (shader == _currentShader) return;
+            shader.ApplyParameters();
+            shader.ApplyTextures(1);
+            shader.InnerEffect.CurrentTechnique.Passes[0].Apply();
+            this._currentShader = shader;
+        }
+
+        protected void UseRenderTarget(RenderTarget2D target)
+        {
+            DrawingUtil.UseRenderTarget(target);
+        }
+
+        protected void DrawTexture(Texture2D source)
+        {
+            var spriteBatch = Global.SpriteBatch;
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, _currentShader);
+            spriteBatch.Draw(source, new rect(0, 0, source.Width, source.Height), col.White);
+            spriteBatch.End();
+
+        }
+
+        private IShader? _currentShader;
+
         public bool Disposed { get; private set; }
 
         public void Dispose()
         {
-            if (Disposed) return;
-            Disposed = true;
+            if (this.Disposed) return;
+            this.Disposed = true;
             DisposedEvent?.Invoke();
         }
         public event Action? DisposedEvent;
@@ -32,21 +60,32 @@ namespace AuraEngine.Framework.Render
         /// <param name="width"></param>
         /// <param name="height"></param>
         /// <returns></returns>
-        public static RenderTarget2D GetBuffer(int width, int height)
+        protected static RenderTarget2D GetBuffer(int width, int height)
         {
             return new RenderTarget2D(Global.Device, width, height);
-          //  throw new NotImplementedException("RenderProduction.GetBuffer is not implemented yet. You should implement a buffer pool to manage render targets.");
+            //  throw new NotImplementedException("RenderProduction.GetBuffer is not implemented yet. You should implement a buffer pool to manage render targets.");
+        }
+
+        /// <summary>
+        /// Check if the render target buffer is in the pool.
+        /// </summary>
+        /// <param name="target"></param>
+        /// <returns></returns>
+        protected static bool BufferInPool(RenderTarget2D target)
+        {
+            //  throw new NotImplementedException("RenderProduction.BufferInPool is not implemented yet. You should implement a buffer pool to manage render targets.");
+            return false; // Placeholder, as the pool management is not implemented yet.
         }
 
         /// <summary>
         /// Mark the render target buffer as unused and return it to the pool.
         /// </summary>
         /// <param name="target"></param>
-        public static void ReleaseBuffer(RenderTarget2D target)
+        protected static void ReleaseBuffer(RenderTarget2D target)
         {
             target.Dispose();
             return;
- //           throw new NotImplementedException("RenderProduction.ReleaseBuffer is not implemented yet. You should implement a buffer pool to manage render targets.");
+            //  throw new NotImplementedException("RenderProduction.ReleaseBuffer is not implemented yet. You should implement a buffer pool to manage render targets.");
         }
     }
 }

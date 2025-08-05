@@ -32,9 +32,10 @@ namespace AuraEngine.Framework.Render
 
         private readonly List<IRenderProduction> _renderProductions = [];
 
-        public void AppendProduction(IRenderProduction production)
+        public T AppendProduction<T>(T production) where T: IRenderProduction
         {
             this._renderProductions.Add(production);
+            return production;
         }
 
         private void ValidateBound()
@@ -62,7 +63,7 @@ namespace AuraEngine.Framework.Render
             this._args = args;
             this.ValidateBound();
             // we will draw to the first render target
-            this._first.Apply();
+            this._first.UseRenderTarget();
             Global.SpriteBatch.Begin(
                 this.RenderOrder, this.Blend, this.Sampler,
                 DepthStencilState.None, RasterizerState.CullNone,
@@ -92,6 +93,7 @@ namespace AuraEngine.Framework.Render
                 cur = production.Apply(cur, this._args!);
             }
             this.RenderTarget = cur;
+            _drawBegan = false;
         }
     }
 }

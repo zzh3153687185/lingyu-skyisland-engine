@@ -1,0 +1,56 @@
+﻿using AuraEngine.Framework.Objects;
+using AuraEngine.Utilities;
+using Microsoft.Xna.Framework.Graphics;
+using System;
+using System.Collections.Generic;
+
+namespace AuraEngine.Framework.Render
+{
+    public class ShaderManager : IShaderManager
+    {
+        public HashSet<IGameObject> Shaders { get; } = [];
+
+        public ISceneData SceneData => _data;
+
+        public bool IsDestroyed { get; private set; } = false;
+
+        public void AddInstance(IGameObject subObject)
+        {
+            if (subObject is IShader)
+            {
+                subObject.Initialize(this._data);
+                this.Shaders.Add(subObject);
+            }
+            else
+            {
+                throw new InvalidOperationException("ShaderManager only supports IShader instances.");
+            }
+        }
+        private ISceneData _data = null!;
+
+        public void Initialize(ISceneData data)
+        {
+            this._data = data;
+        }
+
+        public virtual void Update(IFrameEventArgs args)
+        {
+            // do nothing.
+        }
+
+        public void Extract(ICollection<IGameObject> target)
+        {
+            this.Shaders.Foreach(target.Add);
+        }
+
+        public void InstanceDestroy()
+        {
+            this.IsDestroyed = true;
+        }
+
+        public Shader Create(Effect effect)
+        {
+            return new Shader(this, effect);
+        }
+    }
+}

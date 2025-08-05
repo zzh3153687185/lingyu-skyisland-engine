@@ -10,10 +10,10 @@ namespace AuraEngine.Framework.Render
         private readonly AuraSpriteBatcher _batcher;
 
         private SpriteSortMode _sortMode;
-        private BlendState _blendState;
-        private SamplerState _samplerState;
-        private DepthStencilState _depthStencilState;
-        private RasterizerState _rasterizerState;
+        private BlendState? _blendState;
+        private SamplerState? _samplerState;
+        private DepthStencilState? _depthStencilState;
+        private RasterizerState? _rasterizerState;
 
         private IShader? _effect;
 
@@ -24,7 +24,7 @@ namespace AuraEngine.Framework.Render
 
         private SamplerState _defaultState;
 
-        public static SamplerState NearestSample { get; set; }
+        private static SamplerState NearestSample { get; set; } = null!;
         public SamplerState DefaultState { set => _defaultState = value; }
 
         public AuraSpriteBatch(GraphicsDevice graphicsDevice)
@@ -49,9 +49,9 @@ namespace AuraEngine.Framework.Render
                     ComparisonFunction = CompareFunction.Never,
                     Filter = TextureFilter.Point
                 };
-                _defaultState = state;
-                NearestSample = _defaultState;
+                NearestSample = state;
             }
+            _defaultState = NearestSample;
         }
         private bool _beginCalled = false;
 
@@ -106,7 +106,7 @@ namespace AuraEngine.Framework.Render
                 Setup();
             }
 
-            _beginCalled = true; _depthBuffer = 0.0000f; _effectUpdated = false;
+            _beginCalled = true; _depthBuffer = 0.0000f;
         }
 
         public void End()
@@ -506,14 +506,6 @@ namespace AuraEngine.Framework.Render
             {
                 _batcher.DrawBatch(_sortMode);
             }
-        }
-
-        private bool _effectUpdated = false;
-        private void ApplyEffect( )
-        {
-            if (_effectUpdated) return;
-            _effectUpdated = true;
-            this._effect?.Apply();
         }
     }
 }

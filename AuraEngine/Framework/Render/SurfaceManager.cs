@@ -21,6 +21,7 @@ namespace AuraEngine.Framework.Render
         public void DrawAll(ISurfaceDrawArgs args)
         {
             Dictionary<ISurface, List<IDrawableObject>> surfacesToDraw = [];
+            surfacesToDraw.Add(Default, []);
             foreach (var obj in args.DrawableObjects)
             {
                 if (!surfacesToDraw.TryGetValue(obj.Surface, out List<IDrawableObject>? list))

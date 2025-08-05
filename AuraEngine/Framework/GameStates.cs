@@ -47,7 +47,7 @@ namespace AuraEngine.Framework
                 DefaultContents = new(game.Services, "Content")
             };
 
-            // force load all the assemblies from dlls in the root directory, then find the main scene by MainSceneAttribute.
+            // force load all the assemblies from dlls in the root directory.
             Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
 
             List<Assembly> loadedAssemblies = new();
@@ -64,9 +64,10 @@ namespace AuraEngine.Framework
                         loadedAssemblies.Add(assembly);
                     }
                 }
-                catch (Exception)
+                catch (Exception e)
                 {
-                    // Ignore assemblies that cannot be loaded.
+                    // Ignore assemblies that cannot be loaded and warn.
+                    Console.WriteLine($"Warning: Failed to load assembly {assembly.FullName}. Error: {e.Message}");
                 }
             }
 

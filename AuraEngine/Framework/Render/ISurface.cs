@@ -33,10 +33,10 @@ namespace AuraEngine.Framework.Render
         public void EndDraw();
 
         /// <summary>
-        /// Appends a render production to the surface. Render productions are used for post effects or additional rendering steps on the surface.
+        /// Appends a render production to the surface and return itself. Render productions are used for post effects or additional rendering steps on the surface.
         /// </summary>
         /// <param name="production"></param>
         [MemberNotNull(nameof(RenderTarget))]
-        public void AppendProduction(IRenderProduction production);
+        public T AppendProduction<T>(T production) where T : IRenderProduction;
     }
 }

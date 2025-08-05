@@ -16,11 +16,11 @@ namespace AuraEngine.Utilities
         /// If target is null, objects will directly draw to window.
         /// </summary>
         /// <param name="target"></param>
-        public static void Apply(this RenderTarget2D? target)
+        public static void UseRenderTarget(this RenderTarget2D? target)
         {
             if (target == _current) return;
             _current = target;
             Global.Device.SetRenderTarget(target);
-        }
+        } 
     }
 }
