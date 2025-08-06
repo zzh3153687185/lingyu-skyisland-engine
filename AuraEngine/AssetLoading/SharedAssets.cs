@@ -1,4 +1,6 @@
 ﻿using AuraEngine.Framework.Initialize;
+using AuraEngine.Utilities;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -23,7 +25,7 @@ namespace AuraEngine.AssetLoading
         {
             Textures.Initialize();
             var loader = Global.DefaultContents;
-            foreach(var type in typeof(SharedAssets).Assembly.GetTypes())
+            foreach (var type in typeof(SharedAssets).Assembly.GetTypes())
             {
                 if (type.GetCustomAttributes(typeof(AssetAttribute), false).FirstOrDefault() is not AssetAttribute assetAttribute)
                     continue;
@@ -31,7 +33,7 @@ namespace AuraEngine.AssetLoading
                 LoadIn(Path.Combine("Content", Path.Combine(assetAttribute.Paths)), loader, type);
             }
         }
-        private static void LoadIn(string root, ContentManager loader, Type target) { 
+        private static void LoadIn(string root, ContentManager loader, Type target) {
             loader.RootDirectory = root;
             foreach (var prop in target.GetProperties())
             {
@@ -47,14 +49,18 @@ namespace AuraEngine.AssetLoading
 
         private static HashSet<Type> _defaultLoadTypes = [
             typeof(Texture2D),
-            typeof(Effect)
+            typeof(SoundEffect)
         ];
-        private static void LoadProperty(ContentManager loader, System.Reflection.PropertyInfo prop, string fullPath)
+        private static void LoadProperty(ContentManager loader, System.Reflection.PropertyInfo prop, string path)
         {
             if (_defaultLoadTypes.Contains(prop.PropertyType))
             {
-                prop.SetValue(prop.DeclaringType, loader.Load<object>(fullPath));
+                prop.SetValue(prop.DeclaringType, loader.Load<object>(path));
                 return;
+            }
+            else if (prop.PropertyType == typeof(Effect))
+            {
+                prop.SetValue(prop.DeclaringType, LoadingUtil.LoadEffect(Path.Combine(loader.RootDirectory, path)));
             }
             throw new NotImplementedException();
         }

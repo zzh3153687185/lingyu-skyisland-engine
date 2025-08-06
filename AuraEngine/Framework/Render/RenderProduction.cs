@@ -1,10 +1,12 @@
-﻿using AuraEngine.Utilities;
+﻿using AuraEngine.Framework.Initialize;
+using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Transactions;
 
 namespace AuraEngine.Framework.Render
 {
@@ -12,12 +14,12 @@ namespace AuraEngine.Framework.Render
     /// The default implement of the IRenderProduction interface. 
     /// </summary>
     public abstract class RenderProduction : IRenderProduction
-    { 
+    {
         protected void UseShader(IShader shader)
         {
             if (shader is null) throw new ArgumentNullException(nameof(shader), "Shader cannot be null.");
             if (shader.Disposed) throw new ObjectDisposedException(nameof(shader), "Shader has been disposed and cannot be used.");
-            if (shader == _currentShader) return;
+            if (shader == this._currentShader) return;
             shader.ApplyParameters();
             shader.ApplyTextures(1);
             shader.InnerEffect.CurrentTechnique.Passes[0].Apply();
@@ -32,7 +34,7 @@ namespace AuraEngine.Framework.Render
         protected void DrawTexture(Texture2D source)
         {
             var spriteBatch = Global.SpriteBatch;
-            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, _currentShader);
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, this._currentShader);
             spriteBatch.Draw(source, new rect(0, 0, source.Width, source.Height), col.White);
             spriteBatch.End();
 
@@ -52,6 +54,20 @@ namespace AuraEngine.Framework.Render
 
         public abstract RenderTarget2D Apply(RenderTarget2D source, IFrameEventArgs args);
 
+        private static readonly bool[] _bufferAllocated = new bool[8];
+        private static readonly bool[] _bufferUsed = new bool[8];
+        private static readonly RenderTarget2D[] _buffer = new RenderTarget2D[8];
+        private static int _bufferPointer = 0;
+
+        [GameInitializer]
+        public static void Initialize()
+        {
+            BeforeDraw += () =>
+            {
+                Array.Fill(_bufferAllocated, false);
+            };
+        }
+
         /// <summary>
         /// Get a pre-created render target buffer from pool with the specified width and height.
         /// If pool has no suitable buffer, it will create a new one and return it.
@@ -60,10 +76,37 @@ namespace AuraEngine.Framework.Render
         /// <param name="width"></param>
         /// <param name="height"></param>
         /// <returns></returns>
-        protected static RenderTarget2D GetBuffer(int width, int height)
+        public static RenderTarget2D GetBuffer(int width, int height)
         {
-            return new RenderTarget2D(Global.Device, width, height);
-            //  throw new NotImplementedException("RenderProduction.GetBuffer is not implemented yet. You should implement a buffer pool to manage render targets.");
+            // Use clock algorithm to allocate buffer.
+            for (; true; _bufferPointer = (_bufferPointer + 1) & 7)
+            {
+                int i = _bufferPointer;
+                // if all buffer is allocated this may cause an infinite loop, but this case is rare, we may handle it in future.
+                if (_bufferAllocated[i]) continue;
+                if (_buffer[i] == null)
+                {
+                    _bufferAllocated[i] = true;
+                    _bufferUsed[i] = true;
+                    return _buffer[i] = new RenderTarget2D(Global.Device, width, height);
+                }
+                if(_buffer[i].Width == width && _buffer[i].Height == height)
+                {
+                    _bufferAllocated[i] = true;
+                    _bufferUsed[i] = true;
+                    return _buffer[i];
+                }
+                if (_bufferUsed[i])
+                {
+                    _bufferUsed[i] = false; // Mark as unused, but keep the buffer.
+                    continue;
+                }
+                // Remove this buffer and create a new one.
+                _bufferAllocated[i] = true;
+                _bufferUsed[i] = true;
+                _buffer[i].Dispose();
+                return _buffer[i] = new RenderTarget2D(Global.Device, width, height);
+            }
         }
 
         /// <summary>
@@ -71,21 +114,32 @@ namespace AuraEngine.Framework.Render
         /// </summary>
         /// <param name="target"></param>
         /// <returns></returns>
-        protected static bool BufferInPool(RenderTarget2D target)
+        public static bool BufferInPool(RenderTarget2D target)
         {
-            //  throw new NotImplementedException("RenderProduction.BufferInPool is not implemented yet. You should implement a buffer pool to manage render targets.");
-            return false; // Placeholder, as the pool management is not implemented yet.
+            for(int i = 0; i < _buffer.Length; i++)
+            {
+                if (_buffer[i] == target)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>
         /// Mark the render target buffer as unused and return it to the pool.
         /// </summary>
         /// <param name="target"></param>
-        protected static void ReleaseBuffer(RenderTarget2D target)
+        public static void ReleaseBuffer(RenderTarget2D target)
         {
-            target.Dispose();
-            return;
-            //  throw new NotImplementedException("RenderProduction.ReleaseBuffer is not implemented yet. You should implement a buffer pool to manage render targets.");
+            for (int i = 0; i < _buffer.Length; i++)
+            {
+                if (_buffer[i] == target)
+                {
+                    _bufferAllocated[i] = false;
+                    return;
+                }
+            } 
         }
     }
 }
