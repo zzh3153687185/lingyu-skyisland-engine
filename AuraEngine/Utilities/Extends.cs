@@ -79,8 +79,7 @@ namespace AuraEngine.Utilities
         {
             Array.Fill(array, value);
             return array;
-        }
-#nullable disable
+        } 
 
         /// <summary>
         /// Give a sentence, if multiple space appears between 2 words, replace it with 1 space.
@@ -150,7 +149,7 @@ namespace AuraEngine.Utilities
                         if (src[i] == chars[j]) return i;
                 return -1;
             }
-            HashSet<char> charsTable = new(chars);
+            HashSet<char> charsTable = [.. chars];
             for (int i = src.Length - 1; i >= 0; i--)
                 if (charsTable.Contains(src[i])) return i;
             return -1;
@@ -182,7 +181,7 @@ namespace AuraEngine.Utilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Foreach<T>(this IEnumerable<T> source, Action<T> action)
         {
-            Foreach(source.ToArray(), action);
+            Foreach([.. source], action);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T[] Copy<T>(this T[] array)

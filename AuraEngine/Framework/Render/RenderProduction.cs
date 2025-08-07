@@ -15,6 +15,8 @@ namespace AuraEngine.Framework.Render
     /// </summary>
     public abstract class RenderProduction : IRenderProduction
     {
+        private RenderTarget2D? _curTarget;
+
         protected void UseShader(IShader shader)
         {
             if (shader is null) throw new ArgumentNullException(nameof(shader), "Shader cannot be null.");
@@ -28,11 +30,15 @@ namespace AuraEngine.Framework.Render
 
         protected void UseRenderTarget(RenderTarget2D target)
         {
+            _curTarget = target;
             DrawingUtil.UseRenderTarget(target);
         }
 
         protected void DrawTexture(Texture2D source)
         {
+            if(source == _curTarget) 
+                throw new InvalidOperationException("You cannot draw a rendertarget to itself.");
+            
             var spriteBatch = Global.SpriteBatch;
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, this._currentShader);
             spriteBatch.Draw(source, new rect(0, 0, source.Width, source.Height), col.White);
@@ -78,7 +84,7 @@ namespace AuraEngine.Framework.Render
         /// <returns></returns>
         public static RenderTarget2D GetBuffer(int width, int height)
         {
-            // Use clock algorithm to allocate buffer.
+            // Use clock algorithm to allocate buffer. When no suitable buffer, dispose a recently unused buffer is preferred.
             for (; true; _bufferPointer = (_bufferPointer + 1) & 7)
             {
                 int i = _bufferPointer;
@@ -98,7 +104,7 @@ namespace AuraEngine.Framework.Render
                 }
                 if (_bufferUsed[i])
                 {
-                    _bufferUsed[i] = false; // Mark as unused, but keep the buffer.
+                    _bufferUsed[i] = false; // Remove the mark but keep the buffer.
                     continue;
                 }
                 // Remove this buffer and create a new one.

@@ -17,7 +17,7 @@ namespace AuraEngine
     public class AuraEngineGame : Game
     {
         // Resources for drawing.
-        private readonly GraphicsDeviceManager graphicsDeviceManager;
+        private readonly GraphicsDeviceManager _graphicsDeviceManager;
 
         /// <summary>
         /// Indicates if the game is running on a mobile platform.
@@ -36,16 +36,16 @@ namespace AuraEngine
         /// </summary>
         public AuraEngineGame()
         {
-            this.graphicsDeviceManager = new GraphicsDeviceManager(this);
+            this._graphicsDeviceManager = new GraphicsDeviceManager(this);
             this.Window.AllowUserResizing = true;
 
             // Share GraphicsDeviceManager as a service.
-            this.Services.AddService(typeof(GraphicsDeviceManager), this.graphicsDeviceManager);
+            this.Services.AddService(typeof(GraphicsDeviceManager), this._graphicsDeviceManager);
 
             this.Content.RootDirectory = "Content";
 
             // Configure screen orientations.
-            this.graphicsDeviceManager.SupportedOrientations = DisplayOrientation.LandscapeLeft | DisplayOrientation.LandscapeRight;
+            this._graphicsDeviceManager.SupportedOrientations = DisplayOrientation.LandscapeLeft | DisplayOrientation.LandscapeRight;
         }
 
         /// <summary>

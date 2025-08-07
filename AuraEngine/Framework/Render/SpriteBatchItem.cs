@@ -13,12 +13,13 @@ namespace AuraEngine.Framework.Render
             public float SortKey { get; init; } = key;
             public Texture2D Texture { get; init; } = tex;
 
-            public int[] Indices { get; protected set; }
-            public VertexPositionColorTexture[] Vertexs { get; protected set; }
-            public int PrimitiveCount { get; protected set; }
+            public int[] Indices { get; set; } = null!;
+            public VertexPositionColorTexture[] Vertexs { get; set; } = null!;
+            public int PrimitiveCount { get; set; }
 
-            public int CompareTo(SpriteBatchItem other)
+            public int CompareTo(SpriteBatchItem? other)
             {
+                if(other == null) return 1;  
                 return SortKey.CompareTo(other.SortKey);
             }
         }

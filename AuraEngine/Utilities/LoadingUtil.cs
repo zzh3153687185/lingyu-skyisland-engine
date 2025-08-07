@@ -93,7 +93,7 @@ namespace AuraEngine.Utilities
             try
             {
                 // run command: dotnet tool install 
-                Process process = new Process
+                Process process = new()
                 {
                     StartInfo = new ProcessStartInfo
                     {
@@ -122,11 +122,9 @@ namespace AuraEngine.Utilities
         }
 
         public static string GetFileHash(string filePath)
-        {
-            using SHA256 sha256Hash = SHA256.Create();
-
+        { 
             byte[] bytes = File.ReadAllBytes(filePath);
-            byte[] hashBytes = sha256Hash.ComputeHash(bytes);
+            byte[] hashBytes = SHA256.HashData(bytes);
             return BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
         }
 

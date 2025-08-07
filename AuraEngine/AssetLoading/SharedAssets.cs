@@ -33,7 +33,8 @@ namespace AuraEngine.AssetLoading
                 LoadIn(Path.Combine("Content", Path.Combine(assetAttribute.Paths)), loader, type);
             }
         }
-        private static void LoadIn(string root, ContentManager loader, Type target) {
+        private static void LoadIn(string root, ContentManager loader, Type target)
+        {
             loader.RootDirectory = root;
             foreach (var prop in target.GetProperties())
             {
@@ -47,7 +48,7 @@ namespace AuraEngine.AssetLoading
             }
         }
 
-        private static HashSet<Type> _defaultLoadTypes = [
+        private static readonly HashSet<Type> _defaultLoadTypes = [
             typeof(Texture2D),
             typeof(SoundEffect)
         ];
@@ -61,6 +62,7 @@ namespace AuraEngine.AssetLoading
             else if (prop.PropertyType == typeof(Effect))
             {
                 prop.SetValue(prop.DeclaringType, LoadingUtil.LoadEffect(Path.Combine(loader.RootDirectory, path)));
+                return;
             }
             throw new NotImplementedException();
         }
