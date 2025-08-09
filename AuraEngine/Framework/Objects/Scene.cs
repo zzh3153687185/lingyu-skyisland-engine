@@ -11,7 +11,12 @@ namespace AuraEngine.Framework.Objects
 {
     public abstract class Scene<T> : IScene where T : class, ISceneData
     {
-        public required T Data { get; init; }
+        private T? _data;
+        public T Data
+        {
+            get => this._data ?? throw new InvalidOperationException("You cannot get data before it is initialized.");
+            init => this._data = value;
+        }
 
         ISceneData IScene.Data => this.Data;
 
@@ -22,7 +27,7 @@ namespace AuraEngine.Framework.Objects
         }
 
         private float _time = 0.0f;
-        protected float SceneTime => _time;
+        protected float SceneTime => this._time;
         private readonly SceneFrameArgs _args = new();
         private bool _initialized = false;
 
@@ -30,25 +35,25 @@ namespace AuraEngine.Framework.Objects
 
         public virtual void Update(GameTime args)
         {
-            if (!_initialized)
+            if (!this._initialized)
             {
                 this.Data.ComponentManager.InitializeScene(this.Data);
                 this.Initialize?.Invoke();
-                _initialized = true;
+                this._initialized = true;
             }
             this._time += (float)args.ElapsedGameTime.TotalMilliseconds / 16f;
-            this._args.SceneTime = this._time; 
+            this._args.SceneTime = this._time;
             this._args.TimeElapsed = (float)args.ElapsedGameTime.TotalMilliseconds / 16f;
-            
+
             this.Data.ComponentManager.Update(this._args);
         }
         public virtual RenderTarget2D Draw(GameTime args)
         {
             // Note that update call and draw call is not sync.
             // We only need update time elapsed in the arg to mark the time from last draw call.
-            this._args.TimeElapsed = (float)args.ElapsedGameTime.TotalMilliseconds / 16f; 
-            this.Data.ComponentManager.RenderSurfaces(_args);
-            RenderTarget2D? ret = this.Data.SurfaceManager.Default.RenderTarget 
+            this._args.TimeElapsed = (float)args.ElapsedGameTime.TotalMilliseconds / 16f;
+            this.Data.ComponentManager.RenderSurfaces(this._args);
+            RenderTarget2D? ret = this.Data.SurfaceManager.Default.RenderTarget
                 ?? throw new InvalidOperationException("Default surface render target is null. Make sure the logic of component manager and surface manager is correct.");
             return ret;
         }

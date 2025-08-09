@@ -9,36 +9,42 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using static AuraEngine.Framework.GameStates;
 
 namespace AuraEngine.Framework
-{ 
+{
     public static partial class GameStates
-    {
-        public interface IGlobals
-        {
-            GraphicsDevice Device { get;  }
-            AuraSpriteBatch SpriteBatch { get;  }
-            GameWindow Window { get;  }
-            IServiceProvider ServiceProvider { get; }
-            ContentManager DefaultContents { get; }
-        }
-        private class Globals : IGlobals
-        {
-            public required AuraSpriteBatch SpriteBatch { get;  set; }
-            public required GameWindow Window { get; set; }
-            public required GraphicsDevice Device { get; set; }
-            public required IServiceProvider ServiceProvider { get; set; }
-            public required ContentManager DefaultContents { get; set; }
-        }
-        public static IGlobals Global { get; private set; } = null!;
-
+    { 
         public static IScene CurrentScene { get; private set; } = null!;
         public static ISceneData SceneData => CurrentScene.Data;
+ 
+        /// <summary>
+        /// The second step for initializing the engine.<br/>
+        /// Calls all static methods with <see cref="Initialize.GameInitializerAttribute"/> in the loaded assemblies.<br/>
+        /// The call order is determined by the <see cref="Initialize.GameInitializerAttribute.EstimatedWorkTime"/> specified in the attribute.<br/>
+        /// </summary>
+        public static void InitializeContent()
+        {
+            InitializeHelper.CallInitializeMethods(_initializeData.LoadedAssemblies ?? throw Step1NotFinish);
+        }
 
+        private static InvalidOperationException Step1NotFinish => new("GameStates is not initialized. Call Initialize() first.");
+
+        public static IGlobals Global => _global ?? throw Step1NotFinish;
+        private static Globals? _global;
+
+        public static IInitializeData InitializeData => _initializeData;
+        private static readonly InitializeDataSource _initializeData = new();
+
+        /// <summary>
+        /// The first step for initializing the engine.<br/>
+        /// Global data and scene are initialized here.<br/>
+        /// </summary>
+        /// <param name="game"></param>
         public static void Initialize(Game game)
         {
             AuraSpriteBatch batch = new(game.GraphicsDevice);
-            Global = new Globals()
+            _global = new Globals()
             {
                 SpriteBatch = batch,
                 Window = game.Window,
@@ -48,16 +54,16 @@ namespace AuraEngine.Framework
             };
 
             // force load all the assemblies from dlls in the root directory.
-            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+            Assembly[] assemblies = InitializeHelper.LoadAssemblies();
 
-            List<Assembly> loadedAssemblies = new();
+            List<Assembly> loadedAssemblies = [];
             string auraEnginePrefix = "AuraEngine";
             foreach (Assembly assembly in assemblies)
             {
                 try
                 {
                     if (
-                        assembly.Location.StartsWith(AppDomain.CurrentDomain.BaseDirectory) && 
+                        assembly.Location.StartsWith(AppDomain.CurrentDomain.BaseDirectory) &&
                         (assembly.FullName?.StartsWith(auraEnginePrefix) ?? false)
                     )
                     {
@@ -71,14 +77,14 @@ namespace AuraEngine.Framework
                 }
             }
 
-            InitializeHelper.CallInitializeMethods(loadedAssemblies);
             CurrentScene = InitializeHelper.GetMainScene(loadedAssemblies);
+            _initializeData.LoadedAssemblies = loadedAssemblies;
         }
 
         private static IScene? _sceneChangeTarget;
         public static void ChangeScene(IScene target)
         {
-            if(_sceneChangeTarget != null)
+            if (_sceneChangeTarget != null)
             {
                 // scene is changing. Throw an exception
                 throw new InvalidOperationException("In one frame you cannot call ChangeScene multiple times.");
@@ -91,7 +97,7 @@ namespace AuraEngine.Framework
         public static void Update(GameTime time)
         {
             // In every frame we check whether scene is changed. 
-            if(_sceneChangeTarget != null)
+            if (_sceneChangeTarget != null)
             {
                 CurrentScene = _sceneChangeTarget;
                 _sceneChangeTarget = null;

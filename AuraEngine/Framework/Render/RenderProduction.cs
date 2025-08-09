@@ -39,7 +39,7 @@ namespace AuraEngine.Framework.Render
             if(source == _curTarget) 
                 throw new InvalidOperationException("You cannot draw a rendertarget to itself.");
             
-            var spriteBatch = Global.SpriteBatch;
+            var spriteBatch = GameStates.Global.SpriteBatch;
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, this._currentShader);
             spriteBatch.Draw(source, new rect(0, 0, source.Width, source.Height), col.White);
             spriteBatch.End();
@@ -68,7 +68,7 @@ namespace AuraEngine.Framework.Render
         [GameInitializer]
         public static void Initialize()
         {
-            BeforeDraw += () =>
+            GameStates.BeforeDraw += () =>
             {
                 Array.Fill(_bufferAllocated, false);
             };
@@ -94,7 +94,7 @@ namespace AuraEngine.Framework.Render
                 {
                     _bufferAllocated[i] = true;
                     _bufferUsed[i] = true;
-                    return _buffer[i] = new RenderTarget2D(Global.Device, width, height);
+                    return _buffer[i] = new RenderTarget2D(GameStates.Global.Device, width, height);
                 }
                 if(_buffer[i].Width == width && _buffer[i].Height == height)
                 {
@@ -111,7 +111,7 @@ namespace AuraEngine.Framework.Render
                 _bufferAllocated[i] = true;
                 _bufferUsed[i] = true;
                 _buffer[i].Dispose();
-                return _buffer[i] = new RenderTarget2D(Global.Device, width, height);
+                return _buffer[i] = new RenderTarget2D(GameStates.Global.Device, width, height);
             }
         }
 

@@ -1,12 +1,9 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+﻿using AuraEngine.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Security.Cryptography;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace AuraEngine.Utilities
 {
@@ -122,25 +119,21 @@ namespace AuraEngine.Utilities
         }
 
         public static string GetFileHash(string filePath)
-        { 
+        {
             byte[] bytes = File.ReadAllBytes(filePath);
             byte[] hashBytes = SHA256.HashData(bytes);
-            return BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
+            return BitConverter.ToString(hashBytes).Replace("-", "").ToLower(System.Globalization.CultureInfo.CurrentCulture);
         }
 
         public static string? ReadPreviousHash(string hashFile)
         {
-            if (File.Exists(hashFile))
-            {
-                return File.ReadAllText(hashFile).Trim();
-            }
-            return null;
+            return File.Exists(hashFile) ? File.ReadAllText(hashFile).Trim() : null;
         }
 
         public static void SaveCurrentHash(string hashFile, string currentHash)
         {
             File.WriteAllText(hashFile, currentHash);
-        } 
+        }
 
         private const string _shaderFolder = "Tmp";
 
@@ -158,14 +151,14 @@ namespace AuraEngine.Utilities
             string? previousHash = ReadPreviousHash(hashPath);
 
             if (currentHash == previousHash)
-                return new Effect(Global.Device, File.ReadAllBytes(outputPath));
+                return new Effect(GameStates.Global.Device, File.ReadAllBytes(outputPath));
 
             Exception? ex = CompileShader(path, outputPath);
             if (ex != null) throw ex;
 
             SaveCurrentHash(hashPath, currentHash);
 
-            return new Effect(Global.Device, File.ReadAllBytes(outputPath));
+            return new Effect(GameStates.Global.Device, File.ReadAllBytes(outputPath));
         }
     }
 }

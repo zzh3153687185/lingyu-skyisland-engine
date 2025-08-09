@@ -1,4 +1,5 @@
-﻿using AuraEngine.Framework.Initialize;
+﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Initialize;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
@@ -7,47 +8,90 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Threading;
 
 namespace AuraEngine.AssetLoading
 {
     public static class SharedAssets
     {
         [AttributeUsage(AttributeTargets.Property | AttributeTargets.Class, Inherited = false, AllowMultiple = true)]
-        private sealed class AssetAttribute(params string[] paths) : Attribute
+        private sealed class AssetAttribute(bool heavy = false, params string[] paths) : Attribute
         {
+            public bool Heavy => heavy;
             public string[] Paths => paths;
         }
 
-        [GameInitializer]
-        public static void LoadContent()
+        public static bool IsHeavyContentLoaded { get; private set; } = false;
+        public static bool IsLightContentLoaded { get; private set; } = false;
+
+        [GameInitializer(100)]
+        public static void LoadLightContent()
         {
             Textures.Initialize();
-            var loader = Global.DefaultContents;
+            LoadContent(false);
+            IsLightContentLoaded = true;
+            Console.WriteLine("Light content loaded successfully.");
+        }
+
+        [GameInitializer(10000)]
+        public static void LoadHeavyContent()
+        {
+            LoadContent(true);
+            IsHeavyContentLoaded = true;
+
+            // temporarily we have not so much heavy content
+            // to test the loading scene async we sleep in the loading thread.
+            Thread.Sleep(5000);
+
+            Console.WriteLine("Heavy content loaded successfully.");
+        }
+
+        private static void LoadContent(bool heavy)
+        {
+            var loader = GameStates.Global.DefaultContents;
             foreach (var type in typeof(SharedAssets).Assembly.GetTypes())
             {
                 if (type.GetCustomAttributes(typeof(AssetAttribute), false).FirstOrDefault() is not AssetAttribute assetAttribute)
                     continue;
+                if (!heavy && assetAttribute.Heavy)
+                    continue;
 
-                LoadIn(Path.Combine("Content", Path.Combine(assetAttribute.Paths)), loader, type);
+                LoadIn(Path.Combine("Content", Path.Combine(assetAttribute.Paths)), loader, type, heavy);
             }
         }
-        private static void LoadIn(string root, ContentManager loader, Type target)
+
+        private static void LoadIn(string root, ContentManager loader, Type target, bool heavy)
         {
             loader.RootDirectory = root;
             foreach (var prop in target.GetProperties())
             {
                 if (prop.GetCustomAttributes(typeof(AssetAttribute), false).FirstOrDefault() is not AssetAttribute assetAttribute)
                     continue;
+                if (prop.SetMethod == null)
+                {
+                    Console.WriteLine($"Property {prop.Name} in {target.Name} is not writable. Skipping asset loading for this property.");
+                    continue; // skip properties that are not writable
+                }
+                if (!prop.SetMethod.IsStatic)
+                {
+                    Console.WriteLine($"Property {prop.Name} in {target.Name} is not static. Skipping asset loading for this property.");
+                    continue; // skip non-static properties
+                }
+                if (assetAttribute.Heavy && !heavy)
+                    continue; // skip heavy assets if not loading heavy content
                 string[] paths = assetAttribute.Paths;
                 if (paths.Length == 0)
                     continue;
+                if (prop.GetValue(prop.DeclaringType) != null)
+                    continue; // already loaded
                 string fullPath = Path.GetFileNameWithoutExtension(Path.Combine(paths));
                 LoadProperty(loader, prop, fullPath);
             }
         }
 
+        /// <summary>
+        /// Default types that can be loaded by the SharedAssets loader.
+        /// </summary>
         private static readonly HashSet<Type> _defaultLoadTypes = [
             typeof(Texture2D),
             typeof(SoundEffect)
@@ -56,24 +100,26 @@ namespace AuraEngine.AssetLoading
         {
             if (_defaultLoadTypes.Contains(prop.PropertyType))
             {
+                // Use ContentManager to load the asset in the default way.
                 prop.SetValue(prop.DeclaringType, loader.Load<object>(path));
                 return;
             }
             else if (prop.PropertyType == typeof(Effect))
             {
+                // Use the LoadingUtil to load the effect.
                 prop.SetValue(prop.DeclaringType, LoadingUtil.LoadEffect(Path.Combine(loader.RootDirectory, path)));
                 return;
             }
             throw new NotImplementedException();
         }
 
-        [Asset("Textures")]
+        [Asset(true, "Textures")]
         public static class Textures
         {
             // called from SharedAssets.LoadContent(). Do not need Initialize Attribute
             internal static void Initialize()
             {
-                PixUnit = new Texture2D(Global.Device, 1, 1);
+                PixUnit = new Texture2D(GameStates.Global.Device, 1, 1);
                 PixUnit.SetData([col.White]);
             }
 
@@ -82,10 +128,10 @@ namespace AuraEngine.AssetLoading
             public static Texture2D PixUnit { get; internal set; } = null!;
         }
 
-        [Asset("Shaders")]
+        [Asset(false, "Shaders")]
         public static class Shaders
         {
-            [Asset("anim_init.fx")]
+            [Asset(false, "anim_init.fx")]
             public static Effect AnimInit { get; private set; } = null!;
         }
     }

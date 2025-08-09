@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+﻿using AuraEngine.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +21,7 @@ namespace AuraEngine.Utilities
         {
             if (target == _current) return;
             _current = target;
-            Global.Device.SetRenderTarget(target);
+            GameStates.Global.Device.SetRenderTarget(target);
         } 
     }
 }

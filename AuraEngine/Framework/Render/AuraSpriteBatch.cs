@@ -1,11 +1,11 @@
 ﻿using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System; 
+using System;
 
 namespace AuraEngine.Framework.Render
 {
-    public partial class AuraSpriteBatch 
+    public partial class AuraSpriteBatch
     {
         private readonly AuraSpriteBatcher _batcher;
 
@@ -19,21 +19,21 @@ namespace AuraEngine.Framework.Render
 
         protected GraphicsDevice _graphicDevice;
 
-        private SpriteEffect _spriteEffect;
+        private readonly SpriteEffect _spriteEffect;
         private readonly EffectPass _spritePass;
 
         private SamplerState _defaultState;
 
         private static SamplerState NearestSample { get; set; } = null!;
-        public SamplerState DefaultState { set => _defaultState = value; }
+        public SamplerState DefaultState { set => this._defaultState = value; }
 
         public AuraSpriteBatch(GraphicsDevice graphicsDevice)
         {
-            _graphicDevice = graphicsDevice;
-            _spriteEffect = new(graphicsDevice);
-            _spritePass = _spriteEffect.CurrentTechnique.Passes[0];
-            _beginCalled = false;
-            _batcher = new(graphicsDevice, this);
+            this._graphicDevice = graphicsDevice;
+            this._spriteEffect = new(graphicsDevice);
+            this._spritePass = this._spriteEffect.CurrentTechnique.Passes[0];
+            this._beginCalled = false;
+            this._batcher = new(graphicsDevice, this);
 
             if (NearestSample == null)
             {
@@ -51,7 +51,7 @@ namespace AuraEngine.Framework.Render
                 };
                 NearestSample = state;
             }
-            _defaultState = NearestSample;
+            this._defaultState = NearestSample;
         }
         private bool _beginCalled = false;
 
@@ -59,7 +59,7 @@ namespace AuraEngine.Framework.Render
         {
             ArgumentNullException.ThrowIfNull(texture);
 
-            if (!_beginCalled)
+            if (!this._beginCalled)
             {
                 throw new InvalidOperationException("Draw was called, but Begin has not yet been called. Begin must be called successfully before you can call Draw.");
             }
@@ -71,15 +71,15 @@ namespace AuraEngine.Framework.Render
 
             ArgumentNullException.ThrowIfNull(text);
 
-            if (!_beginCalled)
+            if (!this._beginCalled)
             {
                 throw new InvalidOperationException("DrawString was called, but Begin has not yet been called. Begin must be called successfully before you can call DrawString.");
             }
         }
 
-        private float _depthBuffer = 0.0000f; 
+        private float _depthBuffer = 0.0000f;
 
-        public void Begin( 
+        public void Begin(
             SpriteSortMode sortMode = SpriteSortMode.Deferred,
             BlendState? blendState = null,
             SamplerState? samplerState = null,
@@ -89,64 +89,67 @@ namespace AuraEngine.Framework.Render
             Matrix? transform = null
         )
         {
-            if (_beginCalled)
+            if (this._beginCalled)
             {
                 throw new InvalidOperationException("Begin cannot be called again until End has been successfully called.");
-            } 
-            _sortMode = sortMode;
-            _blendState = blendState ?? BlendState.AlphaBlend;
-            _samplerState = samplerState ?? _defaultState;
-            _depthStencilState = depthStencilState ?? DepthStencilState.None;
-            _rasterizerState = rasterizerState ?? RasterizerState.CullNone;
-            _effect = effect;
-            _spriteEffect.TransformMatrix = transform;
+            }
+            this._sortMode = sortMode;
+            this._blendState = blendState ?? BlendState.AlphaBlend;
+            this._samplerState = samplerState ?? this._defaultState;
+            this._depthStencilState = depthStencilState ?? DepthStencilState.None;
+            this._rasterizerState = rasterizerState ?? RasterizerState.CullNone;
+            this._effect = effect;
+            this._spriteEffect.TransformMatrix = transform;
 
             if (sortMode == SpriteSortMode.Immediate)
             {
-                Setup();
+                this.Setup();
             }
 
-            _beginCalled = true; _depthBuffer = 0.0000f;
+            this._beginCalled = true; this._depthBuffer = 0.0000f;
         }
 
         public void End()
         {
-            if (!_beginCalled)
+            if (!this._beginCalled)
             {
                 throw new InvalidOperationException("Begin must be called before calling End.");
             }
 
-            _beginCalled = false;
-            if (_sortMode != SpriteSortMode.Immediate)
+            this._beginCalled = false;
+            if (this._sortMode != SpriteSortMode.Immediate)
             {
-                Setup();
+                this.Setup();
             }
 
-            _batcher.DrawBatch(_sortMode);
+            this._batcher.DrawBatch(this._sortMode);
         }
         private void Setup()
         {
-            GraphicsDevice obj = _graphicDevice;
-            obj.BlendState = _blendState;
-            obj.DepthStencilState = _depthStencilState;
-            obj.RasterizerState = _rasterizerState;
-            obj.SamplerStates[0] = _samplerState;
-            _spritePass.Apply();
+            GraphicsDevice obj = this._graphicDevice;
+            obj.BlendState = this._blendState;
+            obj.DepthStencilState = this._depthStencilState;
+            obj.RasterizerState = this._rasterizerState;
+            obj.SamplerStates[0] = this._samplerState;
+            this._spritePass.Apply();
         }
 
-        private float TextureSortKey(float depth) => _sortMode switch
+        private float TextureSortKey(float depth)
         {
-            SpriteSortMode.Texture => throw new Exception("SB monogame"),
-            SpriteSortMode.FrontToBack => depth * 10,
-            SpriteSortMode.BackToFront => depth * (-10),
-            _ => 0
-        };
+            return this._sortMode switch
+            {
+                SpriteSortMode.Texture => throw new Exception("SB monogame"),
+                SpriteSortMode.FrontToBack => depth * 10,
+                SpriteSortMode.BackToFront => depth * (-10),
+                _ => 0
+            };
+        }
 
         public void Draw(Texture2D texture, RectangleF origin, RectangleF? source, Color color, float rotation, Vector2 anchor, Vector2 scale, SpriteEffects effects, float depth, IShader? specificShader = null)
         {
-            specificShader ??= _effect;
-            float sortKey = TextureSortKey(depth) + _depthBuffer;
-            _depthBuffer += 0.000001f;
+            specificShader ??= this._effect;
+            float sortKey = this.TextureSortKey(depth) + this._depthBuffer;
+            this._depthBuffer += 0.000001f;
             Vector2 realAnchor = anchor + new Vector2(origin.X, origin.Y);
             Vector2[] pos = [
                 -anchor,                                // TL
@@ -199,12 +202,12 @@ namespace AuraEngine.Framework.Render
                 vBL.TextureCoordinate = Vector2.UnitY;
                 vBR.TextureCoordinate = Vector2.One;
             }
-            _batcher.Insert(new RectangleItem(vTL, vTR, vBL, vBR, texture, sortKey, specificShader));
-            FlushIfNeeded();
+            this._batcher.Insert(new RectangleItem(vTL, vTR, vBL, vBR, texture, sortKey, specificShader));
+            this.FlushIfNeeded();
         }
         public void Draw(Texture2D texture, Vector2 position, RectangleF? sourceRectangle, Color color, float rotation, Vector2 anchor, Vector2 scale, SpriteEffects effects, float depth, IShader? specificShader = null)
         {
-            CheckValid(texture);
+            this.CheckValid(texture);
             Vector2 topLeft = position - anchor;
             RectangleF rect = new(topLeft, sourceRectangle != null ?
                 sourceRectangle.Value.Size :
@@ -214,32 +217,32 @@ namespace AuraEngine.Framework.Render
         }
         public void Draw(Texture2D texture, Vector2 centre, RectangleF? sourceRectangle, Color color, float rotation, Vector2 anchor, float scale, SpriteEffects effects, float depth, IShader? specificShader = null)
         {
-            Draw(texture, centre, sourceRectangle, color, rotation, anchor, new Vector2(scale, scale), effects, depth, specificShader);
+            this.Draw(texture, centre, sourceRectangle, color, rotation, anchor, new Vector2(scale, scale), effects, depth, specificShader);
         }
         public void Draw(Texture2D texture, Vector2 centre, Color color, float rotation, Vector2 anchor, float scale, float depth)
         {
-            Draw(texture, centre, null, color, rotation, anchor, new Vector2(scale, scale), SpriteEffects.None, depth);
+            this.Draw(texture, centre, null, color, rotation, anchor, new Vector2(scale, scale), SpriteEffects.None, depth);
         }
         public void Draw(Texture2D texture, Vector2 centre, Color color)
         {
-            Draw(texture, centre, null, color, 0, Vector2.Zero, new Vector2(1, 1), SpriteEffects.None, 0);
+            this.Draw(texture, centre, null, color, 0, Vector2.Zero, new Vector2(1, 1), SpriteEffects.None, 0);
         }
         public void Draw(Texture2D texture, Vector2 centre, RectangleF sourceRectangle, Color color, float rotation, Vector2 anchor, float scale, float depth)
         {
-            Draw(texture, centre, sourceRectangle, color, rotation, anchor, new Vector2(scale, scale), SpriteEffects.None, depth);
+            this.Draw(texture, centre, sourceRectangle, color, rotation, anchor, new Vector2(scale, scale), SpriteEffects.None, depth);
         }
         public void Draw(Texture2D texture, RectangleF rect1, RectangleF rect2, Color color, float rotation, Vector2 anchor, SpriteEffects se, float depth)
         {
-            Draw(texture, rect1, rect2, color, rotation, anchor, Vector2.One, se, depth);
+            this.Draw(texture, rect1, rect2, color, rotation, anchor, Vector2.One, se, depth);
         }
         public void Draw(Texture2D texture, RectangleF rect1, RectangleF rect2, Color color)
         {
-            Draw(texture, rect1, rect2, color, 0, Vector2.Zero, Vector2.One, SpriteEffects.None, 0.0f);
+            this.Draw(texture, rect1, rect2, color, 0, Vector2.Zero, Vector2.One, SpriteEffects.None, 0.0f);
         }
 
         public void Draw(Texture2D texture, RectangleF bounds, Color color)
         {
-            Draw(texture, bounds, null, color, 0, Vector2.Zero, Vector2.One, SpriteEffects.None, 0.0f);
+            this.Draw(texture, bounds, null, color, 0, Vector2.Zero, Vector2.One, SpriteEffects.None, 0.0f);
         }
 
 
@@ -251,7 +254,7 @@ namespace AuraEngine.Framework.Render
         /// <param name="depth">The depth to sort</param>
         public void DrawVertex(Texture2D texture, float depth, params VertexPositionColorTexture[] vertexs)
         {
-            _batcher.Insert(new VertexItem(texture, TextureSortKey(depth), vertexs, null));
+            this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), vertexs, null));
         }
         /// <summary>
         /// Give the vertexs information of sprite to draw on the current RenderTarget
@@ -261,7 +264,7 @@ namespace AuraEngine.Framework.Render
         /// <param name="depth">The depth to sort</param>
         public void DrawVertex(Texture2D texture, float depth, int[] indices, IShader? specificShader = null, params VertexPositionColorTexture[] vertexs)
         {
-            _batcher.Insert(new VertexItem(texture, TextureSortKey(depth), indices, vertexs, specificShader ?? _effect));
+            this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), indices, vertexs, specificShader ?? this._effect));
         }
         /// <summary>
         /// Give the vertexs information of sprite to draw on the current RenderTarget
@@ -288,7 +291,7 @@ namespace AuraEngine.Framework.Render
                 vpctVertexs[i] = new(vertexs[i].Position, vertexs[i].Color, new(u, v));
             }
 
-            _batcher.Insert(new VertexItem(texture, TextureSortKey(depth), vpctVertexs, specificShader ?? _effect));
+            this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), vpctVertexs, specificShader ?? this._effect));
         }
         /// <summary>
         /// Give the vertexs information of sprite to draw on the current RenderTarget
@@ -315,12 +318,12 @@ namespace AuraEngine.Framework.Render
                 vpctVertexs[i] = new(vertexs[i].Position, vertexs[i].Color, new(u, v));
             }
 
-            _batcher.Insert(new VertexItem(texture, TextureSortKey(depth), indices, vpctVertexs, specificShader ?? _effect));
+            this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), indices, vpctVertexs, specificShader ?? this._effect));
         }
         public unsafe void DrawString(FontWrapper font, string text, Vector2 position, Color color, IShader? specificShader = null)
         {
             SpriteFont spriteFont = font.Font;
-            CheckValid(spriteFont, text);
+            this.CheckValid(spriteFont, text);
             float sortKey = 0;
             Vector2 zero = Vector2.Zero;
             bool flag = true;
@@ -365,26 +368,26 @@ namespace AuraEngine.Framework.Render
                     _uvBR.X = _texCoordBR.X / spriteFont.Texture.Width;
                     _uvBR.Y = _texCoordBR.Y / spriteFont.Texture.Height;
                     SpriteBatchItem spriteBatchItem;
-                    spriteBatchItem = new RectangleItem(vector.X, vector.Y, (float)ptr2->BoundsInTexture.Width, (float)ptr2->BoundsInTexture.Height, color, _uvTL, _uvBR, 0.0f, spriteFont.Texture, sortKey, specificShader ?? _effect);
+                    spriteBatchItem = new RectangleItem(vector.X, vector.Y, (float)ptr2->BoundsInTexture.Width, (float)ptr2->BoundsInTexture.Height, color, _uvTL, _uvBR, 0.0f, spriteFont.Texture, sortKey, specificShader ?? this._effect);
 
-                    _batcher.Insert(spriteBatchItem);
+                    this._batcher.Insert(spriteBatchItem);
                     zero.X += ptr2->Width + ptr2->RightSideBearing;
                 }
             }
 
-            FlushIfNeeded();
+            this.FlushIfNeeded();
         }
         public void DrawString(FontWrapper spriteFont, string text, Vector2 position, Color color, float rotation, Vector2 origin, float scale, SpriteEffects effects, float layerDepth, IShader? specificShader = null)
         {
             Vector2 scale2 = new(scale, scale);
-            DrawString(spriteFont, text, position, color, rotation, origin, scale2, effects, layerDepth);
+            this.DrawString(spriteFont, text, position, color, rotation, origin, scale2, effects, layerDepth, specificShader);
         }
 
         public unsafe void DrawString(FontWrapper font, string text, Vector2 position, Color color, float rotation, Vector2 origin, Vector2 scale, SpriteEffects effects, float layerDepth, IShader? specificShader = null)
         {
             SpriteFont spriteFont = font.Font;
-            CheckValid(spriteFont, text);
-            float sortKey = TextureSortKey(layerDepth);
+            this.CheckValid(spriteFont, text);
+            float sortKey = this.TextureSortKey(layerDepth);
             Vector2 zero = Vector2.Zero;
             bool flag = (effects & SpriteEffects.FlipVertically) == SpriteEffects.FlipVertically;
             bool flag2 = (effects & SpriteEffects.FlipHorizontally) == SpriteEffects.FlipHorizontally;
@@ -413,7 +416,7 @@ namespace AuraEngine.Framework.Render
             {
                 matrix.M11 = flag2 ? (0f - scale.X) : scale.X;
                 matrix.M22 = flag ? (0f - scale.Y) : scale.Y;
-                matrix.M41 = (zero.X - origin.X) * matrix.M11 + position.X;
+                matrix.M41 = ((zero.X - origin.X) * matrix.M11) + position.X;
                 matrix.M42 = (zero.Y - origin.Y) * matrix.M22 + position.Y;
             }
             else
@@ -424,8 +427,8 @@ namespace AuraEngine.Framework.Render
                 matrix.M12 = (flag2 ? -scale.X : scale.X) * num2;
                 matrix.M21 = (flag ? -scale.Y : scale.Y) * (0f - num2);
                 matrix.M22 = (flag ? -scale.Y : scale.Y) * num;
-                matrix.M41 = (zero.X - origin.X) * matrix.M11 + (zero.Y - origin.Y) * matrix.M21 + position.X;
-                matrix.M42 = (zero.X - origin.X) * matrix.M12 + (zero.Y - origin.Y) * matrix.M22 + position.Y;
+                matrix.M41 = ((zero.X - origin.X) * matrix.M11) + ((zero.Y - origin.Y) * matrix.M21) + position.X;
+                matrix.M42 = ((zero.X - origin.X) * matrix.M12) + ((zero.Y - origin.Y) * matrix.M22) + position.Y;
             }
 
             Vector2 zero2 = Vector2.Zero;
@@ -486,25 +489,25 @@ namespace AuraEngine.Framework.Render
                     SpriteBatchItem spriteBatchItem;
                     if (rotation == 0f)
                     {
-                        spriteBatchItem = new RectangleItem(position2.X, position2.Y, (float)ptr2->BoundsInTexture.Width * scale.X, (float)ptr2->BoundsInTexture.Height * scale.Y, color, _uvTL, _uvBR, layerDepth, spriteFont.Texture, sortKey, specificShader ?? _effect);
+                        spriteBatchItem = new RectangleItem(position2.X, position2.Y, (float)ptr2->BoundsInTexture.Width * scale.X, (float)ptr2->BoundsInTexture.Height * scale.Y, color, _uvTL, _uvBR, layerDepth, spriteFont.Texture, sortKey, specificShader ?? this._effect);
                     }
                     else
                     {
-                        spriteBatchItem = new RectangleItem(position2.X, position2.Y, 0f, 0f, (float)ptr2->BoundsInTexture.Width * scale.X, (float)ptr2->BoundsInTexture.Height * scale.Y, num2, num, color, _uvTL, _uvBR, layerDepth, spriteFont.Texture, sortKey, specificShader ?? _effect);
+                        spriteBatchItem = new RectangleItem(position2.X, position2.Y, 0f, 0f, (float)ptr2->BoundsInTexture.Width * scale.X, (float)ptr2->BoundsInTexture.Height * scale.Y, num2, num, color, _uvTL, _uvBR, layerDepth, spriteFont.Texture, sortKey, specificShader ?? this._effect);
                     }
-                    _batcher.Insert(spriteBatchItem);
+                    this._batcher.Insert(spriteBatchItem);
                     zero2.X += ptr2->Width + ptr2->RightSideBearing;
                 }
             }
 
-            FlushIfNeeded();
+            this.FlushIfNeeded();
         }
- 
+
         internal void FlushIfNeeded()
         {
-            if (_sortMode == SpriteSortMode.Immediate)
+            if (this._sortMode == SpriteSortMode.Immediate)
             {
-                _batcher.DrawBatch(_sortMode);
+                this._batcher.DrawBatch(this._sortMode);
             }
         }
     }

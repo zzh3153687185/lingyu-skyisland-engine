@@ -35,7 +35,7 @@ namespace AuraEngine.Framework.Render
         {
             for (int i = 0; i < this.UniformSamplers.Count; i++)
             {
-                Global.Device.Textures[i + offset] = this.UniformSamplers[i];
+                GameStates.Global.Device.Textures[i + offset] = this.UniformSamplers[i];
             }
         }
 
