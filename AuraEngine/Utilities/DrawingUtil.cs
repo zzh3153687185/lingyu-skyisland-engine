@@ -23,5 +23,10 @@ namespace AuraEngine.Utilities
             _current = target;
             GameStates.Global.Device.SetRenderTarget(target);
         } 
+
+        public static void Clear(col color)
+        {
+            GameStates.Global.Device.Clear(color);
+        }   
     }
 }

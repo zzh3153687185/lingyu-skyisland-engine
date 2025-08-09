@@ -24,7 +24,7 @@ namespace AuraEngine.Framework.Render
 
         public BlendState Blend { get; set; } = BlendState.Opaque;
         public SpriteSortMode RenderOrder { get; set; } = SpriteSortMode.Deferred;
-        public Matrix Transform { get; set; } = Matrix.Identity;
+        public Matrix? Transform { get; set; } = null;
         public SamplerState Sampler { get; set; } = SamplerState.PointClamp;
 
         public RenderTarget2D _first;
@@ -32,7 +32,7 @@ namespace AuraEngine.Framework.Render
 
         private readonly List<IRenderProduction> _renderProductions = [];
 
-        public T AppendProduction<T>(T production) where T: IRenderProduction
+        public T AppendProduction<T>(T production) where T : IRenderProduction
         {
             this._renderProductions.Add(production);
             return production;
@@ -41,7 +41,7 @@ namespace AuraEngine.Framework.Render
         private void ValidateBound()
         {
             // if client bound is changed, we need to recreate the render target
-            int curWidth = GameStates.Global.Window.ClientBounds.Width, 
+            int curWidth = GameStates.Global.Window.ClientBounds.Width,
                 curHeight = GameStates.Global.Window.ClientBounds.Height;
             if (this._width != curWidth || this._height != curHeight)
             {
@@ -65,6 +65,7 @@ namespace AuraEngine.Framework.Render
             this.ValidateBound();
             // we will draw to the first render target
             this._first.UseRenderTarget();
+            DrawingUtil.Clear(col.Transparent);
             GameStates.Global.SpriteBatch.Begin(
                 this.RenderOrder, this.Blend, this.Sampler,
                 DepthStencilState.None, RasterizerState.CullNone,

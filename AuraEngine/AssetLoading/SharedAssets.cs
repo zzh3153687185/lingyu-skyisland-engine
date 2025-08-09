@@ -41,7 +41,7 @@ namespace AuraEngine.AssetLoading
 
             // temporarily we have not so much heavy content
             // to test the loading scene async we sleep in the loading thread.
-            Thread.Sleep(5000);
+            Thread.Sleep(1000);
 
             Console.WriteLine("Heavy content loaded successfully.");
         }

@@ -28,7 +28,7 @@ namespace AuraEngine
         /// Indicates if the game is running on a desktop platform.
         /// </summary>
         public static readonly bool IsDesktop = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
-
+ 
         /// <summary>
         /// Initializes a new instance of the game. Configures platform-specific settings, 
         /// initializes services like settings and leaderboard managers, and sets up the 
@@ -53,7 +53,7 @@ namespace AuraEngine
         /// initial screens to the ScreenManager.
         /// </summary>
         protected override void Initialize()
-        {
+        { 
             GameStates.Initialize(this);
             base.Initialize();
         }
@@ -92,29 +92,19 @@ namespace AuraEngine
         /// Provides a snapshot of timing values used for rendering.
         /// </param>
         protected override void Draw(GameTime gameTime)
-        {
-            this.GraphicsDevice.Clear(Color.Silver);
-
+        { 
             RenderTarget2D target = GameStates.Draw(gameTime);
             // draw the target to the screen.
             this.GraphicsDevice.SetRenderTarget(null);
+            this.GraphicsDevice.Clear(Color.Transparent); 
             int targetWidth = target.Width, targetHeight = target.Height;
             int screenWidth = this.Window.ClientBounds.Width, screenHeight = this.Window.ClientBounds.Height;
             vec2 centre = new(screenWidth / 2f, screenHeight / 2f);
             float scale = MathF.Min(screenWidth / targetWidth, screenHeight / targetHeight);
-            VertexPositionColorTexture[] vpts =
-            [
-                new(new Vector3(centre.X - targetWidth * scale / 2f, centre.Y - targetHeight * scale / 2f, 0), col.White, new Vector2(0, 0)),
-                new(new Vector3(centre.X + targetWidth * scale / 2f, centre.Y - targetHeight * scale / 2f, 0), col.White, new Vector2(1, 0)),
-                new(new Vector3(centre.X - targetWidth * scale / 2f, centre.Y + targetHeight * scale / 2f, 0), col.White, new Vector2(0, 1)),
-                new(new Vector3(centre.X + targetWidth * scale / 2f, centre.Y + targetHeight * scale / 2f, 0), col.White, new Vector2(1, 1))
-            ];
-            this.GraphicsDevice.DrawUserPrimitives(
-                PrimitiveType.TriangleStrip,
-                vpts,
-                0,
-                2
-            );
+            var spb = GameStates.Global.SpriteBatch;
+            spb.Begin();
+            spb.Draw(target, centre, col.White, 0.0f, target.Bounds.Size.ToVector2() / 2f, scale, 0.0f);
+            spb.End();
 
             base.Draw(gameTime);
         }
