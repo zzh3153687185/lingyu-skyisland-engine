@@ -121,8 +121,8 @@ namespace AuraEngine.Utilities
         public static string GetFileHash(string filePath)
         {
             byte[] bytes = File.ReadAllBytes(filePath);
-            byte[] hashBytes = SHA256.HashData(bytes);
-            return BitConverter.ToString(hashBytes).Replace("-", "").ToLower(System.Globalization.CultureInfo.CurrentCulture);
+            bytes = Array.FindAll(bytes, (x) => x is not (byte)'\r' and not (byte)'\n');
+            return Convert.ToHexString(SHA256.HashData(bytes));
         }
 
         public static string? ReadPreviousHash(string hashFile)
@@ -135,7 +135,7 @@ namespace AuraEngine.Utilities
             File.WriteAllText(hashFile, currentHash);
         }
 
-        private const string _shaderFolder = "Tmp";
+        private static readonly string _shaderFolder = Path.Combine("Content", "Shaders", "Tmp");
 
         public static Effect LoadEffect(string path)
         {

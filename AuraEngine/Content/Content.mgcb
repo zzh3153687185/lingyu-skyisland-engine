@@ -19,3 +19,9 @@
 #begin Shaders/eff_glow.fx
 /copy:Shaders/eff_glow.fx
 
+#begin Shaders/Tmp/anim_init.hash
+/copy:Shaders/Tmp/anim_init.hash
+
+#begin Shaders/Tmp/anim_init.mfgxo
+/copy:Shaders/Tmp/anim_init.mfgxo
+
