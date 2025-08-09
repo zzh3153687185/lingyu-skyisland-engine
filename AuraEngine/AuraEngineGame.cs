@@ -1,4 +1,5 @@
 using AuraEngine.Framework;
+using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -28,7 +29,7 @@ namespace AuraEngine
         /// Indicates if the game is running on a desktop platform.
         /// </summary>
         public static readonly bool IsDesktop = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
- 
+
         /// <summary>
         /// Initializes a new instance of the game. Configures platform-specific settings, 
         /// initializes services like settings and leaderboard managers, and sets up the 
@@ -53,7 +54,7 @@ namespace AuraEngine
         /// initial screens to the ScreenManager.
         /// </summary>
         protected override void Initialize()
-        { 
+        {
             GameStates.Initialize(this);
             base.Initialize();
         }
@@ -92,11 +93,11 @@ namespace AuraEngine
         /// Provides a snapshot of timing values used for rendering.
         /// </param>
         protected override void Draw(GameTime gameTime)
-        { 
+        {
             RenderTarget2D target = GameStates.Draw(gameTime);
             // draw the target to the screen.
-            this.GraphicsDevice.SetRenderTarget(null);
-            this.GraphicsDevice.Clear(Color.Transparent); 
+            DrawingUtil.UseRenderTarget(null);
+            DrawingUtil.Clear(Color.Transparent);
             int targetWidth = target.Width, targetHeight = target.Height;
             int screenWidth = this.Window.ClientBounds.Width, screenHeight = this.Window.ClientBounds.Height;
             vec2 centre = new(screenWidth / 2f, screenHeight / 2f);

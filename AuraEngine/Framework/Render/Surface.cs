@@ -15,9 +15,8 @@ namespace AuraEngine.Framework.Render
 
         public Surface()
         {
-            this._width = GameStates.Global.Window.ClientBounds.Width;
-            this._height = GameStates.Global.Window.ClientBounds.Height;
-            this._first = new RenderTarget2D(GameStates.Global.Device, this._width, this._height, false, SurfaceFormat.Color, DepthFormat.None);
+            this._width = -1;
+            this._height = -1;
         }
 
         public required string Name { get; init; }
@@ -27,7 +26,7 @@ namespace AuraEngine.Framework.Render
         public Matrix? Transform { get; set; } = null;
         public SamplerState Sampler { get; set; } = SamplerState.PointClamp;
 
-        public RenderTarget2D _first;
+        public RenderTarget2D? _first;
         public RenderTarget2D? RenderTarget { get; private set; }
 
         private readonly List<IRenderProduction> _renderProductions = [];
@@ -38,17 +37,21 @@ namespace AuraEngine.Framework.Render
             return production;
         }
 
+        [MemberNotNull(nameof(_first))]
         private void ValidateBound()
         {
             // if client bound is changed, we need to recreate the render target
             int curWidth = GameStates.Global.Window.ClientBounds.Width,
                 curHeight = GameStates.Global.Window.ClientBounds.Height;
-            if (this._width != curWidth || this._height != curHeight)
+            if (_first == null || this._width != curWidth || this._height != curHeight)
             {
                 this._width = curWidth;
                 this._height = curHeight;
                 this._first?.Dispose();
-                this._first = new RenderTarget2D(GameStates.Global.Device, this._width, this._height, false, SurfaceFormat.Color, DepthFormat.None);
+                this._first = new RenderTarget2D(
+                    GameStates.Global.Device, this._width, this._height,
+                    false, SurfaceFormat.Color, DepthFormat.None)
+                { Name = this.Name + "_FIRST" };
             }
         }
 
@@ -86,9 +89,9 @@ namespace AuraEngine.Framework.Render
                 throw new System.InvalidOperationException("BeginDraw must be called before EndDraw.");
             }
             GameStates.Global.SpriteBatch.End();
-            RenderTarget2D cur = this._first;
 
             this.ValidateRenderProductions();
+            RenderTarget2D cur = this._first!;
             // apply all render productions
             foreach (var production in this._renderProductions)
             {
