@@ -26,7 +26,7 @@ namespace AuraEngine.Framework.Render
 
         public virtual void ApplyParameters()
         {
-            InnerEffect.Parameters["iTime"]?.SetValue(this._time);
+            InnerEffect.Parameters["iTime"]?.SetValue(this.Time);
         }
 
         protected List<Texture2D> UniformSamplers { get; private set; } = [];
@@ -53,11 +53,11 @@ namespace AuraEngine.Framework.Render
         /// The speed of the shader tick, default is 1.0f.
         /// </summary>
         public float TickSpeed { get; set; } = 1.0f;
-        private float _time;
+        public float Time { get; set; } = 0.0f;
 
         public virtual void Update(IFrameEventArgs args)
         {
-            this._time += args.TimeElapsed * this.TickSpeed;
+            this.Time += args.TimeElapsed * this.TickSpeed;
         }
 
         public void Extract(ICollection<IGameObject> target)

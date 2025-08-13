@@ -7,4 +7,5 @@ global using rect = AuraEngine.Framework.RectangleF;
 global using vec2 = Microsoft.Xna.Framework.Vector2;
 global using vec3 = Microsoft.Xna.Framework.Vector3;
 global using vec4 = Microsoft.Xna.Framework.Vector4;
+global using static AuraEngine.Utilities.MathUtil;
 global using static AuraEngine.AssetLoading.SharedAssets;

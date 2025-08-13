@@ -1,4 +1,5 @@
 ﻿using AuraEngine.Framework.Objects;
+using System;
 using System.Collections.Generic;
 
 namespace AuraEngine.Framework.Render
@@ -8,7 +9,7 @@ namespace AuraEngine.Framework.Render
     /// </summary>
     public class SurfaceManager : ISurfaceManager
     {
-        public ISurface Default { get; private set; } = new Surface() { Name = "Default" };
+        public ISurface Default { get; private set; } = new Surface() { Name = "Default", Priority = 0.0f };
 
         public ISurface Get(string name)
         {
@@ -20,7 +21,7 @@ namespace AuraEngine.Framework.Render
         }
         public void DrawAll(ISurfaceDrawArgs args)
         {
-            Dictionary<ISurface, List<IDrawableObject>> surfacesToDraw = [];
+            SortedDictionary<ISurface, List<IDrawableObject>> surfacesToDraw = [];
             surfacesToDraw.Add(Default, []);
             foreach (var obj in args.DrawableObjects)
             {

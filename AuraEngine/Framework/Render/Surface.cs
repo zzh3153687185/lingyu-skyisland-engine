@@ -25,9 +25,12 @@ namespace AuraEngine.Framework.Render
         public SpriteSortMode RenderOrder { get; set; } = SpriteSortMode.Deferred;
         public Matrix? Transform { get; set; } = null;
         public SamplerState Sampler { get; set; } = SamplerState.PointClamp;
+        public SurfaceSize Size { get; set; } = SurfaceSize.Auto;
 
         public RenderTarget2D? _first;
         public RenderTarget2D? RenderTarget { get; private set; }
+
+        public float Priority { get; init; } = 0.0f;
 
         private readonly List<IRenderProduction> _renderProductions = [];
 
@@ -41,8 +44,8 @@ namespace AuraEngine.Framework.Render
         private void ValidateBound()
         {
             // if client bound is changed, we need to recreate the render target
-            int curWidth = GameStates.Global.Window.ClientBounds.Width,
-                curHeight = GameStates.Global.Window.ClientBounds.Height;
+            int curWidth = Size.Width,
+                curHeight = Size.Height;
             if (_first == null || this._width != curWidth || this._height != curHeight)
             {
                 this._width = curWidth;
@@ -99,6 +102,12 @@ namespace AuraEngine.Framework.Render
             }
             this.RenderTarget = cur;
             _drawBegan = false;
+        }
+
+        public vec2 XY(float u, float v)
+        {
+            ValidateBound();
+            return new(u * _width, v * _height);
         }
     }
 }

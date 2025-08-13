@@ -225,7 +225,11 @@ namespace AuraEngine.Framework.Render
         }
         public void Draw(Texture2D texture, Vector2 centre, Color color)
         {
-            this.Draw(texture, centre, null, color, 0, Vector2.Zero, new Vector2(1, 1), SpriteEffects.None, 0);
+            this.Draw(texture, centre, null, color, 0, texture.Bounds.Size.ToVector2() / 2f, new Vector2(1, 1), SpriteEffects.None, 0);
+        }
+        public void Draw(Texture2D texture, Vector2 centre)
+        {
+            this.Draw(texture, centre, null, col.White, 0, texture.Bounds.Size.ToVector2() / 2f, new Vector2(1, 1), SpriteEffects.None, 0);
         }
         public void Draw(Texture2D texture, Vector2 centre, RectangleF sourceRectangle, Color color, float rotation, Vector2 anchor, float scale, float depth)
         {
@@ -237,12 +241,16 @@ namespace AuraEngine.Framework.Render
         }
         public void Draw(Texture2D texture, RectangleF rect1, RectangleF rect2, Color color)
         {
-            this.Draw(texture, rect1, rect2, color, 0, Vector2.Zero, Vector2.One, SpriteEffects.None, 0.0f);
+            this.Draw(texture, rect1, rect2, color, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, 0.0f);
         }
 
         public void Draw(Texture2D texture, RectangleF bounds, Color color)
         {
-            this.Draw(texture, bounds, null, color, 0, Vector2.Zero, Vector2.One, SpriteEffects.None, 0.0f);
+            this.Draw(texture, bounds, null, color, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, 0.0f);
+        }
+        public void Draw(Texture2D texture, RectangleF bounds)
+        {
+            this.Draw(texture, bounds, null, col.White, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, 0.0f);
         }
 
 

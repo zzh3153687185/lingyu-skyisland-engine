@@ -41,7 +41,7 @@ namespace AuraEngine.AssetLoading
 
             // temporarily we have not so much heavy content
             // to test the loading scene async we sleep in the loading thread.
-            Thread.Sleep(1000);
+            Thread.Sleep(1000 * 1000);
 
             Console.WriteLine("Heavy content loaded successfully.");
         }
@@ -113,7 +113,7 @@ namespace AuraEngine.AssetLoading
             throw new NotImplementedException();
         }
 
-        [Asset(true, "Textures")]
+        [Asset(false, "Textures")]
         public static class Textures
         {
             // called from SharedAssets.LoadContent(). Do not need Initialize Attribute
@@ -126,6 +126,18 @@ namespace AuraEngine.AssetLoading
             // This one is special. It does not load from content.
             // We init it by new Texture and fill with a single white pixel.
             public static Texture2D PixUnit { get; internal set; } = null!;
+
+            [Asset(false, "spr_loading_day")]
+            public static Texture2D LoadingDay {  get; internal set; } = null!;
+
+            [Asset(false, "spr_loading_sun")]
+            public static Texture2D LoadingSun { get; internal set; } = null!;
+
+            [Asset(false, "spr_loading_night")]
+            public static Texture2D LoadingNight { get; internal set; } = null!;
+
+            [Asset(false, "spr_loading_moon")]
+            public static Texture2D LoadingMoon { get; internal set; } = null!;
         }
 
         [Asset(false, "Shaders")]

@@ -27,6 +27,51 @@ namespace AuraEngine.Utilities
         public static void Clear(col color)
         {
             GameStates.Global.Device.Clear(color);
-        }   
+        }
+
+        public static void DrawLine(vec2 P1, vec2 P2, float width, col cl1, col cl2, float depth, Texture2D texture)
+        {
+            vec2 Centre = (P1 + P2) / 2;
+            float Angle = Direction(P2, P1);
+            float dist = GetDistance(P1, P2) + 2;
+            DrawLine(Centre, Angle, dist, width, cl1, cl2, depth, texture);
+        } 
+        public static void DrawLine(vec2 Centre, float angleDeg, float length, float width, col cl1, col cl2, float depth, Texture2D texture)
+        {
+            vec2 v1 = Polar(angleDeg, length / 2f);
+            vec2 v2 = -v1;
+            v1 += Centre; v2 += Centre;
+            vec2 del = Polar(angleDeg + 90, width / 2f);
+            vec2 p1 = v1 + del, p2 = v2 + del;
+            vec2 p3 = v1 - del, p4 = v2 - del;
+            GameStates.Global.SpriteBatch.DrawVertex(texture, depth,
+                new VertexPositionColorTexture(new(p1, depth), cl1, new(0, 0)),
+                new VertexPositionColorTexture(new(p2, depth), cl2, new(0, 1)),
+                new VertexPositionColorTexture(new(p4, depth), cl2, new(1, 1)),
+                new VertexPositionColorTexture(new(p3, depth), cl1, new(1, 0))
+                );
+        }
+        public static void DrawLine(vec2 P1, vec2 P2, float width, col cl, float depth, Texture2D texture)
+        {
+            vec2 Centre = (P1 + P2) / 2;
+            float angle = Direction(P1, P2);
+            float dist = GetDistance(P1, P2) + 2;
+            DrawLine(Centre, angle, dist, width, cl, depth, texture);
+        }
+        public static void DrawLine(vec2 Centre, float angleDeg, float length, float width, col cl, float depth, Texture2D texture)
+        {
+            vec2 v1 = Polar(angleDeg, length / 2f);
+            vec2 v2 = -v1;
+            v1 += Centre; v2 += Centre;
+            vec2 del = Polar(angleDeg + 90, width / 2f);
+            vec2 p1 = v1 + del, p2 = v2 + del;
+            vec2 p3 = v1 - del, p4 = v2 - del;
+            GameStates.Global.SpriteBatch.DrawVertex(texture, depth,
+                new VertexPositionColorTexture(new(p1, depth), cl, new(0, 0)),
+                new VertexPositionColorTexture(new(p2, depth), cl, new(0, 1)),
+                new VertexPositionColorTexture(new(p4, depth), cl, new(1, 1)),
+                new VertexPositionColorTexture(new(p3, depth), cl, new(1, 0))
+                );
+        }
     }
 }

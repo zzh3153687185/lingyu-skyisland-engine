@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 
@@ -8,8 +9,13 @@ namespace AuraEngine.Framework.Render
     /// <summary>
     /// Defines the interface for surfaces in the Aura Engine framework. Surfaces are used to render drawable objects.
     /// </summary>
-    public interface ISurface
+    public interface ISurface : IComparable<ISurface>
     {
+        /// <summary>
+        /// The order of drawing. Lower priority will be drawed first.
+        /// </summary>
+        public float Priority { get; }
+
         /// <summary>
         /// Gets the name of the surface.
         /// </summary>
@@ -38,5 +44,39 @@ namespace AuraEngine.Framework.Render
         /// <param name="production"></param>
         [MemberNotNull(nameof(RenderTarget))]
         public T AppendProduction<T>(T production) where T : IRenderProduction;
+         
+        int IComparable<ISurface>.CompareTo(ISurface? other)
+        {
+            if (other == null) return -1;
+            return this.Priority.CompareTo(other.Priority);
+        }
+
+        /// <summary>
+        /// Get the xy position on the surface from uv position
+        /// </summary>
+        /// <param name="u"></param>
+        /// <param name="v"></param>
+        /// <returns></returns>
+        vec2 XY(float u, float v);
+
+        public static bool operator <(ISurface left, ISurface right)
+        {
+            return left.CompareTo(right) < 0;
+        }
+
+        public static bool operator <=(ISurface left, ISurface right)
+        {
+            return left.CompareTo(right) <= 0;
+        }
+
+        public static bool operator >(ISurface left, ISurface right)
+        {
+            return left.CompareTo(right) > 0;
+        }
+
+        public static bool operator >=(ISurface left, ISurface right)
+        {
+            return left.CompareTo(right) >= 0;
+        }
     }
 }
