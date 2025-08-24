@@ -16,6 +16,7 @@ namespace AuraEngine.Framework.Objects
 
         public void AddInstance(IGameObject subObject)
         {
+            subObject.Initialize(this.SceneData);
             _subObjects ??= [];
             _subObjects.Add(subObject);
         }

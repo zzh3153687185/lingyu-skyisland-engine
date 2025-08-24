@@ -22,13 +22,13 @@ namespace AuraEngine.Framework.Input
             vec2 real = RawPosition;
             vec2 surfSize = surface.XY(1f, 1f);
             vec2 xyCentre = surfSize / 2f;
-            vec2 resolution = GameStates.Global.Window.GetSize() / 2f;
-            vec2 delta = real - resolution;
+            vec2 resolution = GameStates.Global.Window.GetSize();
+            vec2 delta = real - resolution / 2f;
 
             delta /= MathF.Min(resolution.Y / surfSize.Y, resolution.X / surfSize.X);
 
-            Vector2 result = xyCentre + delta;
-            return result;
+            Vector2 result = xyCentre + delta; 
+            return (Matrix.Invert(surface.Transform) * Matrix.CreateTranslation(result.X, result.Y, 0)).Translation.XYToVec2();
         }
 
         internal static void Update(GameTime _)

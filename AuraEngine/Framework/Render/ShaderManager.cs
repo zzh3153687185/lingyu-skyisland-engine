@@ -6,11 +6,11 @@ using System.Collections.Generic;
 
 namespace AuraEngine.Framework.Render
 {
-    public class ShaderManager : IShaderManager
+    public class ShaderManager : IShaderManager, IGameObject
     {
         public HashSet<IGameObject> Shaders { get; } = [];
 
-        public ISceneData SceneData => _data;
+        public ISceneData SceneData => this._data;
 
         public bool IsDestroyed { get; private set; } = false;
 
@@ -50,7 +50,15 @@ namespace AuraEngine.Framework.Render
 
         public Shader Create(Effect effect)
         {
-            return new Shader(this, effect);
+            Shader shader = new(effect);
+            this.AddInstance(shader);
+            return shader;
+        }
+        public T Create<T>() where T : IShader, IGameObject, new()
+        {
+            T ret = new();
+            this.AddInstance(ret);
+            return ret;
         }
     }
 }

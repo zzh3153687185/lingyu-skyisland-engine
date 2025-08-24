@@ -76,7 +76,7 @@ namespace AuraEngine.Framework.Render
             GameStates.Global.SpriteBatch.Begin(
                 this.RenderOrder, this.Blend, this.Sampler,
                 DepthStencilState.None, RasterizerState.CullNone,
-                null, Size.Transform * this.Transform
+                null, this.Transform * Size.Transform
             );
         }
 
@@ -108,7 +108,10 @@ namespace AuraEngine.Framework.Render
         public vec2 XY(float u, float v)
         {
             ValidateBound();
-            return new(u * _width, v * _height);
+            Matrix m = Matrix.Invert(Size.Transform);
+            Matrix t = Matrix.CreateTranslation(u * _width, v * _height, 0);
+            Matrix g = t * m;
+            return g.Translation.XYToVec2();
         }
     }
 }

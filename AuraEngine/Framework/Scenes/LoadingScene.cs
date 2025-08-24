@@ -25,6 +25,11 @@ namespace AuraEngine.Framework.Scenes
                 Blend = BlendState.AlphaBlend,
                 Size = SurfaceSize.Const(32 * SIZE_SCALE, 32 * SIZE_SCALE)
             };
+
+            public LoadingSurfaces()
+            {
+                Default.Sampler = SamplerState.AnisotropicClamp;
+            }
         }
         private class PaintObject : GameEntity<LoadingSceneData>
         {
@@ -148,8 +153,8 @@ namespace AuraEngine.Framework.Scenes
 
             public override void Update(IFrameEventArgs args)
             {
-                this._position = Lerp(this._position, this.Progress, args.TimeElapsed * 0.125f);
-                if (this._position < this.Progress) this._position += MathF.Min(args.TimeElapsed * 0.05f, this.Progress - this._position);
+                this._position = Lerp(this._position, this.Progress, args.TimeElapsed * 0.1f);
+                if (this._position < this.Progress) this._position += MathF.Min(args.TimeElapsed * 0.025f, this.Progress - this._position);
                 if (this._position >= 1.0f - 1e-5f)
                 {
                     _masterAlpha -= args.TimeElapsed / 20f;

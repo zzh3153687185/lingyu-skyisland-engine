@@ -41,10 +41,11 @@ namespace AuraEngine
         {
             this._graphicsDeviceManager = new GraphicsDeviceManager(this);
             this.Window.AllowUserResizing = true;
+            this.IsMouseVisible = true;
 
             // Share GraphicsDeviceManager as a service.
             this.Services.AddService(typeof(GraphicsDeviceManager), this._graphicsDeviceManager);
-
+            this.TargetElapsedTime = new(0, 0, 0, 0, 7);
             this.Content.RootDirectory = "Content"; 
 
             // Configure screen orientations.
@@ -69,6 +70,7 @@ namespace AuraEngine
             base.LoadContent();
         }
 
+        double _escHoldTime = 0;
         /// <summary>
         /// Updates the game's logic, called once per frame.
         /// </summary>
@@ -77,9 +79,14 @@ namespace AuraEngine
         /// </param>
         protected override void Update(GameTime gameTime)
         {
-            // Exit the game if the Back button (GamePad) or Escape key (Keyboard) is pressed.
-            if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed
-                || Keyboard.GetState().IsKeyDown(Keys.Escape))
+            // Exit the game if the Back button (GamePad) or Escape key (Keyboard) is hold for 1 sec.
+            if (_settings.EscQuit && (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed
+                || Keyboard.GetState().IsKeyDown(Keys.Escape)))
+                _escHoldTime += gameTime.ElapsedGameTime.TotalSeconds;
+            else
+                _escHoldTime = 0;
+
+            if (_escHoldTime >= 1.0)
                 this.Exit();
 
             // TODO: Add your update logic here
@@ -105,7 +112,7 @@ namespace AuraEngine
             vec2 centre = new(screenWidth / 2f, screenHeight / 2f);
             float scale = MathF.Min(screenWidth / targetWidth, screenHeight / targetHeight);
             var spb = GameStates.Global.SpriteBatch;
-            spb.Begin();
+            spb.Begin(samplerState: SamplerState.LinearClamp);
             spb.Draw(target, centre, col.White * _settings.MasterAlpha, 0.0f, target.Bounds.Size.ToVector2() / 2f, scale, 0.0f);
             spb.End();
 

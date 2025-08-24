@@ -30,10 +30,18 @@ namespace AuraEngine.Framework.Render
                 (float)GameStates.Global.Window.ClientBounds.Height / height
             );
 
-            public override int Width => (int)(width * Scale);
-            public override int Height => (int)(height * Scale);
+            public override int Width => (int)(width * this.Scale);
+            public override int Height => (int)(height * this.Scale);
 
-            public override Matrix Transform => Matrix.CreateScale(Scale);
+            public override Matrix Transform
+            {
+                get
+                {
+                    Matrix mat = Matrix.CreateScale(this.Scale);
+                    mat.M33 = 1.0f;
+                    return mat;
+                }
+            }
         }
         public static SurfaceSize Auto { get; internal set; } = new AutoSize();
         public static SurfaceSize Const(int width, int height) => new ConstSize(width, height);

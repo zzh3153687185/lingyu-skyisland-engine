@@ -26,6 +26,9 @@
 #begin Shaders/anim_initbg.fx
 /copy:Shaders/anim_initbg.fx
 
+#begin Shaders/eff_bound.fx
+/copy:Shaders/eff_bound.fx
+
 #begin Shaders/eff_glow.fx
 /copy:Shaders/eff_glow.fx
 

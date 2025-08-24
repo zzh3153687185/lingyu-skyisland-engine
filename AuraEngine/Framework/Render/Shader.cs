@@ -10,9 +10,8 @@ namespace AuraEngine.Framework.Render
     /// </summary>
     public class Shader : IShader, IGameObject
     {
-        public Shader(IShaderManager manager, Effect effect)
-        {
-            manager.AddInstance(this);
+        public Shader(Effect effect)
+        { 
             this.InnerEffect = effect;
         }
 

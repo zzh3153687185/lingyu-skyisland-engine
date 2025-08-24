@@ -8,15 +8,19 @@ namespace AuraEngine.Framework.Objects
     {
         public Texture2D Texture { get; set; } = texture;
         private vec2? _anchor = null;
-        public rect? Source { private get; set; } = null;
-        public string Text { private get; set; } = string.Empty;
+        public rect? Source { private get; set; } = null; 
         public vec2 Centre { private get; set; } = vec2.Zero;
         public vec2 ScaleXY { private get; set; } = vec2.One;
         public float Scale { set => this.ScaleXY = new vec2(value); }
         public col Color { private get; set; } = col.White;
+        public float Alpha { private get; set; } = 1.0f;
         public vec2 Anchor
         {
-            private get => this._anchor ?? this.Texture.GetSize() / 2f;
+            private get => this._anchor ?? (
+                Source != null ? 
+                    Source.Value.Size / 2f : 
+                    this.Texture.GetSize() / 2f
+            );
             set => this._anchor = value;
         }
         public float Depth { get; set; }
@@ -26,13 +30,12 @@ namespace AuraEngine.Framework.Objects
         public sealed override void Draw(IFrameEventArgs args)
         {
             if (!this.Visible) return;
-            var spb = GameStates.Global.SpriteBatch;
-            if (string.IsNullOrEmpty(this.Text)) return;
+            var spb = GameStates.Global.SpriteBatch; 
             spb.Draw(
                 this.Texture,
                 position: this.Centre,
                 sourceRectangle: this.Source,
-                color: this.Color,
+                color: this.Color * Alpha,
                 rotation: 0.0f,
                 anchor: this.Anchor,
                 scale: this.ScaleXY,

@@ -55,7 +55,7 @@ namespace AuraEngine.AssetLoading
 
             // temporarily we have not so much heavy content
             // to test the loading scene async we sleep in the loading thread.
-            Thread.Sleep(1000 * 4);
+            Thread.Sleep(1000 * 1);
 
             GameStates.Global.Window.Title = Localization.GameTitle;
             Console.WriteLine("Heavy content loaded successfully.");
@@ -187,6 +187,9 @@ namespace AuraEngine.AssetLoading
 
             [Asset(false, "spr_loading_moon")]
             public static Texture2D LoadingMoon { get; internal set; } = null!;
+
+            [Asset(true, "ui_main")]
+            public static Texture2D MainUI { get; internal set; } = null!;
         }
 
         [Asset(false, "Shaders")]
@@ -200,6 +203,9 @@ namespace AuraEngine.AssetLoading
 
             [Asset(false, "eff_transparent.fx")]
             public static IShader EffTransparent { get; private set; } = null!;
+
+            [Asset(true, "eff_bound.fx")]
+            public static Effect EffBound { get; private set; } = null!;
         }
 
         [Asset(false, "Fonts")]
