@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Initialize;
+using AuraEngine.Framework.Render;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
@@ -8,12 +9,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Threading;
 
 namespace AuraEngine.AssetLoading
 {
     public static class SharedAssets
-    {
+    { 
         [AttributeUsage(AttributeTargets.Property | AttributeTargets.Class, Inherited = false, AllowMultiple = true)]
         private sealed class AssetAttribute(bool heavy = false, params string[] paths) : Attribute
         {
@@ -21,15 +23,27 @@ namespace AuraEngine.AssetLoading
             public string[] Paths => paths;
         }
 
-        public static bool IsHeavyContentLoaded { get; private set; } = false;
-        public static bool IsLightContentLoaded { get; private set; } = false;
+        public static class AssetLoadingStates
+        {
+            public static string LoadingInfo { get; internal set; } 
+            public static bool HeavyContentLoaded { get; internal set; } = false;
+            public static bool LightContentLoaded { get; internal set; } = false;
 
+            static AssetLoadingStates()
+            {
+                LoadingInfo = Localization.GameStartTip;
+            }
+        }
         [GameInitializer(100)]
         public static void LoadLightContent()
         {
+            GameStates.Global.Window.Title = RandIn(
+                Localization.LoadingTitle0, Localization.LoadingTitle1, 
+                Localization.LoadingTitle2, Localization.LoadingTitle3
+            );
             Textures.Initialize();
             LoadContent(false);
-            IsLightContentLoaded = true;
+            AssetLoadingStates.LightContentLoaded = true;
             Console.WriteLine("Light content loaded successfully.");
         }
 
@@ -37,12 +51,13 @@ namespace AuraEngine.AssetLoading
         public static void LoadHeavyContent()
         {
             LoadContent(true);
-            IsHeavyContentLoaded = true;
+            AssetLoadingStates.HeavyContentLoaded = true;
 
             // temporarily we have not so much heavy content
             // to test the loading scene async we sleep in the loading thread.
-            Thread.Sleep(1000 * 1000);
+            Thread.Sleep(1000 * 4);
 
+            GameStates.Global.Window.Title = Localization.GameTitle;
             Console.WriteLine("Heavy content loaded successfully.");
         }
 
@@ -96,8 +111,29 @@ namespace AuraEngine.AssetLoading
             typeof(Texture2D),
             typeof(SoundEffect)
         ];
+
+        private static readonly HashSet<Type> _effectTypes = [
+            typeof(Effect), typeof(IShader)
+        ];
+        private static readonly HashSet<Type> _visualTypes = [
+            typeof(Texture), typeof(Texture2D), typeof(Texture3D), typeof(FontWrapper), typeof(SpriteFont)
+        ];
+        private static readonly HashSet<Type> _soundTypes = [
+            typeof(SoundEffect)
+        ];
+        private static void DisplayInfo(Type? declaringType)
+        {
+            if (declaringType == null) return;
+            if (_effectTypes.Contains(declaringType)) AssetLoadingStates.LoadingInfo = Localization.LoadingShaderTip;
+            else if (_soundTypes.Contains(declaringType)) AssetLoadingStates.LoadingInfo = Localization.LoadingSoundTip;
+            else if (_visualTypes.Contains(declaringType)) AssetLoadingStates.LoadingInfo = Localization.LoadingTextureTip;
+            else AssetLoadingStates.LoadingInfo = declaringType.Name + " is loading...";
+        }
+
         private static void LoadProperty(ContentManager loader, System.Reflection.PropertyInfo prop, string path)
         {
+            DisplayInfo(prop.PropertyType);
+
             if (_defaultLoadTypes.Contains(prop.PropertyType))
             {
                 // Use ContentManager to load the asset in the default way.
@@ -105,13 +141,26 @@ namespace AuraEngine.AssetLoading
                 return;
             }
             else if (prop.PropertyType == typeof(Effect))
-            {
+            { 
                 // Use the LoadingUtil to load the effect.
                 prop.SetValue(prop.DeclaringType, LoadingUtil.LoadEffect(Path.Combine(loader.RootDirectory, path)));
                 return;
             }
+            else if(prop.PropertyType == typeof(IShader))
+            {
+                Effect eff = LoadingUtil.LoadEffect(Path.Combine(loader.RootDirectory, path));
+                prop.SetValue(prop.DeclaringType, new StaticShader(eff));
+                return;
+            }
+            else if (prop.PropertyType == typeof(FontWrapper))
+            {
+                SpriteFont font = loader.Load<SpriteFont>(path);
+                prop.SetValue(prop.DeclaringType, new FontWrapper(font));
+                return;
+            }
             throw new NotImplementedException();
         }
+
 
         [Asset(false, "Textures")]
         public static class Textures
@@ -145,6 +194,19 @@ namespace AuraEngine.AssetLoading
         {
             [Asset(false, "anim_init.fx")]
             public static Effect AnimInit { get; private set; } = null!;
+
+            [Asset(false, "anim_initbg.fx")]
+            public static Effect AnimInitBack { get; private set; } = null!;
+
+            [Asset(false, "eff_transparent.fx")]
+            public static IShader EffTransparent { get; private set; } = null!;
+        }
+
+        [Asset(false, "Fonts")]
+        public static class Fonts
+        {
+            [Asset(false, "ft_unifont")]
+            public static FontWrapper Unifont { get; private set; } = null!;
         }
     }
 }

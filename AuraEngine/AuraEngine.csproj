@@ -6,10 +6,13 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Content\bin\**" />
+    <Compile Remove="Content\Content\**" />
     <Compile Remove="Content\obj\**" />
     <EmbeddedResource Remove="Content\bin\**" />
+    <EmbeddedResource Remove="Content\Content\**" />
     <EmbeddedResource Remove="Content\obj\**" />
     <None Remove="Content\bin\**" />
+    <None Remove="Content\Content\**" />
     <None Remove="Content\obj\**" />
   </ItemGroup>
   <ItemGroup>

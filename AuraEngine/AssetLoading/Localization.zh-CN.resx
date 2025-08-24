@@ -120,4 +120,37 @@
   <data name="GameStartTip" xml:space="preserve">
     <value>按任意键开始</value>
   </data>
+  <data name="GameTitle" xml:space="preserve">
+    <value>游戏标题</value>
+  </data>
+  <data name="LoadingShaderTip" xml:space="preserve">
+    <value>加载动画与效果</value>
+  </data>
+  <data name="LoadingSoundTip" xml:space="preserve">
+    <value>加载音效与音乐</value>
+  </data>
+  <data name="LoadingTextureTip" xml:space="preserve">
+    <value>加载纹理与字体</value>
+  </data>
+  <data name="LoadingTips0" xml:space="preserve">
+    <value>按空格更换提示</value>
+  </data>
+  <data name="LoadingTips1" xml:space="preserve">
+    <value>五行相生相克</value>
+  </data>
+  <data name="LoadingTips2" xml:space="preserve">
+    <value>灵气是仙界的零号元素</value>
+  </data>
+  <data name="LoadingTitle0" xml:space="preserve">
+    <value>仙界静候...</value>
+  </data>
+  <data name="LoadingTitle1" xml:space="preserve">
+    <value>大道展开...</value>
+  </data>
+  <data name="LoadingTitle2" xml:space="preserve">
+    <value>仙尊稍等...</value>
+  </data>
+  <data name="LoadingTitle3" xml:space="preserve">
+    <value>凝聚灵气...</value>
+  </data>
 </root>

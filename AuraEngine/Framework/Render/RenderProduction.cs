@@ -68,7 +68,7 @@ namespace AuraEngine.Framework.Render
         [GameInitializer]
         public static void Initialize()
         {
-            GameStates.BeforeDraw += () =>
+            GameStates.BeforeDraw += (t) =>
             {
                 Array.Fill(_bufferAllocated, false);
             };

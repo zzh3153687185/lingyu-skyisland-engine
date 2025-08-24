@@ -1,4 +1,5 @@
-﻿using AuraEngine.Framework.Objects;
+﻿using AuraEngine.Framework.Input;
+using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -35,17 +36,22 @@ namespace AuraEngine.Framework
 
         public static IInitializeData InitializeData => _initializeData;
         private static readonly InitializeDataSource _initializeData = new();
+        private static Game? _game;
+        public static bool GameOnFocus => _game?.IsActive ?? false;
+        public static KeyManager KeyInput { get; private set; } = new();
 
         /// <summary>
         /// The first step for initializing the engine.<br/>
         /// Global data and scene are initialized here.<br/>
         /// </summary>
         /// <param name="game"></param>
-        public static void Initialize(Game game)
+        public static void Initialize(Game game, GameSettings settings)
         {
+            _game = game;
             AuraSpriteBatch batch = new(game.GraphicsDevice);
             _global = new Globals()
             {
+                GameSettings = settings,
                 SpriteBatch = batch,
                 Window = game.Window,
                 Device = game.GraphicsDevice,
@@ -91,8 +97,8 @@ namespace AuraEngine.Framework
             }
             _sceneChangeTarget = target;
         }
-        public static event Action? BeforeUpdate;
-        public static event Action? BeforeDraw;
+        public static event Action<GameTime>? BeforeUpdate;
+        public static event Action<GameTime>? BeforeDraw;
 
         public static void Update(GameTime time)
         {
@@ -102,13 +108,13 @@ namespace AuraEngine.Framework
                 CurrentScene = _sceneChangeTarget;
                 _sceneChangeTarget = null;
             }
-            BeforeUpdate?.Invoke();
+            BeforeUpdate?.Invoke(time);
             CurrentScene.Update(time);
         }
 
         public static RenderTarget2D Draw(GameTime time)
         {
-            BeforeDraw?.Invoke();
+            BeforeDraw?.Invoke(time);
             return CurrentScene.Draw(time);
         }
     }

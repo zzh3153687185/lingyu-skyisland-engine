@@ -120,4 +120,37 @@
   <data name="GameStartTip" xml:space="preserve">
     <value>Press Any Key to Start!</value>
   </data>
+  <data name="GameTitle" xml:space="preserve">
+    <value>Some Game Title</value>
+  </data>
+  <data name="LoadingShaderTip" xml:space="preserve">
+    <value>Loading Effects and Shaders</value>
+  </data>
+  <data name="LoadingSoundTip" xml:space="preserve">
+    <value>Loading Sounds and Musics</value>
+  </data>
+  <data name="LoadingTextureTip" xml:space="preserve">
+    <value>Loading Fonts and Textures</value>
+  </data>
+  <data name="LoadingTips0" xml:space="preserve">
+    <value>Press space to replace the tip</value>
+  </data>
+  <data name="LoadingTips1" xml:space="preserve">
+    <value>The Five Phase cycles</value>
+  </data>
+  <data name="LoadingTips2" xml:space="preserve">
+    <value>Aetherium is the element Zero of the immortal realm.</value>
+  </data>
+  <data name="LoadingTitle0" xml:space="preserve">
+    <value>Heaven Awaits...</value>
+  </data>
+  <data name="LoadingTitle1" xml:space="preserve">
+    <value>The Dao is Unfolding...</value>
+  </data>
+  <data name="LoadingTitle2" xml:space="preserve">
+    <value>Please Wait, Your Excellency...</value>
+  </data>
+  <data name="LoadingTitle3" xml:space="preserve">
+    <value>Gathering Qi...</value>
+  </data>
 </root>

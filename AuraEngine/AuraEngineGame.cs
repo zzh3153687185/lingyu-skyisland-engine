@@ -30,6 +30,8 @@ namespace AuraEngine
         /// </summary>
         public static readonly bool IsDesktop = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
 
+        GameSettings _settings = new();
+
         /// <summary>
         /// Initializes a new instance of the game. Configures platform-specific settings, 
         /// initializes services like settings and leaderboard managers, and sets up the 
@@ -43,7 +45,7 @@ namespace AuraEngine
             // Share GraphicsDeviceManager as a service.
             this.Services.AddService(typeof(GraphicsDeviceManager), this._graphicsDeviceManager);
 
-            this.Content.RootDirectory = "Content";
+            this.Content.RootDirectory = "Content"; 
 
             // Configure screen orientations.
             this._graphicsDeviceManager.SupportedOrientations = DisplayOrientation.LandscapeLeft | DisplayOrientation.LandscapeRight;
@@ -55,7 +57,7 @@ namespace AuraEngine
         /// </summary>
         protected override void Initialize()
         {
-            GameStates.Initialize(this);
+            GameStates.Initialize(this, _settings);
             base.Initialize();
         }
 
@@ -104,7 +106,7 @@ namespace AuraEngine
             float scale = MathF.Min(screenWidth / targetWidth, screenHeight / targetHeight);
             var spb = GameStates.Global.SpriteBatch;
             spb.Begin();
-            spb.Draw(target, centre, col.White, 0.0f, target.Bounds.Size.ToVector2() / 2f, scale, 0.0f);
+            spb.Draw(target, centre, col.White * _settings.MasterAlpha, 0.0f, target.Bounds.Size.ToVector2() / 2f, scale, 0.0f);
             spb.End();
 
             base.Draw(gameTime);

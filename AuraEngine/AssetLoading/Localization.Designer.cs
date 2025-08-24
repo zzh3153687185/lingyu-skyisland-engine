@@ -68,5 +68,104 @@ namespace AuraEngine.AssetLoading {
                 return ResourceManager.GetString("GameStartTip", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string GameTitle {
+            get {
+                return ResourceManager.GetString("GameTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string LoadingShaderTip {
+            get {
+                return ResourceManager.GetString("LoadingShaderTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string LoadingSoundTip {
+            get {
+                return ResourceManager.GetString("LoadingSoundTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string LoadingTextureTip {
+            get {
+                return ResourceManager.GetString("LoadingTextureTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string LoadingTips0 {
+            get {
+                return ResourceManager.GetString("LoadingTips0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string LoadingTips1 {
+            get {
+                return ResourceManager.GetString("LoadingTips1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string LoadingTips2 {
+            get {
+                return ResourceManager.GetString("LoadingTips2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string LoadingTitle0 {
+            get {
+                return ResourceManager.GetString("LoadingTitle0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string LoadingTitle1 {
+            get {
+                return ResourceManager.GetString("LoadingTitle1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string LoadingTitle2 {
+            get {
+                return ResourceManager.GetString("LoadingTitle2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string LoadingTitle3 {
+            get {
+                return ResourceManager.GetString("LoadingTitle3", resourceCulture);
+            }
+        }
     }
 }

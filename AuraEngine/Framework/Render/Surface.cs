@@ -23,14 +23,15 @@ namespace AuraEngine.Framework.Render
 
         public BlendState Blend { get; set; } = BlendState.Opaque;
         public SpriteSortMode RenderOrder { get; set; } = SpriteSortMode.Deferred;
-        public Matrix? Transform { get; set; } = null;
+        public Matrix Transform { get => _transform ?? Matrix.Identity; set => _transform = value; }
+        private Matrix? _transform = null;
         public SamplerState Sampler { get; set; } = SamplerState.PointClamp;
         public SurfaceSize Size { get; set; } = SurfaceSize.Auto;
 
-        public RenderTarget2D? _first;
+        private RenderTarget2D? _first;
         public RenderTarget2D? RenderTarget { get; private set; }
 
-        public float Priority { get; init; } = 0.0f;
+        public float Priority { get; init; } = 0.0f; 
 
         private readonly List<IRenderProduction> _renderProductions = [];
 
@@ -75,7 +76,7 @@ namespace AuraEngine.Framework.Render
             GameStates.Global.SpriteBatch.Begin(
                 this.RenderOrder, this.Blend, this.Sampler,
                 DepthStencilState.None, RasterizerState.CullNone,
-                null, this.Transform
+                null, Size.Transform * this.Transform
             );
         }
 

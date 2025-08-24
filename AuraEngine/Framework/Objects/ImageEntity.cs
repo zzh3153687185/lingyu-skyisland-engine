@@ -1,0 +1,49 @@
+﻿using AuraEngine.Framework.Render;
+using AuraEngine.Utilities;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace AuraEngine.Framework.Objects
+{
+    public class ImageEntity<T>(Texture2D texture) : GameEntity<T> where T : class, ISceneData
+    {
+        public Texture2D Texture { get; set; } = texture;
+        private vec2? _anchor = null;
+        public rect? Source { private get; set; } = null;
+        public string Text { private get; set; } = string.Empty;
+        public vec2 Centre { private get; set; } = vec2.Zero;
+        public vec2 ScaleXY { private get; set; } = vec2.One;
+        public float Scale { set => this.ScaleXY = new vec2(value); }
+        public col Color { private get; set; } = col.White;
+        public vec2 Anchor
+        {
+            private get => this._anchor ?? this.Texture.GetSize() / 2f;
+            set => this._anchor = value;
+        }
+        public float Depth { get; set; }
+        public bool Visible { private get; set; } = true;
+        public IShader? Shader { get; set; } = null;
+
+        public sealed override void Draw(IFrameEventArgs args)
+        {
+            if (!this.Visible) return;
+            var spb = GameStates.Global.SpriteBatch;
+            if (string.IsNullOrEmpty(this.Text)) return;
+            spb.Draw(
+                this.Texture,
+                position: this.Centre,
+                sourceRectangle: this.Source,
+                color: this.Color,
+                rotation: 0.0f,
+                anchor: this.Anchor,
+                scale: this.ScaleXY,
+                effects: SpriteEffects.None,
+                depth: this.Depth,
+                specificShader: this.Shader 
+            );
+        }
+        public override void Update(IFrameEventArgs args)
+        {
+            // ImageEntity does not need to update anything by default.
+        }
+    }
+}

@@ -121,4 +121,37 @@
     <value>Press Any Key to Start!</value>
     <comment>The text showed for player to start game</comment>
   </data>
+  <data name="GameTitle" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LoadingShaderTip" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LoadingSoundTip" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LoadingTextureTip" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LoadingTips0" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LoadingTips1" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LoadingTips2" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LoadingTitle0" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LoadingTitle1" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LoadingTitle2" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LoadingTitle3" xml:space="preserve">
+    <value />
+  </data>
 </root>

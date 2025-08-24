@@ -13,11 +13,24 @@
 
 #---------------------------------- Content ---------------------------------#
 
+#begin Fonts/ft_unifont.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/ft_unifont.spritefont
+
 #begin Shaders/anim_init.fx
 /copy:Shaders/anim_init.fx
 
+#begin Shaders/anim_initbg.fx
+/copy:Shaders/anim_initbg.fx
+
 #begin Shaders/eff_glow.fx
 /copy:Shaders/eff_glow.fx
+
+#begin Shaders/eff_transparent.fx
+/copy:Shaders/eff_transparent.fx
 
 #begin Shaders/Tmp/anim_init.hash
 /copy:Shaders/Tmp/anim_init.hash
@@ -72,4 +85,16 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Textures/spr_loading_sun.png
+
+#begin Textures/ui_main.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Textures/ui_main.png
 

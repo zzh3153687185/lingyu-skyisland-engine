@@ -1,4 +1,5 @@
 ﻿using AuraEngine.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
@@ -57,6 +58,14 @@ namespace AuraEngine.Utilities
             float angle = Direction(P1, P2);
             float dist = GetDistance(P1, P2) + 2;
             DrawLine(Centre, angle, dist, width, cl, depth, texture);
+        }
+        public static vec2 GetSize(this GameWindow window)
+        {
+            return window.ClientBounds.Size.ToVector2();
+        }
+        public static vec2 GetSize(this Texture2D tex)
+        {
+            return tex.Bounds.Size.ToVector2();
         }
         public static void DrawLine(vec2 Centre, float angleDeg, float length, float width, col cl, float depth, Texture2D texture)
         {

@@ -1,4 +1,5 @@
 ﻿using AuraEngine.Framework.Objects;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 
@@ -9,7 +10,9 @@ namespace AuraEngine.Framework.Render
     /// </summary>
     public class SurfaceManager : ISurfaceManager
     {
-        public ISurface Default { get; private set; } = new Surface() { Name = "Default", Priority = 0.0f };
+        public Surface Default { get; private set; } = new Surface() { Name = "Default", Priority = 0.0f, RenderOrder = SpriteSortMode.FrontToBack };
+
+        ISurface ISurfaceManager.Default => this.Default;
 
         public ISurface Get(string name)
         {
