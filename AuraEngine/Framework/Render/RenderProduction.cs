@@ -65,7 +65,7 @@ namespace AuraEngine.Framework.Render
         private static readonly RenderTarget2D[] _buffer = new RenderTarget2D[8];
         private static int _bufferPointer = 0;
 
-        [GameInitializer]
+        [GameInitializer(estimatedWorkTime: 0)]
         public static void Initialize()
         {
             GameStates.BeforeDraw += (t) =>

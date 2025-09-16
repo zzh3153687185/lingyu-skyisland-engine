@@ -75,7 +75,7 @@ namespace AuraEngine.Framework.Scenes
                 if (this._shader != null) this._shader.Time = t;
             }
         }
-        private const float _finalYDelta = 40f;
+        private const float _finalYDelta = 50f;
         private class Paint : GameEntity<UISceneData>
         {
             private BoundShader _boundShader = null!;
@@ -110,32 +110,36 @@ namespace AuraEngine.Framework.Scenes
         }
         private class Controls : GameObject<UISceneData>
         {
-            bool _buttonInitialized = false;
+            private bool _buttonInitialized = false;
 
-            Button? _playButton, _wikiButton, _settingsButton, _creditsButton;
-            Button[] _buttons = [];
+            private Button? _playButton, _wikiButton, _settingsButton, _creditsButton;
+            private Button[] _buttons = [];
 
-            bool _down = false;
+            private bool _down = false;
 
             private void InitializeButton()
             {
                 var surfDefault = this.SceneData.SurfaceManager.Default;
-                _playButton = new Button(new vec2(210, 180), new rect(14, 46, 62, 62)) { 
-                    Surface = surfDefault
-                };
-                _wikiButton = new Button(new vec2(320, 322), new rect(92, 46, 62, 62)) { 
-                    Surface = surfDefault
-                };
-                _settingsButton = new Button(new vec2(480, 322), new rect(92, 120, 62, 62)) { 
-                    Surface = surfDefault
-                };
-                _creditsButton = new Button(new vec2(590, 180), new rect(92, 194, 62, 62)) { 
-                    Surface = surfDefault
-                };
-                _buttons = [_playButton, _wikiButton, _settingsButton, _creditsButton];
-                for(int i = 0; i < 4; i++)
+                this._playButton = new Button(new vec2(210, 170), new rect(14, 46, 62, 62))
                 {
-                    Button cur = _buttons[i];
+                    Surface = surfDefault
+                };
+                this._wikiButton = new Button(new vec2(320, 312), new rect(92, 46, 62, 62))
+                {
+                    Surface = surfDefault
+                };
+                this._settingsButton = new Button(new vec2(480, 312), new rect(92, 120, 62, 62))
+                {
+                    Surface = surfDefault
+                };
+                this._creditsButton = new Button(new vec2(590, 170), new rect(92, 194, 62, 62))
+                {
+                    Surface = surfDefault
+                };
+                this._buttons = [this._playButton, this._wikiButton, this._settingsButton, this._creditsButton];
+                for (int i = 0; i < 4; i++)
+                {
+                    Button cur = this._buttons[i];
                     this.RunAfter(i * 8f + 30f, () => this.AddInstance(cur));
                     cur.LeftClick += this.MoveDown;
                 }
@@ -143,18 +147,19 @@ namespace AuraEngine.Framework.Scenes
 
             private void MoveDown(object? sender, IGameEventArgs e)
             {
-                _down = true;
+                this._down = true;
                 GameStates.Global.GameSettings.EscQuit = false;
             }
             private void MoveUp(object? _, IGameEventArgs __)
             {
-                _down = false;
-                this.RunWhen(_ => !GameStates.KeyInput.Hold(Keys.Escape), () => {
+                this._down = false;
+                this.RunWhen(_ => !GameStates.KeyInput.Hold(Keys.Escape), () =>
+                {
                     GameStates.Global.GameSettings.EscQuit = true;
                 });
             }
 
-            float yRoll = 0.0f;
+            private float yRoll = 0.0f;
 
             public override void Update(IFrameEventArgs args)
             {
@@ -162,34 +167,34 @@ namespace AuraEngine.Framework.Scenes
                 alp = MathF.Min(1.0f, alp + args.TimeElapsed / 20f);
                 GameStates.Global.GameSettings.MasterAlpha = alp;
 
-                if(_down && GameStates.KeyInput.OnPress(Keys.Escape))
+                if (this._down && GameStates.KeyInput.OnPress(Keys.Escape))
                 {
-                    MoveUp(this, args);
+                    this.MoveUp(this, args);
                 }
 
 #if DEBUG
                 // debug reset
-                if(GameStates.KeyInput.Hold(Keys.LeftControl) && GameStates.KeyInput.OnPress(Keys.R))
+                if (GameStates.KeyInput.Hold(Keys.LeftControl) && GameStates.KeyInput.OnPress(Keys.R))
                 {
                     List<IGameObject> children = [];
                     this.Extract(children);
-                    _down = false;
+                    this._down = false;
                     foreach (var child in children)
                     {
                         if (child == this) continue;
                         child.InstanceDestroy();
                     }
-                    _buttonInitialized = false;
+                    this._buttonInitialized = false;
                 }
 #endif
-                if(alp >= 0.99f && !_buttonInitialized)
+                if (alp >= 0.99f && !this._buttonInitialized)
                 {
-                    _buttonInitialized = true;
-                    InitializeButton();
+                    this._buttonInitialized = true;
+                    this.InitializeButton();
                 }
 
-                yRoll = Lerp(yRoll, _down ? -320f : 0f, args.TimeElapsed * 0.1f);
-                SceneData.SurfaceManager.Default.Transform = Matrix.CreateTranslation(0f, yRoll, 0f);
+                this.yRoll = Lerp(this.yRoll, this._down ? -320f : 0f, args.TimeElapsed * 0.19f);
+                this.SceneData.SurfaceManager.Default.Transform = Matrix.CreateTranslation(0f, this.yRoll, 0f);
             }
         }
 
@@ -219,9 +224,9 @@ namespace AuraEngine.Framework.Scenes
                 vec2 mouseLoc = this.Surface.GetMouseUV();
 
                 float step = args.TimeElapsed * 0.15f;
-                rect r = new(this._centre - _size / 2f, _size);
+                rect r = new(this._centre - this._size / 2f, this._size);
                 bool contains = r.Contains(mouseLoc);
-                if(contains && MouseSystem.IsLeftClick())
+                if (contains && MouseSystem.IsLeftClick())
                 {
                     LeftClick?.Invoke(this, args);
                 }
@@ -229,7 +234,7 @@ namespace AuraEngine.Framework.Scenes
                 this._color = col.Lerp(this._color, contains ? col.White : new col(217, 217, 217), step);
                 this._alpha = Lerp(this._alpha, 1.0f, step);
                 this._centre = vec2.Lerp(this._centre, this._location, step);
-                this._scale = Lerp(_scale, contains ? _baseScale * 1.05f : _baseScale, step);
+                this._scale = Lerp(this._scale, contains ? _baseScale * 1.05f : _baseScale, step);
 
                 this.Alpha = this._alpha;
                 this.Color = this._color;

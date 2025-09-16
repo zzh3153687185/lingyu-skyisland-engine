@@ -1,0 +1,312 @@
+﻿using AuraEngine.Framework.Initialize;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace AuraEngine.Profile;
+
+public static class ProfileManager
+{
+    public static string ProfileDirectory { get; } = "Profiles";
+    public static string WorldDirectory { get; } = Path.Combine(ProfileDirectory, "Worlds");
+
+    private class ProfileEntry : IProfileEntry
+    {
+        public string Path { get; private init; } = string.Empty;
+        public ReadOnlySpan<byte> Data => this._data;
+        private byte[]? _data;
+        public object? DeserializedData { get; private set; }
+
+        /// <summary>
+        /// Indicates whether the data has been modified in memory but not yet saved to disk.
+        /// </summary>
+        public bool Dirty { get; private set; } = false;
+
+        /// <summary>
+        /// Indicates whether loading the profile data from disk was successful. If true, Data array is guaranteed to be non-null.
+        /// </summary>
+        public bool LoadSuccessful => this._data != null;
+        /// <summary>
+        /// Indicates whether deserialization was successful. If true, DeserializedData is guaranteed to be non-null.
+        /// </summary>
+        public bool DeserializeSuccessful => this.DeserializedData != null;
+
+        private readonly ReaderWriterLockSlim _lock = new();
+
+        public static ProfileEntry Load(string path)
+        {
+            string fullPath = System.IO.Path.Combine(ProfileDirectory, path);
+
+            // if path does not exist, return a failed entry
+            if (!File.Exists(fullPath))
+            {
+                return new ProfileEntry
+                {
+                    Path = path,
+                    _data = null
+                };
+            }
+
+            byte[] data = File.ReadAllBytes(fullPath);
+            return new ProfileEntry
+            {
+                Path = path,
+                _data = data
+            };
+        }
+        public static ProfileEntry LoadOrCreate(string path, Func<object> defaultFactory)
+        {
+            string fullPath = System.IO.Path.Combine(ProfileDirectory, path);
+            byte[] data;
+            // if path does not exist, serialize the object and save it
+            if (!File.Exists(fullPath))
+            {
+                object defaultObj = defaultFactory.Invoke();
+                string json = JsonSerializer.Serialize(defaultObj);
+                data = Encoding.UTF8.GetBytes(json);
+                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(fullPath) ?? ProfileDirectory);
+                File.WriteAllBytes(fullPath, data);
+                return new ProfileEntry
+                {
+                    Path = path,
+                    _data = data,
+                    DeserializedData = defaultObj
+                };
+            }
+
+            data = File.ReadAllBytes(fullPath);
+            return new ProfileEntry
+            {
+                Path = path,
+                _data = data
+            };
+        }
+        public static ProfileEntry LoadOrCreate(string path, object defaultObj)
+        {
+            string fullPath = System.IO.Path.Combine(ProfileDirectory, path);
+            byte[] data;
+            // if path does not exist, serialize the object and save it
+            if (!File.Exists(fullPath))
+            {
+                string json = JsonSerializer.Serialize(defaultObj);
+                data = Encoding.UTF8.GetBytes(json);
+                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(fullPath) ?? ProfileDirectory);
+                File.WriteAllBytes(fullPath, data);
+                return new ProfileEntry
+                {
+                    Path = path,
+                    _data = data,
+                    DeserializedData = defaultObj
+                };
+            }
+
+            data = File.ReadAllBytes(fullPath);
+            return new ProfileEntry
+            {
+                Path = path,
+                _data = data
+            };
+        }
+        public static ProfileEntry LoadOrCreate(string path, byte[] defaultData)
+        {
+            string fullPath = System.IO.Path.Combine(ProfileDirectory, path);
+            if (!File.Exists(fullPath))
+            {
+                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(fullPath) ?? ProfileDirectory);
+                File.WriteAllBytes(fullPath, defaultData);
+                return new ProfileEntry
+                {
+                    Path = path,
+                    _data = defaultData,
+                };
+            }
+
+            defaultData = File.ReadAllBytes(fullPath);
+            return new ProfileEntry
+            {
+                Path = path,
+                _data = defaultData
+            };
+        }
+
+        /// <summary>
+        /// Attempts to deserialize the loaded data into the specified type. Ensure that Load was successful before calling this method.
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
+        public bool TryDeseralize<T>([NotNullWhen(true)] out T? result)
+        {
+            this._lock.EnterUpgradeableReadLock();
+            try
+            {
+                if (this.DeserializeSuccessful && this.DeserializedData is T t)
+                {
+                    result = t;
+                    return true;
+                }
+                if (this._data == null)
+                    throw new InvalidOperationException("Cannot deserialize data that was not loaded successfully.");
+
+                this._lock.EnterWriteLock();
+                try
+                {
+                    string json = Encoding.UTF8.GetString(this._data);
+                    T? ret = JsonSerializer.Deserialize<T>(json);
+                    if (ret == null)
+                    {
+                        result = default;
+                        return false;
+                    }
+                    result = ret;
+                    this.DeserializedData = ret;
+                    return true;
+                }
+                catch
+                {
+                    result = default;
+                    return false;
+                }
+                finally
+                {
+                    this._lock.ExitWriteLock();
+                }
+            }
+            finally
+            {
+                this._lock.ExitUpgradeableReadLock();
+            }
+        }
+
+        /// <summary>
+        /// Saves the given object to the profile path. The object will be serialized to JSON format before saving.
+        /// </summary>
+        /// <param name="obj"></param>
+        /// <param name="writeFile"></param>
+        public void Save(object obj, bool writeFile = true)
+        {
+            this.DeserializedData = obj;
+            string json = JsonSerializer.Serialize(obj);
+            byte[] data = Encoding.UTF8.GetBytes(json);
+            this.Save(data, writeFile);
+        }
+
+        /// <summary>
+        /// Saves the current data to the profile path. 
+        /// </summary>
+        /// <param name="data"></param>
+        public void Save(byte[] data, bool writeFile = true)
+        {
+            if (this._data == null || !this.Data.SequenceEqual(data))
+            {
+                this._lock.EnterWriteLock();
+                try
+                {
+                    this._data = data;
+                    this.DeserializedData = null;
+                    if (writeFile)
+                        File.WriteAllBytes(System.IO.Path.Combine(ProfileDirectory, this.Path), data);
+                    else
+                        this.Dirty = true;
+                }
+                finally
+                {
+                    this._lock.ExitWriteLock();
+                }
+            }
+        }
+
+        public void Flush()
+        {
+            if (this._data != null && this.Dirty)
+            {
+                this.Dirty = false;
+                this._lock.EnterReadLock();
+                try
+                {
+                    File.WriteAllBytes(System.IO.Path.Combine(ProfileDirectory, this.Path), this._data);
+                }
+                finally
+                {
+                    this._lock.ExitReadLock();
+                }
+            }
+        }
+    }
+
+    [GameInitializer(estimatedWorkTime: 1)]
+    public static void Initialize()
+    {
+
+    }
+
+    private static readonly Dictionary<string, ProfileEntry> _profiles = [];
+    public static IProfileEntry Load(string path)
+    {
+        if (_profiles.TryGetValue(path, out var entry))
+        {
+            return entry;
+        }
+        entry = ProfileEntry.Load(path);
+        _profiles[path] = entry;
+        return entry;
+    }
+    public static IProfileEntry LoadOrCreate(string path, object obj)
+    {
+        if (_profiles.TryGetValue(path, out var entry))
+        {
+            return entry;
+        }
+        entry = ProfileEntry.LoadOrCreate(path, obj);
+        _profiles[path] = entry;
+        return entry;
+    }
+    public static IProfileEntry LoadOrCreate(string path, byte[] data)
+    {
+        if (_profiles.TryGetValue(path, out var entry))
+        {
+            return entry;
+        }
+        entry = ProfileEntry.LoadOrCreate(path, data);
+        _profiles[path] = entry;
+        return entry;
+    }
+    /// <summary>
+    /// Saves all dirty profiles to disk.
+    /// </summary>
+    public static void SaveAll()
+    {
+        foreach (var entry in _profiles.Values.Where(e => e.Dirty))
+        {
+            if (entry.Data != null)
+            {
+                entry.Flush();
+            }
+        }
+    }
+    public static void Save(string path, byte[] data, bool writeFile = true)
+    {
+        if (_profiles.TryGetValue(path, out var entry))
+        {
+            entry.Save(data, writeFile);
+        }
+        else
+        {
+            entry = ProfileEntry.LoadOrCreate(path, data);
+            _profiles[path] = entry;
+        }
+    }
+    public static void Save(string path, object obj, bool writeFile = true)
+    {
+        string json = JsonSerializer.Serialize(obj);
+        byte[] data = Encoding.UTF8.GetBytes(json);
+        Save(path, data, writeFile);
+    }
+}

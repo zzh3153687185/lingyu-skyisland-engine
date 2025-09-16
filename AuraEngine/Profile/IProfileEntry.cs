@@ -1,0 +1,16 @@
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace AuraEngine.Profile;
+
+public interface IProfileEntry
+{ 
+    object? DeserializedData { get; }
+    bool DeserializeSuccessful { get; }
+    bool Dirty { get; }
+    bool LoadSuccessful { get; }
+    string Path { get; }
+     
+    void Save(byte[] data, bool writeFile = true);
+    void Save(object obj, bool writeFile = true);
+    bool TryDeseralize<T>([NotNullWhen(true)] out T? result);
+}

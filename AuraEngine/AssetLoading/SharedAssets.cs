@@ -34,7 +34,7 @@ namespace AuraEngine.AssetLoading
                 LoadingInfo = Localization.GameStartTip;
             }
         }
-        [GameInitializer(100)]
+        [GameInitializer(estimatedWorkTime: 100)]
         public static void LoadLightContent()
         {
             GameStates.Global.Window.Title = RandIn(
@@ -47,7 +47,7 @@ namespace AuraEngine.AssetLoading
             Console.WriteLine("Light content loaded successfully.");
         }
 
-        [GameInitializer(10000)]
+        [GameInitializer(estimatedWorkTime: 10000)]
         public static void LoadHeavyContent()
         {
             LoadContent(true);

@@ -1,0 +1,28 @@
+﻿using Microsoft.Xna.Framework.Graphics;
+using System.Security.Cryptography;
+
+namespace AuraEngine.Sandbox;
+
+public class BlockTemplate : ISandboxTemplate
+{
+    /// <summary>
+    /// The ID of the block. Only set this when loading the world id table.
+    /// </summary>
+    public IDType BlockId { get; internal set; } = IDType.MaxValue;
+
+    public Texture2D Texture { get; }
+    public rect? SourceRect { get; }
+
+    public BlockTemplate(Texture2D texture, rect? sourceRect)
+    { 
+        this.Texture = texture;
+        this.SourceRect = sourceRect;
+    }
+
+    public int GetId(IdTables table)
+    {
+        if(this.BlockId != IDType.MaxValue) return this.BlockId;
+        table.Register(this);
+        return this.BlockId;
+    }
+}
