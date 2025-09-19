@@ -2,4 +2,5 @@
 
 public interface ISandboxTemplate
 {
+    public IDType GetId(IdTables table);
 }

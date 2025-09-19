@@ -10,9 +10,9 @@ public class IdTables
     private class TemplateTable
     {
         object[] _objs = new object[IDType.MaxValue];
-        int _used = 0;
+        IDType _used = 0;
 
-        public int Register(object obj)
+        public IDType Register(object obj)
         {
             if (_used >= IDType.MaxValue) throw new InvalidOperationException("No more IDs available in this table.");
             _objs[_used] = obj;
@@ -36,8 +36,6 @@ public class IdTables
         _templateTables = null!;
         _settings = null!;
     }
-
-    public int RegisterCount { get; private set; } = 0;
 
     public IdTables(WorldSettings settings, WorldBuffer buffers)
     {
@@ -75,10 +73,10 @@ public class IdTables
         return _templateTables[typeof(IslandTemplate)][id] as IslandTemplate ?? throw new KeyNotFoundException($"IslandTemplate with ID {id} not found.");
     }
 
-    internal void Register(ISandboxTemplate info) 
+    internal IDType Register(ISandboxTemplate info) 
     {
         Type t = info.GetType();
         Initialize(); // make sure all types exist
-        _templateTables[t].Register(info);
+        return _templateTables[t].Register(info);
     }
 }

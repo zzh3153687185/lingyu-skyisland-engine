@@ -1,11 +1,60 @@
-﻿using System;
+﻿using AuraEngine.Framework.Initialize;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace AuraEngine.Sandbox;
 
-public class IslandTemplate : ISandboxTemplate
+public abstract class IslandTemplate(int level) : ISandboxTemplate
 {
-    internal IIslandData CreateIslandData()
+    public IDType IslandId { get; private set; } = IDType.MaxValue;
+
+    public IDType GetId(IdTables table)
     {
-        throw new NotImplementedException();
+        if (this.IslandId != IDType.MaxValue) return this.IslandId;
+        return this.IslandId = table.Register(this);
     }
+    
+    public int Level { get; private init; } = level;
+
+    public abstract IIslandData CreateIslandData(SeedType rng);
+
+    private class IslandGroup(IEnumerable<IslandTemplate> templates)
+    {
+        private readonly IslandTemplate[] _templates = templates.ToArray();
+
+        public IslandTemplate RandomSelect(Random rng)
+        {
+            if (this._templates.Length == 0) throw new InvalidOperationException("No templates available in this group.");
+            return this._templates[rng.Next(this._templates.Length)];
+        }
+    }
+    private const int MAX_ISLAND_LEVEL = 12;
+    private static readonly IslandGroup[] _islandGroups = new IslandGroup[MAX_ISLAND_LEVEL];
+
+    public static IslandTemplate RandomInLevel(int level, Random rng)
+    {
+        if (level is < 0 or >= MAX_ISLAND_LEVEL) throw new ArgumentOutOfRangeException(nameof(level), $"Level must be between 0 and {MAX_ISLAND_LEVEL - 1}.");
+        var group = _islandGroups[level];
+        return group == null
+            ? throw new InvalidOperationException($"No island templates registered for level {level}.")
+            : group.RandomSelect(rng);
+    }
+
+    public static void Initialize()
+    {
+        foreach (var levelIslands in AppDomain.CurrentDomain.GetAssemblies()
+                     .SelectMany(s => s.GetTypes())
+                     .Where(p => typeof(IslandTemplate).IsAssignableFrom(p) && !p.IsInterface && !p.IsAbstract)
+                     .Select(t => (IslandTemplate)Activator.CreateInstance(t, true)!)
+                     .GroupBy(t => t.Level))
+        {
+            if (levelIslands.Key >= MAX_ISLAND_LEVEL)
+                throw new InvalidOperationException($"Island level {levelIslands.Key} exceeds maximum level {MAX_ISLAND_LEVEL}.");
+
+            _islandGroups[levelIslands.Key] = new IslandGroup(levelIslands);
+        }
+    }
+
+    public abstract IDType[,] Generate(IIslandData data, int s, int t);
 }

@@ -10,8 +10,8 @@ public class WorldBuffer
         public sealed class PolarGridNNf
         {
             private readonly float _alpha;
-            private readonly int _sectors;   
-            private readonly float _r0;   
+            private readonly int _sectors;
+            private readonly float _r0;
 
             private readonly Dictionary<(int k, int s), List<vec2>> _buckets = [];
 
@@ -114,12 +114,12 @@ public class WorldBuffer
                 return ans;
             }
 */
-  
+
             private (int k, int s) CellIndex(vec2 p)
             {
                 var r = Hypot(p.X, p.Y);
-                var theta = MathF.Atan2(p.Y, p.X); 
-                var k = (int)MathF.Floor(MathF.Log(MathF.Max(r, 1e-30f) / this._r0, this._alpha)); 
+                var theta = MathF.Atan2(p.Y, p.X);
+                var k = (int)MathF.Floor(MathF.Log(MathF.Max(r, 1e-30f) / this._r0, this._alpha));
                 var s = (int)MathF.Floor((theta + MathF.PI) / (2 * MathF.PI) * this._sectors);
                 return (k, this.ModS(s));
             }
@@ -142,7 +142,7 @@ public class WorldBuffer
                 var t = y / x;
                 return x * MathF.Sqrt(1f + t * t);
             }
-             
+
             private static IEnumerable<(int k, int s)> CellsOnRing(int k0, int s0, int ring)
             {
                 if (ring == 0) { yield return (k0, s0); yield break; }
@@ -155,14 +155,30 @@ public class WorldBuffer
             }
         }
 
-        PolarGridNNf _grid = new();
+        private readonly PolarGridNNf _grid = new();
 
-        Dictionary<(int, int), IslandInstance> _islands = [];
+        private readonly Dictionary<(int, int), IslandInstance> _islands = [];
 
-        int ChunkLevel(int s, int t)
+        private int ChunkLevel(int s, int t)
         {
-            // since the island levels is not designed, we temporarily return 0.
-            return 0;
+            // level 0: spawn island
+            if (s == 0 && t == 0) return 0;
+            // since the island levels is not designed, we temporarily return 1.
+            return 1;
+        }
+
+        private IslandInstance PlaceIsland(World world, int s, int t, Random rng)
+        {
+            int level = this.ChunkLevel(s, t);
+            if(level == 0)
+            {
+                // spawn island.
+                IslandTemplate template = world.WorldTable.GetIsland(0);
+                var island = new IslandInstance(world, template, s, t);
+                this._islands[(s, t)] = island;
+                return island;
+            }
+            throw new NotImplementedException();
         }
 
         internal IDType[,] Generate(World world, int s, int t)
@@ -170,6 +186,16 @@ public class WorldBuffer
             SeedType seed = world.Settings.Seeds.ChunkSeed;
             int level = this.ChunkLevel(s, t);
             var rng = new Random((int)((seed ^ s * 73856093L ^ t * 19349663L) & 0xffffffff));
+            if (level == 0)
+            {
+                // in spawn point.
+                if (!this._islands.TryGetValue((s, t), out var island))
+                {
+                    island = this.PlaceIsland(world, s, t, rng);
+                }
+                return island.Generate(world, s, t);
+            }
+
             throw new NotImplementedException();
         }
     }

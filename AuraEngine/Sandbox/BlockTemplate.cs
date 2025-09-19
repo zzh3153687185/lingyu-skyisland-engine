@@ -10,8 +10,8 @@ public class BlockTemplate : ISandboxTemplate
     /// </summary>
     public IDType BlockId { get; internal set; } = IDType.MaxValue;
 
-    public Texture2D Texture { get; }
-    public rect? SourceRect { get; }
+    public Texture2D Texture { get; protected set; }
+    public rect? SourceRect { get; protected set; }
 
     public BlockTemplate(Texture2D texture, rect? sourceRect)
     { 
@@ -19,10 +19,9 @@ public class BlockTemplate : ISandboxTemplate
         this.SourceRect = sourceRect;
     }
 
-    public int GetId(IdTables table)
+    public IDType GetId(IdTables table)
     {
         if(this.BlockId != IDType.MaxValue) return this.BlockId;
-        table.Register(this);
-        return this.BlockId;
+        return this.BlockId = table.Register(this);
     }
 }

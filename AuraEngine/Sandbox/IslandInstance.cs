@@ -1,4 +1,5 @@
 ﻿using AuraEngine.Profile;
+using System;
 
 namespace AuraEngine.Sandbox;
 
@@ -17,16 +18,28 @@ public class IslandInstance
         _world = world;
         _template = template;
         string path = this.Path;
-        this._profile = ProfileManager.LoadOrCreate(path, () => _data = _template.CreateIslandData());
+        SeedType islandSeed;
+        
+        unchecked
+        {
+            islandSeed = world.Settings.Seeds.ChunkSeed ^ s * 73856093L ^ t * 19349663L;
+        }
+
+        this._profile = ProfileManager.LoadOrCreate(path, () => _data = _template.CreateIslandData(islandSeed));
+        
         if(_data == null)
         {
+            // data exist in file.
+
             if (this._profile.TryDeseralize<IIslandData>(out var data))
             {
+                // data is successfully loaded
                 _data = data;
             }
             else
             {
-                _data = _template.CreateIslandData();
+                // data exist but deserailize failed. Create new data.
+                _data = _template.CreateIslandData(islandSeed);
                 this._profile.Save(_data, false);
             }
         }
@@ -38,5 +51,11 @@ public class IslandInstance
     private string Path => System.IO.Path.Combine(
         ProfileManager.WorldDirectory, this._world.Settings.DirectoryName,
         IslandDirectory, $"_{this._s}_{this._t}.{IslandExtension}");
+
+    internal IDType[,] Generate(World world, int s, int t)
+    {
+        return _template.Generate(_data, s - _s, t - _t);
+    }
+
 
 }
