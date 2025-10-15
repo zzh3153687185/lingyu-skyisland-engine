@@ -30,7 +30,7 @@ namespace AuraEngine
         /// </summary>
         public static readonly bool IsDesktop = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
 
-        GameSettings _settings = new();
+        MonogameSettings _settings = new();
 
         /// <summary>
         /// Initializes a new instance of the game. Configures platform-specific settings, 

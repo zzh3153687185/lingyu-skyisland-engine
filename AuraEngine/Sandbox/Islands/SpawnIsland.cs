@@ -1,6 +1,9 @@
-﻿using System;
+﻿using AuraEngine.Sandbox.Blocks;
+using AuraEngine.Utilities;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -8,8 +11,83 @@ namespace AuraEngine.Sandbox.Islands;
 
 public class SpawnIsland() : IslandTemplate(0)
 {
-    public override IIslandData CreateIslandData()
+    private class SpawnIslandData : IIslandData
     {
-        throw new NotImplementedException();
+        private readonly SeedType _seed;
+        public SeedType Seed => this._seed;
+
+        public SpawnIslandData(SeedType seed)
+        {
+            this._seed = seed;
+        }
+    }
+
+    public override IIslandData CreateIslandData(SeedType seed)
+    {
+        return new SpawnIslandData(seed);
+    }
+
+    public override IDType[,] GenerateGround(IdTables tables, IIslandData data, int s, int t)
+    {
+        SpawnIslandData d = data as SpawnIslandData ?? throw new ArgumentException("Invalid island data type.", nameof(data));
+        SeedType seed = d.Seed;
+        IDType[,] map = new IDType[BlockChunk.CHUNK_SIZE, BlockChunk.CHUNK_SIZE];
+
+        int centreX = BlockChunk.CHUNK_SIZE / 2, centreY = BlockChunk.CHUNK_SIZE / 2;
+        int radius = (int)TerrainUtil.Fluctuate(seed, BlockChunk.CHUNK_SIZE * 0.8f, 0.16f);
+
+        IDType air = new AirBlock().GetId(tables);
+        IslandBiome[] biomes = TerrainUtil.RandBiomesInCircle(
+            radius, seed, [
+                (typeof(GrasslandBiome), 3),
+                (typeof(LakeBiome), 1),
+                (typeof(DuneBiome), 2),
+            ],
+            new TerrainUtil.BiomesGenerateSettings(
+                includeAllBiomes: true,
+                minimumDistance: 42,
+                biomeCount: 7
+            )
+        );
+
+        Parallel.For(0, BlockChunk.CHUNK_SIZE, dx =>
+        // for (int dx = 0; dx < BlockChunk.CHUNK_SIZE; dx++)
+        {
+            for (int dy = 0; dy < BlockChunk.CHUNK_SIZE; dy++)
+            {
+                int x = s * BlockChunk.CHUNK_SIZE + dx - centreX, y = t * BlockChunk.CHUNK_SIZE + dy - centreY;
+                (x, y) = TerrainUtil.Distort(
+                    seed, new vec2i(x, y),
+                    new TerrainUtil.DistortSettings(
+                        frequency: 0.02f,
+                        amplitude: 42f,
+                        octaves: 4,
+                        lacunarity: 2.0f,
+                        persistence: 0.5f
+                    )
+                );
+                if (x * x + y * y <= radius * radius)
+                {
+                    // find the nearest biome 
+                    IslandBiome biome = biomes[0];
+                    vec2 cur = new(x, y);
+                    for (int i = 1; i < biomes.Length; i++)
+                    {
+                        if ((cur - biomes[i].IslandUV).LengthSquared() < (cur - biome.IslandUV).LengthSquared())
+                        {
+                            biome = biomes[i];
+                        }
+                    }
+                    map[dx, dy] = biome.GenerateGround(tables, x, y);
+                }
+                else
+                {
+                    map[dx, dy] = air;
+                }
+            }
+        });
+       // }
+
+        return map;
     }
 }

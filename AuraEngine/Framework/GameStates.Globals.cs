@@ -15,7 +15,7 @@ namespace AuraEngine.Framework
             GameWindow Window { get; }
             IServiceProvider ServiceProvider { get; }
             ContentManager DefaultContents { get; }
-            GameSettings GameSettings { get; }
+            MonogameSettings GameSettings { get; }
         }
 
         private class Globals : IGlobals
@@ -25,7 +25,7 @@ namespace AuraEngine.Framework
             public required GraphicsDevice Device { get; set; }
             public required IServiceProvider ServiceProvider { get; set; }
             public required ContentManager DefaultContents { get; set; }
-            public required GameSettings GameSettings { get; set; }
+            public required MonogameSettings GameSettings { get; set; }
         }
     }
 }

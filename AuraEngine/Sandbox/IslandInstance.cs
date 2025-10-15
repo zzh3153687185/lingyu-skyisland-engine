@@ -50,11 +50,11 @@ public class IslandInstance
 
     private string Path => System.IO.Path.Combine(
         ProfileManager.WorldDirectory, this._world.Settings.DirectoryName,
-        IslandDirectory, $"_{this._s}_{this._t}.{IslandExtension}");
+        IslandDirectory, $"island_{this._s}_{this._t}.{IslandExtension}");
 
-    internal IDType[,] Generate(World world, int s, int t)
+    internal IDType[,] GenerateGround(int s, int t)
     {
-        return _template.Generate(_data, s - _s, t - _t);
+        return _template.GenerateGround(this._world.WorldTable, _data, s - _s, t - _t);
     }
 
 

@@ -51,7 +51,7 @@ namespace AuraEngine.Test
             // use reflect to call game.DoInitialize() 
             MethodInfo? initMethod = game.GetType().GetMethod("DoInitialize", BindingFlags.NonPublic | BindingFlags.Instance);
             initMethod?.Invoke(game, null);
-            GameStates.Initialize(game);
+            GameStates.Initialize(game, new MonogameSettings());
         }
 
         [TestMethod]

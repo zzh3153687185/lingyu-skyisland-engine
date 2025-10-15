@@ -1,7 +1,9 @@
-﻿using System;
+﻿using AuraEngine.Framework;
+using System;
 using System.Collections.Generic;
 using System.Dynamic;
 using System.Linq;
+using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox;
 
@@ -10,11 +12,20 @@ public class IdTables
     private class TemplateTable
     {
         object[] _objs = new object[IDType.MaxValue];
+
+        Dictionary<Type, IDType> _types = [];
+
         IDType _used = 0;
 
         public IDType Register(object obj)
         {
             if (_used >= IDType.MaxValue) throw new InvalidOperationException("No more IDs available in this table.");
+            if (_types.TryGetValue(obj.GetType(), out IDType id))
+            {
+                _objs[id] = obj;
+                return id;
+            }
+            _types.Add(obj.GetType(), _used);
             _objs[_used] = obj;
             return _used++;
         }
@@ -24,23 +35,14 @@ public class IdTables
             get => _objs[index];
         }
     }
+
     private readonly Dictionary<Type, TemplateTable> _templateTables;
 
-    private readonly WorldBuffer _buffer;
     private readonly WorldSettings _settings;
 
-    [Obsolete("For serialization only. Use IdTable(WorldSettings settings) instead.")]
-    public IdTables()
-    {
-        _buffer = null!;
-        _templateTables = null!;
-        _settings = null!;
-    }
-
-    public IdTables(WorldSettings settings, WorldBuffer buffers)
+    public IdTables(WorldSettings settings)
     {
         this._templateTables = [];
-        this._buffer = buffers;
         this._settings = settings;
     }
 
@@ -53,10 +55,10 @@ public class IdTables
     {
         if (_initialized) return;
         _initialized = true;
-        // get all interfaces implemented ISandboxTemplate and push it as key to template tables
-        foreach (var type in AppDomain.CurrentDomain.GetAssemblies()
+        // get all abstract types implemented ISandboxTemplate and push it as key to template tables
+        foreach (var type in GameStates.InitializeData.LoadedAssemblies!
                      .SelectMany(s => s.GetTypes())
-                     .Where(p => typeof(ISandboxTemplate).IsAssignableFrom(p) && !p.IsInterface && !p.IsAbstract))
+                     .Where(p => typeof(ISandboxTemplate).IsAssignableFrom(p) && !p.IsInterface && p.IsAbstract))
         {
             _templateTables[type] = new();
         }
@@ -73,10 +75,16 @@ public class IdTables
         return _templateTables[typeof(IslandTemplate)][id] as IslandTemplate ?? throw new KeyNotFoundException($"IslandTemplate with ID {id} not found.");
     }
 
-    internal IDType Register(ISandboxTemplate info) 
+    object _registerLock = new();
+
+    internal IDType Register(ISandboxTemplate info)
     {
-        Type t = info.GetType();
-        Initialize(); // make sure all types exist
-        return _templateTables[t].Register(info);
+        lock (_registerLock)
+        {
+            Type t = info.GetType().BaseType ?? throw new ArgumentException("Info must be derived from a sandbox template abstract type", nameof(info));
+            Initialize(); // make sure all types exist
+            IDType result = _templateTables[t].Register(info);
+            return result;
+        }
     }
 }

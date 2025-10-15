@@ -21,6 +21,6 @@ public class World
     {
         this.Settings = settings;
         this.GeneratingBuffers = new WorldBuffer();
-        this.WorldTable = new IdTables(settings, GeneratingBuffers);
+        this.WorldTable = new IdTables(settings);
     }
 }

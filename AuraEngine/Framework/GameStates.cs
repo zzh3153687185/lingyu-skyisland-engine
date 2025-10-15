@@ -45,7 +45,7 @@ namespace AuraEngine.Framework
         /// Global data and scene are initialized here.<br/>
         /// </summary>
         /// <param name="game"></param>
-        public static void Initialize(Game game, GameSettings settings)
+        public static void Initialize(Game game, MonogameSettings settings)
         {
             _game = game;
             AuraSpriteBatch batch = new(game.GraphicsDevice);

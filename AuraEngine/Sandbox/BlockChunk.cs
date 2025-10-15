@@ -1,8 +1,7 @@
-﻿global using IDType = ushort;
-global using SeedType = long;
-using AuraEngine.Profile;
+﻿using AuraEngine.Profile;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.Contracts;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -19,7 +18,9 @@ public class BlockChunk
 {
     private readonly int _s, _t;
 
-    private readonly IDType[,] _blockIds = new IDType[128, 128];
+    public const int CHUNK_SIZE = 128;
+
+    private readonly IDType[,] _blockIds = new IDType[CHUNK_SIZE, CHUNK_SIZE];
 
     private byte[] BlockIdDeserailized
     {
@@ -54,7 +55,7 @@ public class BlockChunk
         if (!this._profile.LoadSuccessful)
         {
             // ungenerated chunk. 
-            this._blockIds = world.GeneratingBuffers.Terrain.Generate(world, s, t);
+            this._blockIds = world.GeneratingBuffers.Terrain.GenerateGround(world, s, t);
             this._profile.Save(this.BlockIdDeserailized, writeFile: false);
         } 
         // no need to deserailize

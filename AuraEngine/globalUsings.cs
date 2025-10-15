@@ -18,3 +18,5 @@ global using vec4 = Microsoft.Xna.Framework.Vector4;
 global using vec2i = Microsoft.Xna.Framework.Point;
 global using static AuraEngine.Utilities.MathUtil;
 global using static AuraEngine.AssetLoading.SharedAssets;
+global using IDType = ushort;
+global using SeedType = long;

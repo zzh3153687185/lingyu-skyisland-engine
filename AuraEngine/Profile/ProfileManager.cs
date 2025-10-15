@@ -15,7 +15,7 @@ namespace AuraEngine.Profile;
 public static class ProfileManager
 {
     public static string ProfileDirectory { get; } = "Profiles";
-    public static string WorldDirectory { get; } = Path.Combine(ProfileDirectory, "Worlds");
+    public static string WorldDirectory { get; } = "Worlds";
 
     private class ProfileEntry : IProfileEntry
     {
@@ -113,7 +113,7 @@ public static class ProfileManager
                 Path = path,
                 _data = data
             };
-        }
+        } 
         public static ProfileEntry LoadOrCreate(string path, byte[] defaultData)
         {
             string fullPath = System.IO.Path.Combine(ProfileDirectory, path);
@@ -255,6 +255,16 @@ public static class ProfileManager
             return entry;
         }
         entry = ProfileEntry.Load(path);
+        _profiles[path] = entry;
+        return entry;
+    }
+    public static IProfileEntry LoadOrCreate(string path, Func<object> objFactory)
+    {
+        if (_profiles.TryGetValue(path, out var entry))
+        {
+            return entry;
+        }
+        entry = ProfileEntry.LoadOrCreate(path, objFactory);
         _profiles[path] = entry;
         return entry;
     }

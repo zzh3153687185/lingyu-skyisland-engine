@@ -167,36 +167,39 @@ public class WorldBuffer
             return 1;
         }
 
-        private IslandInstance PlaceIsland(World world, int s, int t, Random rng)
+        private void Insert(int s, int t, IslandInstance island)
         {
-            int level = this.ChunkLevel(s, t);
-            if(level == 0)
-            {
-                // spawn island.
-                IslandTemplate template = world.WorldTable.GetIsland(0);
-                var island = new IslandInstance(world, template, s, t);
-                this._islands[(s, t)] = island;
-                return island;
-            }
-            throw new NotImplementedException();
+            this._islands[(s, t)] = island;
+            this._grid.Insert(new vec2(s, t));
         }
 
-        internal IDType[,] Generate(World world, int s, int t)
+        private int _placedLevel = -1;
+
+        private void PlaceIsland(World world, int s, int t, SeedType rng)
+        {
+            int level = this.ChunkLevel(s, t);
+            if (this._placedLevel == -1 && level > this._placedLevel)
+            {
+                // spawn island.
+                IslandTemplate template = IslandTemplate.RandomInLevel(0, rng);
+                var island = new IslandInstance(world, template, 0, 0);
+                this.Insert(0, 0, island);
+                this._placedLevel = 0;
+            }
+        }
+
+        public IDType[,] GenerateGround(World world, int s, int t)
         {
             SeedType seed = world.Settings.Seeds.ChunkSeed;
             int level = this.ChunkLevel(s, t);
-            var rng = new Random((int)((seed ^ s * 73856093L ^ t * 19349663L) & 0xffffffff));
-            if (level == 0)
-            {
-                // in spawn point.
-                if (!this._islands.TryGetValue((s, t), out var island))
-                {
-                    island = this.PlaceIsland(world, s, t, rng);
-                }
-                return island.Generate(world, s, t);
-            }
+            SeedType rng = (seed ^ s * 73856093L ^ t * 19349663L);
 
-            throw new NotImplementedException();
+            this.PlaceIsland(world, s, t, rng);
+
+            vec2i loc = this._grid.Nearest(new vec2(s, t)).point.ToPoint();
+            var island = this._islands[(loc.X, loc.Y)];
+
+            return island.GenerateGround(s, t); 
         }
     }
 

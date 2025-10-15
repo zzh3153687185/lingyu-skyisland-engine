@@ -12,6 +12,19 @@ namespace AuraEngine.Utilities
         internal static Random rander = new();
         public const float PI = 3.141592f;
 
+        /// <summary>
+        /// Get bits from seed. Low bit is inclusive. High bit is exclusive.<br/>
+        /// </summary>
+        /// <param name="seed"></param>
+        /// <param name="low"></param>
+        /// <param name="high"></param>
+        /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static SeedType Bits(this SeedType seed, int low, int high)
+        {
+            return (seed >> low) & ((1L << (high - low + 1)) - 1);
+        }
+
         public static bool InTriangle(vec2 v1, vec2 v2, vec2 v3, vec2 target)
         {
             vec2 l1 = v2 - v1, l2 = v3 - v2, l3 = v1 - v3;
@@ -36,30 +49,36 @@ namespace AuraEngine.Utilities
             {
                 return numberString.Length - decimalPointIndex - 1;
             }
-        } 
+        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float RotationDist(float rot1, float rot2)
         {
             return Min((rot1 + 360 - rot2) % 360, (rot2 + 360 - rot1) % 360);
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Project(vec2 origin, vec2 vec)
         {
             return vec2.Dot(origin, vec) / origin.Length();
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vec2 Transfer(Matrix matrix, vec2 origin)
         {
             return new(origin.X * matrix.M11 + origin.Y * matrix.M21 + matrix.M41, origin.X * matrix.M12 + origin.Y * matrix.M22 + matrix.M42);
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vec2 Rotate(vec2 origin, float rot_deg)
         {
             float len = origin.Length(); float angle = origin.Direction();
             return Polar(len, angle + rot_deg);
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vec2 RotateRadian(vec2 origin, float rad)
         {
             float len = origin.Length(); float angle = Atan2(origin.Y, origin.X);
             return new vec2(MathF.Cos(angle + rad) * len, Sin(angle + rad) * len);
         }
-         
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vec2 RHandNormal(this vec2 origin)
         {
             vec2 ans = new(-origin.Y, origin.X);
@@ -67,6 +86,7 @@ namespace AuraEngine.Utilities
             return ans;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float MinRotate(float rot1, float rot2)
         {
             if (Abs(rot1 - rot2) <= 0.00001f) return 0.0f;
@@ -74,27 +94,33 @@ namespace AuraEngine.Utilities
             return a1 <= 180 ? a1 : -((rot1 + 360 - rot2) % 360);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float SignedPow(float timeDel, float v)
         {
             return timeDel >= 0 ? Pow(timeDel, v) : -Pow(-timeDel, v);
         }
-         
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Direction(vec2 start, vec2 end)
         {
             return Atan2((end - start).Y, (end - start).X) / MathF.PI * 180;
-        } 
+        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Direction(this vec2 vec)
         {
             return Atan2(vec.Y, vec.X) / MathF.PI * 180;
-        } 
+        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Sigmoid01(float val)
         {
             return (Tanh(val * 6 - 3) / 0.99505f + 1) / 2f;
-        } 
+        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Cross(this vec2 vec, vec2 vec2)
         {
             return vec.X * vec2.Y - vec.Y * vec2.X;
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int Clamp(int min, int val, int max)
         {
             if (min > max)
@@ -103,6 +129,7 @@ namespace AuraEngine.Utilities
             }
             return val > max ? max : (val < min ? min : val);
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Clamp(float min, float val, float max)
         {
             if (min > max)
@@ -116,6 +143,7 @@ namespace AuraEngine.Utilities
         /// </summary>
         /// <param name="angleDeg"></param>
         /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float AngleRad(float angleDeg)
         {
             return (float)(angleDeg / 180 * Math.PI);
@@ -125,6 +153,7 @@ namespace AuraEngine.Utilities
         /// </summary>
         /// <param name="angleRad"></param>
         /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float AngleDeg(float angleRad)
         {
             return (float)(angleRad / Math.PI * 180);
@@ -135,15 +164,18 @@ namespace AuraEngine.Utilities
         /// <param name="angleDeg"></param>
         /// <param name="length"></param>
         /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vec2 Polar(float angleDeg, float length)
         {
             return new vec2((float)Math.Cos(AngleRad(angleDeg)) * length, (float)Math.Sin(AngleRad(angleDeg)) * length);
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float GetDistance(vec2 P1, vec2 P2)
         {
             float dx = P1.X - P2.X, dy = P1.Y - P2.Y;
             return (float)Math.Sqrt(dx * dx + dy * dy);
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float PointToLineDistance(vec2 P1, vec2 Line1, vec2 Line2)
         {
             vec2 linevec = Line2 - Line1, pointvec = P1 - Line1;
@@ -169,10 +201,12 @@ namespace AuraEngine.Utilities
         /// <param name="x"></param>
         /// <param name="y"></param>
         /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetRandom(int x, int y)
         {
             return rander.Next(x, y + 1);
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float GetRandom(float x, float y)
         {
             return MathHelper.LerpPrecise(x, y, (float)rander.NextDouble());
@@ -235,6 +269,7 @@ namespace AuraEngine.Utilities
             }
             return ret;
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Posmod(float a, float b)
         {
             var value = a % b;
@@ -242,6 +277,7 @@ namespace AuraEngine.Utilities
                 value += b;
             return value;
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int Posmod(int a, int b)
         {
             var value = a % b;
@@ -293,10 +329,11 @@ namespace AuraEngine.Utilities
         /// <param name="rightBound"></param>
         /// <param name="x"></param>
         /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float InvLerp(float leftBound, float rightBound, float x)
         {
             return (x - leftBound) / (rightBound - leftBound);
-        } 
+        }
         /// <summary>
         /// Inverse linear interpolation. <br/>
         /// </summary>
@@ -304,10 +341,11 @@ namespace AuraEngine.Utilities
         /// <param name="rightBound"></param>
         /// <param name="x"></param>
         /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double InvLerp(double leftBound, double rightBound, double x)
         {
             return (x - leftBound) / (rightBound - leftBound);
-        } 
+        }
         /// <summary>
         /// Do a linear interpolation.
         /// </summary>
@@ -315,6 +353,7 @@ namespace AuraEngine.Utilities
         /// <param name="right">Right bound</param>
         /// <param name="scale">When it is 0, returns left. When it is 1, returns right.</param>
         /// <returns>lerp result</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Lerp(float left, float right, float scale)
         {
             return left + (right - left) * scale;
@@ -329,6 +368,7 @@ namespace AuraEngine.Utilities
         /// <param name="value"></param>
         /// <param name="maximum"></param>
         /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float AbsClamp(float minimum, float value, float maximum)
         {
             if (value >= 0) return MathHelper.Clamp(value, minimum, maximum);

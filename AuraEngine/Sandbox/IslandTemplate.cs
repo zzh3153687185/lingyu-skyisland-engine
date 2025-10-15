@@ -1,4 +1,5 @@
-﻿using AuraEngine.Framework.Initialize;
+﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Initialize;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,11 @@ public abstract class IslandTemplate(int level) : ISandboxTemplate
         if (this.IslandId != IDType.MaxValue) return this.IslandId;
         return this.IslandId = table.Register(this);
     }
+
+    public IslandTemplate Duplicate()
+    {
+        return (IslandTemplate)Activator.CreateInstance(this.GetType())!;
+    }
     
     public int Level { get; private init; } = level;
 
@@ -23,28 +29,33 @@ public abstract class IslandTemplate(int level) : ISandboxTemplate
     {
         private readonly IslandTemplate[] _templates = templates.ToArray();
 
-        public IslandTemplate RandomSelect(Random rng)
+        public IslandTemplate RandomSelect(SeedType rng)
         {
             if (this._templates.Length == 0) throw new InvalidOperationException("No templates available in this group.");
-            return this._templates[rng.Next(this._templates.Length)];
+            unchecked
+            {
+                SeedType hash = (((rng * 31) ^ 0x9E3779B9) << 8) ^ rng;
+                return this._templates[hash % this._templates.Length];
+            }
         }
     }
     private const int MAX_ISLAND_LEVEL = 12;
     private static readonly IslandGroup[] _islandGroups = new IslandGroup[MAX_ISLAND_LEVEL];
 
-    public static IslandTemplate RandomInLevel(int level, Random rng)
+    public static IslandTemplate RandomInLevel(int level, SeedType rng)
     {
         if (level is < 0 or >= MAX_ISLAND_LEVEL) throw new ArgumentOutOfRangeException(nameof(level), $"Level must be between 0 and {MAX_ISLAND_LEVEL - 1}.");
         var group = _islandGroups[level];
         return group == null
             ? throw new InvalidOperationException($"No island templates registered for level {level}.")
-            : group.RandomSelect(rng);
+            : group.RandomSelect(rng).Duplicate();
     }
 
+    [GameInitializer(5)]
     public static void Initialize()
     {
-        foreach (var levelIslands in AppDomain.CurrentDomain.GetAssemblies()
-                     .SelectMany(s => s.GetTypes())
+        Type[] types = [.. GameStates.InitializeData.LoadedAssemblies!.SelectMany(s => s.GetTypes())];
+        foreach (var levelIslands in types
                      .Where(p => typeof(IslandTemplate).IsAssignableFrom(p) && !p.IsInterface && !p.IsAbstract)
                      .Select(t => (IslandTemplate)Activator.CreateInstance(t, true)!)
                      .GroupBy(t => t.Level))
@@ -56,5 +67,5 @@ public abstract class IslandTemplate(int level) : ISandboxTemplate
         }
     }
 
-    public abstract IDType[,] Generate(IIslandData data, int s, int t);
+    public abstract IDType[,] GenerateGround(IdTables tables, IIslandData data, int s, int t);
 }

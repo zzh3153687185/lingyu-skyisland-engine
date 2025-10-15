@@ -100,7 +100,19 @@ namespace AuraEngine.AssetLoading
                 if (prop.GetValue(prop.DeclaringType) != null)
                     continue; // already loaded
                 string fullPath = Path.GetFileNameWithoutExtension(Path.Combine(paths));
-                LoadProperty(loader, prop, fullPath);
+                try
+                {
+                    LoadProperty(loader, prop, fullPath);
+                }
+                catch (ContentLoadException e)
+                {
+                    Console.WriteLine($"Warn: Failed to load asset for property {prop.Name} in {target.Name}. {e.Message}"); 
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine($"Error: Failed to load asset for property {prop.Name} in {target.Name}. Error: {e.Message}");
+                    throw;
+                }
             }
         }
 
@@ -190,6 +202,15 @@ namespace AuraEngine.AssetLoading
 
             [Asset(true, "ui_main")]
             public static Texture2D MainUI { get; internal set; } = null!;
+
+            [Asset(true, "blk_grass")]
+            public static Texture2D BlockGrass { get; internal set; } = null!;
+
+            [Asset(true, "blk_dune")]
+            public static Texture2D BlockDune { get; internal set; } = null!;
+
+            [Asset(true, "blk_water")]
+            public static Texture2D BlockWater { get; internal set; } = null!;
         }
 
         [Asset(false, "Shaders")]
