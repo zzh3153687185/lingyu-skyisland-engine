@@ -37,7 +37,7 @@ namespace AuraEngine.Framework.Objects
         /// <summary>
         /// Destroys the game object instance, this is called when the game object is no longer needed.
         /// </summary>
-        void InstanceDestroy();
+        void InstanceDestroy(IFrameEventArgs args);
         /// <summary>
         /// Indicates whether the game object has been destroyed.
         /// </summary>

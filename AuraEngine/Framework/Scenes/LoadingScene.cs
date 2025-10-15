@@ -8,10 +8,12 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Threading.Tasks;
+using static AuraEngine.Framework.Scenes.LoadingScene; 
+using static System.Formats.Asn1.AsnWriter;
 
 namespace AuraEngine.Framework.Scenes
 {
-    [MainScene]
+    [StartScene]
     internal sealed partial class LoadingScene : Scene<ILoadingSceneData>
     {
         private const int SIZE_SCALE = 16;
@@ -207,13 +209,9 @@ namespace AuraEngine.Framework.Scenes
         }
 
         private sealed class LoadingSceneData : SceneData<LoadingSurfaces, ComponentManager<LoadingSceneData>>, ILoadingSceneData
-        {
-            private readonly LoadingScene _scene;
-
-            public override float SceneTime => this._scene.SceneTime;
-
-            public int LoadPhase => this._scene.LoadPhase;
-            public int LoadTotal => this._scene.LoadTotal;
+        { 
+            public int LoadPhase => GameStates.InitializeData.InitializedMethodCount;
+            public int LoadTotal => GameStates.InitializeData.InitializeMethods?.Count ?? 1;
 
             public PaintObject PaintObjects { get; init; }
             public Paint Paint { get; init; }
@@ -224,9 +222,8 @@ namespace AuraEngine.Framework.Scenes
 
             ILoadingProgressBar ILoadingSceneData.ProgressBar => this.ProgressBar;
 
-            public LoadingSceneData(LoadingScene scene)
-            {
-                this._scene = scene;
+            public LoadingSceneData()
+            { 
                 this.PaintObjects = new() { Surface = this.SurfaceManager.Paint };
                 this.Paint = new() { Surface = this.SurfaceManager.Default };
                 this.ProgressBar = new() { Surface = this.SurfaceManager.Default };
@@ -234,15 +231,13 @@ namespace AuraEngine.Framework.Scenes
                 this.Tip = new() { Surface = this.SurfaceManager.Default };
                 this.Text = new() { Surface = this.SurfaceManager.Default };
             }
-        }
-        private int LoadPhase => GameStates.InitializeData.InitializedMethodCount;
-        private int LoadTotal => GameStates.InitializeData.InitializeMethods?.Count ?? 1;
+        } 
 
         private readonly Task _loadingTask;
 
         public LoadingScene()
         {
-            this.Data = new LoadingSceneData(this);
+            this.Data = new LoadingSceneData();
             this._loadingTask = Task.Run(GameStates.InitializeContent);
         }
 

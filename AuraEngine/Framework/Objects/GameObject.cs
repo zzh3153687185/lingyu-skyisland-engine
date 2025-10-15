@@ -48,12 +48,12 @@ namespace AuraEngine.Framework.Objects
 
         public event GameEventHandler<IDestroyEventArgs>? Destroy;
 
-        public void InstanceDestroy()
+        public void InstanceDestroy(IFrameEventArgs args)
         {
             if (IsDestroyed) return;
             IsDestroyed = true;
-            Destroy?.Invoke(this, new DestroyEventArgs(SceneData.SceneTime));
-            _subObjects?.ForEach(x => x.InstanceDestroy());
+            Destroy?.Invoke(this, new DestroyEventArgs(args.SceneTime));
+            _subObjects?.ForEach(x => x.InstanceDestroy(args));
             _subObjects?.Clear();
             _subObjects = null;
         }

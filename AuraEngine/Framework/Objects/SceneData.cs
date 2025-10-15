@@ -8,9 +8,7 @@ namespace AuraEngine.Framework.Objects
     public abstract class SceneData<TSurf, TCom> : ISceneData
         where TSurf : class, ISurfaceManager, new()
         where TCom : class, IComponentManager, new()
-    {
-        public abstract float SceneTime { get; }
-
+    { 
         public TSurf SurfaceManager { get; } = new();
         public TCom ComponentManager { get; } = new();
         public IShaderManager ShaderManager { get; } = new ShaderManager();

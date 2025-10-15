@@ -16,7 +16,7 @@ public class PredicationEvent(Predicate<IGameEventArgs> predicate, Action action
         if(_predicate.Invoke(args)) 
         {
             action();
-            this.InstanceDestroy(); // destroy the event after execution
+            this.InstanceDestroy(args); // destroy the event after execution
         }
     }
 }

@@ -43,7 +43,7 @@ namespace AuraEngine.Framework.Render
             this.Shaders.Foreach(target.Add);
         }
 
-        public void InstanceDestroy()
+        public virtual void InstanceDestroy(IFrameEventArgs args)
         {
             this.IsDestroyed = true;
         }

@@ -64,7 +64,7 @@ namespace AuraEngine.Framework.Render
             target.Add(this);
         }
 
-        public void InstanceDestroy()
+        public void InstanceDestroy(IFrameEventArgs args)
         {
             this.Disposed = true;
         }

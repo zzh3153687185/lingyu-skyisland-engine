@@ -182,7 +182,7 @@ namespace AuraEngine.Framework.Scenes
                     foreach (var child in children)
                     {
                         if (child == this) continue;
-                        child.InstanceDestroy();
+                        child.InstanceDestroy(args);
                     }
                     this._buttonInitialized = false;
                 }
@@ -245,8 +245,7 @@ namespace AuraEngine.Framework.Scenes
         }
         private sealed class UISceneData : SceneData<UISurfaceManager, ComponentManager<UISceneData>>, IUISceneData
         {
-            private readonly UIScene _scene;
-            public override float SceneTime => this._scene.SceneTime;
+            private readonly UIScene _scene; 
 
             public Controls AlphaModule { get; private init; } = new();
 

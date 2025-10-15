@@ -20,7 +20,7 @@ namespace AuraEngine.Framework
                     Type[] types = assembly.GetTypes();
                     foreach (Type type in types)
                     {
-                        if (type.GetCustomAttribute<MainSceneAttribute>() != null)
+                        if (type.GetCustomAttribute<StartSceneAttribute>() != null)
                         {
                             mainSceneTypes.Add(type);
                         }

@@ -21,7 +21,7 @@ public class InstantEvent(float delay, Action action) : GameObject<ISceneData>
         if(_time <= 0)
         {
             action();
-            this.InstanceDestroy(); // destroy the event after execution
+            this.InstanceDestroy(args); // destroy the event after execution
         }
     }
 }
