@@ -1,10 +1,13 @@
-﻿using System;
+﻿using AuraEngine.Profile;
+using System;
 using System.Collections.Generic;
 
 namespace AuraEngine.Sandbox;
 
 public class World
 {
+    public FileBuffer Files { get; private init; } = new FileBuffer();
+
     public WorldSettings Settings { get; private set; }
     public IdTables WorldTable { get; private set; }
 
@@ -21,6 +24,6 @@ public class World
     {
         this.Settings = settings;
         this.GeneratingBuffers = new WorldBuffer();
-        this.WorldTable = new IdTables(settings);
+        this.WorldTable = new IdTables(this);
     }
 }

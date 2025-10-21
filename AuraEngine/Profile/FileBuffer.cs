@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace AuraEngine.Profile;
 
-public static class ProfileManager
+public class FileBuffer
 {
     public static string ProfileDirectory { get; } = "Profiles";
     public static string WorldDirectory { get; } = "Worlds";
@@ -22,6 +22,7 @@ public static class ProfileManager
         public string Path { get; private init; } = string.Empty;
         public ReadOnlySpan<byte> Data => this._data;
         private byte[]? _data;
+
         public object? DeserializedData { get; private set; }
 
         /// <summary>
@@ -31,11 +32,13 @@ public static class ProfileManager
 
         /// <summary>
         /// Indicates whether loading the profile data from disk was successful. If true, Data array is guaranteed to be non-null.
-        /// </summary>
+        /// </summary> 
         public bool LoadSuccessful => this._data != null;
+
         /// <summary>
         /// Indicates whether deserialization was successful. If true, DeserializedData is guaranteed to be non-null.
         /// </summary>
+        [MemberNotNullWhen(true, nameof(DeserializedData))]
         public bool DeserializeSuccessful => this.DeserializedData != null;
 
         private readonly ReaderWriterLockSlim _lock = new();
@@ -247,8 +250,8 @@ public static class ProfileManager
 
     }
 
-    private static readonly Dictionary<string, ProfileEntry> _profiles = [];
-    public static IProfileEntry Load(string path)
+    private readonly Dictionary<string, ProfileEntry> _profiles = [];
+    public IProfileEntry Load(string path)
     {
         if (_profiles.TryGetValue(path, out var entry))
         {
@@ -258,7 +261,7 @@ public static class ProfileManager
         _profiles[path] = entry;
         return entry;
     }
-    public static IProfileEntry LoadOrCreate(string path, Func<object> objFactory)
+    public IProfileEntry LoadOrCreate(string path, Func<object> objFactory)
     {
         if (_profiles.TryGetValue(path, out var entry))
         {
@@ -268,7 +271,7 @@ public static class ProfileManager
         _profiles[path] = entry;
         return entry;
     }
-    public static IProfileEntry LoadOrCreate(string path, object obj)
+    public IProfileEntry LoadOrCreate(string path, object obj)
     {
         if (_profiles.TryGetValue(path, out var entry))
         {
@@ -278,7 +281,7 @@ public static class ProfileManager
         _profiles[path] = entry;
         return entry;
     }
-    public static IProfileEntry LoadOrCreate(string path, byte[] data)
+    public IProfileEntry LoadOrCreate(string path, byte[] data)
     {
         if (_profiles.TryGetValue(path, out var entry))
         {
@@ -288,11 +291,18 @@ public static class ProfileManager
         _profiles[path] = entry;
         return entry;
     }
+
     /// <summary>
-    /// Saves all dirty profiles to disk.
+    /// Event invoked before saving all dirty profiles to disk. 
     /// </summary>
-    public static void SaveAll()
+    public event Action? BeforeSave = null;
+
+    /// <summary>
+    /// Saves all dirty profiles to disk. Invoke BeforeSave event before saving.
+    /// </summary>
+    public void SaveAll()
     {
+        BeforeSave?.Invoke();
         foreach (var entry in _profiles.Values.Where(e => e.Dirty))
         {
             if (entry.Data != null)
@@ -301,7 +311,7 @@ public static class ProfileManager
             }
         }
     }
-    public static void Save(string path, byte[] data, bool writeFile = true)
+/*    public void Save(string path, byte[] data, bool writeFile = true)
     {
         if (_profiles.TryGetValue(path, out var entry))
         {
@@ -313,10 +323,10 @@ public static class ProfileManager
             _profiles[path] = entry;
         }
     }
-    public static void Save(string path, object obj, bool writeFile = true)
+    public void Save(string path, object obj, bool writeFile = true)
     {
         string json = JsonSerializer.Serialize(obj);
         byte[] data = Encoding.UTF8.GetBytes(json);
         Save(path, data, writeFile);
-    }
+    }*/
 }

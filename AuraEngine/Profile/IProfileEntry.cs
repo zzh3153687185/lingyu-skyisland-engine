@@ -5,6 +5,7 @@ namespace AuraEngine.Profile;
 public interface IProfileEntry
 { 
     object? DeserializedData { get; }
+    [MemberNotNullWhen(true, nameof(DeserializedData))]
     bool DeserializeSuccessful { get; }
     bool Dirty { get; }
     bool LoadSuccessful { get; }

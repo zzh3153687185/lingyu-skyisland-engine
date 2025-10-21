@@ -25,7 +25,7 @@ public class IslandInstance
             islandSeed = world.Settings.Seeds.ChunkSeed ^ s * 73856093L ^ t * 19349663L;
         }
 
-        this._profile = ProfileManager.LoadOrCreate(path, () => _data = _template.CreateIslandData(islandSeed));
+        this._profile = world.Files.LoadOrCreate(path, () => _data = _template.CreateIslandData(islandSeed));
         
         if(_data == null)
         {
@@ -49,7 +49,7 @@ public class IslandInstance
     private static readonly string IslandExtension = "dat";
 
     private string Path => System.IO.Path.Combine(
-        ProfileManager.WorldDirectory, this._world.Settings.DirectoryName,
+        FileBuffer.WorldDirectory, this._world.Settings.DirectoryName,
         IslandDirectory, $"island_{this._s}_{this._t}.{IslandExtension}");
 
     internal IDType[,] GenerateGround(int s, int t)

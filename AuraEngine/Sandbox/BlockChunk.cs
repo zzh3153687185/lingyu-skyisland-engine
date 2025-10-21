@@ -30,7 +30,7 @@ public class BlockChunk
             int width = array.GetLength(0);
             int height = array.GetLength(1);
             byte[] bytes = new byte[width * height * sizeof(IDType)];
-            System.Buffer.BlockCopy(array, 0, bytes, 0, bytes.Length);
+            Buffer.BlockCopy(array, 0, bytes, 0, bytes.Length);
             return bytes;
         }
     }
@@ -43,7 +43,7 @@ public class BlockChunk
     private static readonly string ChunkExtension = "chk";
 
     private string Path => System.IO.Path.Combine(
-        ProfileManager.WorldDirectory, this._world.Settings.DirectoryName,
+        FileBuffer.WorldDirectory, this._world.Settings.DirectoryName,
         ChunkDirectory, $"_{this._s}_{this._t}.{ChunkExtension}");
 
     public BlockChunk(World world, int s, int t)
@@ -51,7 +51,7 @@ public class BlockChunk
         this._world = world;
         this._s = s; this._t = t;
         string path = this.Path;
-        this._profile = ProfileManager.Load(path);
+        this._profile = world.Files.Load(path);
         if (!this._profile.LoadSuccessful)
         {
             // ungenerated chunk. 

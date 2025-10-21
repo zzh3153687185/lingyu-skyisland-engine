@@ -213,6 +213,11 @@ namespace AuraEngine.AssetLoading
             public static Texture2D BlockWater { get; internal set; } = null!;
         }
 
+        /// <summary>
+        /// Shaders used in the engine.  <br/>
+        /// IShader are static shaders with no uniform parameters. <br/>
+        /// Effects should be referenced by dynamic shader types to set parameters.  <br/>
+        /// </summary>
         [Asset(false, "Shaders")]
         public static class Shaders
         {
@@ -227,6 +232,9 @@ namespace AuraEngine.AssetLoading
 
             [Asset(true, "eff_bound.fx")]
             public static Effect EffBound { get; private set; } = null!;
+
+            [Asset(true, "eff_glow.fx")]
+            public static Effect EffGlow { get; private set; } = null!;
         }
 
         [Asset(false, "Fonts")]
