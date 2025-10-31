@@ -133,6 +133,12 @@ namespace AuraEngine.Utilities
         {
             return string.IsNullOrEmpty(value);
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static string? NullIfEmpty(this string? value)
+        {
+            if (value.IsNullOrEmpty()) return null;
+            return value;
+        } 
 #nullable disable
         /// <summary>
         /// Find the last occurrence of any char given in the string, or -1 if nothing is found.
@@ -182,6 +188,14 @@ namespace AuraEngine.Utilities
         public static void Foreach<T>(this IEnumerable<T> source, Action<T> action)
         {
             Foreach([.. source], action);
+        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static void Foreach<T>(this IEnumerator<T> source, Action<T> action)
+        {
+            while (source.MoveNext())
+            {
+                action.Invoke(source.Current);
+            }
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T[] Copy<T>(this T[] array)

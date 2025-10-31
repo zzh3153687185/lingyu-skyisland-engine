@@ -20,6 +20,12 @@
 /processorParam:TextureFormat=Compressed
 /build:Fonts/ft_unifont.spritefont
 
+#begin Musics/heaven_awaits.ogg
+/copy:Musics/heaven_awaits.ogg
+
+#begin Shaders/anim_divine.fx
+/copy:Shaders/anim_divine.fx
+
 #begin Shaders/anim_init.fx
 /copy:Shaders/anim_init.fx
 
@@ -31,6 +37,15 @@
 
 #begin Shaders/eff_glow.fx
 /copy:Shaders/eff_glow.fx
+
+#begin Shaders/eff_pointLight.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Auto
+/build:Shaders/eff_pointLight.fx
+
+#begin Shaders/eff_seismic.fx
+/copy:Shaders/eff_seismic.fx
 
 #begin Shaders/eff_transparent.fx
 /copy:Shaders/eff_transparent.fx
@@ -89,6 +104,54 @@
 /processorParam:TextureFormat=Color
 /build:Textures/spr_loading_sun.png
 
+#begin Textures/ui_main_back0.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Textures/ui_main_back0.png
+
+#begin Textures/ui_main_back1.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Textures/ui_main_back1.png
+
+#begin Textures/ui_main_back2.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Textures/ui_main_back2.png
+
+#begin Textures/ui_main_back3.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Textures/ui_main_back3.png
+
 #begin Textures/ui_main.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -100,4 +163,16 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Textures/ui_main.png
+
+#begin Textures/ui_title.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Textures/ui_title.png
 

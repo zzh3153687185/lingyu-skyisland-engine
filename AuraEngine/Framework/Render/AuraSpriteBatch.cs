@@ -244,13 +244,17 @@ namespace AuraEngine.Framework.Render
             this.Draw(texture, rect1, rect2, color, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, 0.0f);
         }
 
-        public void Draw(Texture2D texture, RectangleF bounds, Color color)
+        public void Draw(Texture2D texture, RectangleF bounds, Color color, IShader? specificShader = null)
         {
-            this.Draw(texture, bounds, null, color, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, 0.0f);
+            this.Draw(texture, bounds, null, color, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, 0.0f, specificShader);
         }
-        public void Draw(Texture2D texture, RectangleF bounds)
+        public void Draw(Texture2D texture, RectangleF bounds, IShader? specificShader = null)
         {
-            this.Draw(texture, bounds, null, col.White, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, 0.0f);
+            this.Draw(texture, bounds, null, col.White, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, 0.0f, specificShader);
+        }
+        public void Draw(Texture2D texture, RectangleF bounds, float depth, IShader? specificShader = null)
+        {
+            this.Draw(texture, bounds, null, col.White, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, depth, specificShader);
         }
 
 

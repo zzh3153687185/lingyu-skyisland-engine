@@ -1,5 +1,6 @@
 ﻿
 using AuraEngine.AssetLoading;
+using AuraEngine.Framework.Audio;
 using AuraEngine.Framework.Initialize;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
@@ -7,6 +8,7 @@ using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using static AuraEngine.Framework.Scenes.LoadingScene; 
 using static System.Formats.Asn1.AsnWriter;
@@ -151,20 +153,32 @@ namespace AuraEngine.Framework.Scenes
                 );
             }
 
-            float _masterAlpha = 1.0f;
+            bool _endSceneTriggered = false;
 
             public override void Update(IFrameEventArgs args)
             {
                 this._position = Lerp(this._position, this.Progress, args.TimeElapsed * 0.1f);
                 if (this._position < this.Progress) this._position += MathF.Min(args.TimeElapsed * 0.025f, this.Progress - this._position);
-                if (this._position >= 1.0f - 1e-5f)
+                if (this._position >= 1.0f - 1e-5f && !_endSceneTriggered)
                 {
-                    _masterAlpha -= args.TimeElapsed / 20f;
-                    GameStates.Global.GameSettings.MasterAlpha = _masterAlpha;
-                    if (_masterAlpha <= 0)
+                    _endSceneTriggered = true;
+                    float value = 1.0f;
+                    this.RunFor(21f, (t) => {
+                        value -= t.TimeElapsed / 20f;
+                        value = MathF.Max(value, 0.0f);
+                        GameStates.Global.GameSettings.MasterAlpha = value;
+                        if(this.SceneData.BackgroundMusic != null) 
+                            this.SceneData.BackgroundMusic.Volume = value;
+                    });
+                    this.RunAfter(22f, () =>
                     {
                         GameStates.ChangeScene(new UIScene());
-                    }
+                        if (this.SceneData.BackgroundMusic is DynamicSong s)
+                        {
+                            s.SetPosition(41180f);
+                            s.Volume = 1.0f;
+                        }
+                    });
                 }
             }
         }
@@ -219,8 +233,11 @@ namespace AuraEngine.Framework.Scenes
             public Background Back { get; init; }
             public LoadingText Text { get; init; }
             public LoadingTip Tip { get; init; }
+            public EmptyObject Empty { get; init; } = new();
 
             ILoadingProgressBar ILoadingSceneData.ProgressBar => this.ProgressBar;
+
+            public DynamicSong? BackgroundMusic { get; internal set; }
 
             public LoadingSceneData()
             { 
@@ -231,14 +248,43 @@ namespace AuraEngine.Framework.Scenes
                 this.Tip = new() { Surface = this.SurfaceManager.Default };
                 this.Text = new() { Surface = this.SurfaceManager.Default };
             }
-        } 
+        }
 
+        private DynamicSongFactory? _introMusicFactory;
+        private DynamicSong? _introMusic;
         private readonly Task _loadingTask;
+        private readonly Task _playMusicTask;
 
         public LoadingScene()
         {
+            _playMusicTask = Task.Run(
+                () => _introMusicFactory = new(Path.Combine("Content", "Musics", "heaven_awaits.ogg"))
+            );
             this.Data = new LoadingSceneData();
-            this._loadingTask = Task.Run(GameStates.InitializeContent);
+            this._loadingTask = Task.Run(async () =>
+            {
+                try
+                {
+                    await _playMusicTask;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Failed to load intro music: " + ex.Message);
+                }
+                if (_introMusicFactory != null)
+                {
+                    var instance = _introMusicFactory.CreateInstance();
+                    instance.Play();
+                    var data = (LoadingSceneData)this.Data;
+                    data.BackgroundMusic = instance;
+                    float time = 80.0f;
+                    instance.Volume = 0.0f;
+                    data.Empty.RunFor(time, 
+                        (t) => instance.Volume = MathF.Min(1f, instance.Volume + t.TimeElapsed / time)
+                    );
+                }
+                GameStates.InitializeContent(); 
+            });
         }
 
         public override void Update(GameTime args)
@@ -247,6 +293,16 @@ namespace AuraEngine.Framework.Scenes
             if (this._loadingTask.IsCompleted)
             {
                 this.Data.ProgressBar.Progress = 1.0f;
+            }
+            else
+            {
+                this.Data.ProgressBar.Progress = AssetLoadingStates.HeavyLoadingProgress;
+            }
+            if (AssetLoadingStates.LightContentLoaded)
+            {
+                var data = (LoadingSceneData)this.Data;
+                data.Text.Shader = Shaders.EffTransparent;
+                data.Tip.Shader = Shaders.EffTransparent;
             }
             base.Update(args);
         }

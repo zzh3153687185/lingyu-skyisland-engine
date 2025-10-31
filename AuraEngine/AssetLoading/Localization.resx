@@ -154,4 +154,22 @@
   <data name="LoadingTitle3" xml:space="preserve">
     <value />
   </data>
+  <data name="UIContinue" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIContributors" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIMods" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UINewWorld" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UISettings" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIWorldsList" xml:space="preserve">
+    <value />
+  </data>
 </root>

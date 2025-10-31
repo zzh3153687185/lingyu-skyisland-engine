@@ -1,5 +1,10 @@
-﻿namespace AuraEngine.Framework.Render
+﻿using System.Runtime.InteropServices;
+
+namespace AuraEngine.Framework.Render
 {
+    /// <summary>
+    /// A shader that renders a bound shape (circle or rectangle) with adjustable parameters as mask.
+    /// </summary>
     public class BoundShader : Shader
     {
         public BoundShader() : base(Shaders.EffBound)
@@ -26,6 +31,6 @@
         /// <summary>
         /// The width of boundary line
         /// </summary>
-        public float Width { get; set; } = 0.01f; 
+        public float Width { get; set; } = 0.01f;
     }
 }

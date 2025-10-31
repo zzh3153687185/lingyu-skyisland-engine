@@ -1,4 +1,5 @@
-﻿using AuraEngine.Framework.Objects;
+﻿using AuraEngine.AssetLoading;
+using AuraEngine.Framework.Objects;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
@@ -24,7 +25,7 @@ namespace AuraEngine.Framework.Render
         public bool IsDestroyed => this.Disposed;
 
         public virtual void ApplyParameters()
-        {
+        { 
             InnerEffect.Parameters["iTime"]?.SetValue(this.Time);
         }
 

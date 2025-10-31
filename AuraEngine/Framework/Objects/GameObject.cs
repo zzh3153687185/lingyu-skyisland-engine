@@ -32,6 +32,12 @@ namespace AuraEngine.Framework.Objects
                 subObject.Extract(target);
             }
         }
+        protected IEnumerable<IGameObject> Extract()
+        {
+            List<IGameObject> buffer = [];
+            this.Extract(buffer);
+            return buffer;
+        }
 
         public virtual void Initialize(ISceneData data)
         {

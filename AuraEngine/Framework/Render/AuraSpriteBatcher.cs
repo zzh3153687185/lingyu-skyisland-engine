@@ -65,7 +65,6 @@ namespace AuraEngine.Framework.Render
                     return;
                 }
                 effect.ApplyParameters();
-                effect.ApplyTextures(1);
                 this._lastShader = effect;
                 this._lastPass = effect.InnerEffect.CurrentTechnique.Passes[0];
                 var paramResolution = effect.InnerEffect.Parameters["iResolution"];
@@ -83,8 +82,9 @@ namespace AuraEngine.Framework.Render
                 }
 
                 this._lastPass.Apply();
-                graphicsDevice.Textures[0] = item.Texture;
 
+                graphicsDevice.Textures[0] = item.Texture;
+                effect.ApplyTextures(1);
                 graphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, item.Vertexs, 0, item.Vertexs.Length, item.Indices, 0, item.PrimitiveCount, VertexPositionColorTexture.VertexDeclaration);
             }
         }

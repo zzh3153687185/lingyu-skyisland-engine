@@ -167,5 +167,59 @@ namespace AuraEngine.AssetLoading {
                 return ResourceManager.GetString("LoadingTitle3", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIContinue {
+            get {
+                return ResourceManager.GetString("UIContinue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIContributors {
+            get {
+                return ResourceManager.GetString("UIContributors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIMods {
+            get {
+                return ResourceManager.GetString("UIMods", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UINewWorld {
+            get {
+                return ResourceManager.GetString("UINewWorld", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettings {
+            get {
+                return ResourceManager.GetString("UISettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIWorldsList {
+            get {
+                return ResourceManager.GetString("UIWorldsList", resourceCulture);
+            }
+        }
     }
 }

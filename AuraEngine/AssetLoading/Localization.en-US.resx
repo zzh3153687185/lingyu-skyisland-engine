@@ -153,4 +153,22 @@
   <data name="LoadingTitle3" xml:space="preserve">
     <value>Gathering Qi...</value>
   </data>
+  <data name="UIContinue" xml:space="preserve">
+    <value>Load Game</value>
+  </data>
+  <data name="UIContributors" xml:space="preserve">
+    <value>Contributors</value>
+  </data>
+  <data name="UIMods" xml:space="preserve">
+    <value>Game Mods</value>
+  </data>
+  <data name="UINewWorld" xml:space="preserve">
+    <value>New World</value>
+  </data>
+  <data name="UISettings" xml:space="preserve">
+    <value>Game Settings</value>
+  </data>
+  <data name="UIWorldsList" xml:space="preserve">
+    <value>Select World</value>
+  </data>
 </root>

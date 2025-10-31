@@ -153,4 +153,22 @@
   <data name="LoadingTitle3" xml:space="preserve">
     <value>凝聚灵气...</value>
   </data>
+  <data name="UIContinue" xml:space="preserve">
+    <value>继续游戏</value>
+  </data>
+  <data name="UIContributors" xml:space="preserve">
+    <value>开发成员</value>
+  </data>
+  <data name="UIMods" xml:space="preserve">
+    <value>游戏模组</value>
+  </data>
+  <data name="UINewWorld" xml:space="preserve">
+    <value>新建世界</value>
+  </data>
+  <data name="UISettings" xml:space="preserve">
+    <value>游戏设置</value>
+  </data>
+  <data name="UIWorldsList" xml:space="preserve">
+    <value>世界列表</value>
+  </data>
 </root>

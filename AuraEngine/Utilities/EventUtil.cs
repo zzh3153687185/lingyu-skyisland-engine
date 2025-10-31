@@ -21,6 +21,10 @@ public static class EventUtil
     {
         obj.AddInstance(new InstantEvent(delay, action));
     }
+    public static void RunFor(this IGameObject obj, float delay, Action<IFrameEventArgs> action)
+    {
+        obj.AddInstance(new DurationEvent(delay, action));
+    }
     /// <summary>
     /// Runs an action when a specified condition is met on the given game object.
     /// </summary>

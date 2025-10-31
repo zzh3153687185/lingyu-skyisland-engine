@@ -15,7 +15,7 @@ using System.Threading;
 namespace AuraEngine.AssetLoading
 {
     public static class SharedAssets
-    { 
+    {
         [AttributeUsage(AttributeTargets.Property | AttributeTargets.Class, Inherited = false, AllowMultiple = true)]
         private sealed class AssetAttribute(bool heavy = false, params string[] paths) : Attribute
         {
@@ -25,9 +25,10 @@ namespace AuraEngine.AssetLoading
 
         public static class AssetLoadingStates
         {
-            public static string LoadingInfo { get; internal set; } 
+            public static string LoadingInfo { get; internal set; }
             public static bool HeavyContentLoaded { get; internal set; } = false;
             public static bool LightContentLoaded { get; internal set; } = false;
+            public static float HeavyLoadingProgress { get; internal set; } = 0.0f;
 
             static AssetLoadingStates()
             {
@@ -38,7 +39,7 @@ namespace AuraEngine.AssetLoading
         public static void LoadLightContent()
         {
             GameStates.Global.Window.Title = RandIn(
-                Localization.LoadingTitle0, Localization.LoadingTitle1, 
+                Localization.LoadingTitle0, Localization.LoadingTitle1,
                 Localization.LoadingTitle2, Localization.LoadingTitle3
             );
             Textures.Initialize();
@@ -53,10 +54,6 @@ namespace AuraEngine.AssetLoading
             LoadContent(true);
             AssetLoadingStates.HeavyContentLoaded = true;
 
-            // temporarily we have not so much heavy content
-            // to test the loading scene async we sleep in the loading thread.
-            Thread.Sleep(1000 * 1);
-
             GameStates.Global.Window.Title = Localization.GameTitle;
             Console.WriteLine("Heavy content loaded successfully.");
         }
@@ -64,6 +61,8 @@ namespace AuraEngine.AssetLoading
         private static void LoadContent(bool heavy)
         {
             var loader = GameStates.Global.DefaultContents;
+
+            List<(Type, AssetAttribute)> assetTypes = [];
             foreach (var type in typeof(SharedAssets).Assembly.GetTypes())
             {
                 if (type.GetCustomAttributes(typeof(AssetAttribute), false).FirstOrDefault() is not AssetAttribute assetAttribute)
@@ -71,7 +70,22 @@ namespace AuraEngine.AssetLoading
                 if (!heavy && assetAttribute.Heavy)
                     continue;
 
+                assetTypes.Add((type, assetAttribute));
+            }
+            int solved = 0;
+            foreach (var (type, assetAttribute) in assetTypes)
+            {
                 LoadIn(Path.Combine("Content", Path.Combine(assetAttribute.Paths)), loader, type, heavy);
+
+                // temporarily we have not so much heavy content
+                // to test the loading scene async we sleep in the loading thread.
+                if (heavy)
+                {
+                    Thread.Sleep(1000 * 1);
+
+                    solved++;
+                    AssetLoadingStates.HeavyLoadingProgress = solved * 1.0f / assetTypes.Count;
+                }
             }
         }
 
@@ -102,11 +116,11 @@ namespace AuraEngine.AssetLoading
                 string fullPath = Path.GetFileNameWithoutExtension(Path.Combine(paths));
                 try
                 {
-                    LoadProperty(loader, prop, fullPath);
+                    prop.SetValue(prop.DeclaringType, LoadProperty(loader, prop.PropertyType, fullPath));
                 }
                 catch (ContentLoadException e)
                 {
-                    Console.WriteLine($"Warn: Failed to load asset for property {prop.Name} in {target.Name}. {e.Message}"); 
+                    Console.WriteLine($"Warn: Failed to load asset for property {prop.Name} in {target.Name}. {e.Message}");
                 }
                 catch (Exception e)
                 {
@@ -142,33 +156,47 @@ namespace AuraEngine.AssetLoading
             else AssetLoadingStates.LoadingInfo = declaringType.Name + " is loading...";
         }
 
-        private static void LoadProperty(ContentManager loader, System.Reflection.PropertyInfo prop, string path)
+        private static object LoadProperty(ContentManager loader, Type objectType, string path)
         {
-            DisplayInfo(prop.PropertyType);
+            if (objectType.IsArray)
+            {
+                int size = 0;
+                string extension = Path.GetExtension(path); 
+                string pathWithoutExtension = Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, Path.GetFileNameWithoutExtension(path));
+                while (File.Exists(
+                    Path.Combine(loader.RootDirectory, pathWithoutExtension + size.ToString() + (extension.IsNullOrEmpty() ? ".xnb" : extension))
+                )) size++;
+                Array arr = Array.CreateInstance(objectType.GetElementType()!, size);
+                for (int i = 0; i < size; i++)
+                {
+                    arr.SetValue(
+                        LoadProperty(loader, objectType.GetElementType()!, pathWithoutExtension + i.ToString() + extension),
+                        i
+                    );
+                }
+                return arr;
+            }
+            DisplayInfo(objectType);
 
-            if (_defaultLoadTypes.Contains(prop.PropertyType))
+            if (_defaultLoadTypes.Contains(objectType))
             {
                 // Use ContentManager to load the asset in the default way.
-                prop.SetValue(prop.DeclaringType, loader.Load<object>(path));
-                return;
+                return loader.Load<object>(path);
             }
-            else if (prop.PropertyType == typeof(Effect))
-            { 
+            else if (objectType == typeof(Effect))
+            {
                 // Use the LoadingUtil to load the effect.
-                prop.SetValue(prop.DeclaringType, LoadingUtil.LoadEffect(Path.Combine(loader.RootDirectory, path)));
-                return;
+                return LoadingUtil.LoadEffect(Path.Combine(loader.RootDirectory, path));
             }
-            else if(prop.PropertyType == typeof(IShader))
+            else if (objectType == typeof(IShader))
             {
                 Effect eff = LoadingUtil.LoadEffect(Path.Combine(loader.RootDirectory, path));
-                prop.SetValue(prop.DeclaringType, new StaticShader(eff));
-                return;
+                return new StaticShader(eff);
             }
-            else if (prop.PropertyType == typeof(FontWrapper))
+            else if (objectType == typeof(FontWrapper))
             {
                 SpriteFont font = loader.Load<SpriteFont>(path);
-                prop.SetValue(prop.DeclaringType, new FontWrapper(font));
-                return;
+                return new FontWrapper(font);
             }
             throw new NotImplementedException();
         }
@@ -189,7 +217,7 @@ namespace AuraEngine.AssetLoading
             public static Texture2D PixUnit { get; internal set; } = null!;
 
             [Asset(false, "spr_loading_day")]
-            public static Texture2D LoadingDay {  get; internal set; } = null!;
+            public static Texture2D LoadingDay { get; internal set; } = null!;
 
             [Asset(false, "spr_loading_sun")]
             public static Texture2D LoadingSun { get; internal set; } = null!;
@@ -202,6 +230,12 @@ namespace AuraEngine.AssetLoading
 
             [Asset(true, "ui_main")]
             public static Texture2D MainUI { get; internal set; } = null!;
+
+            [Asset(true, "ui_title")]
+            public static Texture2D TitleUI { get; internal set; } = null!;
+
+            [Asset(true, "ui_main_back")]
+            public static Texture2D[] MainUIBackground { get; internal set; } = null!;
 
             [Asset(true, "blk_grass")]
             public static Texture2D BlockGrass { get; internal set; } = null!;
@@ -233,8 +267,17 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "eff_bound.fx")]
             public static Effect EffBound { get; private set; } = null!;
 
+            [Asset(true, "eff_pointLight.fx")]
+            public static Effect EffPointLight { get; private set; } = null!;
+
             [Asset(true, "eff_glow.fx")]
             public static Effect EffGlow { get; private set; } = null!;
+
+            [Asset(true, "eff_seismic.fx")]
+            public static Effect EffSeismic { get; private set; } = null!;
+
+            [Asset(true, "anim_divine.fx")]
+            public static Effect AnimDivine { get; private set; } = null!;
         }
 
         [Asset(false, "Fonts")]

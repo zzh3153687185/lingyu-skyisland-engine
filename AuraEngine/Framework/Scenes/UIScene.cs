@@ -8,6 +8,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Drawing;
@@ -75,7 +76,6 @@ namespace AuraEngine.Framework.Scenes
                 if (this._shader != null) this._shader.Time = t;
             }
         }
-        private const float _finalYDelta = 50f;
         private class Paint : GameEntity<UISceneData>
         {
             private BoundShader _boundShader = null!;
@@ -86,16 +86,17 @@ namespace AuraEngine.Framework.Scenes
                 this._boundShader = this.SceneData.ShaderManager.Create<BoundShader>();
             }
 
-            private float _yDelta = 0f;
+            private float _scale = 1.0f;
+            private vec2 _delta = vec2.Zero;
 
             public override void Draw(IFrameEventArgs args)
             {
                 if (!AssetLoadingStates.LightContentLoaded) return;
                 var spb = GameStates.Global.SpriteBatch;
                 float size = 192f;
-                rect r = new(new vec2(400f, 0.21f * 480f) - new vec2(size / 2f, this._yDelta), new vec2(size));
+                rect r = new(new vec2(400f, 0.21f * 480f) - new vec2(size / 2f, 0) + this._delta, new vec2(size));
                 spb.Draw(this.SceneData.SurfaceManager.Paint.RenderTarget!, r,
-                    null, col.White, 0.0f, new vec2(size / 2f), vec2.One, SpriteEffects.None, 0.5f, this._boundShader);
+                    null, col.White, 0.0f, new vec2(size / 2f), vec2.One * this._scale, SpriteEffects.None, 0.5f, this._boundShader);
             }
 
             private float _shape = 0.0f;
@@ -104,19 +105,62 @@ namespace AuraEngine.Framework.Scenes
                 float alp = GameStates.Global.GameSettings.MasterAlpha;
                 if (alp <= 0.99f) return;
                 this._boundShader.Shape = this._shape;
-                this._yDelta = Lerp(this._yDelta, _finalYDelta, args.TimeElapsed * 0.05f);
-                this._shape = Lerp(this._shape, 1.0f, args.TimeElapsed * 0.125f);
+                this._delta = vec2.Lerp(this._delta, new vec2(0, 88f), args.TimeElapsed * 0.1f);
+                this._shape = Lerp(this._shape, 1.0f, args.TimeElapsed * 0.1f);
+                this._scale = Lerp(this._scale, 1f, args.TimeElapsed * 0.1f);
+            }
+        }
+        private class BackgroundObject : GameEntity<UISceneData>
+        {
+            private Shader _backAnim = null!;
+
+            public override void Initialize(ISceneData data)
+            {
+                base.Initialize(data);
+                this._backAnim = this.SceneData.ShaderManager.Create(Shaders.AnimDivine);
+            }
+
+            public override void Draw(IFrameEventArgs args)
+            {
+                var spb = GameStates.Global.SpriteBatch;
+                spb.Draw(
+                    Textures.PixUnit, new rect(vec2.One, this.Surface.XY(1f, 1f)),
+                    null, col.White, 0.0f, this.Surface.XY(0.5f, 0.5f), vec2.One,
+                    SpriteEffects.FlipVertically, 0.02f, this._backAnim
+                );
+                Texture2D[] backs = Textures.MainUIBackground;
+                float intensity = 100f;
+                float scale = 2.0f;
+                float luminance = 0.75f;
+                for (int i = backs.Length - 1; i >= 0; i--)
+                {
+                    vec2 position = this.Surface.XY(0.5f, 0.5f) + new vec2(MathF.Sin(args.SceneTime * 0.003f) * intensity, 0.0f);
+                    spb.Draw(
+                        backs[i], position,
+                        null, col.Lerp(col.Black, col.White, luminance), 0.0f, new vec2(backs[i].Width / 2f, backs[i].Height / 2f),
+                        vec2.One * scale, SpriteEffects.None, 0.01f + i * 0.001f, null
+                    );
+                    intensity *= 0.6f;
+                }
+            }
+
+            public override void Update(IFrameEventArgs args)
+            {
+                this._backAnim.TickSpeed = 1 / 32f;
             }
         }
         private class Controls : GameObject<UISceneData>
         {
+#if FALSE
             private bool _buttonInitialized = false;
 
             private Button? _playButton, _wikiButton, _settingsButton, _creditsButton;
             private Button[] _buttons = [];
 
             private bool _down = false;
+#endif
 
+#if FALSE
             private void InitializeButton()
             {
                 var surfDefault = this.SceneData.SurfaceManager.Default;
@@ -196,6 +240,125 @@ namespace AuraEngine.Framework.Scenes
                 this.yRoll = Lerp(this.yRoll, this._down ? -320f : 0f, args.TimeElapsed * 0.19f);
                 this.SceneData.SurfaceManager.Default.Transform = Matrix.CreateTranslation(0f, this.yRoll, 0f);
             }
+#endif
+            private class TextButton(string text) : TextEntity(text)
+            {
+                private PointLightShader _shd = null!;
+                public override void Initialize(ISceneData data)
+                {
+                    base.Initialize(data);
+                    base.Shader = null;
+                    this._shd = this.SceneData.ShaderManager.Create<PointLightShader>();
+                    this.Depth = 0.1f;
+                }
+                float _mouseOn = 0.0f;
+                public override void Update(IFrameEventArgs args)
+                {
+                    base.Update(args);
+
+                    vec2 textSize = this.MeasureString();
+                    var area = new rect(this.Centre - textSize / 2f, textSize);
+                    if(area.Contains(this.Surface.GetMouseUV()))
+                    {
+                        this._mouseOn = Lerp(this._mouseOn, 1.0f, args.TimeElapsed * 0.2f);
+                    }
+                    else
+                    {
+                        this._mouseOn = Lerp(this._mouseOn, 0.0f, args.TimeElapsed * 0.2f);
+                    }
+                    this.ShadowOffset = vec2.One * 1.5f;
+                    this.ShadowColor = new col(0.1f, 0.1f, 0.1f, 1f);
+                }
+                public override void Draw(IFrameEventArgs args)
+                {
+                    vec2 textSize = this.MeasureString();
+                    // draw a light as background for text
+                    var spb = GameStates.Global.SpriteBatch;
+                    spb.Draw(
+                        Textures.PixUnit,
+                        new rect(this.Centre - textSize / 2f, textSize),
+                        null, col.Lerp(col.White, col.Gold, _mouseOn), 0.0f, 
+                        textSize / 2f, vec2.One * Lerp(1.65f, 1.8f, _mouseOn), SpriteEffects.None,
+                        0.9f, this._shd
+                    );
+                    this._shd.Intensity = Lerp(0.3f, 0.4f, _mouseOn);
+                    this._shd.Radius = new vec2(0.45f, 0.5f);
+                    this._shd.OutIntensity = 0.0f;
+                    this._shd.Gamma = 0.5f;
+                    base.Color = col.Lerp(col.White, new col(1.0f, 0.9f, 0.7f, 1.0f), _mouseOn);
+
+                    base.Draw(args);
+                }
+            }
+            private ImageEntity _title = null!;
+            private TextButton
+                _start = null!,
+                _continue = null!,
+                _selectWorld = null!,
+                _settings = null!,
+                _mods = null!,
+                _contributors = null!;
+            public override void Initialize(ISceneData data)
+            {
+                base.Initialize(data);
+                this.AddInstance(this._title = new ImageEntity(Textures.TitleUI)
+                {
+                    Surface = this.SceneData.SurfaceManager.Default,
+                    Centre = new vec2(400, -100)
+                });
+                this.AddInstance(this._start = new TextButton(Localization.UINewWorld)
+                {
+                    Surface = this.SceneData.SurfaceManager.Default,
+                    Centre = new vec2(-300, 240),
+                });
+                this.AddInstance(this._continue = new TextButton(Localization.UIContinue)
+                {
+                    Surface = this.SceneData.SurfaceManager.Default,
+                    Centre = new vec2(-300, 300),
+                });
+                this.AddInstance(this._selectWorld = new TextButton(Localization.UIWorldsList)
+                {
+                    Surface = this.SceneData.SurfaceManager.Default,
+                    Centre = new vec2(-300, 360),
+                });
+                this.AddInstance(this._settings = new TextButton(Localization.UISettings)
+                {
+                    Surface = this.SceneData.SurfaceManager.Default,
+                    Centre = new vec2(800 + 300, 240),
+                });
+                this.AddInstance(this._mods = new TextButton(Localization.UIMods)
+                {
+                    Surface = this.SceneData.SurfaceManager.Default,
+                    Centre = new vec2(800 + 300, 300),
+                });
+                this.AddInstance(this._contributors = new TextButton(Localization.UIContributors)
+                {
+                    Surface = this.SceneData.SurfaceManager.Default,
+                    Centre = new vec2(800 + 300, 360),
+                });
+                this.Extract().Foreach(s =>
+                {
+                    if (s is TextButton bt) bt.Scale = 1f;
+                });
+            }
+            public override void Update(IFrameEventArgs args)
+            {
+                float alp = GameStates.Global.GameSettings.MasterAlpha;
+                alp = MathF.Min(1.0f, alp + args.TimeElapsed / 20f);
+                GameStates.Global.GameSettings.MasterAlpha = alp;
+                this._title.Depth = 0.1f;
+                if (args.SceneTime >= 50f)
+                {
+                    float step = args.TimeElapsed * 0.1f;
+                    this._title.Centre = vec2.Lerp(this._title.Centre, new vec2(400, 92), step);
+                    this._start.Centre = vec2.Lerp(this._start.Centre, new vec2(156, 240), step);
+                    this._continue.Centre = vec2.Lerp(this._continue.Centre, new vec2(156, 300), step);
+                    this._selectWorld.Centre = vec2.Lerp(this._selectWorld.Centre, new vec2(156, 360), step);
+                    this._settings.Centre = vec2.Lerp(this._settings.Centre, new vec2(800 - 156, 240), step);
+                    this._mods.Centre = vec2.Lerp(this._mods.Centre, new vec2(800 - 156, 300), step);
+                    this._contributors.Centre = vec2.Lerp(this._contributors.Centre, new vec2(800 - 156, 360), step);
+                }
+            }
         }
 
         private class Button(vec2 location, rect source) : ImageEntity<UISceneData>(Textures.MainUI)
@@ -209,7 +372,6 @@ namespace AuraEngine.Framework.Scenes
                 base.Initialize(data);
                 this.Alpha = 0.0f;
                 this.Scale = _baseScale;
-                this._centre = this.Surface.XY(0.5f, 0.21f) - new vec2(0f, _finalYDelta - 96f);
                 this.Source = source;
                 this._size = source.Size * _baseScale;
             }
@@ -245,18 +407,20 @@ namespace AuraEngine.Framework.Scenes
         }
         private sealed class UISceneData : SceneData<UISurfaceManager, ComponentManager<UISceneData>>, IUISceneData
         {
-            private readonly UIScene _scene; 
+            private readonly UIScene _scene;
 
             public Controls AlphaModule { get; private init; } = new();
 
             public PaintObject PaintObjects { get; init; }
             public Paint Paint { get; init; }
+            public BackgroundObject Background { get; init; }
 
             public UISceneData(UIScene scene)
             {
                 this._scene = scene;
                 this.PaintObjects = new() { Surface = this.SurfaceManager.Paint };
                 this.Paint = new() { Surface = this.SurfaceManager.Default };
+                this.Background = new() { Surface = this.SurfaceManager.Default };
             }
         }
 
