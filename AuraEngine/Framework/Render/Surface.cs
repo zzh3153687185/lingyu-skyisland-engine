@@ -112,6 +112,6 @@ namespace AuraEngine.Framework.Render
             Matrix t = Matrix.CreateTranslation(u * _width, v * _height, 0);
             Matrix g = t * m;
             return g.Translation.XYToVec2();
-        }
+        } 
     }
 }

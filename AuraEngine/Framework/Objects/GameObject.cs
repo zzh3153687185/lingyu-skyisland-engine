@@ -12,8 +12,12 @@ namespace AuraEngine.Framework.Objects
 
         ISceneData IGameObject.SceneData => this.SceneData;
 
-        List<IGameObject>? _subObjects = null; 
+        List<IGameObject>? _subObjects = null;
 
+        /// <summary>
+        /// Add a new sub-object to the game object. Auto initialize this sub-object with the same scene data.
+        /// </summary>
+        /// <param name="subObject"></param>
         public void AddInstance(IGameObject subObject)
         {
             subObject.Initialize(this.SceneData);

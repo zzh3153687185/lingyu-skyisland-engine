@@ -32,11 +32,11 @@ namespace AuraEngine.Framework.Render
         {
             return this._charIndex[c];
         }
-        public Vector2 MeasureChar(char ch)
+        public vec2 MeasureChar(char ch)
         {
             return this.Font.Glyphs[this.GetGlyphIndexOrDefault(ch)].Cropping.Size.ToVector2();
         }
-        public Vector2 MeasureString(string str)
+        public vec2 MeasureString(string str)
         {
             return this.Font.MeasureString(str);
         }

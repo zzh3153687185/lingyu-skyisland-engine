@@ -105,7 +105,7 @@ namespace AuraEngine.Framework.Scenes
                 float alp = GameStates.Global.GameSettings.MasterAlpha;
                 if (alp <= 0.99f) return;
                 this._boundShader.Shape = this._shape;
-                this._delta = vec2.Lerp(this._delta, new vec2(0, 88f), args.TimeElapsed * 0.1f);
+                this._delta = vec2.Lerp(this._delta, new vec2(0, 100f), args.TimeElapsed * 0.1f);
                 this._shape = Lerp(this._shape, 1.0f, args.TimeElapsed * 0.1f);
                 this._scale = Lerp(this._scale, 1f, args.TimeElapsed * 0.1f);
             }
@@ -123,22 +123,20 @@ namespace AuraEngine.Framework.Scenes
             public override void Draw(IFrameEventArgs args)
             {
                 var spb = GameStates.Global.SpriteBatch;
-                spb.Draw(
-                    Textures.PixUnit, new rect(vec2.One, this.Surface.XY(1f, 1f)),
-                    null, col.White, 0.0f, this.Surface.XY(0.5f, 0.5f), vec2.One,
-                    SpriteEffects.FlipVertically, 0.02f, this._backAnim
-                );
                 Texture2D[] backs = Textures.MainUIBackground;
+
+                Shader?[] shaders = new Shader[backs.Length];
+                shaders[0] = _backAnim;
                 float intensity = 100f;
                 float scale = 2.0f;
-                float luminance = 0.75f;
+                float luminance = 0.8f;
                 for (int i = backs.Length - 1; i >= 0; i--)
                 {
                     vec2 position = this.Surface.XY(0.5f, 0.5f) + new vec2(MathF.Sin(args.SceneTime * 0.003f) * intensity, 0.0f);
                     spb.Draw(
                         backs[i], position,
                         null, col.Lerp(col.Black, col.White, luminance), 0.0f, new vec2(backs[i].Width / 2f, backs[i].Height / 2f),
-                        vec2.One * scale, SpriteEffects.None, 0.01f + i * 0.001f, null
+                        vec2.One * scale, SpriteEffects.None, 0.01f + i * 0.001f, shaders[i]
                     );
                     intensity *= 0.6f;
                 }
@@ -350,7 +348,7 @@ namespace AuraEngine.Framework.Scenes
                 if (args.SceneTime >= 50f)
                 {
                     float step = args.TimeElapsed * 0.1f;
-                    this._title.Centre = vec2.Lerp(this._title.Centre, new vec2(400, 92), step);
+                    this._title.Centre = vec2.Lerp(this._title.Centre, new vec2(400, 97), step);
                     this._start.Centre = vec2.Lerp(this._start.Centre, new vec2(156, 240), step);
                     this._continue.Centre = vec2.Lerp(this._continue.Centre, new vec2(156, 300), step);
                     this._selectWorld.Centre = vec2.Lerp(this._selectWorld.Centre, new vec2(156, 360), step);

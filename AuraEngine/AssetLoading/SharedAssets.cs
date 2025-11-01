@@ -276,6 +276,9 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "eff_seismic.fx")]
             public static Effect EffSeismic { get; private set; } = null!;
 
+            [Asset(true, "eff_transform.fx")]
+            public static Effect EffTransform { get; private set; } = null!;
+
             [Asset(true, "anim_divine.fx")]
             public static Effect AnimDivine { get; private set; } = null!;
         }

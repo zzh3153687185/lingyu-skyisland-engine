@@ -59,12 +59,20 @@ struct VertexShaderOutput
     float2 TextureCoordinates : TEXCOORD0;
 };
 
+Texture2D SpriteTexture;
+
+sampler2D SpriteTextureSampler = sampler_state
+{
+    Texture = <SpriteTexture>;
+};
 
 float4 DivinePS(VertexShaderOutput input) : COLOR
 { 
+    float4 col = tex2D(SpriteTextureSampler, input.TextureCoordinates);
     float2 uv = (input.TextureCoordinates * iResolution - iResolution * 0.5) / iResolution.y * 2.0;
+    uv.y = 1. - uv.y;
      
-    return divine(uv) * float4(DIVINE_COLOR, 1.0);
+    return col + divine(uv) * float4(DIVINE_COLOR, 1.0);
 }
 
 technique DivineDrawing

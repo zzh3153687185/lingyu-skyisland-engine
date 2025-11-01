@@ -145,22 +145,22 @@ namespace AuraEngine.Framework.Render
             };
         }
 
-        public void Draw(Texture2D texture, RectangleF origin, RectangleF? source, Color color, float rotation, Vector2 anchor, Vector2 scale, SpriteEffects effects, float depth, IShader? specificShader = null)
+        public void Draw(Texture2D texture, RectangleF origin, RectangleF? source, Color color, float rotation, vec2 anchor, vec2 scale, SpriteEffects effects, float depth, IShader? specificShader = null)
         {
             specificShader ??= this._effect;
             float sortKey = this.TextureSortKey(depth) + this._depthBuffer;
             this._depthBuffer += 0.000001f;
-            Vector2 realAnchor = anchor + new Vector2(origin.X, origin.Y);
-            Vector2[] pos = [
+            vec2 realAnchor = anchor + new vec2(origin.X, origin.Y);
+            vec2[] pos = [
                 -anchor,                                // TL
-                new Vector2(origin.Width, 0) - anchor,  // TR
-                new Vector2(0, origin.Height) - anchor, // BL
+                new vec2(origin.Width, 0) - anchor,  // TR
+                new vec2(0, origin.Height) - anchor, // BL
                 origin.Size - anchor                    // BR
             ];
             if ((effects & SpriteEffects.FlipVertically) != 0) scale.Y *= -1;
 
             if ((effects & SpriteEffects.FlipHorizontally) != 0) scale.X *= -1;
-            if (scale != Vector2.One)
+            if (scale != vec2.One)
             {
                 for (int i = 0; i < 4; i++) pos[i] *= scale;
             }
@@ -197,64 +197,64 @@ namespace AuraEngine.Framework.Render
             }
             else
             {
-                vTL.TextureCoordinate = Vector2.Zero;
-                vTR.TextureCoordinate = Vector2.UnitX;
-                vBL.TextureCoordinate = Vector2.UnitY;
-                vBR.TextureCoordinate = Vector2.One;
+                vTL.TextureCoordinate = vec2.Zero;
+                vTR.TextureCoordinate = vec2.UnitX;
+                vBL.TextureCoordinate = vec2.UnitY;
+                vBR.TextureCoordinate = vec2.One;
             }
             this._batcher.Insert(new RectangleItem(vTL, vTR, vBL, vBR, texture, sortKey, specificShader));
             this.FlushIfNeeded();
         }
-        public void Draw(Texture2D texture, Vector2 position, RectangleF? sourceRectangle, Color color, float rotation, Vector2 anchor, Vector2 scale, SpriteEffects effects, float depth, IShader? specificShader = null)
+        public void Draw(Texture2D texture, vec2 position, RectangleF? sourceRectangle, Color color, float rotation, vec2 anchor, vec2 scale, SpriteEffects effects, float depth, IShader? specificShader = null)
         {
             this.CheckValid(texture);
-            Vector2 topLeft = position - anchor;
+            vec2 topLeft = position - anchor;
             RectangleF rect = new(topLeft, sourceRectangle != null ?
                 sourceRectangle.Value.Size :
                 texture.Bounds.Size.ToVector2());
 
             this.Draw(texture, rect, sourceRectangle, color, rotation, anchor, scale, effects, depth, specificShader);
         }
-        public void Draw(Texture2D texture, Vector2 centre, RectangleF? sourceRectangle, Color color, float rotation, Vector2 anchor, float scale, SpriteEffects effects, float depth, IShader? specificShader = null)
+        public void Draw(Texture2D texture, vec2 centre, RectangleF? sourceRectangle, Color color, float rotation, vec2 anchor, float scale, SpriteEffects effects, float depth, IShader? specificShader = null)
         {
-            this.Draw(texture, centre, sourceRectangle, color, rotation, anchor, new Vector2(scale, scale), effects, depth, specificShader);
+            this.Draw(texture, centre, sourceRectangle, color, rotation, anchor, new vec2(scale, scale), effects, depth, specificShader);
         }
-        public void Draw(Texture2D texture, Vector2 centre, Color color, float rotation, Vector2 anchor, float scale, float depth)
+        public void Draw(Texture2D texture, vec2 centre, Color color, float rotation, vec2 anchor, float scale, float depth)
         {
-            this.Draw(texture, centre, null, color, rotation, anchor, new Vector2(scale, scale), SpriteEffects.None, depth);
+            this.Draw(texture, centre, null, color, rotation, anchor, new vec2(scale, scale), SpriteEffects.None, depth);
         }
-        public void Draw(Texture2D texture, Vector2 centre, Color color)
+        public void Draw(Texture2D texture, vec2 centre, Color color)
         {
-            this.Draw(texture, centre, null, color, 0, texture.Bounds.Size.ToVector2() / 2f, new Vector2(1, 1), SpriteEffects.None, 0);
+            this.Draw(texture, centre, null, color, 0, texture.Bounds.Size.ToVector2() / 2f, new vec2(1, 1), SpriteEffects.None, 0);
         }
-        public void Draw(Texture2D texture, Vector2 centre)
+        public void Draw(Texture2D texture, vec2 centre)
         {
-            this.Draw(texture, centre, null, col.White, 0, texture.Bounds.Size.ToVector2() / 2f, new Vector2(1, 1), SpriteEffects.None, 0);
+            this.Draw(texture, centre, null, col.White, 0, texture.Bounds.Size.ToVector2() / 2f, new vec2(1, 1), SpriteEffects.None, 0);
         }
-        public void Draw(Texture2D texture, Vector2 centre, RectangleF sourceRectangle, Color color, float rotation, Vector2 anchor, float scale, float depth)
+        public void Draw(Texture2D texture, vec2 centre, RectangleF sourceRectangle, Color color, float rotation, vec2 anchor, float scale, float depth)
         {
-            this.Draw(texture, centre, sourceRectangle, color, rotation, anchor, new Vector2(scale, scale), SpriteEffects.None, depth);
+            this.Draw(texture, centre, sourceRectangle, color, rotation, anchor, new vec2(scale, scale), SpriteEffects.None, depth);
         }
-        public void Draw(Texture2D texture, RectangleF rect1, RectangleF rect2, Color color, float rotation, Vector2 anchor, SpriteEffects se, float depth)
+        public void Draw(Texture2D texture, RectangleF rect1, RectangleF rect2, Color color, float rotation, vec2 anchor, SpriteEffects se, float depth)
         {
-            this.Draw(texture, rect1, rect2, color, rotation, anchor, Vector2.One, se, depth);
+            this.Draw(texture, rect1, rect2, color, rotation, anchor, vec2.One, se, depth);
         }
         public void Draw(Texture2D texture, RectangleF rect1, RectangleF rect2, Color color)
         {
-            this.Draw(texture, rect1, rect2, color, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, 0.0f);
+            this.Draw(texture, rect1, rect2, color, 0, texture.Bounds.Size.ToVector2() / 2f, vec2.One, SpriteEffects.None, 0.0f);
         }
 
         public void Draw(Texture2D texture, RectangleF bounds, Color color, IShader? specificShader = null)
         {
-            this.Draw(texture, bounds, null, color, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, 0.0f, specificShader);
+            this.Draw(texture, bounds, null, color, 0, texture.Bounds.Size.ToVector2() / 2f, vec2.One, SpriteEffects.None, 0.0f, specificShader);
         }
         public void Draw(Texture2D texture, RectangleF bounds, IShader? specificShader = null)
         {
-            this.Draw(texture, bounds, null, col.White, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, 0.0f, specificShader);
+            this.Draw(texture, bounds, null, col.White, 0, texture.Bounds.Size.ToVector2() / 2f, vec2.One, SpriteEffects.None, 0.0f, specificShader);
         }
         public void Draw(Texture2D texture, RectangleF bounds, float depth, IShader? specificShader = null)
         {
-            this.Draw(texture, bounds, null, col.White, 0, texture.Bounds.Size.ToVector2() / 2f, Vector2.One, SpriteEffects.None, depth, specificShader);
+            this.Draw(texture, bounds, null, col.White, 0, texture.Bounds.Size.ToVector2() / 2f, vec2.One, SpriteEffects.None, depth, specificShader);
         }
 
 
@@ -332,12 +332,12 @@ namespace AuraEngine.Framework.Render
 
             this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), indices, vpctVertexs, specificShader ?? this._effect));
         }
-        public unsafe void DrawString(FontWrapper font, string text, Vector2 position, Color color, IShader? specificShader = null)
+        public unsafe void DrawString(FontWrapper font, string text, vec2 position, Color color, IShader? specificShader = null)
         {
             SpriteFont spriteFont = font.Font;
             this.CheckValid(spriteFont, text);
             float sortKey = 0;
-            Vector2 zero = Vector2.Zero;
+            vec2 zero = vec2.Zero;
             bool flag = true;
             fixed (SpriteFont.Glyph* ptr = spriteFont.Glyphs)
             {
@@ -365,16 +365,16 @@ namespace AuraEngine.Framework.Render
                         zero.X += spriteFont.Spacing + ptr2->LeftSideBearing;
                     }
 
-                    Vector2 vector = zero;
+                    vec2 vector = zero;
                     vector.X += ptr2->Cropping.X;
                     vector.Y += ptr2->Cropping.Y;
                     vector += position;
-                    Vector2 _texCoordTL, _texCoordBR;
+                    vec2 _texCoordTL, _texCoordBR;
                     _texCoordTL.X = (float)ptr2->BoundsInTexture.X;
                     _texCoordTL.Y = (float)ptr2->BoundsInTexture.Y;
                     _texCoordBR.X = (float)(ptr2->BoundsInTexture.X + ptr2->BoundsInTexture.Width);
                     _texCoordBR.Y = (float)(ptr2->BoundsInTexture.Y + ptr2->BoundsInTexture.Height);
-                    Vector2 _uvTL, _uvBR;
+                    vec2 _uvTL, _uvBR;
                     _uvTL.X = _texCoordTL.X / spriteFont.Texture.Width;
                     _uvTL.Y = _texCoordTL.Y / spriteFont.Texture.Height;
                     _uvBR.X = _texCoordBR.X / spriteFont.Texture.Width;
@@ -389,23 +389,23 @@ namespace AuraEngine.Framework.Render
 
             this.FlushIfNeeded();
         }
-        public void DrawString(FontWrapper spriteFont, string text, Vector2 position, Color color, float rotation, Vector2 origin, float scale, SpriteEffects effects, float layerDepth, IShader? specificShader = null)
+        public void DrawString(FontWrapper spriteFont, string text, vec2 position, Color color, float rotation, vec2 origin, float scale, SpriteEffects effects, float layerDepth, IShader? specificShader = null)
         {
-            Vector2 scale2 = new(scale, scale);
+            vec2 scale2 = new(scale, scale);
             this.DrawString(spriteFont, text, position, color, rotation, origin, scale2, effects, layerDepth, specificShader);
         }
 
-        public unsafe void DrawString(FontWrapper font, string text, Vector2 position, Color color, float rotation, Vector2 origin, Vector2 scale, SpriteEffects effects, float layerDepth, IShader? specificShader = null)
+        public unsafe void DrawString(FontWrapper font, string text, vec2 position, Color color, float rotation, vec2 origin, vec2 scale, SpriteEffects effects, float layerDepth, IShader? specificShader = null)
         {
             SpriteFont spriteFont = font.Font;
             this.CheckValid(spriteFont, text);
             float sortKey = this.TextureSortKey(layerDepth);
-            Vector2 zero = Vector2.Zero;
+            vec2 zero = vec2.Zero;
             bool flag = (effects & SpriteEffects.FlipVertically) == SpriteEffects.FlipVertically;
             bool flag2 = (effects & SpriteEffects.FlipHorizontally) == SpriteEffects.FlipHorizontally;
             if (flag || flag2)
             {
-                Vector2 size = spriteFont.MeasureString(text);
+                vec2 size = spriteFont.MeasureString(text);
                 if (flag2)
                 {
                     origin.X *= -1f;
@@ -443,7 +443,7 @@ namespace AuraEngine.Framework.Render
                 matrix.M42 = ((zero.X - origin.X) * matrix.M12) + ((zero.Y - origin.Y) * matrix.M22) + position.Y;
             }
 
-            Vector2 zero2 = Vector2.Zero;
+            vec2 zero2 = vec2.Zero;
             bool flag3 = true;
             fixed (SpriteFont.Glyph* ptr = spriteFont.Glyphs)
             {
@@ -471,7 +471,7 @@ namespace AuraEngine.Framework.Render
                         zero2.X += spriteFont.Spacing + ptr2->LeftSideBearing;
                     }
 
-                    Vector2 position2 = zero2;
+                    vec2 position2 = zero2;
                     if (flag2)
                     {
                         position2.X += ptr2->BoundsInTexture.Width;
@@ -486,14 +486,14 @@ namespace AuraEngine.Framework.Render
                     position2.X += (ptr2->Cropping.Width - ptr2->BoundsInTexture.Width) / 2f;
 
                     position2.Y += ptr2->Cropping.Y;
-                    Vector2.Transform(ref position2, ref matrix, out position2);
+                    vec2.Transform(ref position2, ref matrix, out position2);
 
-                    Vector2 _texCoordTL, _texCoordBR;
+                    vec2 _texCoordTL, _texCoordBR;
                     _texCoordTL.X = (float)ptr2->BoundsInTexture.X;
                     _texCoordTL.Y = (float)ptr2->BoundsInTexture.Y;
                     _texCoordBR.X = (float)(ptr2->BoundsInTexture.X + ptr2->BoundsInTexture.Width);
                     _texCoordBR.Y = (float)(ptr2->BoundsInTexture.Y + ptr2->BoundsInTexture.Height);
-                    Vector2 _uvTL, _uvBR;
+                    vec2 _uvTL, _uvBR;
                     _uvTL.X = _texCoordTL.X / spriteFont.Texture.Width;
                     _uvTL.Y = _texCoordTL.Y / spriteFont.Texture.Height;
                     _uvBR.X = _texCoordBR.X / spriteFont.Texture.Width;

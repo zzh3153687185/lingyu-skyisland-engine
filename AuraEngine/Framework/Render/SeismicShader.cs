@@ -14,22 +14,22 @@
             base.ApplyParameters();
             InnerEffect.Parameters["iIntensity"]?.SetValue(this.Intensity);
             InnerEffect.Parameters["iRadius"]?.SetValue(this.Radius);
-            InnerEffect.Parameters["iCentre"]?.SetValue(this.Centre);
+            InnerEffect.Parameters["iCentreUV"]?.SetValue(this.CentreUV);
         }
 
         /// <summary>
         /// The intensity of the seismic effect.
         /// </summary>
-        public float Intensity { get; set; }
+        public float Intensity { get; set; } = 1.0f;
 
         /// <summary>
-        /// The radius of the seismic effect.
+        /// The radius of the seismic effect in uv coordinates.
         /// </summary>
-        public float Radius { get; set; }
+        public float Radius { get; set; } = 0.4f;
 
         /// <summary>
-        /// The centre of the seismic effect.
+        /// The centre of the seismic effect in uv coordinates.
         /// </summary>
-        public vec2 Centre { get; set; }
+        public vec2 CentreUV { get; set; }
     }
 }

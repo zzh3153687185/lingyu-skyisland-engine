@@ -64,11 +64,25 @@ namespace AuraEngine.Utilities
             }
         }
 
+        /// <summary>
+        /// Check whether the enum object has the specified flag (32-bit version).
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="enumObj"></param>
+        /// <param name="target"></param>
+        /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool QHasFlag32<T>(this T enumObj, T target) where T : struct, Enum
         {
             return (Unsafe.As<T, int>(ref enumObj) & Unsafe.As<T, int>(ref target)) == Unsafe.As<T, int>(ref target);
         }
+        /// <summary>
+        /// Check whether the enum object has any of the specified flags (32-bit version).
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="enumObj"></param>
+        /// <param name="target"></param>
+        /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool QExistFlag32<T>(this T enumObj, T target) where T : struct, Enum
         {

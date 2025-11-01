@@ -47,6 +47,9 @@
 #begin Shaders/eff_seismic.fx
 /copy:Shaders/eff_seismic.fx
 
+#begin Shaders/eff_transform.fx
+/copy:Shaders/eff_transform.fx
+
 #begin Shaders/eff_transparent.fx
 /copy:Shaders/eff_transparent.fx
 
