@@ -38,14 +38,14 @@
 #begin Shaders/eff_glow.fx
 /copy:Shaders/eff_glow.fx
 
-#begin Shaders/eff_pointLight.fx
-/importer:EffectImporter
-/processor:EffectProcessor
-/processorParam:DebugMode=Auto
-/build:Shaders/eff_pointLight.fx
+#begin Shaders/eff_point_light.fx
+/copy:Shaders/eff_point_light.fx
 
 #begin Shaders/eff_seismic.fx
 /copy:Shaders/eff_seismic.fx
+
+#begin Shaders/eff_step_sample.fx
+/copy:Shaders/eff_step_sample.fx
 
 #begin Shaders/eff_transform.fx
 /copy:Shaders/eff_transform.fx

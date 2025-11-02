@@ -2,6 +2,11 @@
 
 namespace AuraEngine.Framework.Render
 {
+    /// <summary>
+    /// Represents a render production that applies a specified shader to a render target during rendering operations.
+    /// </summary>
+    /// <typeparam name="TShader">The type of shader to apply. Must implement the <see cref="IShader"/> interface.</typeparam>
+    /// <param name="shader">The shader instance to be used for rendering effects.</param>
     public sealed class ShaderProduction<TShader>(TShader shader) : RenderProduction where TShader : IShader
     {
         public TShader Shader => shader;

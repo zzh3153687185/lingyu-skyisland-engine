@@ -43,10 +43,9 @@ namespace AuraEngine.Framework.Render
             }
             public VertexItem(Texture2D tex, float key, int[] indices, VertexPositionColorTexture[] vertexs, IShader? shader) : base(tex, key, shader)
             {
-                this.Vertexs = vertexs;
-                int count = vertexs.Length - 2;
+                this.Vertexs = vertexs; 
                 Indices = indices;
-                PrimitiveCount = count;
+                PrimitiveCount = indices.Length / 3;
             }
         }
 

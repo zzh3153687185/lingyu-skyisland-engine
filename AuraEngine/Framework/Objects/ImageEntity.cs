@@ -20,7 +20,7 @@ namespace AuraEngine.Framework.Objects
             private get => this._anchor ?? (
                 Source != null ? 
                     Source.Value.Size / 2f : 
-                    this.Texture.GetSize() / 2f
+                    this.Texture.Size / 2f
             );
             set => this._anchor = value;
         }

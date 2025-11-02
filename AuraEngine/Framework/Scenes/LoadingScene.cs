@@ -11,8 +11,6 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using static AuraEngine.Framework.Scenes.LoadingScene; 
-using static System.Formats.Asn1.AsnWriter;
 
 namespace AuraEngine.Framework.Scenes
 {
@@ -164,16 +162,14 @@ namespace AuraEngine.Framework.Scenes
                 if (this._position >= 1.0f - 1e-5f && !_endSceneTriggered)
                 {
                     _endSceneTriggered = true;
-                    float value = 1.0f, value2 = 1.0f;
-                    this.RunFor(19f, (t) => {
-                        value -= t.TimeElapsed / 19f;
-                        value = MathF.Max(value, 0.0f);
-                        if(this.SceneData.BackgroundMusic != null) 
-                            this.SceneData.BackgroundMusic.Volume = value;
-                    });
+                    float value2 = 1.0f;
+                    if (this.SceneData.BackgroundMusic != null)
+                        this.SceneData.EasingManager.Create(19f, 1f, 0f).JumpTo(1f).Run(v =>
+                            this.SceneData.BackgroundMusic.Volume = v);
                     this.RunAfter(20f, () =>
                     {
-                        this.RunFor(44f, (t) => {
+                        this.RunFor(44f, (t) =>
+                        {
                             value2 -= t.TimeElapsed / 43f;
                             value2 = MathF.Max(value2, 0.0f);
                             GameStates.Global.GameSettings.MasterAlpha = MathF.Pow(value2, 0.667f);
@@ -181,34 +177,54 @@ namespace AuraEngine.Framework.Scenes
                         if (this.SceneData.BackgroundMusic is DynamicSong s)
                         {
                             s.SetPosition(41180f);
-                            s.Volume = 1.0f;
                         }
-                        this.RunAfter(55f, () => {
+                        this.RunAfter(55f, () =>
+                        {
                             GameStates.ChangeScene(new UIScene());
                         });
-                        var seismic = new ShaderProduction<SeismicShader>(
-                            this.SceneData.ShaderManager.Create<SeismicShader>()
-                        );
-                        this.Surface.AppendProduction(seismic);
-                        seismic.Shader.Radius = 0.23f;
-                        seismic.Shader.TickSpeed = 0.028f;
-                        seismic.Shader.Intensity = 2.7f;
-                        seismic.Shader.CentreUV = new vec2(0.5f, 0.4f);
-
-                        var transform = new ShaderProduction<TransformShader>(
-                            this.SceneData.ShaderManager.Create<TransformShader>()
-                        );
-                        this.Surface.AppendProduction(transform);
-                 //       SceneData.EasingManager.
+                        this.ApplyShaders();
+                        //       SceneData.EasingManager.
                     });
                 }
-                if(this._position < 0.95f)
+                if (this._position < 0.95f)
                 {
                     if (this.SceneData.BackgroundMusic is DynamicSong s && s.State == SoundState.Stopped)
                     {
                         s.Play();
                     }
                 }
+            }
+
+            private void ApplyShaders()
+            {
+                vec2 uv = new(0.5f, 0.4f);
+                var seismic = new ShaderProduction<SeismicShader>(
+                    this.SceneData.ShaderManager.Create<SeismicShader>()
+                );
+                this.Surface.AppendProduction(seismic);
+                seismic.Shader.Radius = 0.23f;
+                seismic.Shader.TickSpeed = 0.034f;
+                seismic.Shader.Intensity = 2.7f;
+                seismic.Shader.CentreUV = uv;
+
+                var transform = new ShaderProduction<TransformShader>(
+                    this.SceneData.ShaderManager.Create<TransformShader>()
+                );
+                this.Surface.AppendProduction(transform);
+                transform.Shader.CentreUV = uv;
+                SceneData.EasingManager.Create(50f, 0f, 0.5f).Run(v => transform.Shader.BrimFade = v);
+                SceneData.EasingManager.Create(50f, 1f, 1.1f, EasingType.EaseOutCubic).Run(v => transform.Shader.Scale = v);
+                SceneData.EasingManager.Create(50f, 0f, 3f, EasingType.EaseOutCubic).Run(v => transform.Shader.Rotate = v);
+
+                var stepSample = new ShaderProduction<StepSampleShader>(
+                    this.SceneData.ShaderManager.Create<StepSampleShader>()
+                );
+                this.Surface.AppendProduction(stepSample);
+                SceneData.EasingManager.Create(50f, 0.0f, 0.4f, EasingType.EaseOutCubic).Run(v => stepSample.Shader.Intensity = v);
+
+                var rgbsplit = new ColorSplitProduction();
+                this.Surface.AppendProduction(rgbsplit);
+                SceneData.EasingManager.Create(50f, vec2.Zero, vec2.UnitX * 8e-3f, EasingType.EaseOutCubic).Run(v => rgbsplit.OffsetUV = v);
             }
         }
 
@@ -224,7 +240,7 @@ namespace AuraEngine.Framework.Scenes
                 this.Depth = 0.45f;
             }
         }
-        
+
         private class LoadingTip : TextEntity<LoadingSceneData>
         {
             float _scale = 1.0f;
@@ -252,7 +268,7 @@ namespace AuraEngine.Framework.Scenes
         }
 
         private sealed class LoadingSceneData : SceneData<LoadingSurfaces, ComponentManager<LoadingSceneData>>, ILoadingSceneData
-        { 
+        {
             public int LoadPhase => GameStates.InitializeData.InitializedMethodCount;
             public int LoadTotal => GameStates.InitializeData.InitializeMethods?.Count ?? 1;
 
@@ -269,7 +285,7 @@ namespace AuraEngine.Framework.Scenes
             public DynamicSong? BackgroundMusic { get; internal set; }
 
             public LoadingSceneData()
-            { 
+            {
                 this.PaintObjects = new() { Surface = this.SurfaceManager.Paint };
                 this.Paint = new() { Surface = this.SurfaceManager.Default };
                 this.ProgressBar = new() { Surface = this.SurfaceManager.Default };
@@ -308,11 +324,11 @@ namespace AuraEngine.Framework.Scenes
                     data.BackgroundMusic = instance;
                     float time = 80.0f;
                     instance.Volume = 0.0f;
-                    data.Empty.RunFor(time, 
+                    data.Empty.RunFor(time,
                         (t) => instance.Volume = MathF.Min(1f, instance.Volume + t.TimeElapsed / time)
                     );
                 }
-                GameStates.InitializeContent(); 
+                GameStates.InitializeContent();
             });
         }
 

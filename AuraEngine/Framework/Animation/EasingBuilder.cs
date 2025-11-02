@@ -5,7 +5,11 @@ using System.Numerics;
 
 namespace AuraEngine.Framework.Animation;
 
-public class EasingBuilder<T> where T : IAdditionOperators<T, T, T>, ISubtractionOperators<T, T, T>, IMultiplyOperators<T, float, T>
+public class EasingBuilder<T> where T : 
+    IAdditionOperators<T, T, T>, 
+    ISubtractionOperators<T, T, T>, 
+    IMultiplyOperators<T, float, T>,
+    IEqualityOperators<T, T, bool>
 {
     public EasingManager Manager { get; }
     private EasingBuilder<T> _last, _start;
@@ -19,7 +23,7 @@ public class EasingBuilder<T> where T : IAdditionOperators<T, T, T>, ISubtractio
     {
         _totalDuration = unit.Duration;
         Manager = manager;
-        _next = this;
+        _next = null;
         _last = _start = this;
         _unit = unit;
         _endPosition = unit.Easing(unit.Duration);
@@ -59,7 +63,6 @@ public class EasingBuilder<T> where T : IAdditionOperators<T, T, T>, ISubtractio
         {
             units.Add(current._unit);
             current = current._next!;
-            if (current == this._start) break;
         }
         return units;
     }
@@ -80,6 +83,12 @@ public class EasingBuilder<T> where T : IAdditionOperators<T, T, T>, ISubtractio
             }
             return endPosition;
         });
+    }
+
+    public EasingBuilder<T> JumpTo(T val)
+    {
+        if (this._endPosition == val) return this;
+        return this.Link(new(0, (x) => val));
     }
 
     public void Run(Action<T> action)

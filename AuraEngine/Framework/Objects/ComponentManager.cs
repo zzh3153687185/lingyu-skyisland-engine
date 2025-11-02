@@ -32,7 +32,7 @@ namespace AuraEngine.Framework.Objects
                 throw new ArgumentException($"Expected scene data of type {typeof(T).Name}, but got {data.GetType().Name}.");
             }
 
-            foreach (PropertyInfo info in typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            foreach (PropertyInfo info in typeof(T).GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
                 if (info.PropertyType.IsAssignableTo(typeof(IGameObject)) &&
                     !info.PropertyType.IsAssignableTo(typeof(IComponentManager)))

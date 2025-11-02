@@ -10,6 +10,15 @@ namespace AuraEngine.Framework.Animation;
 
 public class EasingManager : IEasingManager, IGameObject
 {
+    public EasingBuilder<float> Create(float duration, float start, float end, EasingType type = EasingType.Linear)
+    {
+        return new EasingBuilder<float>(this, EasingUtil.DefaultEasings(duration, start, end, type));
+    } 
+    public EasingBuilder<vec2e> Create(float duration, vec2 start, vec2 end, EasingType type = EasingType.Linear)
+    {
+        return new EasingBuilder<vec2e>(this, EasingUtil.DefaultEasings<vec2e>(duration, start, end, type));
+    }
+
     public static void Test()
     {
     }

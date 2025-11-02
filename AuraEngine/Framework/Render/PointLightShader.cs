@@ -1,7 +1,7 @@
 ﻿namespace AuraEngine.Framework.Render
 {
     /// <summary>
-    /// A point light shader. Effect path: Content/Shaders/eff_pointLight.fx
+    /// A point light shader. Effect path: Content/Shaders/eff_point_light.fx
     /// </summary>
     public class PointLightShader : Shader
     {

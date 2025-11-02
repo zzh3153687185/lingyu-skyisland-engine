@@ -9,6 +9,33 @@ namespace AuraEngine.Utilities
 {
     public static class MathUtil
     {
+        extension(vec2 vec)
+        {
+            public float Direction
+            {
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                get => Atan2(vec.Y, vec.X) / MathF.PI * 180;
+            }
+            public vec2 RHandNormal
+            {
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                get
+                {
+                    vec2 ans = new(-vec.Y, vec.X);
+                    ans.Normalize();
+                    return ans;
+                }
+            }
+            public static Matrix operator * (vec2 left, Matrix right)
+            {
+                return Matrix.CreateTranslation(left.X, left.Y, 0) * right;
+            }
+            public static Matrix operator * (Matrix left, vec2 right)
+            {
+                return left * Matrix.CreateTranslation(right.X, right.Y, 0);
+            }
+        }
+
         internal static Random rander = new();
         public const float PI = 3.141592f;
 
@@ -68,7 +95,7 @@ namespace AuraEngine.Utilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vec2 Rotate(vec2 origin, float rot_deg)
         {
-            float len = origin.Length(); float angle = origin.Direction();
+            float len = origin.Length(); float angle = origin.Direction;
             return Polar(len, angle + rot_deg);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -76,14 +103,6 @@ namespace AuraEngine.Utilities
         {
             float len = origin.Length(); float angle = Atan2(origin.Y, origin.X);
             return new vec2(MathF.Cos(angle + rad) * len, Sin(angle + rad) * len);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static vec2 RHandNormal(this vec2 origin)
-        {
-            vec2 ans = new(-origin.Y, origin.X);
-            ans.Normalize();
-            return ans;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -104,11 +123,6 @@ namespace AuraEngine.Utilities
         public static float Direction(vec2 start, vec2 end)
         {
             return Atan2((end - start).Y, (end - start).X) / MathF.PI * 180;
-        }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float Direction(this vec2 vec)
-        {
-            return Atan2(vec.Y, vec.X) / MathF.PI * 180;
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Sigmoid01(float val)
@@ -210,7 +224,7 @@ namespace AuraEngine.Utilities
         public static float GetRandom(float x, float y)
         {
             return MathHelper.LerpPrecise(x, y, (float)rander.NextDouble());
-        } 
+        }
         /// <summary>
         /// Return random value in provided parameters
         /// </summary>
@@ -220,7 +234,7 @@ namespace AuraEngine.Utilities
         public static T RandIn<T>(params T[] inputs)
         {
             return inputs[GetRandom(0, inputs.Length - 1)];
-        } 
+        }
         internal static float Cos(vec2 a, vec2 b)
         {
             return vec2.Dot(a, b) / (a.Length() * b.Length());
@@ -236,7 +250,7 @@ namespace AuraEngine.Utilities
         public static ulong StringHashExLong(string s)
         {
             ulong partA = GetHashCode(s);
-            ulong hashResult1 = QuickPow(97, partA); 
+            ulong hashResult1 = QuickPow(97, partA);
             return hashResult1;
         }
         private static ulong GetHashCode(string s)
@@ -291,7 +305,7 @@ namespace AuraEngine.Utilities
             var dx = LinePoint2.X - LinePoint1.X;
             var dy = LinePoint2.Y - LinePoint1.Y;
             var lengthSqr = dx * dx + dy * dy;
-             
+
             if (lengthSqr <= 0)
                 result = new(LinePoint1.X, LinePoint1.Y);
             else
@@ -316,8 +330,8 @@ namespace AuraEngine.Utilities
             rsa.FromXmlString(rsaKeyPrivate);
 
             byte[] buffer = Convert.FromBase64String(base64Origin);
-            byte[] DecryptBuffer = rsa.Decrypt(buffer, false); 
-            string str = Encoding.UTF8.GetString(DecryptBuffer); 
+            byte[] DecryptBuffer = rsa.Decrypt(buffer, false);
+            string str = Encoding.UTF8.GetString(DecryptBuffer);
 
             return str;
         }

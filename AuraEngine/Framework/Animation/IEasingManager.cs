@@ -1,5 +1,9 @@
-﻿namespace AuraEngine.Framework.Animation;
+﻿using AuraEngine.Framework.Objects;
 
-public interface IEasingManager
+namespace AuraEngine.Framework.Animation;
+
+public interface IEasingManager : IGameObject
 {
+    public EasingBuilder<float> Create(float duration, float start, float end, EasingType type = EasingType.Linear);
+    public EasingBuilder<vec2e> Create(float duration, vec2 start, vec2 end, EasingType type = EasingType.Linear);
 }

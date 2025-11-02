@@ -6,6 +6,16 @@ using System.Collections.Generic;
 
 namespace AuraEngine.Framework.Render
 {
+    /// <summary>
+    /// Default implementation of IShaderManager <br/>
+    /// Manages a collection of shader objects and provides functionality for creating, adding, and managing shader
+    /// instances within a scene.
+    /// </summary>
+    /// <remarks>ShaderManager serves as a central point for handling shaders in a scene, allowing for the
+    /// creation and organization of shader instances. It implements both IShaderManager and IGameObject interfaces,
+    /// enabling integration with scene data and game object lifecycle management. The class supports adding only
+    /// objects that implement the IShader interface, and maintains their association with the current scene data. Once
+    /// destroyed via InstanceDestroy which may happen when exiting current scene, the manager should not be used for further shader management.</remarks>
     public class ShaderManager : IShaderManager, IGameObject
     {
         public HashSet<IGameObject> Shaders { get; } = [];

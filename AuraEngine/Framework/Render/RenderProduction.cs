@@ -11,12 +11,18 @@ using System.Transactions;
 namespace AuraEngine.Framework.Render
 {
     /// <summary>
-    /// The default implement of the IRenderProduction interface. 
+    /// The default implement of the IRenderProduction interface.  
     /// </summary>
     public abstract class RenderProduction : IRenderProduction
     {
         private RenderTarget2D? _curTarget;
 
+        /// <summary>
+        /// Activates the specified shader for subsequent rendering operations.
+        /// </summary>
+        /// <param name="shader">The shader to be used. Must not be null or disposed.</param>
+        /// <exception cref="ArgumentNullException">Thrown if <paramref name="shader"/> is null.</exception>
+        /// <exception cref="ObjectDisposedException">Thrown if <paramref name="shader"/> has been disposed.</exception>
         protected void UseShader(IShader shader)
         {
             if (shader is null) throw new ArgumentNullException(nameof(shader), "Shader cannot be null.");

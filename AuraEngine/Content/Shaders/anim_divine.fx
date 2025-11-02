@@ -50,7 +50,7 @@ float divine(float2 uv)
         uv.x += 102.3 + p * 44. - iTime * .5;
         amp *= gain;
     }
-    return pow(max(.3 / ret * ((y * 1.5 - .5) + .03 / ret), .0), 1.6);
+    return pow(max(.3 / ret * ((y * 1.5 - .5) + .03 / ret), .0), 1.6) * 0.5;
 }
 struct VertexShaderOutput
 {
