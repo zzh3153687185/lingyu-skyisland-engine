@@ -17,6 +17,10 @@ public class EasingManager : IEasingManager, IGameObject
     public EasingBuilder<vec2e> Create(float duration, vec2 start, vec2 end, EasingType type = EasingType.Linear)
     {
         return new EasingBuilder<vec2e>(this, EasingUtil.DefaultEasings<vec2e>(duration, start, end, type));
+    } 
+    public EasingBuilder<vec3e> Create(float duration, vec3 start, vec3 end, EasingType type = EasingType.Linear)
+    {
+        return new EasingBuilder<vec3e>(this, EasingUtil.DefaultEasings<vec3e>(duration, start, end, type));
     }
 
     public static void Test()
@@ -39,6 +43,7 @@ public class EasingManager : IEasingManager, IGameObject
 
     public void Extract(ICollection<IGameObject> target)
     {
+        this._easingEvents.RemoveAll(s => s.IsDestroyed);
         this._easingEvents.Foreach(target.Add);
     }
 

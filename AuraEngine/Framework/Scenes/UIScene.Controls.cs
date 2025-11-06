@@ -2,6 +2,7 @@
 using AuraEngine.Framework.Input;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
+using AuraEngine.Framework.SimpleControls;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -102,72 +103,15 @@ namespace AuraEngine.Framework.Scenes
                 this.SceneData.SurfaceManager.Default.Transform = Matrix.CreateTranslation(0f, this.yRoll, 0f);
             }
 #endif
-            private class TextButton(string text) : TextEntity(text)
-            {
-                private PointLightShader _shd = null!;
-                public override void Initialize(ISceneData data)
-                {
-                    base.Initialize(data);
-                    base.Shader = null;
-                    this._shd = this.SceneData.ShaderManager.Create<PointLightShader>();
-                    this.Depth = 0.1f;
-                }
-                float _mouseOn = 0.0f;
-                public override void Update(IFrameEventArgs args)
-                {
-                    base.Update(args);
-
-                    vec2 textSize = this.MeasureString();
-                    var area = new rect(this.Centre - textSize / 2f, textSize);
-                    if(area.Contains(this.Surface.GetMouseUV()))
-                    {
-                        this._mouseOn = Lerp(this._mouseOn, 1.0f, args.TimeElapsed * 0.2f);
-                        if (MouseSystem.IsLeftClick())
-                        {
-                            this.OnLeftClick();
-                        }
-                    }
-                    else
-                    {
-                        this._mouseOn = Lerp(this._mouseOn, 0.0f, args.TimeElapsed * 0.2f);
-                    }
-                    this.ShadowOffset = vec2.One * 1.5f;
-                    this.ShadowColor = new col(0.1f, 0.1f, 0.1f, 1f);
-                }
-                public event GameEventHandler<IGameEventArgs>? LeftClick;
-                protected void OnLeftClick()
-                {
-                    LeftClick?.Invoke(this, IGameEventArgs.Empty);
-                }
-                public override void Draw(IFrameEventArgs args)
-                {
-                    vec2 textSize = this.MeasureString();
-                    // draw a light as background for text
-                    var spb = GameStates.Global.SpriteBatch;
-                    spb.Draw(
-                        Textures.PixUnit,
-                        new rect(this.Centre - textSize / 2f, textSize),
-                        null, col.Lerp(col.White, col.Gold, _mouseOn), 0.0f, 
-                        textSize / 2f, vec2.One * Lerp(1.65f, 1.8f, _mouseOn), SpriteEffects.None,
-                        0.9f, this._shd
-                    );
-                    this._shd.Intensity = Lerp(0.3f, 0.4f, _mouseOn);
-                    this._shd.Radius = new vec2(0.45f, 0.5f);
-                    this._shd.OutIntensity = 0.0f;
-                    this._shd.Gamma = 0.5f;
-                    base.Color = col.Lerp(col.White, new col(1.0f, 0.9f, 0.7f, 1.0f), _mouseOn);
-
-                    base.Draw(args);
-                }
-            }
             private ImageEntity _title = null!;
             private TextButton
-                _start = null!,
                 _continue = null!,
+                _createWorld = null!,
                 _selectWorld = null!,
                 _settings = null!,
                 _mods = null!,
                 _contributors = null!;
+
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
@@ -176,16 +120,20 @@ namespace AuraEngine.Framework.Scenes
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(400, -100)
                 });
-                this.AddInstance(this._start = new TextButton(Localization.UINewWorld)
+                this.AddInstance(this._continue = new TextButton(Localization.UIContinue)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 240),
                 });
-                this.AddInstance(this._continue = new TextButton(Localization.UIContinue)
+                this.AddInstance(this._createWorld = new TextButton(Localization.UINewWorld)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 300),
                 });
+                _createWorld.LeftClick += (obj, args) =>
+                {
+                    InteractiveHelper.NewWorld(SceneData);
+                };
                 this.AddInstance(this._selectWorld = new TextButton(Localization.UIWorldsList)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
@@ -206,6 +154,10 @@ namespace AuraEngine.Framework.Scenes
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(800 + 300, 360),
                 });
+                this._contributors.LeftClick += (objs, args) =>
+                {
+                    InteractiveHelper.ShowContributors();
+                };
                 this.Extract().Foreach(s =>
                 {
                     if (s is TextButton bt) bt.Scale = 1f;
@@ -221,8 +173,8 @@ namespace AuraEngine.Framework.Scenes
                 {
                     float step = args.TimeElapsed * 0.1f;
                     this._title.Centre = vec2.Lerp(this._title.Centre, new vec2(400, 97), step);
-                    this._start.Centre = vec2.Lerp(this._start.Centre, new vec2(156, 240), step);
-                    this._continue.Centre = vec2.Lerp(this._continue.Centre, new vec2(156, 300), step);
+                    this._continue.Centre = vec2.Lerp(this._continue.Centre, new vec2(156, 240), step);
+                    this._createWorld.Centre = vec2.Lerp(this._createWorld.Centre, new vec2(156, 300), step);
                     this._selectWorld.Centre = vec2.Lerp(this._selectWorld.Centre, new vec2(156, 360), step);
                     this._settings.Centre = vec2.Lerp(this._settings.Centre, new vec2(800 - 156, 240), step);
                     this._mods.Centre = vec2.Lerp(this._mods.Centre, new vec2(800 - 156, 300), step);

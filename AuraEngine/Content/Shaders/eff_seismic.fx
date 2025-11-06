@@ -37,8 +37,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     float rate = iIntensity * max(0.0, 28.6983 * log(sus_radius * (5.4373 - iTime * 5.4372)) / (sus_radius / (smoothstep(0.0001, 1.0, iTime) * 1.5966)));
     float2 place = fragTexCoord * iResolution + normalize(center_vector) * rate * smoothstep(1.0, 0.0, iTime);
 
-    float4 fragColor = tex2D(SpriteTextureSampler, place / iResolution);
-    fragColor.g -= iTime * 0.025;
+    float4 fragColor = tex2D(SpriteTextureSampler, place / iResolution); 
 	
     return fragColor;
 }

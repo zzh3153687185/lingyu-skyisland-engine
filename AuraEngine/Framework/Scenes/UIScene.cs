@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
@@ -87,6 +88,7 @@ namespace AuraEngine.Framework.Scenes
 
             private float _scale = 1.0f;
             private vec2 _delta = vec2.Zero;
+            public vec2 CentrePosition { get; private set; }
 
             public override void Draw(IFrameEventArgs args)
             {
@@ -94,6 +96,7 @@ namespace AuraEngine.Framework.Scenes
                 var spb = GameStates.Global.SpriteBatch;
                 float size = 192f;
                 rect r = new(new vec2(400f, 0.21f * 480f) - new vec2(size / 2f, 0) + this._delta, new vec2(size));
+                CentrePosition = r.Centre;
                 spb.Draw(this.SceneData.SurfaceManager.Paint.RenderTarget!, r,
                     null, col.White, 0.0f, new vec2(size / 2f), vec2.One * this._scale, SpriteEffects.None, 0.5f, this._boundShader);
             }
@@ -128,7 +131,7 @@ namespace AuraEngine.Framework.Scenes
                 shaders[0] = _backAnim;
                 float intensity = 100f;
                 float scale = 2.0f;
-                float luminance = 0.8f;
+                float luminance = 1.0f;
                 for (int i = backs.Length - 1; i >= 0; i--)
                 {
                     vec2 position = this.Surface.XY(0.5f, 0.5f) + new vec2(MathF.Sin(args.SceneTime * 0.003f) * intensity, 0.0f);
@@ -146,7 +149,105 @@ namespace AuraEngine.Framework.Scenes
                 this._backAnim.TickSpeed = 1 / 32f;
             }
         }
+        private class IntoWorldEffect : GameObject<UISceneData>
+        {
+            /// <summary>
+            /// First phase of effect. Takes 45 frames
+            /// </summary>
+            private void EffectStep0()
+            {
+                vec2 uv0 = this.SceneData.Paint.CentrePosition / new vec2(800f, 480f); 
+                var seismic = new ShaderProduction<SeismicShader>(
+                    this.SceneData.ShaderManager.Create<SeismicShader>()
+                );
+                this.SceneData.SurfaceManager.Default.AppendProduction(seismic);
+                seismic.Shader.Radius = 0.63f;
+                seismic.Shader.TickSpeed = 0.03f;
+                seismic.Shader.Intensity = 4.7f;
+                seismic.Shader.CentreUV = uv0;
+                 
+                var stepSample = this.SceneData.SurfaceManager.Default.AppendProduction(
+                    new ShaderProduction<StepSampleShader>(
+                        this.SceneData.ShaderManager.Create<StepSampleShader>()
+                ));
 
+                this.SceneData.EasingManager.Create(50f, 3f, 0f, EasingType.EaseOutQuad).Run(s =>
+                    stepSample.Shader.Intensity = s
+                );
+                var rgbsplit = new ColorSplitProduction();
+                this.SceneData.SurfaceManager.Default.AppendProduction(rgbsplit);
+                SceneData.EasingManager.Create(50f, vec2.UnitX * 5e-3f, vec2.Zero, EasingType.Linear).Run(v => rgbsplit.OffsetUV = v);
+
+                stepSample.Shader.FromIn = 0.5f;
+                this.RunAfter(50, () => {
+                    seismic.Dispose();
+                    stepSample.Dispose();
+                    rgbsplit.Dispose();
+                });
+            }
+            private void EffectStep1()
+            { 
+                var colTransform = this.SceneData.SurfaceManager.Default.AppendProduction(
+                    new ShaderProduction<ColorTransformShader>(
+                        this.SceneData.ShaderManager.Create<ColorTransformShader>()
+                ));
+                this.SceneData.EasingManager.Create(144f, vec3.Zero, vec3.One * 1.05f, EasingType.EaseInOutQuad).Run(s =>
+                    colTransform.Shader.Offset = s
+                );
+                this.SceneData.EasingManager.Create(150f, vec3.One, vec3.One * 4, EasingType.EaseInOutQuad).Run(s =>
+                    colTransform.Shader.Factor = s
+                );
+
+                vec2 uv0 = this.SceneData.Paint.CentrePosition / new vec2(800f, 480f);
+                vec2 delta = uv0 - vec2.One * 0.5f;
+
+                var transform = this.SceneData.SurfaceManager.Default.AppendProduction(
+                    new ShaderProduction<TransformShader>(
+                        this.SceneData.ShaderManager.Create<TransformShader>()
+                ));
+                this.SceneData.EasingManager.Create(130f, 1.0f, 9.0f, EasingType.EaseInSine).Run(s =>
+                    transform.Shader.Scale = s
+                );
+                this.SceneData.EasingManager.Create(130f, vec2.Zero, delta * 1.2f, EasingType.EaseOutCubic).Run(s =>
+                    transform.Shader.Offset = s
+                );
+
+                var stepSample = this.SceneData.SurfaceManager.Default.AppendProduction(
+                    new ShaderProduction<StepSampleShader>(
+                        this.SceneData.ShaderManager.Create<StepSampleShader>()
+                ));
+                this.SceneData.EasingManager.Create(130f, 0.0f, 12f, EasingType.Linear).Run(s =>
+                    stepSample.Shader.Intensity = s
+                );
+                stepSample.Shader.LightPosUV = vec2.One * 0.5f;
+
+                this.RunAfter(150f, () => {
+                    // dispose all render productions
+                    colTransform.Dispose();
+                    transform.Dispose();
+                    stepSample.Dispose();
+                });
+
+                this.RunAfter(110f, () => {
+                    // master alpha 1 -> 0
+                    this.SceneData.EasingManager.Create(40f, 1f, 0f, EasingType.EaseOutQuad).Run(s =>
+                        GameStates.Global.GameSettings.MasterAlpha = s
+                    );
+                });
+            }
+            /// <summary>
+            /// Create and apply the into-world effect. Totally takes 200 frames to fade in. At 200 frame screen is black. 
+            /// GameStates.Global.GameSettings.MasterAlpha will be set to 0.0f and not reset. You should manually reset it.
+            /// </summary>
+            public void ApplyEffect()
+            {
+                EffectStep0();
+                this.RunAfter(50f, EffectStep1);
+            }
+            public override void Update(IFrameEventArgs args)
+            {
+            }
+        }
         private class Button(vec2 location, rect source) : ImageEntity<UISceneData>(Textures.MainUI)
         {
             private vec2 _location;
@@ -195,11 +296,12 @@ namespace AuraEngine.Framework.Scenes
         {
             private readonly UIScene _scene;
 
-            public Controls AlphaModule { get; private init; } = new();
+            public Controls Controls { get; private init; } = new();
 
             public PaintObject PaintObjects { get; init; }
             public Paint Paint { get; init; }
             public BackgroundObject Background { get; init; }
+            public IntoWorldEffect IntoWorldEffect { get; } = new();
 
             public UISceneData(UIScene scene)
             {

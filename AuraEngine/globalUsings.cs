@@ -17,6 +17,7 @@ global using vec3 = Microsoft.Xna.Framework.Vector3;
 global using vec4 = Microsoft.Xna.Framework.Vector4;
 global using vec2i = Microsoft.Xna.Framework.Point;
 global using vec2e = AuraEngine.Framework.Animation.Vector2EasingAdapter;
+global using vec3e = AuraEngine.Framework.Animation.Vector3EasingAdapter;
 global using static AuraEngine.Utilities.MathUtil;
 global using static AuraEngine.AssetLoading.SharedAssets;
 global using AuraEngine.Framework.Animation;

@@ -11,6 +11,7 @@
 float2 iResolution;
 float iTime;
 float2 iLightPosUV;
+float iFromIn;
 float iIntensity;
 
 Texture2D SpriteTexture;
@@ -40,6 +41,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     float2 cur = xy;
     float3 resColor = float3(0.0, 0.0, 0.0);
     const int amount = 17;
+    cur -= step_vec * iFromIn * amount;
     
     for (int i = 0; i < amount; i++)
     {

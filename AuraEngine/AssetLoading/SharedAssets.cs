@@ -282,6 +282,12 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "eff_transform.fx")]
             public static Effect EffTransform { get; private set; } = null!;
 
+            [Asset(true, "eff_col_transform.fx")]
+            public static Effect EffColorTransform { get; private set; } = null!;
+
+            [Asset(true, "eff_kawase_blur.fx")]
+            public static Effect EffKawaseBlur { get; private set; } = null!;
+
             [Asset(true, "anim_divine.fx")]
             public static Effect AnimDivine { get; private set; } = null!;
         }

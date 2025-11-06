@@ -25,6 +25,17 @@ namespace AuraEngine.Framework.Objects
             _subObjects.Add(subObject);
         }
 
+        /// <summary>
+        /// Resets the object's destroyed state, allowing it to be reused.
+        /// </summary>
+        /// <remarks>Call this method to mark the object as active after it has been destroyed. This is
+        /// typically used in object pooling scenarios where objects are recycled instead of being disposed and
+        /// recreated.</remarks>
+        public virtual void Reuse()
+        {
+            IsDestroyed = false;
+        }
+
         public void Extract(ICollection<IGameObject> target)
         {
             target.Add(this);

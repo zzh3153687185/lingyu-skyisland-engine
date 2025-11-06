@@ -10,5 +10,6 @@ namespace AuraEngine.Framework.Objects
         IShaderManager ShaderManager { get; }
         ISurfaceManager SurfaceManager { get; }
         IComponentManager ComponentManager { get; }
+        IEasingManager EasingManager { get; }
     }
 }

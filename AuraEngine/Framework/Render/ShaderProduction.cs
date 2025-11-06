@@ -15,16 +15,18 @@ namespace AuraEngine.Framework.Render
         {
             // Apply the shader effect to the source render target.
             this.Shader.InnerEffect.Parameters["iResolution"]?.SetValue(source.Bounds.Size.ToVector2());
-            this.UseShader(this.Shader);
 
             // Create a new render target to hold the result.
             RenderTarget2D result = GetBuffer(source.Width, source.Height);
             
             // Draw the source render target with the shader applied.
             this.UseRenderTarget(result);
-            this.DrawTexture(source);
+            var spriteBatch = GameStates.Global.SpriteBatch;
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, this.Shader);
+            spriteBatch.Draw(source, new rect(0, 0, source.Width, source.Height), col.White);
+            spriteBatch.End();
 
-            if(BufferInPool(source)) ReleaseBuffer(source);
+            if (BufferInPool(source)) ReleaseBuffer(source);
             return result;
         }
     }

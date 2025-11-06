@@ -213,18 +213,19 @@ namespace AuraEngine.Framework.Scenes
                 this.Surface.AppendProduction(transform);
                 transform.Shader.CentreUV = uv;
                 SceneData.EasingManager.Create(50f, 0f, 0.5f).Run(v => transform.Shader.BrimFade = v);
-                SceneData.EasingManager.Create(50f, 1f, 1.1f, EasingType.EaseOutCubic).Run(v => transform.Shader.Scale = v);
+                SceneData.EasingManager.Create(50f, 1f, 1.2f, EasingType.EaseOutCubic).Run(v => transform.Shader.Scale = v);
                 SceneData.EasingManager.Create(50f, 0f, 3f, EasingType.EaseOutCubic).Run(v => transform.Shader.Rotate = v);
 
                 var stepSample = new ShaderProduction<StepSampleShader>(
                     this.SceneData.ShaderManager.Create<StepSampleShader>()
                 );
                 this.Surface.AppendProduction(stepSample);
-                SceneData.EasingManager.Create(50f, 0.0f, 0.4f, EasingType.EaseOutCubic).Run(v => stepSample.Shader.Intensity = v);
+                stepSample.Shader.FromIn = 0.0f;
+                SceneData.EasingManager.Create(50f, 0.0f, 0.75f, EasingType.EaseOutCubic).Run(v => stepSample.Shader.Intensity = v);
 
                 var rgbsplit = new ColorSplitProduction();
                 this.Surface.AppendProduction(rgbsplit);
-                SceneData.EasingManager.Create(50f, vec2.Zero, vec2.UnitX * 8e-3f, EasingType.EaseOutCubic).Run(v => rgbsplit.OffsetUV = v);
+                SceneData.EasingManager.Create(50f, vec2.Zero, vec2.UnitX * 5e-3f, EasingType.EaseOutCubic).Run(v => rgbsplit.OffsetUV = v);
             }
         }
 

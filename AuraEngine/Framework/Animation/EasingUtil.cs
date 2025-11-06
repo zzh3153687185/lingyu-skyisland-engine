@@ -201,11 +201,11 @@ public static class EasingUtil
             {
                 if (t > duration / 2)
                 {
-                    return easeOutFunc(t * 2 - duration);
+                    return easeOutFunc(t - duration / 2);
                 }
                 else
                 {
-                    return start + end - easeOutFunc(duration - t * 2);
+                    return start + end - easeOutFunc(duration / 2 - t);
                 }
             });
         }
