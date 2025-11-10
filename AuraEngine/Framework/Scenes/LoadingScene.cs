@@ -280,6 +280,7 @@ namespace AuraEngine.Framework.Scenes
             public LoadingText Text { get; init; }
             public LoadingTip Tip { get; init; }
             public EmptyObject Empty { get; init; } = new();
+            public InputMethodManager IMM { get; init; } = new(true);
 
             ILoadingProgressBar ILoadingSceneData.ProgressBar => this.ProgressBar;
 
@@ -309,7 +310,6 @@ namespace AuraEngine.Framework.Scenes
             this.Data = new LoadingSceneData();
             this._loadingTask = Task.Run(async () =>
             {
-                InputMethodManager.CloseInputMethod();
                 try
                 {
                     await _playMusicTask;
@@ -318,6 +318,7 @@ namespace AuraEngine.Framework.Scenes
                 {
                     Console.WriteLine("Failed to load intro music: " + ex.Message);
                 }
+                this.Data.IMM.CloseInputMethod();
                 if (_introMusicFactory != null)
                 {
                     var instance = _introMusicFactory.CreateInstance();

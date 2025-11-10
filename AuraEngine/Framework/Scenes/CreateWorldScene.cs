@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
+using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 
@@ -59,6 +60,7 @@ public sealed partial class CreateWorldScene : Scene<ICreateWorldSceneData>
     private class CWSceneData : SceneData<SurfaceManager, ComponentManager<CWSceneData>>, ICreateWorldSceneData 
     {
         public WizardManager Wizard { get; set; } = new();
+        public InputMethodManager IMM { get; } = new(true);
     }
 
     public CreateWorldScene()

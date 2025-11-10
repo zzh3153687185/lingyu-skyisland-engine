@@ -1,107 +1,74 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace AuraEngine.Utilities;
-
-using AuraEngine.Framework;
-using AuraEngine.Framework.Initialize;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
-using System;
 using System.Runtime.InteropServices;
+
+namespace AuraEngine.Utilities; 
 
 public class InputMethodManager
 {
-    #region Windows API
-    [DllImport("imm32.dll")]
-    private static extern IntPtr ImmGetContext(IntPtr hWnd);
+    private static bool _immEnable = true;
 
-    [DllImport("imm32.dll")]
-    private static extern bool ImmSetOpenStatus(IntPtr himc, bool b);
+    public InputMethodManager(bool immEnable)
+    {
+        if (immEnable) OpenInputMethod();
+        else CloseInputMethod();
+    }
 
-    [DllImport("imm32.dll")]
-    private static extern bool ImmGetOpenStatus(IntPtr himc);
+    #region SDL2 IME Functions
+    [DllImport("SDL2.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern void SDL_StartTextInput();
 
-    [DllImport("imm32.dll")]
-    private static extern bool ImmSetCompositionWindow(IntPtr himc, ref COMPOSITIONFORM form);
+    [DllImport("SDL2.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern void SDL_StopTextInput();
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
+    [DllImport("SDL2.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern void SDL_SetTextInputRect(ref SDL_Rect rect);
+
+    [DllImport("SDL2.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern bool SDL_IsTextInputActive();
     #endregion
 
-    #region Structures
-    private struct COMPOSITIONFORM
+    #region SDL Structures
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SDL_Rect
     {
-        public int dwStyle;
-        public vec2i ptCurrentPos;
-        public Rectangle rcArea;
+        public int x;
+        public int y;
+        public int w;
+        public int h;
     }
     #endregion
-
-    private static IntPtr _windowHandle;
-
-    [GameInitializer]
-    public static void Initialize()
+     
+    public void OpenInputMethod()
     {
-        _windowHandle = GameStates.Global.Window.Handle;
+        if (_immEnable) return;
+        _immEnable = true;
+        SDL_StartTextInput();
     }
      
-    public static void OpenInputMethod()
+    public void CloseInputMethod()
     {
-        if (_windowHandle == IntPtr.Zero) return;
-
-        var himc = ImmGetContext(_windowHandle);
-        if (himc != IntPtr.Zero)
-        {
-            ImmSetOpenStatus(himc, true);
-        }
+        if (!_immEnable) return;
+        _immEnable = false;
+        SDL_StopTextInput();
     }
      
-    public static void CloseInputMethod()
+    public void MoveInputMethod(vec2i position, int width = 200, int height = 30)
     {
-        if (_windowHandle == IntPtr.Zero) return;
-
-        var himc = ImmGetContext(_windowHandle);
-        if (himc != IntPtr.Zero)
+        var rect = new SDL_Rect
         {
-            ImmSetOpenStatus(himc, false);
-        }
-    }
-     
-    public static void MoveInputMethod(vec2i position)
-    {
-        if (_windowHandle == IntPtr.Zero) return;
-
-        var himc = ImmGetContext(_windowHandle);
-        if (himc == IntPtr.Zero) return;
-         
-        var screenPos = GetScreenPosition(position);
-
-        var form = new COMPOSITIONFORM
-        {
-            dwStyle = 0, // CFS_vec2i
-            ptCurrentPos = screenPos,
-            rcArea = new Rectangle(0, 0, 0, 0)
+            x = position.X,
+            y = position.Y,
+            w = width,
+            h = height
         };
 
-        ImmSetCompositionWindow(himc, ref form);
+        SDL_SetTextInputRect(ref rect);
     }
      
-    private static vec2i GetScreenPosition(vec2i relativePos)
-    { 
-        var windowBounds = GameStates.Global.Window.ClientBounds;
-        return new vec2i(
-            windowBounds.X + relativePos.X,
-            windowBounds.Y + relativePos.Y
-        );
-    }
-
-    public static bool IsInputMethodOpen()
+    public bool IsInputMethodOpen()
     {
-        if (_windowHandle == IntPtr.Zero) return false;
-
-        var himc = ImmGetContext(_windowHandle);
-        return himc != IntPtr.Zero && ImmGetOpenStatus(himc);
+        return SDL_IsTextInputActive();
     }
 }
