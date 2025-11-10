@@ -309,6 +309,7 @@ namespace AuraEngine.Framework.Scenes
             this.Data = new LoadingSceneData();
             this._loadingTask = Task.Run(async () =>
             {
+                InputMethodManager.CloseInputMethod();
                 try
                 {
                     await _playMusicTask;

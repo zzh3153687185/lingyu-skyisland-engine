@@ -14,7 +14,7 @@ namespace AuraEngine.Framework.Scenes
                 data.IntoWorldEffect.ApplyEffect();
 
                 data.IntoWorldEffect.RunAfter(150, () => {
-                  //  GameStates.ChangeScene(new CreateWorldScene());
+                    GameStates.ChangeScene(new CreateWorldScene());
                     GameStates.Global.GameSettings.MasterAlpha = 1.0f;
                 });
             }

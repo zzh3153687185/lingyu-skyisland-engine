@@ -27,6 +27,7 @@ namespace AuraEngine.Framework.Objects
             protected get => this._anchor ?? this.Font.MeasureString(this.Text) * 0.5f;
             set => this._anchor = value;
         }
+        public float Alpha { protected get; set; } = 1.0f;
         public IShader? Shader { protected get; set; } = Shaders.EffTransparent;
         public bool Visible { protected get; set; } = true;
         public float Depth { get; set; }
@@ -51,7 +52,7 @@ namespace AuraEngine.Framework.Objects
                     this.Font,
                     text: this.Text,
                     position: this.Centre + this.ShadowOffset,
-                    color: this.ShadowColor,
+                    color: this.ShadowColor * Alpha,
                     rotation: 0.0f,
                     origin: this.Anchor,
                     scale: this.Scale,
@@ -64,7 +65,7 @@ namespace AuraEngine.Framework.Objects
                 this.Font,
                 text: this.Text,
                 position: this.Centre,
-                color: this.Color,
+                color: this.Color * Alpha,
                 rotation: 0.0f,
                 origin: this.Anchor,
                 scale: this.Scale,
