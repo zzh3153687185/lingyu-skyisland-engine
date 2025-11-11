@@ -25,6 +25,7 @@ namespace AuraEngine.Framework.Render
         public SpriteSortMode RenderOrder { get; set; } = SpriteSortMode.Deferred;
         public Matrix Transform { get => _transform ?? Matrix.Identity; set => _transform = value; }
         private Matrix? _transform = null;
+        public col BackgroundColor { get; set; } = col.Transparent;
         public SamplerState Sampler { get; set; } = SamplerState.PointClamp;
         public SurfaceSize Size { get; set; } = SurfaceSize.Auto;
 
@@ -72,7 +73,7 @@ namespace AuraEngine.Framework.Render
             this.ValidateBound();
             // we will draw to the first render target
             this._first.UseRenderTarget();
-            DrawingUtil.Clear(col.Transparent);
+            DrawingUtil.Clear(this.BackgroundColor);
             GameStates.Global.SpriteBatch.Begin(
                 this.RenderOrder, this.Blend, this.Sampler,
                 DepthStencilState.None, RasterizerState.CullNone,

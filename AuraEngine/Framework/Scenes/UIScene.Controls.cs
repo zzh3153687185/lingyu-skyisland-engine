@@ -164,10 +164,7 @@ namespace AuraEngine.Framework.Scenes
                 });
             }
             public override void Update(IFrameEventArgs args)
-            {
-                float alp = GameStates.Global.GameSettings.MasterAlpha;
-                alp = MathF.Min(1.0f, alp + args.TimeElapsed / 20f);
-                GameStates.Global.GameSettings.MasterAlpha = alp;
+            { 
                 this._title.Depth = 0.1f;
                 if (args.SceneTime >= 50f)
                 {

@@ -34,7 +34,7 @@ public sealed partial class CreateWorldScene : Scene<ICreateWorldSceneData>
         public override void Initialize(ISceneData data)
         {
             base.Initialize(data);
-            _wizards.Add(new NamingWizard());
+            _wizards.Add(new BasicSettingWizard());
         }
 
         public override void Update(IFrameEventArgs args)
@@ -57,7 +57,17 @@ public sealed partial class CreateWorldScene : Scene<ICreateWorldSceneData>
         }
     }
 
-    private class CWSceneData : SceneData<SurfaceManager, ComponentManager<CWSceneData>>, ICreateWorldSceneData 
+    private class CWSurfaceManager : SurfaceManager
+    {
+        public CWSurfaceManager()
+        {
+            this.Default.Size = SurfaceSize.AspectRatio(800, 480); 
+            this.Default.Blend = BlendState.AlphaBlend;
+            this.Default.Sampler = SamplerState.AnisotropicClamp;
+        }
+    }
+
+    private class CWSceneData : SceneData<CWSurfaceManager, ComponentManager<CWSceneData>>, ICreateWorldSceneData 
     {
         public WizardManager Wizard { get; set; } = new();
         public InputMethodManager IMM { get; } = new(true);
@@ -66,5 +76,7 @@ public sealed partial class CreateWorldScene : Scene<ICreateWorldSceneData>
     public CreateWorldScene()
     {
         this.Data = new CWSceneData();
+        this.Data.EasingManager.Create(50f, 0f, 1f)
+            .Run(s => GameStates.Global.GameSettings.MasterAlpha = s);
     }
 }

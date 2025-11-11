@@ -270,7 +270,7 @@ namespace AuraEngine.Framework.Scenes
             private float _scale = 1.5f;
             public override void Update(IFrameEventArgs args)
             {
-                vec2 mouseLoc = this.Surface.GetMouseUV();
+                vec2 mouseLoc = this.Surface.GetMouseXY();
 
                 float step = args.TimeElapsed * 0.15f;
                 rect r = new(this._centre - this._size / 2f, this._size);
@@ -314,7 +314,9 @@ namespace AuraEngine.Framework.Scenes
 
         public UIScene()
         {
-            this.Data = new UISceneData(this);
+            this.Data = new UISceneData(this); 
+            this.Data.EasingManager.Create(20f, 0f, 1f, EasingType.Linear).
+                Run(s => GameStates.Global.GameSettings.MasterAlpha = s);
         }
 
         public override void Update(GameTime args)

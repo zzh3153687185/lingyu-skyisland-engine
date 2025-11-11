@@ -17,7 +17,12 @@ namespace AuraEngine.Framework.Input
 
         public static vec2 RawPosition { get; private set; }
 
-        public static vec2 GetMouseUV(this ISurface surface)
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="surface"></param>
+        /// <returns></returns>
+        public static vec2 GetMouseXY(this ISurface surface)
         {
             vec2 real = RawPosition;
             vec2 surfSize = surface.XY(1f, 1f);

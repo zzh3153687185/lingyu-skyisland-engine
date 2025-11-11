@@ -25,7 +25,7 @@ public class TextButton(string text) : TextEntity(text)
 
         vec2 textSize = this.MeasureString();
         var area = new rect(this.Centre - textSize / 2f, textSize);
-        if (area.Contains(this.Surface.GetMouseUV()))
+        if (area.Contains(this.Surface.GetMouseXY()))
         {
             this._mouseOn = Lerp(this._mouseOn, 1.0f, args.TimeElapsed * 0.2f);
             if (MouseSystem.IsLeftClick())

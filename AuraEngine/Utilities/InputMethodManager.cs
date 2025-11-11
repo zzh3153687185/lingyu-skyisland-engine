@@ -2,6 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Runtime.InteropServices;
+using AuraEngine.Framework.Initialize;
+using AuraEngine.Framework;
+using Microsoft.Xna.Framework;
 
 namespace AuraEngine.Utilities; 
 
@@ -13,6 +16,46 @@ public class InputMethodManager
     {
         if (immEnable) OpenInputMethod();
         else CloseInputMethod();
+    }
+
+    [GameInitializer(1)]
+    public static void Initialize()
+    {
+        GameStates.Global.Window.TextInput += IMM_TextInput;
+        GameStates.AfterUpdate += (time) =>
+        {
+            _inputBuffer.Clear();
+        };
+    }
+
+    private static List<char> _inputBuffer = new List<char>(4);
+
+    private static void IMM_TextInput(object? sender, TextInputEventArgs args)
+    {
+        if (!_immEnable) return; 
+        _inputBuffer.Add(args.Character);
+    }
+
+    /// <summary>
+    /// Reads and returns the current contents of the input buffer as a string.
+    /// </summary>
+    /// <remarks>After calling this method, the input buffer is cleared. This method is not thread-safe;
+    /// concurrent calls may result in undefined behavior.</remarks>
+    /// <returns>A string containing all characters currently in the input buffer. Returns an empty string if the buffer is
+    /// empty.</returns>
+    public string Read()
+    {
+        int count = _inputBuffer.Count;
+        if (count == 0) return string.Empty;
+        string ret;
+        if (count == 1) ret = _inputBuffer[0].ToString();
+        else
+        {
+            var chars = _inputBuffer.ToArray();
+            ret = new string(chars);
+        }
+        _inputBuffer.Clear();
+        return ret;
     }
 
     #region SDL2 IME Functions

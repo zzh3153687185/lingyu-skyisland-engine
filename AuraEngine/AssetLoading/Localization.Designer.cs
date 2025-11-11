@@ -63,9 +63,36 @@ namespace AuraEngine.AssetLoading {
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
+        internal static string CreateWizardDifficulty {
+            get {
+                return ResourceManager.GetString("CreateWizardDifficulty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
         internal static string CreateWizardNaming {
             get {
                 return ResourceManager.GetString("CreateWizardNaming", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string CreateWizardSeed {
+            get {
+                return ResourceManager.GetString("CreateWizardSeed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string CreateWizardTitle {
+            get {
+                return ResourceManager.GetString("CreateWizardTitle", resourceCulture);
             }
         }
         
@@ -228,6 +255,33 @@ namespace AuraEngine.AssetLoading {
         internal static string UIWorldsList {
             get {
                 return ResourceManager.GetString("UIWorldsList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string WorldDifficultyBalanced {
+            get {
+                return ResourceManager.GetString("WorldDifficultyBalanced", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string WorldDifficultyChallenger {
+            get {
+                return ResourceManager.GetString("WorldDifficultyChallenger", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string WorldDifficultyExplorer {
+            get {
+                return ResourceManager.GetString("WorldDifficultyExplorer", resourceCulture);
             }
         }
     }

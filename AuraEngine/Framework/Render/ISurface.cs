@@ -30,6 +30,7 @@ namespace AuraEngine.Framework.Render
         /// The transform matrix applied to the surface. 
         /// </summary>
         Matrix Transform { get; set; }
+        col BackgroundColor { get; set; }
 
         /// <summary>
         /// Begins the drawing process for the surface. This method is called at the start of each frame to prepare the surface for rendering drawable objects.

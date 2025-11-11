@@ -16,7 +16,7 @@ namespace AuraEngine.Framework.Objects
 
         public FontWrapper Font { get; set; } = Fonts.Unifont;
         private vec2? _anchor = null;
-        public string Text { protected get; set; } = string.Empty;
+        public string Text { get; set; } = string.Empty;
         public vec2 Centre { get; set; } = vec2.Zero;
         public float Scale { protected get; set; } = 1.0f;
         public col Color { protected get; set; } = col.White;

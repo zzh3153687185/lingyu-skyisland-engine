@@ -98,6 +98,7 @@ namespace AuraEngine.Framework
             _sceneChangeTarget = target;
         }
         public static event Action<GameTime>? BeforeUpdate;
+        public static event Action<GameTime>? AfterUpdate;
         public static event Action<GameTime>? BeforeDraw;
 
         public static void Update(GameTime time)
@@ -110,6 +111,7 @@ namespace AuraEngine.Framework
             }
             BeforeUpdate?.Invoke(time);
             CurrentScene.Update(time);
+            AfterUpdate?.Invoke(time);
         }
 
         public static RenderTarget2D Draw(GameTime time)

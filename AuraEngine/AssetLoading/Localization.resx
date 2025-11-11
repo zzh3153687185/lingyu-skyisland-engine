@@ -117,7 +117,16 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="CreateWizardDifficulty" xml:space="preserve">
+    <value />
+  </data>
   <data name="CreateWizardNaming" xml:space="preserve">
+    <value />
+  </data>
+  <data name="CreateWizardSeed" xml:space="preserve">
+    <value />
+  </data>
+  <data name="CreateWizardTitle" xml:space="preserve">
     <value />
   </data>
   <data name="GameStartTip" xml:space="preserve">
@@ -173,6 +182,15 @@
     <value />
   </data>
   <data name="UIWorldsList" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WorldDifficultyBalanced" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WorldDifficultyChallenger" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WorldDifficultyExplorer" xml:space="preserve">
     <value />
   </data>
 </root>

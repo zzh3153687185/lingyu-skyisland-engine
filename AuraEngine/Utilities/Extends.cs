@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Linq; 
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -18,21 +17,21 @@ namespace AuraEngine.Utilities
         /// <typeparam name="T">The type of instance</typeparam>
         /// <returns></returns>
         /// <exception cref="ArgumentNullException"></exception>
-        public static T? TryCreateInstance<T>() where T : class 
+        public static T? TryCreateInstance<T>() where T : class
         {
             Type type = typeof(T);
             if (type == null)
             {
                 throw new ArgumentNullException(nameof(type));
             }
-             
+
             var constructor = type.GetConstructor(Type.EmptyTypes);
-             
+
             if (constructor != null)
             {
                 return (T)constructor.Invoke(null);
             }
-             
+
             return null;
         }
 
@@ -42,8 +41,9 @@ namespace AuraEngine.Utilities
             return (int)src <= 128;
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static string ReplaceIfEmpty(this string? str, string substitution) { 
-            if(str.IsNullOrEmpty()) return substitution;
+        public static string ReplaceIfEmpty(this string? str, string substitution)
+        {
+            if (str.IsNullOrEmpty()) return substitution;
             return str;
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -52,7 +52,7 @@ namespace AuraEngine.Utilities
             int i = str.Length, j = suffix.Length;
             if (string.IsNullOrEmpty(suffix)) return str;
             while (true)
-            { 
+            {
                 if (i < j) return str[..i];
                 int tmpI = i;
                 while (j > 0)
@@ -93,7 +93,7 @@ namespace AuraEngine.Utilities
         {
             Array.Fill(array, value);
             return array;
-        } 
+        }
 
         /// <summary>
         /// Give a sentence, if multiple space appears between 2 words, replace it with 1 space.
@@ -102,13 +102,13 @@ namespace AuraEngine.Utilities
         /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static string NormalizeSpaces(this string sentence)
-        { 
+        {
             return MatchMultipleSpace().Replace(sentence.Trim(), " ");
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static string ToString(this object obj, string? format)
         {
-            return string.Format("{0:"+ (format ?? "G") + "}", obj);
+            return string.Format("{0:" + (format ?? "G") + "}", obj);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool ContainsAny(this string src, params char[] chars)
@@ -138,12 +138,20 @@ namespace AuraEngine.Utilities
 
 #nullable enable
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool NotNullOrEmpty([NotNullWhen(true)]this string? value)
+        public static bool IsBackspace([NotNullWhen(true)] this string? value)
+        {
+            if (value == null) return false;
+            if (value.Length == 0) return false;
+            for (int i = 0; i < value.Length; i++) if (value[i] != '\b') return false;
+            return true;
+        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool NotNullOrEmpty([NotNullWhen(true)] this string? value)
         {
             return !string.IsNullOrEmpty(value);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsNullOrEmpty([NotNullWhen(false)]this string? value)
+        public static bool IsNullOrEmpty([NotNullWhen(false)] this string? value)
         {
             return string.IsNullOrEmpty(value);
         }
@@ -152,7 +160,7 @@ namespace AuraEngine.Utilities
         {
             if (value.IsNullOrEmpty()) return null;
             return value;
-        } 
+        }
 #nullable disable
         /// <summary>
         /// Find the last occurrence of any char given in the string, or -1 if nothing is found.
@@ -162,7 +170,7 @@ namespace AuraEngine.Utilities
         /// <returns></returns>
         public static int LastIndexOfAny(this string src, params char[] chars)
         {
-            if(chars.Length < 6)
+            if (chars.Length < 6)
             {
                 for (int i = src.Length - 1; i >= 0; i--)
                     for (int j = 0; j < chars.Length; j++)
@@ -177,7 +185,7 @@ namespace AuraEngine.Utilities
         public static string ToLowerCamel(this string src)
         {
             if (string.IsNullOrEmpty(src)) return src;
-            if(char.IsUpper(src, 0))
+            if (char.IsUpper(src, 0))
             {
                 return char.ToLowerInvariant(src[0]) + src[1..];
             }
@@ -219,21 +227,25 @@ namespace AuraEngine.Utilities
             return result;
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void RemoveAll<T, U>(this List<T> source, Predicate<U> predicate) {
-            source.RemoveAll(s => {
+        public static void RemoveAll<T, U>(this List<T> source, Predicate<U> predicate)
+        {
+            source.RemoveAll(s =>
+            {
                 if (s is not U u) return false;
                 return predicate.Invoke(u);
             });
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void RemoveAll<T, U>(this List<T> source) {
-            source.RemoveAll(s => {
+        public static void RemoveAll<T, U>(this List<T> source)
+        {
+            source.RemoveAll(s =>
+            {
                 return s is U;
             });
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool HasParameterlessConstructor(this Type type)
-        { 
+        {
             ConstructorInfo constructor = type.GetConstructor(Type.EmptyTypes);
             return constructor != null;
         }
@@ -244,12 +256,12 @@ namespace AuraEngine.Utilities
         public static PropertyInfo[] GetAllProperties(this Type type, BindingFlags bindingFlags)
         {
             List<PropertyInfo> properties = [];
-             
+
             if (type.IsInterface)
             {
                 HashSet<Type> visited = [];
                 Queue<Type> queue = new(); queue.Enqueue(type);
-                while(queue.Count > 0)
+                while (queue.Count > 0)
                 {
                     Type t = queue.Dequeue();
                     properties.AddRange(t.GetProperties(bindingFlags | BindingFlags.DeclaredOnly));
