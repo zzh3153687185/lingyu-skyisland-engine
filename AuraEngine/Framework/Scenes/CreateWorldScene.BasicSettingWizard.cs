@@ -1,0 +1,243 @@
+﻿using AuraEngine.AssetLoading;
+using AuraEngine.Framework.Objects;
+using AuraEngine.Framework.SimpleControls;
+using AuraEngine.Sandbox;
+using AuraEngine.Utilities;
+using Microsoft.Xna.Framework.Input;
+using System.Collections.Generic;
+
+namespace AuraEngine.Framework.Scenes;
+
+public sealed partial class CreateWorldScene
+{
+    private class BasicSettingWizard : Wizard
+    {
+        private TextEntity _labelNaming = null!;
+        private TextEntity _labelSeed = null!, _labelDifficulty = null!;
+        private TextEntity _title = null!;
+        private InputBox _boxNaming = null!, _boxSeed = null!;
+        private DifficultyPanel _difficultyPanel = null!;
+
+        private class DifficultyPanel : GameObject<ICreateWorldSceneData>
+        {
+            public WorldDifficulty Difficulty { get; private set; }
+            private class DifficultyControlData : IControlData
+            {
+                public bool Enabled { get; set; } = false;
+            }
+
+            private VertexButton<DifficultyControlData, ICreateWorldSceneData>
+                _explorer = null!, _balanced = null!, _challenger = null!;
+              
+            public override void Initialize(ISceneData data)
+            {
+                base.Initialize(data);
+                var surf = this.SceneData.SurfaceManager.Default;
+                vec2 del = surf.XY(0f, 0.03f);
+                this._explorer = new([
+                    del + surf.XY(0.26f, 0.55f),
+                    del + surf.XY(0.245f, 0.595f),
+                    del + surf.XY(0.26f, 0.64f),
+                    del + surf.XY(0.41f, 0.64f),
+                    del + surf.XY(0.41f, 0.55f)
+                ])
+                {
+                    Surface = surf,
+                    Centre = del + surf.XY(0.33f, 0.595f),
+                    Scale = 0.75f,
+                    DefaultBoundColor = new col(0.3f, 0.3f, 0.3f),
+                    Color = new col(0.4f, 0.7f, 1.0f),
+                    BackgroundColor = new col(0.1f, 0.1f, 0.2f),
+                    Text = Localization.WorldDifficultyExplorer
+                };
+                this.AddInstance(this._explorer);
+
+                this._balanced = new([
+                    del + surf.XY(0.42f, 0.55f),
+                    del + surf.XY(0.42f, 0.64f),
+                    del + surf.XY(0.58f, 0.64f),
+                    del + surf.XY(0.58f, 0.55f)
+                ])
+                {
+                    Surface = surf,
+                    Centre = del + surf.XY(0.5f, 0.595f),
+                    Scale = 0.75f,
+                    DefaultBoundColor = new col(0.3f, 0.3f, 0.3f),
+                    Color = new col(0.5f, 1.0f, 0.6f),
+                    BackgroundColor = new col(0.1f, 0.2f, 0.1f),
+                    Text = Localization.WorldDifficultyBalanced
+                };
+                this.AddInstance(this._balanced);
+
+                this._challenger = new([
+                    del + surf.XY(0.74f, 0.55f),
+                    del + surf.XY(0.755f, 0.595f),
+                    del + surf.XY(0.74f, 0.64f),
+                    del + surf.XY(0.59f, 0.64f),
+                    del + surf.XY(0.59f, 0.55f)
+                ])
+                {
+                    Surface = surf,
+                    Centre = del + surf.XY(0.67f, 0.595f),
+                    Scale = 0.75f,
+                    DefaultBoundColor = new col(0.3f, 0.3f, 0.3f),
+                    Color = new col(1.0f, 0.6f, 0.4f),
+                    BackgroundColor = new col(0.2f, 0.1f, 0.1f),
+                    Text = Localization.WorldDifficultyChallenger
+                };
+                this.AddInstance(this._challenger);
+                this._balanced.ControlData.Enabled = true;
+                this._balanced.LeftClick += this.BalancedDifficultyConfirm;
+                this._explorer.LeftClick += this.SideDifficultyConfirm;
+                this._challenger.LeftClick += this.SideDifficultyConfirm;
+            }
+            private void SideDifficultyConfirm(object obj, IControlEventArgs<DifficultyControlData> args)
+            {
+                args.ControlData.Enabled ^= true;
+                this._balanced.ControlData.Enabled = !_explorer.ControlData.Enabled && !_challenger.ControlData.Enabled;
+            }
+            private void BalancedDifficultyConfirm(object obj, IControlEventArgs<DifficultyControlData> args)
+            {
+                args.ControlData.Enabled = true;
+                this._explorer.ControlData.Enabled = false;
+                this._challenger.ControlData.Enabled = false;
+            }
+            private void ApplyDifficultyColor(IFrameEventArgs args)
+            {
+                VertexButton<DifficultyControlData, ICreateWorldSceneData>[] buttons = [
+                    this._explorer, this._balanced, this._challenger
+                ];
+                for (int i = 0; i <= 2; i++)
+                {
+                    col c = new col(i == 2 ? 0.23f : 0.1f, i == 1 ? 0.18f : 0.07f, i == 0 ? 0.333f : 0.1f);
+                    buttons[i].BackgroundColor = col.Lerp(buttons[i].BackgroundColor, c * (buttons[i].ControlData.Enabled ? 3f : 1f), args.TimeElapsed * 0.15f);
+                }
+            }
+
+            public override void Update(IFrameEventArgs args)
+            {
+                this.ApplyDifficultyColor(args);
+                this.Difficulty =
+                    (_explorer.ControlData.Enabled ? WorldDifficulty.Explorer : 0) |
+                    (_challenger.ControlData.Enabled ? WorldDifficulty.Challenger : 0);
+            }
+        }
+
+
+        public override void Update(IFrameEventArgs args)
+        {
+#if DEBUG
+            if (GameStates.KeyInput.OnPress(Keys.R))
+            {
+                this.Extract().Foreach(s => { if (s != this) s.InstanceDestroy(args); });
+                this.Start();
+            }
+#endif
+            if (GameStates.KeyInput.OnPress(Keys.Enter) && GameStates.GameOnFocus)
+            {
+                for (int i = 0; i < this._boxs.Count; i++)
+                {
+                    if (!this._boxs[i].IsFocused) continue;
+                    this._boxs[i].OffFocus();
+                    if (i + 1 < this._boxs.Count)
+                        this._boxs[i + 1].OnFocus();
+                    break;
+                }
+            }
+            this._labelDifficulty.Text = Localization.CreateWizardDifficulty + ": " + this._difficultyPanel.Difficulty switch
+            {
+                WorldDifficulty.Balanced => Localization.WorldDifficultyBalanced,
+                WorldDifficulty.Explorer => Localization.WorldDifficultyExplorer,
+                WorldDifficulty.Challenger => Localization.WorldDifficultyChallenger,
+                WorldDifficulty.Insane => Localization.WorldDifficultyInsane,
+                _ => "?"
+            };
+        }
+        private readonly List<InputBox> _boxs = [];
+        public override void AddInstance(IGameObject subObject)
+        {
+            base.AddInstance(subObject);
+            if (subObject is InputBox ib)
+            {
+                this._boxs.Add(ib);
+            }
+        }
+        public override void Start()
+        {
+            var surf = this.SceneData.SurfaceManager.Default;
+            this.SceneData.EasingManager.Create(60f, col.Black.ToVector3(), new(0.25f, 0.15f, 0.125f), EasingType.EaseOutQuad)
+                .Run(s => surf.BackgroundColor = new col(s));
+
+            this._title = new()
+            {
+                Surface = surf,
+                Text = Localization.CreateWizardTitle,
+                Centre = surf.XY(0.5f, 0.09f),
+                ShadowColor = new col(0.1f, 0.1f, 0.1f),
+                ShadowOffset = vec2.One * 2f,
+            };
+            this.AddInstance(this._title);
+
+            this._labelNaming = new()
+            {
+                Surface = surf,
+                Text = Localization.CreateWizardNaming,
+                Centre = surf.XY(0.25f, 0.16f),
+                Anchor = vec2.Zero,
+                ShadowColor = new col(0.1f, 0.1f, 0.1f),
+                ShadowOffset = vec2.One * 1f,
+                Scale = 0.666f
+            };
+            this.AddInstance(this._labelNaming);
+
+            this._boxNaming = new()
+            {
+                Surface = surf,
+                Bound = new rect(surf.XY(0.26f, 0.225f), surf.XY(0.74f - 0.26f, 0.075f)),
+                ShadowColor = new col(0.1f, 0.1f, 0.1f),
+                ShadowOffset = vec2.One * 1f,
+                Scale = 0.7f
+            };
+            this.AddInstance(this._boxNaming);
+
+            this._labelSeed = new()
+            {
+                Surface = surf,
+                Text = Localization.CreateWizardSeed,
+                Centre = surf.XY(0.25f, 0.33f),
+                Anchor = vec2.Zero,
+                ShadowColor = new col(0.1f, 0.1f, 0.1f),
+                ShadowOffset = vec2.One * 1f,
+                Scale = 0.666f
+            };
+            this.AddInstance(this._labelSeed);
+
+            this._boxSeed = new()
+            {
+                Surface = surf,
+                Bound = new rect(surf.XY(0.26f, 0.395f), surf.XY(0.74f - 0.26f, 0.075f)),
+                ShadowColor = new col(0.1f, 0.1f, 0.1f),
+                ShadowOffset = vec2.One * 1f,
+                Scale = 0.7f
+            };
+            this.AddInstance(this._boxSeed);
+
+            this._labelDifficulty = new()
+            {
+                Surface = surf,
+                Text = Localization.CreateWizardDifficulty,
+                Centre = surf.XY(0.25f, 0.51f),
+                Anchor = vec2.Zero,
+                ShadowColor = new col(0.1f, 0.1f, 0.1f),
+                ShadowOffset = vec2.One * 1f,
+                Scale = 0.666f
+            };
+            this.AddInstance(this._labelDifficulty);
+
+            this._difficultyPanel = new();
+            this.AddInstance(this._difficultyPanel);
+
+            base.Start();
+        }
+    }
+}

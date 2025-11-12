@@ -284,5 +284,14 @@ namespace AuraEngine.AssetLoading {
                 return ResourceManager.GetString("WorldDifficultyExplorer", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string WorldDifficultyInsane {
+            get {
+                return ResourceManager.GetString("WorldDifficultyInsane", resourceCulture);
+            }
+        }
     }
 }

@@ -65,6 +65,18 @@
 #begin Shaders/Tmp/anim_init.mfgxo
 /copy:Shaders/Tmp/anim_init.mfgxo
 
+#begin Sounds/sndui_menu_into_world.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/sndui_menu_into_world.wav
+
+#begin Sounds/sndui_menu_text_click.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/sndui_menu_text_click.wav
+
 #begin Textures/spr_loading_day.png
 /importer:TextureImporter
 /processor:TextureProcessor

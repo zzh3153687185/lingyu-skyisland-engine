@@ -59,14 +59,19 @@ with.
       </CharacterRegion>
 
       <CharacterRegion>
-        <Start>&#12352;</Start>
+        <Start>&#12288;</Start>
         <End>&#12543;</End>
-      </CharacterRegion> 
+      </CharacterRegion>
 
       <CharacterRegion>
-        <Start>&#19968;</Start>
-        <End>&#40869;</End>
-      </CharacterRegion>
+		<Start>&#19968;</Start>
+		<End>&#40869;</End>
+	  </CharacterRegion>
+
+	  <CharacterRegion>
+		<Start>&#65280;</Start>
+		<End>&#65519;</End>
+	  </CharacterRegion>
       
     </CharacterRegions>
     <!--

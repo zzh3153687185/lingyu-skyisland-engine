@@ -1,4 +1,5 @@
-﻿using AuraEngine.Framework.Input;
+﻿using AuraEngine.Framework.Audio;
+using AuraEngine.Framework.Input;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
 using AuraEngine.Utilities;
@@ -302,6 +303,7 @@ namespace AuraEngine.Framework.Scenes
             public Paint Paint { get; init; }
             public BackgroundObject Background { get; init; }
             public IntoWorldEffect IntoWorldEffect { get; } = new();
+            public required DynamicSong BackgroundMusic { get; init; }
 
             public UISceneData(UIScene scene)
             {
@@ -311,16 +313,16 @@ namespace AuraEngine.Framework.Scenes
                 this.Background = new() { Surface = this.SurfaceManager.Default };
             }
         }
-
-        public UIScene()
+         
+        public UIScene(ILoadingSceneData loadingSceneData)
         {
-            this.Data = new UISceneData(this); 
+            this.Data = new UISceneData(this) { BackgroundMusic = loadingSceneData.BackgroundMusic ?? throw new ResourceFaultException() };
             this.Data.EasingManager.Create(20f, 0f, 1f, EasingType.Linear).
                 Run(s => GameStates.Global.GameSettings.MasterAlpha = s);
         }
 
         public override void Update(GameTime args)
-        {
+        { 
             base.Update(args);
         }
     }

@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace AuraEngine.Framework.SimpleControls;
-
 public class TextButton(string text) : TextEntity(text)
 {
     private PointLightShader _shd = null!;

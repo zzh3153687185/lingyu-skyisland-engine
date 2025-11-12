@@ -125,7 +125,7 @@ namespace AuraEngine.AssetLoading
                 catch (Exception e)
                 {
                     Console.WriteLine($"Error: Failed to load asset for property {prop.Name} in {target.Name}. Error: {e.Message}");
-                    throw;
+                    throw new ResourceFaultException($"When loading asset for property {prop.Name} in {target.Name}, fatal error occured.", e);
                 }
             }
         }
@@ -297,6 +297,16 @@ namespace AuraEngine.AssetLoading
         {
             [Asset(false, "ft_unifont")]
             public static FontWrapper Unifont { get; private set; } = null!;
+        }
+
+        [Asset(true, "Sounds")]
+        public static class Sounds
+        {
+            [Asset(false, "sndui_menu_text_click")]
+            public static SoundEffect UIMenuTextClick { get; private set; } = null!;
+
+            [Asset(false, "sndui_menu_into_world")]
+            public static SoundEffect UIMenuIntoWorld { get; private set; } = null!;
         }
     }
 }

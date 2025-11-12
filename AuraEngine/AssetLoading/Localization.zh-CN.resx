@@ -192,4 +192,7 @@
   <data name="WorldDifficultyExplorer" xml:space="preserve">
     <value>探究者</value>
   </data>
+  <data name="WorldDifficultyInsane" xml:space="preserve">
+    <value>炼狱</value>
+  </data>
 </root>

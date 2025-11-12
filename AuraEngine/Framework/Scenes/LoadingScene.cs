@@ -130,7 +130,7 @@ namespace AuraEngine.Framework.Scenes
                 if (this._back != null) this._back.Time = args.SceneTime / 64f;
             }
         }
-        private class ProgressBar : GameEntity<LoadingSceneData>, ILoadingProgressBar
+        private class ProgressBar : GameEntity<ILoadingSceneData>, ILoadingProgressBar
         {
             private float _position = 0.0f;
             public float Progress { get; set; } = 0.0f;
@@ -180,7 +180,7 @@ namespace AuraEngine.Framework.Scenes
                         }
                         this.RunAfter(55f, () =>
                         {
-                            GameStates.ChangeScene(new UIScene());
+                            GameStates.ChangeScene(new UIScene(this.SceneData));
                         });
                         this.ApplyShaders();
                         //       SceneData.EasingManager.
@@ -280,7 +280,7 @@ namespace AuraEngine.Framework.Scenes
             public LoadingText Text { get; init; }
             public LoadingTip Tip { get; init; }
             public EmptyObject Empty { get; init; } = new();
-            public InputMethodManager IMM { get; init; } = new(true);
+            public InputMethodManager IMM { get; init; } = new(true); 
 
             ILoadingProgressBar ILoadingSceneData.ProgressBar => this.ProgressBar;
 
@@ -298,7 +298,6 @@ namespace AuraEngine.Framework.Scenes
         }
 
         private DynamicSongFactory? _introMusicFactory;
-        private DynamicSong? _introMusic;
         private readonly Task _loadingTask;
         private readonly Task _playMusicTask;
 

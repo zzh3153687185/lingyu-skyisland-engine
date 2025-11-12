@@ -18,7 +18,7 @@ namespace AuraEngine.Framework.Objects
         /// Add a new sub-object to the game object. Auto initialize this sub-object with the same scene data.
         /// </summary>
         /// <param name="subObject"></param>
-        public void AddInstance(IGameObject subObject)
+        public virtual void AddInstance(IGameObject subObject)
         {
             subObject.Initialize(this.SceneData);
             _subObjects ??= [];

@@ -1,4 +1,5 @@
-﻿using AuraEngine.Utilities;
+﻿using AuraEngine.Framework.Objects;
+using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -91,14 +92,17 @@ public class EasingBuilder<T> where T :
         return this.Link(new(0, (x) => val));
     }
 
-    public void Run(Action<T> action)
+    public IGameObject Run(Action<T> action)
     { 
         var mergedUnit = this.MergeUnits(this.GetAllUnits(), this._endPosition);
         float time = 0.0f;
-        this.Manager.RunFor(this.TotalDuration, (t) => {
+        IGameObject ret = this.Manager.RunFor(this.TotalDuration, (t) => {
             time += t.TimeElapsed;
             T pos = mergedUnit.Easing.Invoke(time);
             action(pos);
         });
+        if(this.Manager.SceneData != null)
+            ret.Initialize(this.Manager.SceneData);
+        return ret;
     }
 }

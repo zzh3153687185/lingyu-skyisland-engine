@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using AuraEngine.Framework.Initialize;
 using AuraEngine.Framework;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 
 namespace AuraEngine.Utilities; 
 
@@ -25,14 +26,28 @@ public class InputMethodManager
         GameStates.AfterUpdate += (time) =>
         {
             _inputBuffer.Clear();
+            if (GameStates.KeyInput.Hold(Keys.LeftControl) && GameStates.KeyInput.OnPress(Keys.V))
+            {
+                if (ClipboardUtil.HasText())
+                {
+                    string clipText = ClipboardUtil.GetText();
+                    foreach (char c in clipText)
+                    {
+                        IMM_TextInput(null, new(c));
+                    }
+                }
+            }
         };
     }
 
-    private static List<char> _inputBuffer = new List<char>(4);
+    private static List<char> _inputBuffer = new(4);
+
+    public static InputMethodManager Instance { get; private set; } = new(false);
 
     private static void IMM_TextInput(object? sender, TextInputEventArgs args)
     {
-        if (!_immEnable) return; 
+        if (!_immEnable) return;
+        if (args.Character < 32 && args.Character != '\b') return;
         _inputBuffer.Add(args.Character);
     }
 

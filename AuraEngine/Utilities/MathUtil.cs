@@ -64,6 +64,24 @@ namespace AuraEngine.Utilities
             if (sg1 ^ sg3) return false;
             return true;
         }
+        public static bool InPolygon(vec2[] vertices, vec2 target)
+        {
+            int n = vertices.Length;
+            bool flag = false;
+            for (int i = 0; i < n; i++)
+            {
+                vec2 u1 = vertices[i], u2 = vertices[(i + 1) % n];
+                if (u1.Y == u2.Y) continue;
+                if (u1.Y > u2.Y) (u1, u2) = (u2, u1);
+                vec2 v = u2 - u1;
+                vec2 w = target - u1;
+                if(v.Cross(w) < 0 && target.Y >= u1.Y && target.Y < u2.Y)
+                {
+                    flag = !flag;
+                }
+            }
+            return flag;
+        }
         public static int DecimalPlace(float number)
         {
             string numberString = number.ToString();

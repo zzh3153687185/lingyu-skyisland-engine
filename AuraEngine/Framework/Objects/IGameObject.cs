@@ -35,7 +35,7 @@ namespace AuraEngine.Framework.Objects
         /// <returns></returns>
         void Extract(ICollection<IGameObject> target);
         /// <summary>
-        /// Destroys the game object instance, this is called when the game object is no longer needed.
+        /// Destroys the game object instance, this is called when the game object is no longer needed. You should also destroy all sub-objects in this method.
         /// </summary>
         void InstanceDestroy(IFrameEventArgs args);
         /// <summary>
