@@ -22,16 +22,16 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Update="AssetLoading\Localization.Designer.cs">
+    <Compile Update="AssetLoading\MenuLocalization.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
-      <DependentUpon>Localization.resx</DependentUpon>
+      <DependentUpon>MenuLocalization.resx</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Update="AssetLoading\Localization.resx">
+    <EmbeddedResource Update="AssetLoading\MenuLocalization.resx">
       <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Localization.Designer.cs</LastGenOutput>
+      <LastGenOutput>MenuLocalization.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup> 
 </Project>

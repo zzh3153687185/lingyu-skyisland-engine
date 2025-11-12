@@ -247,14 +247,14 @@ namespace AuraEngine.Framework.Scenes
             float _scale = 1.0f;
             public LoadingTip()
             {
-                this.Text = "Tips: " + Localization.LoadingTips0;
+                this.Text = "Tips: " + MenuLocalization.LoadingTips0;
             }
             public override void Update(IFrameEventArgs args)
             {
                 if (GameStates.KeyInput.OnPress(Input.KeyIdentity.Alternate))
                 {
                     this.Text = "Tips: " + RandIn(
-                        Localization.LoadingTips1, Localization.LoadingTips2
+                        MenuLocalization.LoadingTips1, MenuLocalization.LoadingTips2
                     );
                     _scale = 1.15f;
                 }
@@ -320,7 +320,7 @@ namespace AuraEngine.Framework.Scenes
                 this.Data.IMM.CloseInputMethod();
                 if (_introMusicFactory != null)
                 {
-                    var instance = _introMusicFactory.CreateInstance();
+                    var instance = _introMusicFactory.CreateInstance(); 
                     instance.Play();
                     var data = (LoadingSceneData)this.Data;
                     data.BackgroundMusic = instance;

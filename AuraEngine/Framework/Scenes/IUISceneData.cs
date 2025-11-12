@@ -2,7 +2,7 @@
 
 namespace AuraEngine.Framework.Scenes
 {
-    public interface IUISceneData : ISceneData
+    public interface IUISceneData : ISceneData, IBackgroundMusicData
     {
     }
 }

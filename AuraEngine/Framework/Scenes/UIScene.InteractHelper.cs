@@ -7,7 +7,7 @@ namespace AuraEngine.Framework.Scenes
 {
     public sealed partial class UIScene
     {
-        private static class InteractiveHelper
+        private static class InteractHelper
         {
             public static void NewWorld(UISceneData data)
             {

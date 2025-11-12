@@ -106,6 +106,7 @@ namespace AuraEngine.Framework
             // In every frame we check whether scene is changed. 
             if (_sceneChangeTarget != null)
             {
+                CurrentScene?.Leave();
                 CurrentScene = _sceneChangeTarget;
                 _sceneChangeTarget = null;
             }

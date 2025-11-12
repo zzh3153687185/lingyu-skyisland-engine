@@ -120,43 +120,43 @@ namespace AuraEngine.Framework.Scenes
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(400, -100)
                 });
-                this.AddInstance(this._continue = new TextButton(Localization.UIContinue)
+                this.AddInstance(this._continue = new TextButton(MenuLocalization.UIContinue)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 240),
                 });
-                this.AddInstance(this._createWorld = new TextButton(Localization.UINewWorld)
+                this.AddInstance(this._createWorld = new TextButton(MenuLocalization.UINewWorld)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 300),
                 });
                 _createWorld.LeftClick += (obj, args) =>
                 {
-                    InteractiveHelper.NewWorld(SceneData);
+                    InteractHelper.NewWorld(SceneData);
                 };
-                this.AddInstance(this._selectWorld = new TextButton(Localization.UIWorldsList)
+                this.AddInstance(this._selectWorld = new TextButton(MenuLocalization.UIWorldsList)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 360),
                 });
-                this.AddInstance(this._settings = new TextButton(Localization.UISettings)
+                this.AddInstance(this._settings = new TextButton(MenuLocalization.UISettings)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(800 + 300, 240),
                 });
-                this.AddInstance(this._mods = new TextButton(Localization.UIMods)
+                this.AddInstance(this._mods = new TextButton(MenuLocalization.UIMods)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(800 + 300, 300),
                 });
-                this.AddInstance(this._contributors = new TextButton(Localization.UIContributors)
+                this.AddInstance(this._contributors = new TextButton(MenuLocalization.UIContributors)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(800 + 300, 360),
                 });
                 this._contributors.LeftClick += (objs, args) =>
                 {
-                    InteractiveHelper.ShowContributors();
+                    InteractHelper.ShowContributors();
                 };
                 this.Extract().Foreach(s =>
                 {

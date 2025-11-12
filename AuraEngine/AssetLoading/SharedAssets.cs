@@ -32,15 +32,15 @@ namespace AuraEngine.AssetLoading
 
             static AssetLoadingStates()
             {
-                LoadingInfo = Localization.GameStartTip;
+                LoadingInfo = MenuLocalization.GameStartTip;
             }
         }
         [GameInitializer(estimatedWorkTime: 100)]
         public static void LoadLightContent()
         {
             GameStates.Global.Window.Title = RandIn(
-                Localization.LoadingTitle0, Localization.LoadingTitle1,
-                Localization.LoadingTitle2, Localization.LoadingTitle3
+                MenuLocalization.LoadingTitle0, MenuLocalization.LoadingTitle1,
+                MenuLocalization.LoadingTitle2, MenuLocalization.LoadingTitle3
             );
             Textures.Initialize();
             LoadContent(false);
@@ -54,7 +54,7 @@ namespace AuraEngine.AssetLoading
             LoadContent(true);
             AssetLoadingStates.HeavyContentLoaded = true;
 
-            GameStates.Global.Window.Title = Localization.GameTitle;
+            GameStates.Global.Window.Title = MenuLocalization.GameTitle;
             Console.WriteLine("Heavy content loaded successfully.");
         }
 
@@ -150,9 +150,9 @@ namespace AuraEngine.AssetLoading
         private static void DisplayInfo(Type? declaringType)
         {
             if (declaringType == null) return;
-            if (_effectTypes.Contains(declaringType)) AssetLoadingStates.LoadingInfo = Localization.LoadingShaderTip;
-            else if (_soundTypes.Contains(declaringType)) AssetLoadingStates.LoadingInfo = Localization.LoadingSoundTip;
-            else if (_visualTypes.Contains(declaringType)) AssetLoadingStates.LoadingInfo = Localization.LoadingTextureTip;
+            if (_effectTypes.Contains(declaringType)) AssetLoadingStates.LoadingInfo = MenuLocalization.LoadingShaderTip;
+            else if (_soundTypes.Contains(declaringType)) AssetLoadingStates.LoadingInfo = MenuLocalization.LoadingSoundTip;
+            else if (_visualTypes.Contains(declaringType)) AssetLoadingStates.LoadingInfo = MenuLocalization.LoadingTextureTip;
             else AssetLoadingStates.LoadingInfo = declaringType.Name + " is loading...";
         }
 

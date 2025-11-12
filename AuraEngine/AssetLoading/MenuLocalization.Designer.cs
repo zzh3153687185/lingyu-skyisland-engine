@@ -22,14 +22,14 @@ namespace AuraEngine.AssetLoading {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    internal class Localization {
+    internal class MenuLocalization {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Localization() {
+        internal MenuLocalization() {
         }
         
         /// <summary>
@@ -39,7 +39,7 @@ namespace AuraEngine.AssetLoading {
         internal static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
-                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("AuraEngine.AssetLoading.Localization", typeof(Localization).Assembly);
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("AuraEngine.AssetLoading.MenuLocalization", typeof(MenuLocalization).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;
@@ -63,6 +63,15 @@ namespace AuraEngine.AssetLoading {
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
+        internal static string CreateWizardConfirm {
+            get {
+                return ResourceManager.GetString("CreateWizardConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
         internal static string CreateWizardDifficulty {
             get {
                 return ResourceManager.GetString("CreateWizardDifficulty", resourceCulture);
@@ -75,6 +84,15 @@ namespace AuraEngine.AssetLoading {
         internal static string CreateWizardNaming {
             get {
                 return ResourceManager.GetString("CreateWizardNaming", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string CreateWizardReturn {
+            get {
+                return ResourceManager.GetString("CreateWizardReturn", resourceCulture);
             }
         }
         

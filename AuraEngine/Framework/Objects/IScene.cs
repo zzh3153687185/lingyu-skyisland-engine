@@ -8,5 +8,6 @@ namespace AuraEngine.Framework.Objects
         ISceneData Data { get; }
         RenderTarget2D Draw(GameTime args);
         void Update(GameTime args);
+        void Leave();
     }
 }

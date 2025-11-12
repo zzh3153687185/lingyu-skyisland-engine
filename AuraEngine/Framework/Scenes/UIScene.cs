@@ -314,11 +314,17 @@ namespace AuraEngine.Framework.Scenes
             }
         }
          
-        public UIScene(ILoadingSceneData loadingSceneData)
+        public UIScene(IBackgroundMusicData sceneData)
         {
-            this.Data = new UISceneData(this) { BackgroundMusic = loadingSceneData.BackgroundMusic ?? throw new ResourceFaultException() };
+            this.Data = new UISceneData(this) { BackgroundMusic = sceneData.BackgroundMusic ?? throw new ResourceFaultException() };
             this.Data.EasingManager.Create(20f, 0f, 1f, EasingType.Linear).
                 Run(s => GameStates.Global.GameSettings.MasterAlpha = s);
+        }
+
+        public override void Leave()
+        {
+            base.Leave();
+            this.Data.BackgroundMusic?.Dispose();
         }
 
         public override void Update(GameTime args)

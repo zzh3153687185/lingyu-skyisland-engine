@@ -5,12 +5,11 @@ using static AuraEngine.Framework.Scenes.LoadingScene;
 
 namespace AuraEngine.Framework.Scenes
 {
-    public interface ILoadingSceneData : ISceneData
+    public interface ILoadingSceneData : ISceneData, IBackgroundMusicData
     {
         int LoadPhase { get; }
         int LoadTotal { get; } 
         ILoadingProgressBar ProgressBar { get; }
-        InputMethodManager IMM { get; }
-        DynamicSong? BackgroundMusic { get; }
+        InputMethodManager IMM { get; } 
     }
 }

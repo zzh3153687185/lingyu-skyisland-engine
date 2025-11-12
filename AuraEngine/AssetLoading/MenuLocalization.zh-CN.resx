@@ -117,8 +117,14 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="CreateWizardConfirm" xml:space="preserve">
+    <value>创建世界！</value>
+  </data>
   <data name="CreateWizardDifficulty" xml:space="preserve">
     <value>难度规则</value>
+  </data>
+  <data name="CreateWizardReturn" xml:space="preserve">
+    <value>返回</value>
   </data>
   <data name="CreateWizardNaming" xml:space="preserve">
     <value>世界之名</value>

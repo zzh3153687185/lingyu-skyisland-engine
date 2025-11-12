@@ -17,6 +17,7 @@ public sealed partial class CreateWorldScene
         private TextEntity _title = null!;
         private InputBox _boxNaming = null!, _boxSeed = null!;
         private DifficultyPanel _difficultyPanel = null!;
+        private VertexButton<EmptyControlData, ICreateWorldSceneData> _createButton, _returnButton;
 
         private class DifficultyPanel : GameObject<ICreateWorldSceneData>
         {
@@ -28,12 +29,12 @@ public sealed partial class CreateWorldScene
 
             private VertexButton<DifficultyControlData, ICreateWorldSceneData>
                 _explorer = null!, _balanced = null!, _challenger = null!;
-              
+
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
                 var surf = this.SceneData.SurfaceManager.Default;
-                vec2 del = surf.XY(0f, 0.03f);
+                vec2 del = surf.XY(0f, 0.02f);
                 this._explorer = new([
                     del + surf.XY(0.26f, 0.55f),
                     del + surf.XY(0.245f, 0.595f),
@@ -48,7 +49,7 @@ public sealed partial class CreateWorldScene
                     DefaultBoundColor = new col(0.3f, 0.3f, 0.3f),
                     Color = new col(0.4f, 0.7f, 1.0f),
                     BackgroundColor = new col(0.1f, 0.1f, 0.2f),
-                    Text = Localization.WorldDifficultyExplorer
+                    Text = MenuLocalization.WorldDifficultyExplorer
                 };
                 this.AddInstance(this._explorer);
 
@@ -65,7 +66,7 @@ public sealed partial class CreateWorldScene
                     DefaultBoundColor = new col(0.3f, 0.3f, 0.3f),
                     Color = new col(0.5f, 1.0f, 0.6f),
                     BackgroundColor = new col(0.1f, 0.2f, 0.1f),
-                    Text = Localization.WorldDifficultyBalanced
+                    Text = MenuLocalization.WorldDifficultyBalanced
                 };
                 this.AddInstance(this._balanced);
 
@@ -83,7 +84,7 @@ public sealed partial class CreateWorldScene
                     DefaultBoundColor = new col(0.3f, 0.3f, 0.3f),
                     Color = new col(1.0f, 0.6f, 0.4f),
                     BackgroundColor = new col(0.2f, 0.1f, 0.1f),
-                    Text = Localization.WorldDifficultyChallenger
+                    Text = MenuLocalization.WorldDifficultyChallenger
                 };
                 this.AddInstance(this._challenger);
                 this._balanced.ControlData.Enabled = true;
@@ -94,7 +95,7 @@ public sealed partial class CreateWorldScene
             private void SideDifficultyConfirm(object obj, IControlEventArgs<DifficultyControlData> args)
             {
                 args.ControlData.Enabled ^= true;
-                this._balanced.ControlData.Enabled = !_explorer.ControlData.Enabled && !_challenger.ControlData.Enabled;
+                this._balanced.ControlData.Enabled = !this._explorer.ControlData.Enabled && !this._challenger.ControlData.Enabled;
             }
             private void BalancedDifficultyConfirm(object obj, IControlEventArgs<DifficultyControlData> args)
             {
@@ -118,11 +119,10 @@ public sealed partial class CreateWorldScene
             {
                 this.ApplyDifficultyColor(args);
                 this.Difficulty =
-                    (_explorer.ControlData.Enabled ? WorldDifficulty.Explorer : 0) |
-                    (_challenger.ControlData.Enabled ? WorldDifficulty.Challenger : 0);
+                    (this._explorer.ControlData.Enabled ? WorldDifficulty.Explorer : 0) |
+                    (this._challenger.ControlData.Enabled ? WorldDifficulty.Challenger : 0);
             }
         }
-
 
         public override void Update(IFrameEventArgs args)
         {
@@ -144,12 +144,12 @@ public sealed partial class CreateWorldScene
                     break;
                 }
             }
-            this._labelDifficulty.Text = Localization.CreateWizardDifficulty + ": " + this._difficultyPanel.Difficulty switch
+            this._labelDifficulty.Text = MenuLocalization.CreateWizardDifficulty + ": " + this._difficultyPanel.Difficulty switch
             {
-                WorldDifficulty.Balanced => Localization.WorldDifficultyBalanced,
-                WorldDifficulty.Explorer => Localization.WorldDifficultyExplorer,
-                WorldDifficulty.Challenger => Localization.WorldDifficultyChallenger,
-                WorldDifficulty.Insane => Localization.WorldDifficultyInsane,
+                WorldDifficulty.Balanced => MenuLocalization.WorldDifficultyBalanced,
+                WorldDifficulty.Explorer => MenuLocalization.WorldDifficultyExplorer,
+                WorldDifficulty.Challenger => MenuLocalization.WorldDifficultyChallenger,
+                WorldDifficulty.Insane => MenuLocalization.WorldDifficultyInsane,
                 _ => "?"
             };
         }
@@ -171,8 +171,8 @@ public sealed partial class CreateWorldScene
             this._title = new()
             {
                 Surface = surf,
-                Text = Localization.CreateWizardTitle,
-                Centre = surf.XY(0.5f, 0.09f),
+                Text = MenuLocalization.CreateWizardTitle,
+                Centre = surf.XY(0.5f, 0.08f),
                 ShadowColor = new col(0.1f, 0.1f, 0.1f),
                 ShadowOffset = vec2.One * 2f,
             };
@@ -181,8 +181,8 @@ public sealed partial class CreateWorldScene
             this._labelNaming = new()
             {
                 Surface = surf,
-                Text = Localization.CreateWizardNaming,
-                Centre = surf.XY(0.25f, 0.16f),
+                Text = MenuLocalization.CreateWizardNaming,
+                Centre = surf.XY(0.25f, 0.15f),
                 Anchor = vec2.Zero,
                 ShadowColor = new col(0.1f, 0.1f, 0.1f),
                 ShadowOffset = vec2.One * 1f,
@@ -193,7 +193,7 @@ public sealed partial class CreateWorldScene
             this._boxNaming = new()
             {
                 Surface = surf,
-                Bound = new rect(surf.XY(0.26f, 0.225f), surf.XY(0.74f - 0.26f, 0.075f)),
+                Bound = new rect(surf.XY(0.26f, 0.215f), surf.XY(0.74f - 0.26f, 0.075f)),
                 ShadowColor = new col(0.1f, 0.1f, 0.1f),
                 ShadowOffset = vec2.One * 1f,
                 Scale = 0.7f
@@ -203,8 +203,8 @@ public sealed partial class CreateWorldScene
             this._labelSeed = new()
             {
                 Surface = surf,
-                Text = Localization.CreateWizardSeed,
-                Centre = surf.XY(0.25f, 0.33f),
+                Text = MenuLocalization.CreateWizardSeed,
+                Centre = surf.XY(0.25f, 0.32f),
                 Anchor = vec2.Zero,
                 ShadowColor = new col(0.1f, 0.1f, 0.1f),
                 ShadowOffset = vec2.One * 1f,
@@ -215,7 +215,7 @@ public sealed partial class CreateWorldScene
             this._boxSeed = new()
             {
                 Surface = surf,
-                Bound = new rect(surf.XY(0.26f, 0.395f), surf.XY(0.74f - 0.26f, 0.075f)),
+                Bound = new rect(surf.XY(0.26f, 0.385f), surf.XY(0.74f - 0.26f, 0.075f)),
                 ShadowColor = new col(0.1f, 0.1f, 0.1f),
                 ShadowOffset = vec2.One * 1f,
                 Scale = 0.7f
@@ -225,8 +225,8 @@ public sealed partial class CreateWorldScene
             this._labelDifficulty = new()
             {
                 Surface = surf,
-                Text = Localization.CreateWizardDifficulty,
-                Centre = surf.XY(0.25f, 0.51f),
+                Text = MenuLocalization.CreateWizardDifficulty,
+                Centre = surf.XY(0.25f, 0.5f),
                 Anchor = vec2.Zero,
                 ShadowColor = new col(0.1f, 0.1f, 0.1f),
                 ShadowOffset = vec2.One * 1f,
@@ -236,6 +236,36 @@ public sealed partial class CreateWorldScene
 
             this._difficultyPanel = new();
             this.AddInstance(this._difficultyPanel);
+
+            this._createButton = new([
+                surf.XY(0.2f, 0.88f),
+                surf.XY(0.2f, 0.96f),
+                surf.XY(0.49f, 0.96f),
+                surf.XY(0.5f, 0.88f)
+            ])
+            {
+                Surface = surf,
+                Text = MenuLocalization.CreateWizardConfirm,
+                Scale = 0.75f,
+                BackgroundColor = col.Black
+            };
+            this.AddInstance(this._createButton);
+
+            this._returnButton = new([
+                surf.XY(0.8f, 0.88f),
+                surf.XY(0.8f, 0.96f),
+                surf.XY(0.5f, 0.96f),
+                surf.XY(0.51f, 0.88f)
+            ])
+            {
+                Surface = surf,
+                Text = MenuLocalization.CreateWizardReturn,
+                Scale = 0.75f,
+                BackgroundColor = col.Black
+            };
+            this.AddInstance(this._returnButton);
+
+            this._returnButton.LeftClick += InteractHelper.ReturnToMenu;
 
             base.Start();
         }
