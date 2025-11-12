@@ -176,7 +176,7 @@ namespace AuraEngine.Framework.Scenes
                     this._settings.Centre = vec2.Lerp(this._settings.Centre, new vec2(800 - 156, 240), step);
                     this._mods.Centre = vec2.Lerp(this._mods.Centre, new vec2(800 - 156, 300), step);
                     this._contributors.Centre = vec2.Lerp(this._contributors.Centre, new vec2(800 - 156, 360), step);
-                }
+                } 
             }
         }
     }
