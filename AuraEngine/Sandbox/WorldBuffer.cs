@@ -175,7 +175,7 @@ public class WorldBuffer
 
         private int _placedLevel = -1;
 
-        private void PlaceIsland(World world, int s, int t, SeedType rng)
+        private void EnsureIslandExists(World world, int s, int t, SeedType rng)
         {
             int level = this.ChunkLevel(s, t);
             if (this._placedLevel == -1 && level > this._placedLevel)
@@ -194,7 +194,7 @@ public class WorldBuffer
             int level = this.ChunkLevel(s, t);
             SeedType rng = (seed ^ s * 73856093L ^ t * 19349663L);
 
-            this.PlaceIsland(world, s, t, rng);
+            this.EnsureIslandExists(world, s, t, rng);
 
             vec2i loc = this._grid.Nearest(new vec2(s, t)).point.ToPoint();
             var island = this._islands[(loc.X, loc.Y)];

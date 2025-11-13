@@ -39,12 +39,12 @@ public class BlockChunk
 
     private readonly World _world;
 
-    private static readonly string ChunkDirectory = "Chunks";
-    private static readonly string ChunkExtension = "chk";
+    private const string CHUNK_DIRECTORY = "Chunks";
+    private const string CHUNK_EXTENSION = "chk";
 
     private string Path => System.IO.Path.Combine(
         FileBuffer.WorldDirectory, this._world.Settings.DirectoryName,
-        ChunkDirectory, $"_{this._s}_{this._t}.{ChunkExtension}");
+        CHUNK_DIRECTORY, $"_{this._s}_{this._t}.{CHUNK_EXTENSION}");
 
     public BlockChunk(World world, int s, int t)
     {

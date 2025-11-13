@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
+using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
@@ -41,6 +42,8 @@ public sealed partial class CreateWorldScene : Scene<ICreateWorldSceneData>
         {
             if (_currentWizardIndex == -1 || _wizards[_currentWizardIndex].State == WizardState.Completed)
             {
+                if(_currentWizardIndex >= 0)
+                    _wizards[_currentWizardIndex].InstanceDestroy(args);
                 _currentWizardIndex++;
                 var target = _wizards[_currentWizardIndex];
                 this.AddInstance(target);
@@ -48,6 +51,7 @@ public sealed partial class CreateWorldScene : Scene<ICreateWorldSceneData>
             }
             else if (_wizards[_currentWizardIndex].State == WizardState.Cancelled)
             {
+                _wizards[_currentWizardIndex].InstanceDestroy(args);
                 _currentWizardIndex--;
                 var target = _wizards[_currentWizardIndex];
                 target.Reuse();
@@ -67,10 +71,19 @@ public sealed partial class CreateWorldScene : Scene<ICreateWorldSceneData>
         }
     }
 
+    public class CreateWorldConfig
+    {
+        public string WorldName { get; set; } = string.Empty;
+        public SeedType Seed { get; set; } 
+        public WorldDifficulty Difficulty { get; set; } 
+    }
+
     private class CWSceneData : SceneData<CWSurfaceManager, ComponentManager<CWSceneData>>, ICreateWorldSceneData 
     {
         public WizardManager Wizard { get; set; } = new();
         public InputMethodManager IMM { get; } = new(true);
+
+        public CreateWorldConfig CreateConfig { get; set; } = new();
     }
 
     public CreateWorldScene()

@@ -139,7 +139,7 @@
     <value>Press Any Key to Start!</value>
   </data>
   <data name="GameTitle" xml:space="preserve">
-    <value>Some Game Title</value>
+    <value>Aetherforge Skylands</value>
   </data>
   <data name="LoadingShaderTip" xml:space="preserve">
     <value>Loading Effects and Shaders</value>

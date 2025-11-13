@@ -113,7 +113,7 @@ public class IdTables
     /// <summary>
     /// Initializes the template tables by reflecting all types that implement ISandboxTemplate.
     /// </summary>
-    private void Initialize()
+    public void Initialize()
     {
         if (this._initialized) return;
         this._world.Files.BeforeSave += this.Flush;

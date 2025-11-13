@@ -5,8 +5,11 @@ using System.Text.Json.Serialization;
 
 namespace AuraEngine.Framework;
 
+/// <summary>
+/// Throw when a resource file is found but cannot be loaded or is corrupted.
+/// </summary>
 [Serializable]
-public class ResourceFaultException : Exception
+public class ResourceFaultException : ApplicationException
 {
     public ResourceFaultException() { }
     public ResourceFaultException(string message) : base(message) { }

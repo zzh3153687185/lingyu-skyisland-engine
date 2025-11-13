@@ -4,6 +4,7 @@ using AuraEngine.Framework.SimpleControls;
 using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Input;
+using System;
 using System.Collections.Generic;
 
 namespace AuraEngine.Framework.Scenes;
@@ -17,7 +18,7 @@ public sealed partial class CreateWorldScene
         private TextEntity _title = null!;
         private InputBox _boxNaming = null!, _boxSeed = null!;
         private DifficultyPanel _difficultyPanel = null!;
-        private VertexButton<EmptyControlData, ICreateWorldSceneData> _createButton, _returnButton;
+        private VertexButton<EmptyControlData, ICreateWorldSceneData> _createButton = null!, _returnButton = null!;
 
         private class DifficultyPanel : GameObject<ICreateWorldSceneData>
         {
@@ -124,6 +125,29 @@ public sealed partial class CreateWorldScene
             }
         }
 
+        private void WriteConfig()
+        {
+            this.SceneData.CreateConfig.WorldName = this._boxNaming.Text;
+
+            if (this._boxSeed.Text.IsNullOrEmpty())
+            {
+                unchecked
+                {
+                    this.SceneData.CreateConfig.Seed = DateTime.Now.Ticks * 998244353L;
+                }
+            }
+            else if (SeedType.TryParse(this._boxSeed.Text, out SeedType seed))
+            {
+                this.SceneData.CreateConfig.Seed = seed;
+            }
+            else
+            {
+                this.SceneData.CreateConfig.Seed = this._boxSeed.Text.GetHashCode();
+            }
+
+            this.SceneData.CreateConfig.Difficulty = this._difficultyPanel.Difficulty;
+        }
+
         public override void Update(IFrameEventArgs args)
         {
 #if DEBUG
@@ -152,6 +176,7 @@ public sealed partial class CreateWorldScene
                 WorldDifficulty.Insane => MenuLocalization.WorldDifficultyInsane,
                 _ => "?"
             };
+            this.WriteConfig();
         }
         private readonly List<InputBox> _boxs = [];
         public override void AddInstance(IGameObject subObject)
@@ -238,10 +263,10 @@ public sealed partial class CreateWorldScene
             this.AddInstance(this._difficultyPanel);
 
             this._createButton = new([
-                surf.XY(0.2f, 0.88f),
-                surf.XY(0.2f, 0.96f),
-                surf.XY(0.49f, 0.96f),
-                surf.XY(0.5f, 0.88f)
+                surf.XY(0.2f, 0.89f),
+                surf.XY(0.2f, 0.97f),
+                surf.XY(0.49f, 0.97f),
+                surf.XY(0.5f, 0.89f)
             ])
             {
                 Surface = surf,
@@ -252,10 +277,10 @@ public sealed partial class CreateWorldScene
             this.AddInstance(this._createButton);
 
             this._returnButton = new([
-                surf.XY(0.8f, 0.88f),
-                surf.XY(0.8f, 0.96f),
-                surf.XY(0.5f, 0.96f),
-                surf.XY(0.51f, 0.88f)
+                surf.XY(0.8f, 0.89f),
+                surf.XY(0.8f, 0.97f),
+                surf.XY(0.5f, 0.97f),
+                surf.XY(0.51f, 0.89f)
             ])
             {
                 Surface = surf,
@@ -266,6 +291,7 @@ public sealed partial class CreateWorldScene
             this.AddInstance(this._returnButton);
 
             this._returnButton.LeftClick += InteractHelper.ReturnToMenu;
+            this._createButton.LeftClick += InteractHelper.CreateWorldConfirm;
 
             base.Start();
         }

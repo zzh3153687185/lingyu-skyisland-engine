@@ -305,7 +305,7 @@ public class FileBuffer
         BeforeSave?.Invoke();
         foreach (var entry in _profiles.Values.Where(e => e.Dirty))
         {
-            if (entry.Data != null)
+            if (!entry.Data.IsEmpty)
             {
                 entry.Flush();
             }

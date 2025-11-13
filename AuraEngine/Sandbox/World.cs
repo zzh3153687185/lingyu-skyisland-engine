@@ -1,6 +1,7 @@
 ﻿using AuraEngine.Profile;
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 
 namespace AuraEngine.Sandbox;
 
@@ -11,18 +12,28 @@ public class World
     public WorldSettings Settings { get; private set; }
     public IdTables WorldTable { get; private set; }
 
-    public WorldBuffer GeneratingBuffers { get; private set; } 
+    public WorldBuffer GeneratingBuffers { get; private set; }
 
-    [Obsolete("For serialization only. Use World(WorldSettings settings) instead.")]
-    public World() {
-        this.Settings = null!;
-        this.WorldTable = null!;
-        this.GeneratingBuffers = null!;
+    /// <summary>
+    /// Load a new world instance with the specified directory. This method blocks current thread in loading.
+    /// </summary>
+    /// <param name="directory"></param>
+    public World(string directory)
+    {
+        this.Settings = WorldSettings.LoadFromFile(directory);
+        this.GeneratingBuffers = new WorldBuffer();
+        this.WorldTable = new IdTables(this);
+        this.WorldTable.Initialize();
     }
 
+    /// <summary>
+    /// Create a new world instance with the specified settings. This method blocks current thread in saving.
+    /// </summary>
+    /// <param name="settings"></param>
     public World(WorldSettings settings)
     {
         this.Settings = settings;
+        this.Settings.Save();
         this.GeneratingBuffers = new WorldBuffer();
         this.WorldTable = new IdTables(this);
     }
