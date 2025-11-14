@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Pipelines;
+using System.Security.AccessControl;
 using System.Text.Json;
 using System.Threading.Tasks;
 
@@ -16,6 +17,7 @@ public sealed class WorldSettings
     public WorldSeed Seeds { get; init; } = new WorldSeed();
     public string DisplayName { get; init; } = string.Empty;
     private string _directoryName = null!;
+    public float GameTicksPerSecond { get; set; } = 20.0f;
     public TimeSpan LastSave { get; set; } = TimeSpan.Zero;
     public DateTime CreateAt { get; private init; } = DateTime.Now;
     public required string DirectoryName { get => this._directoryName; init => this._directoryName = value; }
@@ -24,7 +26,7 @@ public sealed class WorldSettings
 
     public static WorldSettings LoadFromFile(string directory)
     {
-        string fileName = Path.Combine(FileBuffer.WorldDirectory, directory, SETTINGS_PATH);
+        string fileName = Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, directory, SETTINGS_PATH);
         if (!File.Exists(fileName))
             throw new FileNotFoundException($"World settings file not found: {fileName}");
         string data = File.ReadAllText(fileName);
@@ -34,37 +36,39 @@ public sealed class WorldSettings
     }
     public static IEnumerable<WorldSettings> GetAllWorldSettings()
     {
-        foreach(string dir in Directory.GetDirectories(FileBuffer.WorldDirectory))
+        string root = Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory);
+        foreach (string dir in Directory.GetDirectories(root))
         {
             string fileName = Path.Combine(dir, SETTINGS_PATH);
             if (!File.Exists(fileName)) continue;
             string data = File.ReadAllText(fileName);
             var result = JsonSerializer.Deserialize<WorldSettings>(data) ?? throw new ResourceFaultException($"Could not load world settings in {fileName}");
-            result._directoryName = Path.GetRelativePath(FileBuffer.WorldDirectory, dir);
+            result._directoryName = Path.GetRelativePath(root, dir);
             yield return result;
         }
     }
     public static async IAsyncEnumerable<WorldSettings> GetAllWorldSettingsAsync()
     {
-        foreach(string dir in Directory.GetDirectories(FileBuffer.WorldDirectory))
+        string root = Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory);
+        foreach (string dir in Directory.GetDirectories(root))
         {
             string fileName = Path.Combine(dir, SETTINGS_PATH);
             if(!File.Exists(fileName)) continue;
             var result = await JsonSerializer.DeserializeAsync<WorldSettings>(new FileStream(fileName, FileMode.Open, FileAccess.Read)) 
                 ?? throw new ResourceFaultException($"Could not load world settings in {fileName}");
-            result._directoryName = Path.GetRelativePath(FileBuffer.WorldDirectory, dir);
+            result._directoryName = Path.GetRelativePath(root, dir);
             yield return result;
         }
     } 
     public void Save()
     {
         this.LastSave = new TimeSpan(DateTime.UtcNow.Ticks);
-        string dir = Path.Combine(FileBuffer.WorldDirectory, this.DirectoryName);
+        string dir = Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, this.DirectoryName);
         Directory.CreateDirectory(dir);
-        string fileName = Path.Combine(dir, SETTINGS_PATH);
+        string fileDir = Path.Combine(dir, SETTINGS_PATH);
         string data = JsonSerializer.Serialize(this);
         
-        File.WriteAllText(fileName, data);
+        File.WriteAllText(fileDir, data);
     }
 }
 

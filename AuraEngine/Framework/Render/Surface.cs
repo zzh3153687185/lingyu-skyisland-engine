@@ -19,7 +19,7 @@ namespace AuraEngine.Framework.Render
             this._height = -1;
         }
 
-        public required string Name { get; init; }
+        public string Name { get; init; } = string.Empty;
 
         public BlendState Blend { get; set; } = BlendState.Opaque;
         public SpriteSortMode RenderOrder { get; set; } = SpriteSortMode.Deferred;

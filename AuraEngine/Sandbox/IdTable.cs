@@ -79,7 +79,7 @@ public class IdTables
         this.Path,
         () => new TableMetadatas()
         {
-            Metadatas = []
+            Metadatas = [],
         });
 
     private readonly Dictionary<Type, TemplateTable> _templateTables;
@@ -89,6 +89,7 @@ public class IdTables
     public IdTables(World world)
     {
         this._templateTables = [];
+        this.TableMetadatasProfile.BeforeSave = this.Flush;
         this._world = world;
     }
     private static readonly string SaveDirectory = "Metadata";
@@ -115,8 +116,7 @@ public class IdTables
     /// </summary>
     public void Initialize()
     {
-        if (this._initialized) return;
-        this._world.Files.BeforeSave += this.Flush;
+        if (this._initialized) return; 
         this._initialized = true;
         if (this.TableMetadatasProfile.DeserializeSuccessful)
         {

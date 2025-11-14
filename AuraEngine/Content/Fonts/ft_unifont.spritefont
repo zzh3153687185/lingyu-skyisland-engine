@@ -68,11 +68,18 @@ with.
 		<End>&#40869;</End>
 	  </CharacterRegion>
 
-	  <CharacterRegion>
-		<Start>&#65280;</Start>
-		<End>&#65519;</End>
-	  </CharacterRegion>
-      
+		<CharacterRegion>
+			<Start>&#65280;</Start>
+			<End>&#65519;</End>
+		</CharacterRegion>
+
+		<!--
+		To do: render 🐢
+		<CharacterRegion>
+			<Start>&#127744;</Start>
+			<End>&#128511;</End>
+		</CharacterRegion>
+        -->
     </CharacterRegions>
     <!--
     ResourceFiles control the characters which will be in the font. It does this

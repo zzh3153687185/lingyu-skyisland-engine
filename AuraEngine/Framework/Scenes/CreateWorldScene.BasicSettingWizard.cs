@@ -151,7 +151,7 @@ public sealed partial class CreateWorldScene
         public override void Update(IFrameEventArgs args)
         {
 #if DEBUG
-            if (GameStates.KeyInput.OnPress(Keys.R))
+            if (GameStates.KeyInput.Hold(Keys.LeftShift) && GameStates.KeyInput.OnPress(Keys.R))
             {
                 this.Extract().Foreach(s => { if (s != this) s.InstanceDestroy(args); });
                 this.Start();

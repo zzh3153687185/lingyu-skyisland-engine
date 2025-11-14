@@ -21,7 +21,7 @@ public class World
     public World(string directory)
     {
         this.Settings = WorldSettings.LoadFromFile(directory);
-        this.GeneratingBuffers = new WorldBuffer();
+        this.GeneratingBuffers = new WorldBuffer(this);
         this.WorldTable = new IdTables(this);
         this.WorldTable.Initialize();
     }
@@ -35,7 +35,15 @@ public class World
         this.Settings = settings;
         this.Settings.Save();
         GlobalProfile.Instance.LastPlayedWorld = settings.DirectoryName;
-        this.GeneratingBuffers = new WorldBuffer();
+        this.GeneratingBuffers = new WorldBuffer(this);
         this.WorldTable = new IdTables(this);
+    }
+
+    public bool Disposed { get; private set; } = false;
+
+    public void Dispose()
+    {
+        Disposed = true;
+        Files.SaveAll();
     }
 }

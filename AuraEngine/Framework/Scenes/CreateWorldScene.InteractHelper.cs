@@ -56,12 +56,12 @@ public partial class CreateWorldScene
                 // check is srcConfig.WorldName can be use as file name. if not, use time span as directoryName
                 try
                 {
-                    Directory.CreateDirectory(Path.Combine(FileBuffer.WorldDirectory, srcConfig.WorldName));
+                    Directory.CreateDirectory(Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, srcConfig.WorldName));
                     directoryName = srcConfig.WorldName;
                 }
                 catch {
                     directoryName = "world_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                    Directory.CreateDirectory(Path.Combine(FileBuffer.WorldDirectory, directoryName));
+                    Directory.CreateDirectory(Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, directoryName));
                 }
 
                 world = new(new WorldSettings()

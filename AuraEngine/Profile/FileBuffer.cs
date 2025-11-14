@@ -1,4 +1,5 @@
 ﻿using AuraEngine.Framework.Initialize;
+using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -19,6 +20,7 @@ public class FileBuffer
 
     private class ProfileEntry : IProfileEntry
     {
+        public bool Disposed { get; private set; } = false;
         public string Path { get; private init; } = string.Empty;
         public ReadOnlySpan<byte> Data => this._data;
         private byte[]? _data;
@@ -40,6 +42,8 @@ public class FileBuffer
         /// </summary>
         [MemberNotNullWhen(true, nameof(DeserializedData))]
         public bool DeserializeSuccessful => this.DeserializedData != null;
+
+        public Action? BeforeSave { get; set; }
 
         private readonly ReaderWriterLockSlim _lock = new();
 
@@ -215,7 +219,10 @@ public class FileBuffer
                     this._data = data;
                     this.DeserializedData = null;
                     if (writeFile)
+                    {
                         File.WriteAllBytes(System.IO.Path.Combine(ProfileDirectory, this.Path), data);
+                        Dirty = false;
+                    }
                     else
                         this.Dirty = true;
                 }
@@ -226,8 +233,8 @@ public class FileBuffer
             }
         }
 
-        public void Flush()
-        {
+        public void SaveBytes()
+        { 
             if (this._data != null && this.Dirty)
             {
                 this.Dirty = false;
@@ -241,6 +248,13 @@ public class FileBuffer
                     this._lock.ExitReadLock();
                 }
             }
+        }
+
+        public void Dispose()
+        {
+            if(Dirty)
+            Disposed = true;
+            _data = null; DeserializedData = null;
         }
     }
 
@@ -303,12 +317,20 @@ public class FileBuffer
     public void SaveAll()
     {
         BeforeSave?.Invoke();
+        List<string> disposed = [];
+        _profiles.Foreach(s => s.Value.BeforeSave?.Invoke());
         foreach (var entry in _profiles.Values.Where(e => e.Dirty))
         {
             if (!entry.Data.IsEmpty)
             {
-                entry.Flush();
+                entry.SaveBytes();
             }
+            if(entry.Disposed) disposed.Add(entry.Path);
+        }
+
+        foreach(string path in disposed)
+        {
+            _profiles.Remove(path);
         }
     }
 /*    public void Save(string path, byte[] data, bool writeFile = true)

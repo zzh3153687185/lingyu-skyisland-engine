@@ -17,6 +17,7 @@ namespace AuraEngine.Sandbox;
 public class BlockChunk
 {
     private readonly int _s, _t;
+    public vec2i ChunkCoord => new(_s, _t);
 
     public const int CHUNK_SIZE = 128;
 
@@ -46,16 +47,16 @@ public class BlockChunk
         FileBuffer.WorldDirectory, this._world.Settings.DirectoryName,
         CHUNK_DIRECTORY, $"_{this._s}_{this._t}.{CHUNK_EXTENSION}");
 
-    public BlockChunk(World world, int s, int t)
+    public BlockChunk(World world, vec2i st)
     {
         this._world = world;
-        this._s = s; this._t = t;
+        this._s = st.X; this._t = st.Y;
         string path = this.Path;
         this._profile = world.Files.Load(path);
         if (!this._profile.LoadSuccessful)
         {
             // ungenerated chunk. 
-            this._blockIds = world.GeneratingBuffers.Terrain.GenerateGround(world, s, t);
+            this._blockIds = world.GeneratingBuffers.Terrain.GenerateGround(world, st.X, st.Y);
             this._profile.Save(this.BlockIdDeserailized, writeFile: false);
         } 
         // no need to deserailize
