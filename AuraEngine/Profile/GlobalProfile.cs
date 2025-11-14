@@ -1,4 +1,6 @@
 ﻿using AuraEngine.Framework.Initialize;
+using AuraEngine.Framework.Scenes;
+using AuraEngine.Sandbox;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -26,9 +28,21 @@ public class GlobalProfile
         catch (Exception) { }
         if(Instance == null)
         {
-
+            Instance = new();
+            WorldSettings? latest = null;
+            foreach(var settings in WorldSettings.GetAllWorldSettings())
+            {
+                if(settings.LastSave >= (latest?.LastSave ?? TimeSpan.Zero))
+                {
+                    latest = settings;
+                }
+            }
+            Instance.LastPlayedWorld = latest?.DirectoryName ?? string.Empty;
         }
     }
 
+    /// <summary>
+    /// The last played world directory name.
+    /// </summary>
     public string? LastPlayedWorld { get; set; } = string.Empty;
 }

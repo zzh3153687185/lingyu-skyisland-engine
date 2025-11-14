@@ -125,6 +125,10 @@ namespace AuraEngine.Framework.Scenes
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 240),
                 });
+                _continue.LeftClick += (obj, args) =>
+                {
+                    InteractHelper.Continue(SceneData);
+                };
                 this.AddInstance(this._createWorld = new TextButton(MenuLocalization.UINewWorld)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,

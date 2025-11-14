@@ -40,7 +40,7 @@ public sealed class WorldSettings
             if (!File.Exists(fileName)) continue;
             string data = File.ReadAllText(fileName);
             var result = JsonSerializer.Deserialize<WorldSettings>(data) ?? throw new ResourceFaultException($"Could not load world settings in {fileName}");
-            result._directoryName = dir;
+            result._directoryName = Path.GetRelativePath(FileBuffer.WorldDirectory, dir);
             yield return result;
         }
     }
@@ -52,13 +52,13 @@ public sealed class WorldSettings
             if(!File.Exists(fileName)) continue;
             var result = await JsonSerializer.DeserializeAsync<WorldSettings>(new FileStream(fileName, FileMode.Open, FileAccess.Read)) 
                 ?? throw new ResourceFaultException($"Could not load world settings in {fileName}");
-            result._directoryName = dir;
+            result._directoryName = Path.GetRelativePath(FileBuffer.WorldDirectory, dir);
             yield return result;
         }
-    }
-    public static IEnumerable<WorldSettings>
+    } 
     public void Save()
     {
+        this.LastSave = new TimeSpan(DateTime.UtcNow.Ticks);
         string dir = Path.Combine(FileBuffer.WorldDirectory, this.DirectoryName);
         Directory.CreateDirectory(dir);
         string fileName = Path.Combine(dir, SETTINGS_PATH);
@@ -68,7 +68,7 @@ public sealed class WorldSettings
     }
 }
 
-public struct WorldSeed
+public readonly struct WorldSeed
 {
     public SeedType ChunkSeed { get; init; }
 
