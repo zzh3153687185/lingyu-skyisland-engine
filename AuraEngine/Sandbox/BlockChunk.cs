@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -22,6 +23,22 @@ public class BlockChunk
     public const int CHUNK_SIZE = 128;
 
     private readonly IDType[,] _blockIds = new IDType[CHUNK_SIZE, CHUNK_SIZE];
+
+    /// <summary>
+    /// Directly get or set the block id at local chunk coordinate (x, y). <br/>
+    /// No other event will be triggered.
+    /// </summary>
+    /// <param name="x"></param>
+    /// <param name="y"></param>
+    /// <returns></returns>
+    public IDType this[int x, int y]
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get { return _blockIds[x, y]; }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        set { _blockIds[x, y] = value; }
+    }
 
     private byte[] BlockIdDeserailized
     {
@@ -62,4 +79,21 @@ public class BlockChunk
         // no need to deserailize
     }
 
+    public void Save(bool writeFile = false)
+    {
+        if (this._profile.LoadSuccessful)
+        {
+            this._profile.Save(this.BlockIdDeserailized, writeFile);
+        }
+        else
+        {
+            throw new InvalidOperationException("Cannot save an ungenerated chunk.");
+        }
+    }
+
+    public void Dispose()
+    {
+        this.Save(true);
+        this._profile.Dispose();
+    }
 }

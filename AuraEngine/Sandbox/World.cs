@@ -1,7 +1,4 @@
 ﻿using AuraEngine.Profile;
-using System;
-using System.Collections.Generic;
-using System.Text.Json;
 
 namespace AuraEngine.Sandbox;
 
@@ -11,6 +8,7 @@ public class World
 
     public WorldSettings Settings { get; private set; }
     public IdTables WorldTable { get; private set; }
+    public TickEventRegistery GameTicks { get; private set; }
 
     public WorldBuffer GeneratingBuffers { get; private set; }
 
@@ -23,6 +21,7 @@ public class World
         this.Settings = WorldSettings.LoadFromFile(directory);
         this.GeneratingBuffers = new WorldBuffer(this);
         this.WorldTable = new IdTables(this);
+        this.GameTicks = new TickEventRegistery(this);
         this.WorldTable.Initialize();
     }
 
@@ -37,13 +36,14 @@ public class World
         GlobalProfile.Instance.LastPlayedWorld = settings.DirectoryName;
         this.GeneratingBuffers = new WorldBuffer(this);
         this.WorldTable = new IdTables(this);
+        this.GameTicks = new TickEventRegistery(this);
     }
 
     public bool Disposed { get; private set; } = false;
 
     public void Dispose()
     {
-        Disposed = true;
-        Files.SaveAll();
+        this.Disposed = true;
+        this.Files.SaveAll();
     }
 }

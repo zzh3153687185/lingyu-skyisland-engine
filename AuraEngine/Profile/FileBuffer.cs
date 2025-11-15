@@ -252,7 +252,10 @@ public class FileBuffer
 
         public void Dispose()
         {
-            if(Dirty)
+            if (Dirty)
+            {
+                throw new InvalidOperationException("There are unsaved changes in the profile entry. Please save before disposing.");
+            }
             Disposed = true;
             _data = null; DeserializedData = null;
         }

@@ -200,7 +200,7 @@ public partial class WorldBuffer
         private TerrainSavedData SavedData { get; set; } = new TerrainSavedData();
         private void Save()
         {
-            this._profile.Save(new TerrainSavedData());
+            this._profile.Save(new TerrainSavedData(), true);
         }
 
         public TerrainBuffer(World world)
