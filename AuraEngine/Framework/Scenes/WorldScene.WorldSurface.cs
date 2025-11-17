@@ -1,4 +1,5 @@
-﻿using AuraEngine.Framework.Render;
+﻿using AuraEngine.Framework.Objects;
+using AuraEngine.Framework.Render;
 
 namespace AuraEngine.Framework.Scenes;
 
@@ -10,5 +11,5 @@ public partial class WorldScene
         {
             this.Name = "World";
         }
-    }
+    } 
 }

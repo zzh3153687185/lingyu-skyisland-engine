@@ -6,6 +6,8 @@ public partial class WorldBuffer
     {
         public vec2i ChunkCoord { get; }
 
+        public void MoveTo(vec2i TargetChunk);
+
         public void Dispose();
     }
 }

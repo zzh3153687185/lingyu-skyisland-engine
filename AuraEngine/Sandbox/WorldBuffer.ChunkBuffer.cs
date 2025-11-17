@@ -5,7 +5,7 @@ namespace AuraEngine.Sandbox;
 
 public partial class WorldBuffer
 {
-    public class ChunkBuffer(World world)
+    public partial class ChunkBuffer(World world)
     {
         private const int CHUNK_COUNT_THRESHOLD = 1000;
 
@@ -28,7 +28,6 @@ public partial class WorldBuffer
                 tar = kvp.Value;
             }
             Remove(tar);
-
         }
 
         private void Insert(BlockChunk chunk)
@@ -45,7 +44,7 @@ public partial class WorldBuffer
             chunk.Dispose();
         }
 
-        private bool IsForceLoad(vec2i coord)
+        public bool IsForceLoad(vec2i coord)
         {
             if (!_loadedChunks.ContainsKey(coord))
             {
@@ -68,7 +67,7 @@ public partial class WorldBuffer
         /// <returns></returns>
         public IForceLoadMarker MarkForceLoad(vec2i st)
         {
-            var marker = new ForceLoadMarker(st);
+            var marker = new ForceLoadMarker(this, st);
             _forceLoads.Add(st, marker);
             return marker;
         }
@@ -82,6 +81,14 @@ public partial class WorldBuffer
             var newChunk = new BlockChunk(this._world, st);
             Insert(newChunk);
             return newChunk;
+        }
+
+        private void MoveForceLoadMarker(ForceLoadMarker marker, vec2i targetChunk)
+        {
+            if (marker.ChunkCoord == targetChunk) return;
+            this._forceLoads.Remove(marker.ChunkCoord);
+            marker.ChunkCoord = targetChunk;
+            this._forceLoads.Add(targetChunk, marker);
         }
     }
 }
