@@ -12,13 +12,12 @@ namespace AuraEngine.Sandbox.Islands;
 public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
 {
     private class SpawnIslandData : IIslandData
-    {
-        private readonly SeedType _seed;
-        public SeedType Seed => this._seed;
+    { 
+        public SeedType Seed { get; set; }  
 
         public SpawnIslandData(SeedType seed)
         {
-            this._seed = seed;
+            this.Seed = seed;
         }
         [Obsolete("For json serialize only.")]
         public SpawnIslandData() { }

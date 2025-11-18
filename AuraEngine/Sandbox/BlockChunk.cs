@@ -73,18 +73,19 @@ public class BlockChunk
         this._world = world;
         this._s = st.X; this._t = st.Y;
         string path = this.Path;
-        this._profile = world.Files.Load(path);
+        this._profile = world.Files.Load(path); 
+        this._profile.BeforeSave += () =>
+        {
+            if (!this._dirty) return;
+            this._dirty = false;
+            this.Save(false);
+        };
         if (!this._profile.LoadSuccessful)
         {
             // ungenerated chunk. 
             this._blockIds = world.GeneratingBuffers.Terrain.GenerateGround(world, st.X, st.Y);
             this._profile.Save(this.BlockIdDeserailized, writeFile: false);
-            this._profile.BeforeSave += () =>
-            {
-                if (!this._dirty) return;
-                this._dirty = false;
-                this.Save(false);
-            };
+            this._dirty = true;
         }
         else
         {
