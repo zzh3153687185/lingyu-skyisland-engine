@@ -1,17 +1,20 @@
-﻿using System;
+﻿using AuraEngine.Profile;
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading;
 
 namespace AuraEngine.Sandbox;
 
 public partial class WorldBuffer
 {
-    public partial class ChunkBuffer(World world)
+    public partial class ChunkBuffer
     {
         private const int CHUNK_COUNT_THRESHOLD = 1000;
 
-        private readonly World _world = world;
+        private readonly World _world;
         private Dictionary<vec2i, ForceLoadMarker> _forceLoads = [];
-        private Dictionary<vec2i, BlockChunk> _loadedChunks = [];
+        private Dictionary<vec2i, BlockChunk?> _loadedChunks = [];
 
         private void Evict(IWorldEventArgs e)
         {
@@ -25,6 +28,7 @@ public partial class WorldBuffer
             foreach(var kvp in _loadedChunks)
             {
                 if (IsForceLoad(kvp.Key)) continue;
+                if (kvp.Value == null) continue;
                 tar = kvp.Value;
             }
             Remove(tar);
@@ -32,6 +36,11 @@ public partial class WorldBuffer
 
         private void Insert(BlockChunk chunk)
         {
+            if (_loadedChunks.TryGetValue(chunk.ChunkCoord, out var v) && v == null)
+            {
+                _loadedChunks[chunk.ChunkCoord] = chunk;
+                return;
+            }
             _loadedChunks.Add(chunk.ChunkCoord, chunk);
             if(_loadedChunks.Count > CHUNK_COUNT_THRESHOLD)
             {
@@ -72,15 +81,34 @@ public partial class WorldBuffer
             return marker;
         }
 
-        public BlockChunk GetChunkAt(vec2i st)
+
+        object _chunkLoadLock = new();
+
+        private string Path => System.IO.Path.Combine(
+            FileBuffer.WorldDirectory, this._world.Settings.DirectoryName,
+            BlockChunk.CHUNK_DIRECTORY);
+
+        public ChunkBuffer(World world)
         {
-            if(_loadedChunks.TryGetValue(st, out var chunk))
+            this._world = world;
+            Directory.CreateDirectory(System.IO.Path.Combine(FileBuffer.ProfileDirectory, this.Path));
+        }
+
+        public BlockChunk? GetChunkAt(vec2i st)
+        {
+            lock (_chunkLoadLock)
             {
-                return chunk;
+                if (_loadedChunks.TryGetValue(st, out var chunk))
+                {
+                    return chunk;
+                }
+                _loadedChunks[st] = null;
             }
-            var newChunk = new BlockChunk(this._world, st);
-            Insert(newChunk);
-            return newChunk;
+            this._world.GameTicks.RegisterOnce(_ => {
+                var newChunk = new BlockChunk(this._world, st);
+                Insert(newChunk); 
+            });
+            return null;
         }
 
         private void MoveForceLoadMarker(ForceLoadMarker marker, vec2i targetChunk)

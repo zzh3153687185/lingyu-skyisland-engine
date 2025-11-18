@@ -17,6 +17,7 @@ public partial class WorldScene
         }
         public override void BeginDraw(IFrameEventArgs args)
         {
+            this.RenderOrder = Microsoft.Xna.Framework.Graphics.SpriteSortMode.FrontToBack;
             this.Transform = _data.Camera.WorldTransform * Matrix.CreateTranslation(this.Size.Width * 0.5f, this.Size.Height * 0.5f, 0.0f);
             base.BeginDraw(args);
         }

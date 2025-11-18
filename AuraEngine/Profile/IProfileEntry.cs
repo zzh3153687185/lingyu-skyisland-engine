@@ -13,6 +13,7 @@ public interface IProfileEntry
     string Path { get; }
     bool Disposed { get; }
     Action? BeforeSave { get; set; }
+    ReadOnlySpan<byte> Data { get; }
 
     void Dispose();
     void Save(byte[] data, bool writeFile = true);

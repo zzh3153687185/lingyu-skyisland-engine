@@ -1,8 +1,7 @@
 ﻿namespace AuraEngine.Sandbox;
 
 public partial class WorldBuffer
-{
-
+{ 
     public TerrainBuffer Terrain { get; private init; } 
     public ChunkBuffer Chunk { get; private init; } 
 

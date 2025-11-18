@@ -37,7 +37,8 @@ public partial class WorldScene
                     bool isIn = (checkLoc - this._target.Location).LengthSquared() <= this.ViewRange * this.ViewRange;
                     if (isIn && this._markers[i + 1, j + 1] == null)
                     {
-                        this._markers[i + 1, j + 1] = chunkManager.MarkForceLoad(locst + new vec2i(i, j));
+                        if(!chunkManager.IsForceLoad(locst + new vec2i(i, j)))
+                            this._markers[i + 1, j + 1] = chunkManager.MarkForceLoad(locst + new vec2i(i, j));
                     }
                     else if (this._markers[i + 1, j + 1] != null)
                     {
@@ -48,7 +49,8 @@ public partial class WorldScene
                         }
                         else
                         {
-                            this._markers[i + 1, j + 1]?.MoveTo(locst + new vec2i(i, j));
+                            if (!chunkManager.IsForceLoad(locst + new vec2i(i, j)))
+                                this._markers[i + 1, j + 1]?.MoveTo(locst + new vec2i(i, j));
                         }
                     }
                 }

@@ -120,15 +120,14 @@ public class IdTables
     {
         if (this._initialized) return;
         this._initialized = true;
-        if (this.TableMetadatasProfile.DeserializeSuccessful)
+        if (this.TableMetadatasProfile.TryDeseralize<TableMetadatas>(out var metadatas))
         {
-            var metadatas = (TableMetadatas)this.TableMetadatasProfile.DeserializedData;
             // load existing tables from metadata
             foreach (var target in metadatas.Metadatas)
             {
                 Type baseType = Type.GetType(target.TableBaseType)!
                     ?? throw new InvalidOperationException($"Failed to load base type {target.TableBaseType}.");
-                Type[] data = new Type[metadatas.Metadatas.Length];
+                Type[] data = new Type[target.TableTypes.Length];
                 for (int i = 0; i < data.Length; i++) data[i] = Type.GetType(target.TableTypes[i])!
                     ?? throw new InvalidOperationException($"Failed to load type {target.TableTypes[i]}.");
                 var table = new TemplateTable(baseType, data);
@@ -170,7 +169,8 @@ public class IdTables
         {
             Type t = info.GetType().BaseType ?? throw new ArgumentException("Info must be derived from a sandbox template abstract type", nameof(info));
             this.Initialize(); // make sure all types exist
-            (IDType result, bool updated) = this._templateTables[t].Register(info);
+            var table = this._templateTables[t];
+            (IDType result, bool updated) = table.Register(info);
             this._updated |= updated;
             return result;
         }

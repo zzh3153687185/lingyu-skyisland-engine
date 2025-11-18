@@ -1,6 +1,5 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Profile;
-using System;
 using System.Threading.Tasks;
 
 namespace AuraEngine.Sandbox;
@@ -12,7 +11,7 @@ public class IslandInstance
     private readonly World _world;
 
     private readonly int _s, _t;
-    public vec2i IslandChunkCoord => new vec2i(_s, _t);
+    public vec2i IslandChunkCoord => new vec2i(this._s, this._t);
     private readonly IProfileEntry _profile;
     private IIslandData _data;
 
@@ -31,10 +30,13 @@ public class IslandInstance
 
         this._profile = world.Files.LoadOrCreate(path, () => this._data = this._template.CreateIslandData(islandSeed));
 
-        if (this._data == null && this._profile.TryDeseralize(template.IslandDataType, out var data))
-            this._data = (IIslandData)data;
-        else
-            throw new ResourceFaultException($"Island data at ({st.X}, {st.Y}) is corrupted.");
+        if (this._data == null)
+        {
+            if (this._profile.TryDeseralize(template.IslandDataType, out var data))
+                this._data = (IIslandData)data;
+            else
+                throw new ResourceFaultException($"Island data at ({st.X}, {st.Y}) is corrupted.");
+        }
     }
 
     private static readonly string IslandDirectory = "Islands";

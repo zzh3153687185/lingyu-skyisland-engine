@@ -31,7 +31,7 @@ public partial class WorldScene
                 return
                     Matrix.CreateTranslation(-this.Centre.X, -this.Centre.Y, 0.0f) *
                     Matrix.CreateRotationZ(-this.Rotation) *
-                    Matrix.CreateScale(this.Scale); 
+                    Matrix.CreateScale(this.Scale, this.Scale, 1.0f); 
                 //     Matrix.CreateTranslation(surf.Size.Width * 0.5f, surf.Size.Height * 0.5f, 0.0f);
             }
         }
@@ -44,6 +44,7 @@ public partial class WorldScene
         public override void Update(IFrameEventArgs args)
         {
             if (_state == CameraState.Follower) this.FollowPlayer(args);
+            else this.FollowPlayer(args);
         }
     }
 }

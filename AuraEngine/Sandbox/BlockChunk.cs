@@ -1,4 +1,5 @@
 ﻿using AuraEngine.Profile;
+using Microsoft.Xna.Framework.Graphics.PackedVector;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -6,6 +7,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 
 namespace AuraEngine.Sandbox;
@@ -24,6 +26,7 @@ public class BlockChunk
     public const int CHUNK_SIZE = 1 << CHUNK_SIZE_BIT;
 
     private readonly IDType[,] _blockIds = new IDType[CHUNK_SIZE, CHUNK_SIZE];
+    private bool _dirty = false;
 
     /// <summary>
     /// Directly get or set the block id at local chunk coordinate (x, y). <br/>
@@ -58,8 +61,8 @@ public class BlockChunk
 
     private readonly World _world;
 
-    private const string CHUNK_DIRECTORY = "Chunks";
-    private const string CHUNK_EXTENSION = "chk";
+    public const string CHUNK_DIRECTORY = "Chunks";
+    public const string CHUNK_EXTENSION = "chk";
 
     private string Path => System.IO.Path.Combine(
         FileBuffer.WorldDirectory, this._world.Settings.DirectoryName,
@@ -76,11 +79,36 @@ public class BlockChunk
             // ungenerated chunk. 
             this._blockIds = world.GeneratingBuffers.Terrain.GenerateGround(world, st.X, st.Y);
             this._profile.Save(this.BlockIdDeserailized, writeFile: false);
-        } 
+            this._profile.BeforeSave += () =>
+            {
+                if (!this._dirty) return;
+                this._dirty = false;
+                this.Save(false);
+            };
+        }
+        else
+        {
+            this.Load();
+        }
         // no need to deserailize
     }
 
-    public void Save(bool writeFile = false)
+    public void Load()
+    {
+        unsafe
+        {
+            fixed (byte* src = this._profile.Data)
+            {
+                fixed (ushort* dst = this._blockIds)
+                {
+                    int len = this._blockIds.Length * sizeof(ushort);
+                    Buffer.MemoryCopy(src, dst, len, len);
+                }
+            }
+        }
+    }
+
+    private void Save(bool writeFile = false)
     {
         if (this._profile.LoadSuccessful)
         {

@@ -20,6 +20,8 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
         {
             this._seed = seed;
         }
+        [Obsolete("For json serialize only.")]
+        public SpawnIslandData() { }
     }
 
     public override IIslandData CreateIslandData(SeedType seed)
