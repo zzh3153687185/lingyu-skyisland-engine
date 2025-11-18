@@ -175,7 +175,7 @@ public partial class WorldBuffer
         {
             int s = island.IslandChunkCoord.X, t = island.IslandChunkCoord.Y;
             this._islands[(s, t)] = island;
-            this.SavedData.IslandIds.Add((s, t), island.Template.GetId(this._world.WorldTable));
+            this.SavedData.IslandIds.Add(new vec2i(s, t), island.Template.GetId(this._world.WorldTable));
             this._grid.Insert(new vec2(s, t));
         }
         private void Evict(IslandInstance island)
@@ -194,10 +194,11 @@ public partial class WorldBuffer
         private readonly IProfileEntry _profile;
         private class TerrainSavedData
         {
-            public Dictionary<(int, int), IDType> IslandIds { get; private init; } = [];
-            public int PlacedLevel { get; internal set; }
+            public Dictionary<vec2i, IDType> IslandIds { get; private init; } = [];
+            public int PlacedLevel { get; internal set; } = -1;
         }
-        private TerrainSavedData SavedData { get; set; } = new TerrainSavedData();
+        private TerrainSavedData SavedData { get; set; }  
+
         private void Save()
         {
             this._profile.Save(new TerrainSavedData(), true);
@@ -214,6 +215,18 @@ public partial class WorldBuffer
             this._profile.BeforeSave += this.Save;
         }
 
+        private IslandTemplate SelectTemplateFor(vec2i loc, SeedType rng)
+        {
+            IslandTemplate template;
+            if (SavedData.IslandIds.TryGetValue(loc, out IDType templateId))
+                template = _world.WorldTable.GetIsland(templateId);
+            else 
+                unchecked
+                {
+                    template = IslandTemplate.RandomInLevel(0, rng ^ (loc.X * 1331) ^ (loc.Y * 10000000007));
+                }
+            return template;
+        }
         private void EnsureIslandExists(World world, int s, int t, SeedType rng)
         {
             int level = this.ChunkLevel(s, t);
@@ -222,12 +235,8 @@ public partial class WorldBuffer
 
             if (SavedData.PlacedLevel == -1 && level > SavedData.PlacedLevel)
             {
-                IslandTemplate template;
-                // spawn island.
-                if (SavedData.IslandIds.TryGetValue((s, t), out IDType templateId))
-                    template = _world.WorldTable.GetIsland(templateId);
-                else 
-                    template = IslandTemplate.RandomInLevel(0, rng);
+                IslandTemplate template = SelectTemplateFor(new(s, t), rng);
+                // spawn island. 
 
                 var island = new IslandInstance(world, template, vec2i.Zero);
                 this.Insert(island);

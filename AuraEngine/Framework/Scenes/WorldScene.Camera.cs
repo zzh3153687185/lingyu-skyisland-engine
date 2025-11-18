@@ -1,13 +1,49 @@
 ﻿using AuraEngine.Framework.Objects;
+using Microsoft.Xna.Framework;
 
 namespace AuraEngine.Framework.Scenes;
 
 public partial class WorldScene
 {
+    public enum CameraState
+    {
+        Free = 0,
+        Follower = 1,
+    }
     public class Camera : GameObject<IWorldSceneData>
     {
+        private CameraState _state;
+        public void ChangeState(CameraState state)
+        {
+            this._state = state;
+        }
+
+        public vec2 Centre { get; private set; } = vec2.Zero;
+        public float Rotation { get; private set; } = 0.0f;
+        public float Scale { get; private set; } = 32.0f;
+
+        public Matrix WorldTransform
+        {
+            get
+            {
+                // var surf = SceneData.TerrainDrawer.Surface as WorldSurface;
+                // if (surf == null) return Matrix.Identity;
+                return
+                    Matrix.CreateTranslation(-this.Centre.X, -this.Centre.Y, 0.0f) *
+                    Matrix.CreateRotationZ(-this.Rotation) *
+                    Matrix.CreateScale(this.Scale); 
+                //     Matrix.CreateTranslation(surf.Size.Width * 0.5f, surf.Size.Height * 0.5f, 0.0f);
+            }
+        }
+        private void FollowPlayer(IFrameEventArgs args)
+        {
+            var player = this.SceneData.Player;
+            this.Centre = vec2.Lerp(this.Centre, player.Location, 0.1f * args.TimeElapsed);
+        }
+
         public override void Update(IFrameEventArgs args)
         {
+            if (_state == CameraState.Follower) this.FollowPlayer(args);
         }
     }
 }

@@ -18,4 +18,5 @@ public interface IProfileEntry
     void Save(byte[] data, bool writeFile = true);
     void Save(object obj, bool writeFile = true);
     bool TryDeseralize<T>([NotNullWhen(true)] out T? result);
+    bool TryDeseralize(Type type, [NotNullWhen(true)] out object? result);
 }

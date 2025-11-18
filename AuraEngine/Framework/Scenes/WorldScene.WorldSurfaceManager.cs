@@ -1,4 +1,6 @@
 ﻿using AuraEngine.Framework.Render;
+using AuraEngine.Sandbox;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace AuraEngine.Framework.Scenes;
 
@@ -6,7 +8,17 @@ public partial class WorldScene
 {
     private class WorldSurfaceManager : SurfaceManager
     {
-        public WorldSurface World { get; private init; } = new WorldSurface();
-        public UISurface UI { get; private init; } = new UISurface();
+        public WorldSurface World { get; private set; } = null!;
+        public UISurface UI { get; private set; } = null!;
+
+        public void Initialize(IWorldSceneData data)
+        {
+            World = new WorldSurface(data) { 
+                Priority = -0.5f,
+                BackgroundColor = col.Gray * 0.2f,
+                Blend = BlendState.AlphaBlend
+            };
+            UI = new() { Priority = -0.3f }; 
+        }
     }
 }

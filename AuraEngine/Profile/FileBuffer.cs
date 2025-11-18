@@ -191,6 +191,48 @@ public class FileBuffer
                 this._lock.ExitUpgradeableReadLock();
             }
         }
+        public bool TryDeseralize(Type type, [NotNullWhen(true)] out object? result)
+        {
+            this._lock.EnterUpgradeableReadLock();
+            try
+            {
+                if (this.DeserializeSuccessful && this.DeserializedData.GetType().IsAssignableTo(type))
+                {
+                    result = this.DeserializedData;
+                    return true;
+                }
+                if (this._data == null)
+                    throw new InvalidOperationException("Cannot deserialize data that was not loaded successfully.");
+
+                this._lock.EnterWriteLock();
+                try
+                {
+                    string json = Encoding.UTF8.GetString(this._data);
+                    object? ret = JsonSerializer.Deserialize(json, type);
+                    if (ret == null)
+                    {
+                        result = default;
+                        return false;
+                    }
+                    result = ret;
+                    this.DeserializedData = ret;
+                    return true;
+                }
+                catch
+                {
+                    result = default;
+                    return false;
+                }
+                finally
+                {
+                    this._lock.ExitWriteLock();
+                }
+            }
+            finally
+            {
+                this._lock.ExitUpgradeableReadLock();
+            }
+        }
 
         /// <summary>
         /// Saves the given object to the profile path. The object will be serialized to JSON format before saving.

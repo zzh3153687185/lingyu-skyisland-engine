@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
+using Microsoft.Xna.Framework;
 
 namespace AuraEngine.Framework.Scenes;
 
@@ -7,9 +8,17 @@ public partial class WorldScene
 { 
     public class WorldSurface : Surface
     {
-        public WorldSurface() : base()
+        IWorldSceneData _data;
+        public WorldSurface(IWorldSceneData data) : base()
         {
+            _data = data;
             this.Name = "World";
+            this.Size = SurfaceSize.Auto;
+        }
+        public override void BeginDraw(IFrameEventArgs args)
+        {
+            this.Transform = _data.Camera.WorldTransform * Matrix.CreateTranslation(this.Size.Width * 0.5f, this.Size.Height * 0.5f, 0.0f);
+            base.BeginDraw(args);
         }
     } 
 }

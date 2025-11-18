@@ -36,6 +36,7 @@ public class World
         GlobalProfile.Instance.LastPlayedWorld = settings.DirectoryName;
         this.GeneratingBuffers = new WorldBuffer(this);
         this.WorldTable = new IdTables(this);
+        this.WorldTable.Initialize();
         this.GameTicks = new TickEventRegistery(this);
     }
 

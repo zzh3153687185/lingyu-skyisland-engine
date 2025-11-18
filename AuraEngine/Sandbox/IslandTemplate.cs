@@ -6,8 +6,9 @@ using System.Linq;
 
 namespace AuraEngine.Sandbox;
 
-public abstract class IslandTemplate(int level) : ISandboxTemplate
+public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplate
 {
+    public Type IslandDataType { get; private init; } = dataType;
     public IDType IslandId { get; private set; } = IDType.MaxValue;
 
     public IDType GetId(IdTables table)

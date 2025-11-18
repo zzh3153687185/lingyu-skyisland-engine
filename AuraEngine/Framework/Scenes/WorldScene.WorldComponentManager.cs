@@ -4,7 +4,7 @@ namespace AuraEngine.Framework.Scenes;
 
 public partial class WorldScene
 {
-    private class WorldComponentManager : ComponentManager<IWorldSceneData>
+    private class WorldComponentManager : ComponentManager<WorldSceneData>
     {
     }
 }

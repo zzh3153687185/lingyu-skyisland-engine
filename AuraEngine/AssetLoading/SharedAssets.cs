@@ -237,6 +237,9 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "ui_main_back")]
             public static Texture2D[] MainUIBackground { get; internal set; } = null!;
 
+            [Asset(true, "blk_set1")]
+            public static Texture2D BlockSet1 { get; internal set; } = null!;
+
             [Asset(true, "blk_grass")]
             public static Texture2D BlockGrass { get; internal set; } = null!;
 

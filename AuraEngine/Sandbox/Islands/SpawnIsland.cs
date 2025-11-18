@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace AuraEngine.Sandbox.Islands;
 
-public class SpawnIsland() : IslandTemplate(0)
+public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
 {
     private class SpawnIslandData : IIslandData
     {

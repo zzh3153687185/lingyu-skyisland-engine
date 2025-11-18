@@ -2,9 +2,9 @@
 using AuraEngine.Profile;
 using System;
 using System.Collections.Generic;
-using System.Dynamic;
 using System.Linq;
-using System.Text.Json.Serialization;
+using System.Runtime.CompilerServices;
+using System.Threading;
 
 namespace AuraEngine.Sandbox;
 
@@ -66,6 +66,7 @@ public class IdTables
 
         public object this[int index]
         {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => this._objs[index];
         }
     }
@@ -83,14 +84,15 @@ public class IdTables
         });
 
     private readonly Dictionary<Type, TemplateTable> _templateTables;
+    private TemplateTable _blockTable = null!;
 
     private readonly World _world;
 
     public IdTables(World world)
     {
         this._templateTables = [];
-        this.TableMetadatasProfile.BeforeSave = this.Flush;
         this._world = world;
+        this.TableMetadatasProfile.BeforeSave = this.Flush;
     }
     private static readonly string SaveDirectory = "Metadata";
     private static readonly string SaveExtension = "dat";
@@ -116,7 +118,7 @@ public class IdTables
     /// </summary>
     public void Initialize()
     {
-        if (this._initialized) return; 
+        if (this._initialized) return;
         this._initialized = true;
         if (this.TableMetadatasProfile.DeserializeSuccessful)
         {
@@ -146,16 +148,16 @@ public class IdTables
             }
             this._templateTables[type] = new(type);
         }
+        this._blockTable = this._templateTables[typeof(BlockTemplate)];
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public BlockTemplate GetBlock(IDType id)
-    {
-        this.Initialize();
-        return this._templateTables[typeof(BlockTemplate)][id] as BlockTemplate ?? throw new KeyNotFoundException($"BlockTemplate with ID {id} not found.");
+    { 
+        return this._blockTable[id] as BlockTemplate ?? throw new KeyNotFoundException($"BlockTemplate with ID {id} not found.");
     }
     public IslandTemplate GetIsland(IDType id)
-    {
-        this.Initialize();
+    { 
         return this._templateTables[typeof(IslandTemplate)][id] as IslandTemplate ?? throw new KeyNotFoundException($"IslandTemplate with ID {id} not found.");
     }
 

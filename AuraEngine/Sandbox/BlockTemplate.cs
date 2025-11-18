@@ -12,12 +12,12 @@ public abstract class BlockTemplate : ISandboxTemplate
     public IDType BlockId { get; internal set; } = IDType.MaxValue;
 
     [JsonIgnore]
-    public Texture2D Texture { get; protected set; }
+    public Texture2D? Texture { get; protected set; }
 
     [JsonIgnore]
     public rect? SourceRect { get; protected set; }
 
-    public BlockTemplate(Texture2D texture, rect? sourceRect)
+    public BlockTemplate(Texture2D? texture, rect? sourceRect)
     { 
         this.Texture = texture;
         this.SourceRect = sourceRect;

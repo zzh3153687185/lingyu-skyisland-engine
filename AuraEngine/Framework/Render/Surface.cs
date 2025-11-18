@@ -62,7 +62,7 @@ namespace AuraEngine.Framework.Render
 
         private bool _drawBegan = false;
         private IFrameEventArgs? _args;
-        public void BeginDraw(IFrameEventArgs args)
+        public virtual void BeginDraw(IFrameEventArgs args)
         {
             if (_drawBegan)
             {
@@ -112,7 +112,7 @@ namespace AuraEngine.Framework.Render
             Matrix m = Matrix.Invert(Size.Transform);
             Matrix t = Matrix.CreateTranslation(u * _width, v * _height, 0);
             Matrix g = t * m;
-            return g.Translation.XYToVec2();
+            return g.Translation.XY;
         } 
     }
 }

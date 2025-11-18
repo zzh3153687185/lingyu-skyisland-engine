@@ -35,6 +35,10 @@ namespace AuraEngine.Utilities
                 return left * Matrix.CreateTranslation(right.X, right.Y, 0);
             }
         }
+        extension(vec3 vec)
+        {
+            public vec2 XY => new vec2(vec.X, vec.Y);
+        }
 
         internal static Random rander = new();
         public const float PI = 3.141592f;
@@ -333,7 +337,6 @@ namespace AuraEngine.Utilities
             }
             return result;
         }
-        public static vec2 XYToVec2(this Vector3 src) => new(src.X, src.Y);
         public static string Encrypt(string password, string rsaKeyPublic)
         {
             byte[] bytes = Encoding.ASCII.GetBytes(password);

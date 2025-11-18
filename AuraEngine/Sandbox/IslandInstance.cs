@@ -31,7 +31,9 @@ public class IslandInstance
 
         this._profile = world.Files.LoadOrCreate(path, () => this._data = this._template.CreateIslandData(islandSeed));
 
-        if (this._data == null && !this._profile.TryDeseralize(out this._data!))
+        if (this._data == null && this._profile.TryDeseralize(template.IslandDataType, out var data))
+            this._data = (IIslandData)data;
+        else
             throw new ResourceFaultException($"Island data at ({st.X}, {st.Y}) is corrupted.");
     }
 

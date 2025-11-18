@@ -77,6 +77,18 @@
 /processorParam:Quality=Best
 /build:Sounds/sndui_menu_text_click.wav
 
+#begin Textures/blk_set1.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Textures/blk_set1.png
+
 #begin Textures/spr_loading_day.png
 /importer:TextureImporter
 /processor:TextureProcessor

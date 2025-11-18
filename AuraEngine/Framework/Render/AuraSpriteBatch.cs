@@ -130,7 +130,7 @@ namespace AuraEngine.Framework.Render
             obj.BlendState = this._blendState;
             obj.DepthStencilState = this._depthStencilState;
             obj.RasterizerState = this._rasterizerState;
-            obj.SamplerStates[0] = this._samplerState;
+            obj.SamplerStates[0] = this._samplerState; 
             this._spritePass.Apply();
         }
 
@@ -231,7 +231,7 @@ namespace AuraEngine.Framework.Render
         {
             this.Draw(texture, centre, null, col.White, 0, texture.Bounds.Size.ToVector2() / 2f, new vec2(1, 1), SpriteEffects.None, 0);
         }
-        public void Draw(Texture2D texture, vec2 centre, RectangleF sourceRectangle, Color color, float rotation, vec2 anchor, float scale, float depth)
+        public void Draw(Texture2D texture, vec2 centre, RectangleF? sourceRectangle, Color color, float rotation, vec2 anchor, float scale, float depth)
         {
             this.Draw(texture, centre, sourceRectangle, color, rotation, anchor, new vec2(scale, scale), SpriteEffects.None, depth);
         }

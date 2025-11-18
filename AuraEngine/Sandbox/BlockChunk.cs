@@ -20,7 +20,8 @@ public class BlockChunk
     private readonly int _s, _t;
     public vec2i ChunkCoord => new(_s, _t);
 
-    public const int CHUNK_SIZE = 128;
+    public const int CHUNK_SIZE_BIT = 7;
+    public const int CHUNK_SIZE = 1 << CHUNK_SIZE_BIT;
 
     private readonly IDType[,] _blockIds = new IDType[CHUNK_SIZE, CHUNK_SIZE];
 
