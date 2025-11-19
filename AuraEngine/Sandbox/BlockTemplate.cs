@@ -1,4 +1,7 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+﻿using AuraEngine.AssetLoading;
+using Microsoft.Xna.Framework.Graphics;
+using System;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json.Serialization;
 
@@ -21,6 +24,12 @@ public abstract class BlockTemplate : ISandboxTemplate
     { 
         this.Texture = texture;
         this.SourceRect = sourceRect;
+        AfterReload += this.OnWorldReload;
+    }
+    protected virtual void OnWorldReload()
+    {
+        var ins = (BlockTemplate)Activator.CreateInstance(this.GetType())!;
+        this.Texture = ins.Texture;
     }
 
     public IDType GetId(IdTables table)

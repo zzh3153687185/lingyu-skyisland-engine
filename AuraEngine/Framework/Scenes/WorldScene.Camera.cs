@@ -20,7 +20,7 @@ public partial class WorldScene
 
         public vec2 Centre { get; private set; } = vec2.Zero;
         public float Rotation { get; private set; } = 0.0f;
-        public float Scale { get; private set; } = 32.0f;
+        public float Scale { get; private set; } = 64.0f;
 
         public Matrix WorldTransform
         {

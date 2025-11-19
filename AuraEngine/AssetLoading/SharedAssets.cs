@@ -81,7 +81,7 @@ namespace AuraEngine.AssetLoading
                 // to test the loading scene async we sleep in the loading thread.
                 if (heavy)
                 {
-                    Thread.Sleep(1000 * 1);
+                    Thread.Sleep(200 * 1);
 
                     solved++;
                     AssetLoadingStates.HeavyLoadingProgress = solved * 1.0f / assetTypes.Count;
@@ -89,7 +89,15 @@ namespace AuraEngine.AssetLoading
             }
         }
 
-        private static void LoadIn(string root, ContentManager loader, Type target, bool heavy)
+        public static void ReloadTexture(string texturePath)
+        {
+            string path = Path.Combine("Content", texturePath);
+            LoadIn(path, GameStates.Global.DefaultContents, typeof(Textures), true, true);
+            AfterReload?.Invoke();
+        }
+        public static event Action? AfterReload;
+
+        private static void LoadIn(string root, ContentManager loader, Type target, bool heavy, bool forceReload = false)
         {
             loader.RootDirectory = root;
             foreach (var prop in target.GetProperties())
@@ -111,7 +119,7 @@ namespace AuraEngine.AssetLoading
                 string[] paths = assetAttribute.Paths;
                 if (paths.Length == 0)
                     continue;
-                if (prop.GetValue(prop.DeclaringType) != null)
+                if (prop.GetValue(prop.DeclaringType) != null && !forceReload)
                     continue; // already loaded
                 string fullPath = Path.GetFileNameWithoutExtension(Path.Combine(paths));
                 try
@@ -178,12 +186,7 @@ namespace AuraEngine.AssetLoading
             }
             DisplayInfo(objectType);
 
-            if (_defaultLoadTypes.Contains(objectType))
-            {
-                // Use ContentManager to load the asset in the default way.
-                return loader.Load<object>(path);
-            }
-            else if (objectType == typeof(Effect))
+            if (objectType == typeof(Effect))
             {
                 // Use the LoadingUtil to load the effect.
                 return LoadingUtil.LoadEffect(Path.Combine(loader.RootDirectory, path));
@@ -197,6 +200,21 @@ namespace AuraEngine.AssetLoading
             {
                 SpriteFont font = loader.Load<SpriteFont>(path);
                 return new FontWrapper(font);
+            }
+            else if (objectType == typeof(Texture2D))
+            {
+                string xnbPath = Path.Combine(loader.RootDirectory, Path.GetFileNameWithoutExtension(path));
+                string pngPath = xnbPath + ".png";
+                if (File.Exists(xnbPath + ".xnb")) 
+                    return loader.Load<Texture2D>(path);
+                else if (File.Exists(pngPath)) 
+                    return Texture2D.FromFile(GameStates.Global.Device, pngPath);
+                else throw new ContentLoadException($"Could not match texture file from path {path}");
+            }
+            else if (_defaultLoadTypes.Contains(objectType))
+            {
+                // Use ContentManager to load the asset in the default way.
+                return loader.Load<object>(path);
             }
             throw new NotImplementedException();
         }
