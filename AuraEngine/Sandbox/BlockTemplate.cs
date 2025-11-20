@@ -29,6 +29,8 @@ public abstract class BlockTemplate : ISandboxTemplate
     protected virtual void OnWorldReload()
     {
         var ins = (BlockTemplate)Activator.CreateInstance(this.GetType())!;
+        if(this.Texture != ins.Texture)
+            this.Texture?.Dispose();
         this.Texture = ins.Texture;
     }
 

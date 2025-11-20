@@ -89,13 +89,13 @@ namespace AuraEngine.AssetLoading
             }
         }
 
-        public static void ReloadTexture(string texturePath)
+        internal static void ReloadTexture(string texturePath)
         {
             string path = Path.Combine("Content", texturePath);
             LoadIn(path, GameStates.Global.DefaultContents, typeof(Textures), true, true);
             AfterReload?.Invoke();
         }
-        public static event Action? AfterReload;
+        internal static event Action? AfterReload;
 
         private static void LoadIn(string root, ContentManager loader, Type target, bool heavy, bool forceReload = false)
         {

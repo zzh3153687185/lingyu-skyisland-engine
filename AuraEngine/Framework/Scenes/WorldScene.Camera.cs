@@ -1,5 +1,7 @@
-﻿using AuraEngine.Framework.Objects;
+﻿using AuraEngine.Framework.Input;
+using AuraEngine.Framework.Objects;
 using Microsoft.Xna.Framework;
+using System;
 
 namespace AuraEngine.Framework.Scenes;
 
@@ -35,16 +37,30 @@ public partial class WorldScene
                 //     Matrix.CreateTranslation(surf.Size.Width * 0.5f, surf.Size.Height * 0.5f, 0.0f);
             }
         }
+
+        float _mouseWheelChanged = 0.0f;
         private void FollowPlayer(IFrameEventArgs args)
         {
             var player = this.SceneData.Player;
             this.Centre = vec2.Lerp(this.Centre, player.Location, 0.1f * args.TimeElapsed);
+            float mouseWheel = MouseSystem.MouseWheelDelta;
+            _mouseWheelChanged += mouseWheel;
+            if (MathF.Abs(_mouseWheelChanged) > 1e-2f)
+            {
+                float cost = _mouseWheelChanged * args.TimeElapsed * 0.15f;
+                this.Scale *= MathF.Pow(1.003f, cost);
+                this._mouseWheelChanged -= cost;
+            }
         }
+
+        private const float MIN_SCALE = 10f;
 
         public override void Update(IFrameEventArgs args)
         {
             if (_state == CameraState.Follower) this.FollowPlayer(args);
             else this.FollowPlayer(args);
+
+            this.Scale = MathF.Max(MIN_SCALE, this.Scale);
         }
     }
 }
