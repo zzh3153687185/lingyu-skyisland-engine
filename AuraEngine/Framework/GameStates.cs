@@ -2,23 +2,23 @@
 using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+using OpenTK;
+using OpenTK.Graphics.OpenGL;
+using OpenTK.Windowing.GraphicsLibraryFramework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
-using static AuraEngine.Framework.GameStates;
+using System.Runtime.InteropServices;
 
 namespace AuraEngine.Framework
 {
     public static partial class GameStates
-    { 
+    {
         public static IScene CurrentScene { get; private set; } = null!;
         public static ISceneData SceneData => CurrentScene.Data;
- 
+
         /// <summary>
         /// The second step for initializing the engine.<br/>
         /// Calls all static methods with <see cref="Initialize.GameInitializerAttribute"/> in the loaded assemblies.<br/>
@@ -40,6 +40,27 @@ namespace AuraEngine.Framework
         public static bool GameOnFocus => _game?.IsActive ?? false;
         public static KeyManager KeyInput { get; private set; } = new();
 
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, EntryPoint = "SDL_GL_GetProcAddress")]
+        private static extern IntPtr SDL_GL_GetProcAddress([MarshalAs(UnmanagedType.LPStr)] string proc);
+
+        class MonogameSDLBindingContext : IBindingsContext
+        {
+            public nint GetProcAddress(string procName)
+            {
+                return SDL_GL_GetProcAddress(procName);
+            }
+        }
+
+        public static void InitializeOpenTK()
+        {
+            // Try to initialize OpenTK GL bindings using SDL's proc address getter.
+            // This is necessary because we call OpenTK.GL.* directly elsewhere (GenerateMipmaps).
+            // Attempt to find and call GL.LoadBindings(Func<string, IntPtr>) via reflection to
+            // avoid depending on a specific OpenTK overload at compile time. 
+            var glType = typeof(GL);
+            GL.LoadBindings(new MonogameSDLBindingContext());
+        }
+
         /// <summary>
         /// The first step for initializing the engine.<br/>
         /// Global data and scene are initialized here.<br/>
@@ -58,6 +79,7 @@ namespace AuraEngine.Framework
                 ServiceProvider = game.Services,
                 DefaultContents = new(game.Services, "Content")
             };
+            InitializeOpenTK();
 
             // force load all the assemblies from dlls in the root directory.
             Assembly[] assemblies = InitializeHelper.LoadAssemblies();

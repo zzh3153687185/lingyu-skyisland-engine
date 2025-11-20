@@ -7,7 +7,7 @@ namespace AuraEngine.Framework
     {
         public override string ToString()
         {
-            return $"[frect] ({this.X:F1}, {this.Y:F1}) ~ ({this.Right:F1}, {this.Bottom:F1})";
+            return $"[rectf] ({this.X:F1}, {this.Y:F1}) ~ ({this.Right:F1}, {this.Bottom:F1})";
         }
 
         public static readonly RectangleF Infinity = new(-99999f, -99999f, float.MaxValue, float.MaxValue);

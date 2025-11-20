@@ -10,7 +10,7 @@ namespace AuraEngine.Sandbox.Blocks;
 
 public sealed class GrassBlock : BlockTemplate
 { 
-    public GrassBlock() : base(Textures.BlockGrass, BlockTextureUV.Grass)
+    public GrassBlock() : base(Textures.BlockGrass, null)
     {
     }
 }

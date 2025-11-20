@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework.Input;
 using AuraEngine.Framework.Objects;
+using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using System;
 
@@ -24,7 +25,7 @@ public partial class WorldScene
         public float Rotation { get; private set; } = 0.0f;
         public float Scale { get; private set; } = 64.0f;
 
-        public Matrix WorldTransform
+        public Matrix ViewTransform
         {
             get
             {
@@ -54,13 +55,14 @@ public partial class WorldScene
         }
 
         private const float MIN_SCALE = 10f;
+        private const float MAX_SCALE = 512f;
 
         public override void Update(IFrameEventArgs args)
         {
             if (_state == CameraState.Follower) this.FollowPlayer(args);
             else this.FollowPlayer(args);
 
-            this.Scale = MathF.Max(MIN_SCALE, this.Scale);
+            this.Scale = MathUtil.Clamp(MIN_SCALE, this.Scale, MAX_SCALE);
         }
     }
 }

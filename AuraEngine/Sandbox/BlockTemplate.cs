@@ -1,14 +1,15 @@
 ﻿using AuraEngine.AssetLoading;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.Runtime.InteropServices;
-using System.Security.Cryptography;
+using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox;
 
 public abstract class BlockTemplate : ISandboxTemplate
 {
+    public static int CELL_PIXEL_SIZE { get; private set; } = 32;
+
     /// <summary>
     /// The ID of the block. Only set this when loading the world id table.
     /// </summary>
@@ -18,25 +19,26 @@ public abstract class BlockTemplate : ISandboxTemplate
     public Texture2D? Texture { get; protected set; }
 
     [JsonIgnore]
-    public rect? SourceRect { get; protected set; }
+    public rect SourceRect { get; protected set; }
 
     public BlockTemplate(Texture2D? texture, rect? sourceRect)
-    { 
+    {
         this.Texture = texture;
-        this.SourceRect = sourceRect;
+        this.SourceRect = sourceRect ?? BlockTextureUV.Default;
         AfterReload += this.OnWorldReload;
     }
     protected virtual void OnWorldReload()
     {
         var ins = (BlockTemplate)Activator.CreateInstance(this.GetType())!;
-        if(this.Texture != ins.Texture)
+        if (this.Texture != ins.Texture)
             this.Texture?.Dispose();
         this.Texture = ins.Texture;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IDType GetId(IdTables table)
     {
-        if(this.BlockId != IDType.MaxValue) return this.BlockId;
+        if (this.BlockId != IDType.MaxValue) return this.BlockId;
         return this.BlockId = table.Register(this);
     }
 }

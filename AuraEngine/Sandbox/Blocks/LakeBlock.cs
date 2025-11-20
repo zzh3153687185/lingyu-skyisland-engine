@@ -2,7 +2,7 @@
 
 public sealed class LakeBlock : BlockTemplate
 { 
-    public LakeBlock() : base(Textures.PixUnit, null)
+    public LakeBlock() : base(Textures.BlockWater, null)
     {
     }
 } 

@@ -1,5 +1,7 @@
 ﻿using AuraEngine.Framework.Objects;
 using AuraEngine.Sandbox;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 
 namespace AuraEngine.Framework.Scenes;

@@ -2,7 +2,7 @@
 
 public sealed class DuneBlock : BlockTemplate
 { 
-    public DuneBlock() : base(Textures.PixUnit, null)
+    public DuneBlock() : base(Textures.BlockDune, null)
     {
     }
 }

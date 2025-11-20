@@ -7,6 +7,5 @@ public interface IWorldSceneData : ISceneData
 {
     World World { get; }
     WorldScene.IPlayer Player { get; }
-    WorldScene.Camera Camera { get; }
-    WorldScene.WorldTerrainDrawer TerrainDrawer { get; }
+    WorldScene.Camera Camera { get; } 
 }

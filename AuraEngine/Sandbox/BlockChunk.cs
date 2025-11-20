@@ -26,6 +26,7 @@ public class BlockChunk
     public const int CHUNK_SIZE = 1 << CHUNK_SIZE_BIT;
 
     private readonly IDType[,] _blockIds = new IDType[CHUNK_SIZE, CHUNK_SIZE];
+    private readonly IDType[,] _decorateIds = new IDType[CHUNK_SIZE, CHUNK_SIZE];
     private bool _dirty = false;
 
     /// <summary>
@@ -48,11 +49,10 @@ public class BlockChunk
     {
         get
         {
-            IDType[,] array = this._blockIds;
-            int width = array.GetLength(0);
-            int height = array.GetLength(1);
-            byte[] bytes = new byte[width * height * sizeof(IDType)];
-            Buffer.BlockCopy(array, 0, bytes, 0, bytes.Length);
+            int areaSize = CHUNK_SIZE * CHUNK_SIZE * sizeof(IDType);
+            byte[] bytes = new byte[areaSize * 2];
+            Buffer.BlockCopy(this._blockIds, 0, bytes, 0, areaSize);
+            Buffer.BlockCopy(this._decorateIds, 0, bytes, areaSize, areaSize);
             return bytes;
         }
     }
@@ -100,11 +100,16 @@ public class BlockChunk
         {
             fixed (byte* src = this._profile.Data)
             {
+                int areaSize = CHUNK_SIZE * CHUNK_SIZE * sizeof(ushort);
                 fixed (ushort* dst = this._blockIds)
                 {
-                    int len = this._blockIds.Length * sizeof(ushort);
-                    Buffer.MemoryCopy(src, dst, len, len);
+                    Buffer.MemoryCopy(src, dst, areaSize, areaSize);
                 }
+                fixed (ushort* dst = this._decorateIds)
+                {
+                    Buffer.MemoryCopy(src + areaSize, dst, areaSize, areaSize);
+                }
+                this._profile.MarkDirty();
             }
         }
     }

@@ -234,11 +234,11 @@ public class FileBuffer
             }
         }
 
-        /// <summary>
-        /// Saves the given object to the profile path. The object will be serialized to JSON format before saving.
-        /// </summary>
-        /// <param name="obj"></param>
-        /// <param name="writeFile"></param>
+        public void MarkDirty()
+        {
+            this.Dirty = true;
+        }
+
         public void Save(object obj, bool writeFile = true)
         {
             this.DeserializedData = obj;
@@ -247,10 +247,6 @@ public class FileBuffer
             this.Save(data, writeFile);
         }
 
-        /// <summary>
-        /// Saves the current data to the profile path. 
-        /// </summary>
-        /// <param name="data"></param>
         public void Save(byte[] data, bool writeFile = true)
         {
             if (this._data == null || !this.Data.SequenceEqual(data))
@@ -296,7 +292,7 @@ public class FileBuffer
         {
             if (Dirty)
             {
-                throw new InvalidOperationException("There are unsaved changes in the profile entry. Please save before disposing.");
+                this.SaveBytes();
             }
             Disposed = true;
             _data = null; DeserializedData = null;

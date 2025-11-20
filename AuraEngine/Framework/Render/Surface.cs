@@ -30,7 +30,8 @@ namespace AuraEngine.Framework.Render
         public SurfaceSize Size { get; set; } = SurfaceSize.Auto;
 
         private RenderTarget2D? _first;
-        public RenderTarget2D? RenderTarget { get; private set; }
+        protected RenderTarget2D? RawBuffer => _first!;
+        public RenderTarget2D? RenderTarget { get; protected set; }
 
         public float Priority { get; init; } = 0.0f; 
 
@@ -42,8 +43,16 @@ namespace AuraEngine.Framework.Render
             return production;
         }
 
+        protected virtual RenderTarget2D GenerateRawTarget(int width, int height)
+        {
+            return new RenderTarget2D(
+                GameStates.Global.Device, width, height,
+                false, SurfaceFormat.Color, DepthFormat.None)
+            { Name = this.Name + "_FIRST" };
+        }
+
         [MemberNotNull(nameof(_first))]
-        private void ValidateBound()
+        protected void ValidateBound()
         {
             // if client bound is changed, we need to recreate the render target
             int curWidth = Size.Width,
@@ -53,10 +62,7 @@ namespace AuraEngine.Framework.Render
                 this._width = curWidth;
                 this._height = curHeight;
                 this._first?.Dispose();
-                this._first = new RenderTarget2D(
-                    GameStates.Global.Device, this._width, this._height,
-                    false, SurfaceFormat.Color, DepthFormat.None)
-                { Name = this.Name + "_FIRST" };
+                this._first = GenerateRawTarget(this._width, this._height);
             }
         }
 
@@ -87,7 +93,7 @@ namespace AuraEngine.Framework.Render
         }
 
         [MemberNotNull(nameof(RenderTarget))]
-        public void EndDraw()
+        public virtual void EndDraw()
         {
             if (!_drawBegan)
             {
