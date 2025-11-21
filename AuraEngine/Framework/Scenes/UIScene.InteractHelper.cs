@@ -66,6 +66,11 @@ namespace AuraEngine.Framework.Scenes
                 string link = "https://github.com/Undertale-T-mas/AuraEngine";
                 ExternalToolUtil.OpenBrowser(link);
             }
+
+            internal static void SelectWorld(UISceneData sceneData)
+            {
+                ExternalToolUtil.OpenFolder(System.IO.Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory));
+            }
         }
     }
 }

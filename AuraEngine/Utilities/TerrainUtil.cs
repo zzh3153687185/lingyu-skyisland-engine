@@ -1,4 +1,5 @@
-﻿using AuraEngine.Sandbox.Islands;
+﻿using AuraEngine.Sandbox.Biomes;
+using AuraEngine.Sandbox.Islands;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -173,18 +174,19 @@ public static class TerrainUtil
                     }
                 }
                 attempts++;
-            } while (!valid && attempts < 16); 
+            } while (!valid && attempts < 16);
 
             locations[i] = candidate;
+
             int biomeIdx, rand;
             if (settings.IncludeAllBiomes)
             {
                 rand = (int)(i * totalWeight * 1.0f / settings.BiomeCount);
             }
             else
-            { 
+            {
                 rand = (int)(c % totalWeight);
-            } 
+            }
             int sum = 0;
             biomeIdx = 0;
             for (int j = 0; j < biomeTypes.Length; j++)
@@ -198,11 +200,57 @@ public static class TerrainUtil
             }
 
             result[i] = (IslandBiome)Activator.CreateInstance(biomeTypes[biomeIdx].type)!;
-            result[i].IslandUV = locations[i];
+            result[i].Seed = (biomeIdx ^ rng.Bits(48, 64) ^ a ^ b ^ c);
+
             a = (a * 1103515245 + 12345) & 0xFFFF;
             b = (b * 1103515245 + 12345) & 0xFFFF;
             c = (c * 1103515245 + 12345) & 0xFFFF;
         }
+        Array.Sort(locations, (vec2 a, vec2 b) => { 
+            return (int)(a.LengthSquared() - b.LengthSquared());
+        });
+        bool[] vis = new bool[locations.Length];
+        int inLandCnt = 0, edgeCnt = 0;
+        for(int i =  0; i < locations.Length; i++)
+        {
+            SeedType seed = i ^ rng ^ (rng.Bits(48, 64) >> 24);
+            int j;
+            if (result[i].GeneratePreference == BiomeGeneratePreference.Inland)
+            {
+                do
+                {
+                    j = MathUtil.GetRandom(0, Math.Min(locations.Length - 1, inLandCnt * 2 + 2), seed);
+                    unchecked { seed = (seed * 131 + 143) % 998244353; }
+                } while (vis[j]);
+                inLandCnt++;
+            }
+            else if (result[i].GeneratePreference == BiomeGeneratePreference.Edge)
+            {
+                do
+                {
+                    j = MathUtil.GetRandom(Math.Max(0, locations.Length - edgeCnt * 2 - 2), locations.Length - 1, seed);
+                    unchecked { seed = (seed * 131 + 157) % 998244353; }
+                } while (vis[j]);
+                edgeCnt++;
+            }
+            else continue;
+            vis[j] = true;
+            result[i].IslandLocalUV = locations[j];
+            result[i].Initialize();
+        }
+        result.Shuffle(rng.Bits(27, 27 + 32));
+        // solve for no preference biomes
+        {
+            int j = 0;
+            for (int i = 0; i < result.Length; i++)
+            {
+                if (result[i].GeneratePreference != BiomeGeneratePreference.None) continue;
+                while (vis[j]) j++;
+                result[i].IslandLocalUV = locations[j]; j++;
+                result[i].Initialize();
+            }
+        }
+
         return result;
     }
 }

@@ -242,6 +242,26 @@ namespace AuraEngine.Utilities
         {
             return rander.Next(x, y + 1);
         }
+        /// <summary>
+        /// Get a random integer in the range [x, y]. <br/>
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
+        /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int GetRandom(int x, int y, SeedType seed)
+        {
+            int range = (y - x + 1);
+            ulong hash = (ulong)(x * 73856093 ^ y * 19349663 ^ (long)seed);
+
+            hash ^= hash >> 33;
+            hash *= 0xff51afd7ed558ccdL;
+            hash ^= hash >> 33;
+            hash *= 0xc4ceb9fe1a85ec53L;
+            hash ^= hash >> 33;
+
+            return (int)(hash & 0x7FFFFFFF) % range + x; 
+        }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float GetRandom(float x, float y)
         {
@@ -257,6 +277,24 @@ namespace AuraEngine.Utilities
         {
             return inputs[GetRandom(0, inputs.Length - 1)];
         }
+        public static void Shuffle<T>(this T[] array, SeedType seed)
+        { 
+            const SeedType a = 1664525;
+            const SeedType c = 1013904223;
+            const SeedType m = 1L << 32;
+
+            SeedType state = seed;
+
+            for (int i = array.Length - 1; i > 0; i--)
+            {
+                unchecked { state = (a * state + c) % m; }
+                 
+                int j = (int)(state % (i + 1));
+                 
+                (array[i], array[j]) = (array[j], array[i]);
+            }
+        }
+         
         internal static float Cos(vec2 a, vec2 b)
         {
             return vec2.Dot(a, b) / (a.Length() * b.Length());

@@ -1,5 +1,7 @@
-﻿using AuraEngine.Framework.Objects;
+﻿using AuraEngine.AssetLoading;
+using AuraEngine.Framework.Objects;
 using AuraEngine.Sandbox;
+using AuraEngine.Sandbox.Blocks;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -24,7 +26,7 @@ public partial class WorldScene
                 foreach (BlockTemplate template in this._blockBufferManager.FetchDirty())
                 {
                     if (template.Texture == null) continue;
-                    surf.Write(template.Texture, this._blockBufferManager.GetIndex(template));
+                    surf.Write(template.Texture, template.SourceRect, this._blockBufferManager.GetIndex(template));
                 }
             }
 
@@ -38,11 +40,25 @@ public partial class WorldScene
             {
                 base.Initialize(data);
                 this._idt = this._fa.SceneData.World.WorldTable;
+                SharedAssets.AfterReload += this.SharedAssets_AfterReload;
+            }
+
+            private void SharedAssets_AfterReload()
+            {
+                for (int i = 0; i < this._blocks.Length; i++)
+                    if (this._blocks[i] != null) this._dirties.Add(this._blocks[i]!);
+            }
+
+            public override void InstanceDestroy(IFrameEventArgs args)
+            {
+                if (this.IsDestroyed) return;
+                base.InstanceDestroy(args);
+                SharedAssets.AfterReload -= this.SharedAssets_AfterReload;
             }
 
             private readonly WorldTerrainDrawer _fa = fa;
             private readonly BlockTemplate?[] _blocks = new BlockTemplate?[BlockTextureBuffer.BLOCK_CAPACITY];
-            private ushort _blockPointer = 0;
+            private ushort _blockPointer = 1;
             private readonly List<BlockTemplate> _dirties = new(32);
 
             public IEnumerable<BlockTemplate> FetchDirty()
@@ -52,7 +68,7 @@ public partial class WorldScene
                     BlockTemplate ret = this._dirties[i];
                     yield return ret;
                 }
-                this._dirties.Clear();
+                //         this._dirties.Clear();
             }
 
             private readonly ushort[] _indices = new ushort[IDType.MaxValue];
@@ -62,7 +78,7 @@ public partial class WorldScene
             public int GetIndex(BlockTemplate blk)
             {
                 ushort v = this._indices[blk.GetId(this._idt)];
-                return this._indices[v];
+                return v;
             }
 
             public override void Update(IFrameEventArgs args)
@@ -119,7 +135,7 @@ public partial class WorldScene
                 this._blocks[this._blockPointer] = blk;
                 this._dirties.Add(blk);
                 this._blockPointer++;
-                if (this._blockPointer >= BlockTextureBuffer.BLOCK_CAPACITY) this._blockPointer = 0;
+                if (this._blockPointer >= BlockTextureBuffer.BLOCK_CAPACITY) this._blockPointer = 1;
             }
         }
 
@@ -203,6 +219,7 @@ public partial class WorldScene
                 this._effect.VertexColorEnabled = false;
                 this._effect.World = Matrix.Identity;
                 this._effect.Texture = texture;
+                device.SamplerStates[0] = SamplerState.PointClamp;
                 foreach (EffectPass pass in this._effect.CurrentTechnique.Passes)
                 {
                     pass.Apply();
@@ -243,22 +260,24 @@ public partial class WorldScene
             VertexPT[] vertices = new VertexPT[len];
             int[] indices = new int[len / 4 * 6];
             int idxV = 0, idxI = 0;
+            int dx = s * BlockChunk.CHUNK_SIZE, dy = t * BlockChunk.CHUNK_SIZE;
             for (int x = viewport.Left; x <= viewport.Right; x++)
             {
                 for (int y = viewport.Top; y <= viewport.Bottom; y++)
                 {
-                    var blk = idt.GetBlock(chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)]);
+                    var blk = idt.GetBlock(chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)]); 
                     int blkTexId = this._blockBufferManager.GetIndex(blk);
-                    rect blkTexUV = surf.Read(blkTexId); ;
+                    if (blkTexId == 0) continue;
+                    rect blkTexUV = surf.Read(blkTexId);
 
-                    vertices[idxV + 0] = new(new(x, y, 0.0f), blkTexUV.TopLeft);
-                    vertices[idxV + 1] = new(new(x + 1, y, 0.0f), blkTexUV.TopRight);
-                    vertices[idxV + 2] = new(new(x + 1, y + 1, 0.0f), blkTexUV.BottomRight);
-                    vertices[idxV + 3] = new(new(x, y + 1, 0.0f), blkTexUV.BottomLeft);
+                    vertices[idxV + 0] = new(new(x + dx, y + dy, 0.0f), blkTexUV.TopLeft);
+                    vertices[idxV + 1] = new(new(x + dx + 1, y + dy, 0.0f), blkTexUV.TopRight);
+                    vertices[idxV + 2] = new(new(x + dx + 1, y + 1 + dy, 0.0f), blkTexUV.BottomRight);
+                    vertices[idxV + 3] = new(new(x + dx, y + 1 + dy, 0.0f), blkTexUV.BottomLeft);
                     indices[idxI + 0] = idxV + 0;
                     indices[idxI + 1] = idxV + 1;
                     indices[idxI + 2] = idxV + 2;
-                    indices[idxI + 3] = idxV + 1;
+                    indices[idxI + 3] = idxV + 0;
                     indices[idxI + 4] = idxV + 2;
                     indices[idxI + 5] = idxV + 3;
                     idxV += 4;
@@ -271,7 +290,7 @@ public partial class WorldScene
             return ans;
         }
 
-        /*        public override void Draw(IFrameEventArgs args)
+                private void OldDraw(IFrameEventArgs args)
                 {
                     int left, right, top, bottom;
                     recti viewport = this.VisibleArea();
@@ -338,13 +357,18 @@ public partial class WorldScene
                                 spb.DrawString(Fonts.Unifont, text, centre, col.Gold, 0.0f, Fonts.Unifont.MeasureString(text) * 0.5f, 0.25f, SpriteEffects.None, 0.1f, null);
                             }
                         }
-                }*/
+                }
         public override void Draw(IFrameEventArgs args)
         {
+            if (_useOldDraw)
+            {
+                OldDraw(args);
+                return;
+            }
             int left, right, top, bottom;
             recti viewport = this.VisibleArea();
-            WorldSurface surf = SceneData.SurfaceManager.World;
-            BlockTextureBuffer source = SceneData.SurfaceManager.Block;
+            WorldSurface surf = this.SceneData.SurfaceManager.World;
+            BlockTextureBuffer source = this.SceneData.SurfaceManager.Block;
             left = viewport.Left; right = viewport.Right; top = viewport.Top; bottom = viewport.Bottom;
 
             int sleft = left >> BlockChunk.CHUNK_SIZE_BIT, sright = right >> BlockChunk.CHUNK_SIZE_BIT,
@@ -358,18 +382,54 @@ public partial class WorldScene
                     cur -= new vec2i(s << BlockChunk.CHUNK_SIZE_BIT, t << BlockChunk.CHUNK_SIZE_BIT);
                     int locLeft = cur.Left, locRight = cur.Right, locTop = cur.Top, locBottom = cur.Bottom;
                     if (locLeft < 0) locLeft = 0;
-                    if(locTop < 0) locTop = 0;
+                    if (locTop < 0) locTop = 0;
                     if (locRight >= BlockChunk.CHUNK_SIZE) locRight = BlockChunk.CHUNK_SIZE - 1;
                     if (locBottom >= BlockChunk.CHUNK_SIZE) locBottom = BlockChunk.CHUNK_SIZE - 1;
-                    cur = new recti(left, top, right - left, bottom - top);
-                    VertexGroup? tar = Generate(s, t, cur);
+                    cur = new recti(locLeft, locTop, locRight - locLeft, locBottom - locTop);
+                    VertexGroup? tar = this.Generate(s, t, cur);
                     if (tar == null) continue;
                     if (source.RenderTarget == null) continue;
                     tar.ApplyAndDraw(surf.Transform, surf.Size.Width, surf.Size.Height, source.RenderTarget);
                 }
             }
+            if (this._drawBlockInfo)
+
+                for (int x = left; x <= right; x++)
+                {
+                    for (int y = top; y <= bottom; y++)
+                    {
+                        {
+                            var area = new rect(x, y, 1f, 1f);
+                            vec2[] ver = area.GetVertexs();
+                            // spb.Draw(Textures.PixUnit, area, null, col.Silver * ((s + t & 1) * 0.25f + 0.25f), 0.0f, vec2.Zero, vec2.One, SpriteEffects.None, 0.0f);
+                            for (int i = 0; i < 4; i++)
+                            {
+                                DrawingUtil.DrawLine(ver[i], ver[(i + 1) & 3], 0.05f, col.White, 0.15f, Textures.PixUnit);
+                            }
+                        }
+                    }
+                }
+            var spb = GameStates.Global.SpriteBatch; 
+            if (this._drawChunkInfo)
+                for (int s = sleft; s <= sright; s++)
+                {
+                    for (int t = ttop; t <= tbottom; t++)
+                    {
+                        rect area = new rect(s << BlockChunk.CHUNK_SIZE_BIT, t << BlockChunk.CHUNK_SIZE_BIT, BlockChunk.CHUNK_SIZE, BlockChunk.CHUNK_SIZE);
+                        vec2[] ver = area.GetVertexs();
+                        // spb.Draw(Textures.PixUnit, area, null, col.Silver * ((s + t & 1) * 0.25f + 0.25f), 0.0f, vec2.Zero, vec2.One, SpriteEffects.None, 0.0f);
+                        for (int i = 0; i < 4; i++)
+                        {
+                            DrawingUtil.DrawLine(ver[i], ver[(i + 1) & 3], 0.1f, col.Red, 0.5f, Textures.PixUnit);
+                        }
+                        var centre = area.Centre;
+                        string text = $"({s}, {t})";
+                        spb.DrawString(Fonts.Unifont, text, centre, col.Gold, 0.0f, Fonts.Unifont.MeasureString(text) * 0.5f, 0.25f, SpriteEffects.None, 0.1f, null);
+                    }
+                }
         }
 
+        private bool _useOldDraw = false;
         private bool _drawBlockInfo = false;
         private bool _drawChunkInfo = false;
 
@@ -383,6 +443,8 @@ public partial class WorldScene
             {
                 this._drawBlockInfo ^= true;
             }
+            if (GameStates.KeyInput.OnPress(Keys.Tab))
+                this._useOldDraw ^= true;
         }
     }
 }

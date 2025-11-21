@@ -2,10 +2,8 @@
 using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Text;
 using System.Threading.Tasks;
+using AuraEngine.Sandbox.Biomes;
 
 namespace AuraEngine.Sandbox.Islands;
 
@@ -13,7 +11,31 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
 {
     private class SpawnIslandData : IIslandData
     { 
-        public SeedType Seed { get; set; }  
+        public SeedType Seed { get; set; }
+
+        private IslandBiome[]? _biomes;
+
+        IReadOnlyList<IslandBiome> IIslandData.Biomes
+        {
+            get
+            {
+                if (this._biomes != null) return this._biomes;
+                int radius = (int)TerrainUtil.Fluctuate(this.Seed, BlockChunk.CHUNK_SIZE * 0.9f, 0.16f);
+                this._biomes = TerrainUtil.RandBiomesInCircle(
+                    radius, this.Seed, [
+                        (typeof(GrasslandBiome), 3),
+                (typeof(LakeBiome), 1),
+                (typeof(DuneBiome), 2),
+                    ],
+                    new TerrainUtil.BiomesGenerateSettings(
+                        includeAllBiomes: true,
+                        minimumDistance: 42,
+                        biomeCount: 14
+                    )
+                );
+                return this._biomes;
+            }
+        }
 
         public SpawnIslandData(SeedType seed)
         {
@@ -35,24 +57,12 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
         IDType[,] map = new IDType[BlockChunk.CHUNK_SIZE, BlockChunk.CHUNK_SIZE];
 
         int centreX = BlockChunk.CHUNK_SIZE / 2, centreY = BlockChunk.CHUNK_SIZE / 2;
-        int radius = (int)TerrainUtil.Fluctuate(seed, BlockChunk.CHUNK_SIZE * 0.8f, 0.16f);
+        int radius = (int)TerrainUtil.Fluctuate(seed, BlockChunk.CHUNK_SIZE * 0.9f, 0.16f);
 
+        var biomes = data.Biomes;
         IDType air = new AirBlock().GetId(tables);
-        IslandBiome[] biomes = TerrainUtil.RandBiomesInCircle(
-            radius, seed, [
-                (typeof(GrasslandBiome), 3),
-                (typeof(LakeBiome), 1),
-                (typeof(DuneBiome), 2),
-            ],
-            new TerrainUtil.BiomesGenerateSettings(
-                includeAllBiomes: true,
-                minimumDistance: 42,
-                biomeCount: 7
-            )
-        );
 
         Parallel.For(0, BlockChunk.CHUNK_SIZE, dx =>
-        // for (int dx = 0; dx < BlockChunk.CHUNK_SIZE; dx++)
         {
             for (int dy = 0; dy < BlockChunk.CHUNK_SIZE; dy++)
             {
@@ -72,9 +82,9 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
                     // find the nearest biome 
                     IslandBiome biome = biomes[0];
                     vec2 cur = new(x, y);
-                    for (int i = 1; i < biomes.Length; i++)
+                    for (int i = 1; i < biomes.Count; i++)
                     {
-                        if ((cur - biomes[i].IslandUV).LengthSquared() < (cur - biome.IslandUV).LengthSquared())
+                        if ((cur - biomes[i].IslandLocalUV).LengthSquared() < (cur - biome.IslandLocalUV).LengthSquared())
                         {
                             biome = biomes[i];
                         }
@@ -87,7 +97,7 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
                 }
             }
         });
-       // }
+        // }
 
         return map;
     }

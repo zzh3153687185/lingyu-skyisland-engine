@@ -264,6 +264,15 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "blk_dune")]
             public static Texture2D BlockDune { get; internal set; } = null!;
 
+            [Asset(true, "blk_dunetop")]
+            public static Texture2D BlockDuneTop { get; internal set; } = null!;
+
+            [Asset(true, "blk_sand")]
+            public static Texture2D BlockSand { get; internal set; } = null!;
+
+            [Asset(true, "blk_sandstone")]
+            public static Texture2D BlockSandstone { get; internal set; } = null!;
+
             [Asset(true, "blk_water")]
             public static Texture2D BlockWater { get; internal set; } = null!;
         }

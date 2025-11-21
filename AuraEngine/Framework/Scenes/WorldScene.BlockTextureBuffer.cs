@@ -40,10 +40,13 @@ public partial class WorldScene
             { Name = this.Name + "_FIRST" };
         }
 
-        public void Write(Texture2D texture, int index)
+        public void Write(Texture2D texture, rect source, int index)
         {
             if (index >= BLOCK_CAPACITY || index < 0)
                 throw new ArgumentOutOfRangeException(nameof(index), "Invalid index to write the texture");
+
+            if (source.Size.ToPoint() != new vec2i(BlockTemplate.CELL_PIXEL_SIZE, BlockTemplate.CELL_PIXEL_SIZE))
+                throw new ArgumentException(nameof(source), "Source area must be match the block size");
 
             _dirty = true;
             var gd = GameStates.Global.Device;
@@ -51,31 +54,36 @@ public partial class WorldScene
 
             VertexPositionTexture[] vertices = new VertexPositionTexture[4];
             float left = s * BlockTemplate.CELL_PIXEL_SIZE;
-            float right = left + texture.Width;
+            float right = left + BlockTemplate.CELL_PIXEL_SIZE;
             float top = t * BlockTemplate.CELL_PIXEL_SIZE;
-            float bottom = top + texture.Height;
+            float bottom = top + BlockTemplate.CELL_PIXEL_SIZE;
 
-            vertices[0] = new VertexPositionTexture(new Vector3(left, top, 0), new Vector2(0, 0));
-            vertices[1] = new VertexPositionTexture(new Vector3(right, top, 0), new Vector2(1, 0));
-            vertices[2] = new VertexPositionTexture(new Vector3(left, bottom, 0), new Vector2(0, 1));
-            vertices[3] = new VertexPositionTexture(new Vector3(right, bottom, 0), new Vector2(1, 1));
+            vec2 textureSize = texture.Size;
+
+            vertices[0] = new VertexPositionTexture(new Vector3(left, top, 0), source.TopLeft / textureSize);
+            vertices[1] = new VertexPositionTexture(new Vector3(right, top, 0), source.TopRight / textureSize);
+            vertices[2] = new VertexPositionTexture(new Vector3(right, bottom, 0), source.BottomRight / textureSize);
+            vertices[3] = new VertexPositionTexture(new Vector3(left, bottom, 0), source.BottomLeft / textureSize);
+
+            this._effect.Texture = texture;
 
             foreach (EffectPass pass in this._effect.CurrentTechnique.Passes)
             {
                 pass.Apply();
                 gd.Textures[0] = texture;
-                gd.DrawUserPrimitives(
-                    PrimitiveType.TriangleStrip,
-                    vertices, 0, 2);
+                gd.DrawUserIndexedPrimitives(
+                    PrimitiveType.TriangleList,
+                    vertices, 0, 4, [0, 1, 2, 0, 2, 3], 0, 2);
             } 
         }
 
         public rect Read(int index)
         {
             int s = index % LINE_CAPACITY, t = index / LINE_CAPACITY;
+            float facW = this.RawBuffer!.Width, facH = this.RawBuffer.Height;
             return new(
-                s * BlockTemplate.CELL_PIXEL_SIZE, t * BlockTemplate.CELL_PIXEL_SIZE,
-                BlockTemplate.CELL_PIXEL_SIZE, BlockTemplate.CELL_PIXEL_SIZE
+                s * BlockTemplate.CELL_PIXEL_SIZE / facW, t * BlockTemplate.CELL_PIXEL_SIZE / facH,
+                BlockTemplate.CELL_PIXEL_SIZE / facW, BlockTemplate.CELL_PIXEL_SIZE / facH
             );
         }
 
@@ -83,7 +91,7 @@ public partial class WorldScene
         {
             this.ValidateBound();
             // this surface does not call sprite batch so it does not use base.BeginDraw
-            this.RawBuffer.UseRenderTarget();
+            this.RawBuffer.UseRenderTarget(); 
         }
 
         public override void EndDraw()
@@ -93,7 +101,7 @@ public partial class WorldScene
             if (_dirty)
             {
                 _dirty = false;
-                this.RenderTarget!.GenerateMipmaps();
+               // this.RenderTarget!.GenerateMipmaps();
             }
         }
     }
