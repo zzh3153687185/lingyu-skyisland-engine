@@ -3,8 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Threading;
+using System.Xml.Serialization;
 
 
 namespace AuraEngine.Sandbox;
@@ -17,33 +17,40 @@ namespace AuraEngine.Sandbox;
 public class BlockChunk
 {
     private readonly int _s, _t;
+    private readonly IdTables _idt;
     public vec2i ChunkCoord => new(this._s, this._t);
 
     public const int CHUNK_SIZE_BIT = 7;
     public const int CHUNK_SIZE = 1 << CHUNK_SIZE_BIT;
+    public const int CHUNK_ARRAY_MASK = CHUNK_SIZE * CHUNK_SIZE - 1;
     public const int RENDER_SPLIT_SIZE_BIT = 2;
     public const int RENDER_SPLIT_SIZE = 1 << RENDER_SPLIT_SIZE_BIT;
 
     private ushort[] _blockCounts;
     public ReadOnlySpan<ushort> BlockCounts => this._blockCounts;
     private HashSet<ushort> _existedBlock;
-    public IReadOnlyCollection<ushort> ExistedBlock => _existedBlock;
+    public IReadOnlyCollection<ushort> ExistedBlock => this._existedBlock;
 
     [MemberNotNull(nameof(_blockCounts), nameof(_existedBlock))]
     private void MakeBlockStatistic()
     {
         this._blockCounts = new ushort[IDType.MaxValue + 1];
         this._existedBlock = new(16);
-        foreach (IDType id in this._blockIds)
+        foreach (IDType id in this._backIds)
+        {
+            if (this._blockCounts[id] == 0) this._existedBlock.Add(id);
+            this._blockCounts[id]++;
+        }
+        foreach (IDType id in this._decorateIds)
         {
             if (this._blockCounts[id] == 0) this._existedBlock.Add(id);
             this._blockCounts[id]++;
         }
     }
 
-    private readonly IDType[] _blockIds;
+    private readonly ReaderWriterLockSlim _rwLock = new ReaderWriterLockSlim();
+    private readonly IDType[] _backIds;
     private readonly IDType[] _decorateIds = new IDType[CHUNK_SIZE * CHUNK_SIZE];
-    private readonly IBlockChunkDrawer?[,] _drawers = new IBlockChunkDrawer[RENDER_SPLIT_SIZE, RENDER_SPLIT_SIZE];
     private bool _dirty = false;
 
     /// <summary>
@@ -57,23 +64,55 @@ public class BlockChunk
     public IDType this[int x, int y]
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get { return this._blockIds[x | (y << CHUNK_SIZE_BIT)]; }
+        get {
+            _rwLock.EnterReadLock();
+            IDType result = this._backIds[((x | (y << CHUNK_SIZE_BIT))) & CHUNK_ARRAY_MASK]; 
+            _rwLock.ExitReadLock();
+            return result;
+        }
+    }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        set
-        {
-            int idx = x | (y << CHUNK_SIZE_BIT);
-            IDType old = this._blockIds[idx];
-            if (old == value) return;
-            this._blockCounts[old]--;
-            if (this._blockCounts[old] == 0) this._existedBlock.Remove(old);
-            this._blockIds[idx] = value;
-            if (this._blockCounts[value] == 0) this._existedBlock.Add(value);
-            this._blockCounts[value]++;
-            this._dirty = true;
-            int locS = (x << RENDER_SPLIT_SIZE_BIT) >> CHUNK_SIZE_BIT,
-                locT = (y << RENDER_SPLIT_SIZE_BIT) >> CHUNK_SIZE_BIT;
+    /// <summary>
+    /// This is a O(1) but expensive operation. <br/>
+    /// You should call this before checking if the block is the same. 
+    /// </summary>
+    /// <param name="x"></param>
+    /// <param name="y"></param>
+    /// <param name="block"></param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void SetBlock(int x, int y, BlockTemplate block)
+    {
+        IDType value = block.GetId(this._idt);
+        int idx = (x | (y << CHUNK_SIZE_BIT)) & CHUNK_ARRAY_MASK;
 
+        _rwLock.EnterWriteLock();
+        IDType old = this._backIds[idx]; 
+        this._blockCounts[old]--;
+        if (this._blockCounts[old] == 0) this._existedBlock.Remove(old);
+
+        if (block.Config.IsDecorate)
+            this._decorateIds[idx] = value;
+        else
+            this._backIds[idx] = value;
+
+        if (this._blockCounts[value] == 0) this._existedBlock.Add(value);
+        this._blockCounts[value]++;
+        this._dirty = true;
+
+        _rwLock.ExitWriteLock();
+
+        UpdateDrawer(x, y, block);
+    }
+    private readonly object _drawerLock = new object();
+    private readonly IBlockChunkDrawer?[,] _drawers = new IBlockChunkDrawer[RENDER_SPLIT_SIZE, RENDER_SPLIT_SIZE];
+
+    void UpdateDrawer(int x, int y, BlockTemplate block)
+    { 
+        int locS = (x << RENDER_SPLIT_SIZE_BIT) >> CHUNK_SIZE_BIT,
+            locT = (y << RENDER_SPLIT_SIZE_BIT) >> CHUNK_SIZE_BIT;
+
+        lock (_drawerLock)
+        { 
             var curDrawer = this._drawers[locS, locT];
             if (curDrawer != null)
             {
@@ -83,22 +122,22 @@ public class BlockChunk
                 }
                 else
                 {
-                    curDrawer.OnBlockUpdate(locS, locT, value);
+                    curDrawer.OnBlockUpdate(locS, locT, block);
                 }
             }
         }
     }
 
-    private byte[]? _serializationBuffer; 
+    private byte[]? _serializationBuffer;
     private byte[] BlockIdSerailized
     {
         get
         {
-            int areaSize = CHUNK_SIZE * CHUNK_SIZE * sizeof(IDType); 
-            _serializationBuffer ??= new byte[areaSize * 2];
-            Buffer.BlockCopy(this._blockIds, 0, _serializationBuffer, 0, areaSize);
-            Buffer.BlockCopy(this._decorateIds, 0, _serializationBuffer, areaSize, areaSize);
-            return _serializationBuffer;
+            int areaSize = CHUNK_SIZE * CHUNK_SIZE * sizeof(IDType);
+            this._serializationBuffer ??= new byte[areaSize * 2];
+            Buffer.BlockCopy(this._backIds, 0, this._serializationBuffer, 0, areaSize);
+            Buffer.BlockCopy(this._decorateIds, 0, this._serializationBuffer, areaSize, areaSize);
+            return this._serializationBuffer;
         }
     }
 
@@ -115,6 +154,7 @@ public class BlockChunk
 
     public BlockChunk(World world, vec2i st)
     {
+        this._idt = world.WorldTable;
         this._world = world;
         this._s = st.X; this._t = st.Y;
         string path = this.Path;
@@ -128,13 +168,13 @@ public class BlockChunk
         if (!this._profile.LoadSuccessful)
         {
             // ungenerated chunk. 
-            this._blockIds = world.GeneratingBuffers.Terrain.GenerateGround(world, st.X, st.Y);
+            this._backIds = world.GeneratingBuffers.Terrain.GenerateGround(world, st.X, st.Y);
             this._profile.Save(this.BlockIdSerailized, writeFile: false);
             this._dirty = true;
         }
         else
         {
-            this._blockIds = new IDType[CHUNK_SIZE * CHUNK_SIZE]; 
+            this._backIds = new IDType[CHUNK_SIZE * CHUNK_SIZE];
             this.Load();
         }
         this.MakeBlockStatistic();
@@ -144,11 +184,11 @@ public class BlockChunk
     public void Load()
     {
         unsafe
-        { 
+        {
             fixed (byte* src = this._profile.Data)
             {
                 int areaSize = CHUNK_SIZE * CHUNK_SIZE * sizeof(ushort);
-                fixed (ushort* dst = this._blockIds)
+                fixed (ushort* dst = this._backIds)
                 {
                     Buffer.MemoryCopy(src, dst, areaSize, areaSize);
                 }

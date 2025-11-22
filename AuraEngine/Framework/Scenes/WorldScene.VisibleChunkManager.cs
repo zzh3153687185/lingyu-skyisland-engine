@@ -168,7 +168,7 @@ public partial class WorldScene
                     _group.ApplyAndDraw(surf.Transform, surf.Size.Width, surf.Size.Height, src.RenderTarget, state);
                 }
 
-                public void OnBlockUpdate(int s, int t, ushort newBlock)
+                public void OnBlockUpdate(int s, int t, BlockTemplate newBlock)
                 {
                     throw new NotImplementedException();
                 }

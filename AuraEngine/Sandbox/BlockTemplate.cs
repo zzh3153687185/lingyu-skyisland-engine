@@ -9,6 +9,7 @@ namespace AuraEngine.Sandbox;
 public abstract class BlockTemplate : ISandboxTemplate
 {
     public static int CELL_PIXEL_SIZE { get; private set; } = 32;
+    public BlockConfig Config { get; private init; }  
 
     /// <summary>
     /// The ID of the block. Only set this when loading the world id table.
@@ -21,10 +22,11 @@ public abstract class BlockTemplate : ISandboxTemplate
     [JsonIgnore]
     public rect SourceRect { get; protected set; }
 
-    public BlockTemplate(Texture2D? texture, rect? sourceRect)
+    public BlockTemplate(Texture2D? texture, rect? sourceRect, BlockConfig? config = null)
     {
         this.Texture = texture;
         this.SourceRect = sourceRect ?? BlockTextureUV.Default;
+        this.Config = config ?? new BlockConfig();
         AfterReload += this.OnWorldReload;
     }
     protected virtual void OnWorldReload()

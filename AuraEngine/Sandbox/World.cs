@@ -6,11 +6,11 @@ public class World
 {
     public FileBuffer Files { get; private init; } = new FileBuffer();
 
-    public WorldSettings Settings { get; private set; }
-    public IdTables WorldTable { get; private set; }
-    public TickEventRegistery GameTicks { get; private set; }
+    public WorldSettings Settings { get; private init; }
+    public IdTables WorldTable { get; private init; }
+    public TickEventRegistery GameTicks { get; private init; }
 
-    public WorldBuffer GeneratingBuffers { get; private set; }
+    public WorldBuffer GeneratingBuffers { get; private init; }
 
     /// <summary>
     /// Load a new world instance with the specified directory. This method blocks current thread in loading.
