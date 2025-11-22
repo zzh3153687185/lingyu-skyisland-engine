@@ -31,7 +31,7 @@ public partial class WorldScene
             }
             private class VertexGroup 
             {
-                private readonly BasicEffect _effect;
+                private static BasicEffect _effect = null!;
                 private readonly DynamicVertexBuffer _dynamicVertexBuffer;
                 private readonly IndexBuffer _indexBuffer;
 
@@ -46,25 +46,25 @@ public partial class WorldScene
                     );
                     this._dynamicVertexBuffer.SetData(vertices);
                     this._indexBuffer.SetData(indices);
-                    this._effect = new(device);
+                    _effect ??= new(device);
                 }
                 public void ApplyAndDraw(Matrix view, int width, int height, Texture2D texture, SamplerState state)
                 {
                     var device = GameStates.Global.Device;
                     device.SetVertexBuffer(this._dynamicVertexBuffer);
                     device.Indices = this._indexBuffer;
-                    this._effect.Projection = Matrix.CreateOrthographicOffCenter(
+                    _effect.Projection = Matrix.CreateOrthographicOffCenter(
                         0, width,     // left, right
                         height, 0,    // bottom, top 
                         0, 1          // near, far
                     );
-                    this._effect.View = view;
-                    this._effect.TextureEnabled = true;
-                    this._effect.VertexColorEnabled = false;
-                    this._effect.World = Matrix.Identity;
-                    this._effect.Texture = texture;
+                    _effect.View = view;
+                    _effect.TextureEnabled = true;
+                    _effect.VertexColorEnabled = false;
+                    _effect.World = Matrix.Identity;
+                    _effect.Texture = texture;
                     device.SamplerStates[0] = state;
-                    foreach (EffectPass pass in this._effect.CurrentTechnique.Passes)
+                    foreach (EffectPass pass in _effect.CurrentTechnique.Passes)
                     {
                         pass.Apply();
                         device.Textures[0] = texture;
@@ -78,21 +78,24 @@ public partial class WorldScene
                 }
                 public void Dispose()
                 {
-                    this._effect.Dispose();
+                    _effect.Dispose();
                     this._dynamicVertexBuffer.Dispose();
                     this._indexBuffer.Dispose();
                 }
             }
+            private int _airId = -1;
+
+            // slow method. need optimize
             private VertexGroup? Generate(int s, int t, recti viewport)
             {
                 var surf = this.SceneData.SurfaceManager.Block;
                 if (surf.RenderTarget == null) return null;
-                var idt = this.SceneData.World.WorldTable;
-                var spb = GameStates.Global.SpriteBatch;
                 var chks = this.SceneData.World.GeneratingBuffers.Chunk;
                 BlockChunk? chk = chks.GetChunkAt(new(s, t));
                 if (chk == null) return null;
-                 
+
+                var idt = this.SceneData.World.WorldTable;
+                var spb = GameStates.Global.SpriteBatch;
                 var device = GameStates.Global.Device;
                 int len = (viewport.Width + 1) * (viewport.Height + 1);
 
@@ -100,14 +103,14 @@ public partial class WorldScene
                 int[] surfIds = new int[len];
                 len = 0;
 
-                var airId = new AirBlock().GetId(idt);
+                if(_airId == -1) _airId = new AirBlock().GetId(idt);
 
                 for (int x = viewport.Left; x <= viewport.Right; x++)
                 {
                     for (int y = viewport.Top; y <= viewport.Bottom; y++)
                     {
                         var blk = idt.GetBlock(chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)]);
-                        if (blk.GetId(idt) == airId) continue;
+                        if (blk.GetId(idt) == _airId) continue;
                         int blkTexId = this._fa._blockBufferManager.GetIndex(blk);
                         if (blkTexId == 0) 
                             return null;
@@ -129,11 +132,9 @@ public partial class WorldScene
                     for (int y = viewport.Top; y <= viewport.Bottom; y++)
                     {
                         var blk = idt.GetBlock(chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)]);
-                        if (blk.GetId(idt) == airId) continue;
+                        if (blk.GetId(idt) == _airId) continue;
                         int blkTexId = surfIds[idxR];
-                        rect blkTexUV = surf.Read(blkTexId);
-                        if (x + dx + 1 >= BlockChunk.CHUNK_SIZE * 2)
-                            ;
+                        rect blkTexUV = surf.Read(blkTexId); 
 
                         vertices[idxV + 0] = new(new(x + dx, y + dy, 0.0f), blkTexUV.TopLeft);
                         vertices[idxV + 1] = new(new(x + dx + 1, y + dy, 0.0f), blkTexUV.TopRight);

@@ -66,15 +66,7 @@ namespace AuraEngine.Utilities
         public static vec2 GetSize(this GameWindow window)
         {
             return window.ClientBounds.Size.ToVector2();
-        } 
-        extension(Texture2D tex)
-        {
-            public vec2 Size
-            {
-                [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                get => tex.Bounds.Size.ToVector2();
-            }
-        }
+        }  
         public static void DrawLine(vec2 Centre, float angleDeg, float length, float width, col cl, float depth, Texture2D texture)
         {
             vec2 v1 = Polar(angleDeg, length / 2f);
@@ -90,8 +82,59 @@ namespace AuraEngine.Utilities
                 new VertexPositionColorTexture(new(p3, depth), cl, new(1, 0))
                 );
         }
+
+        static BasicEffect? _fullscreenEffect;
+        internal static void Clear(RenderTarget2D back)
+        {
+            int width = back.Width, height = back.Height;
+            if (_current == null) 
+                throw new InvalidOperationException("You cannot clear screen with a texture");
+            if (_current.Width != width || _current.Height != height)
+                throw new ArgumentException(nameof(back), "The source target used for clear buffer must be in same size with dst target");
+
+            var device = GameStates.Global.Device; 
+            _fullscreenEffect ??= new BasicEffect(device);
+               
+            VertexPositionTexture[] vertices =
+            [
+                new VertexPositionTexture(new Vector3(-1, 1, 0), new Vector2(0, 0)),
+                new VertexPositionTexture(new Vector3(1, 1, 0), new Vector2(1, 0)),
+                new VertexPositionTexture(new Vector3(-1, -1, 0), new Vector2(0, 1)),
+                new VertexPositionTexture(new Vector3(1, -1, 0), new Vector2(1, 1))
+            ];
+
+            device.SamplerStates[0] = SamplerState.PointClamp;
+            _fullscreenEffect.TextureEnabled = true;
+            _fullscreenEffect.Texture = back;
+            _fullscreenEffect.Projection = Matrix.CreateOrthographicOffCenter(-1, 1, -1, 1, 0, 1);
+             
+            foreach (EffectPass pass in _fullscreenEffect.CurrentTechnique.Passes)
+            {
+                pass.Apply();
+                device.Textures[0] = back;
+                device.DrawUserPrimitives(Microsoft.Xna.Framework.Graphics.PrimitiveType.TriangleStrip, vertices, 0, 2);
+            }
+
+        }
+
+        extension(RenderTarget2D tar)
+        {
+            public int GLFrameBufferID
+            {
+                get
+                {
+                    // fuck monogame 
+                    throw new NotImplementedException();
+                }
+            }
+        }
         extension(Texture2D tex)
         {
+            public vec2 Size
+            {
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                get => tex.Bounds.Size.ToVector2();
+            }
             public int GLTextureID
             {
                 get
