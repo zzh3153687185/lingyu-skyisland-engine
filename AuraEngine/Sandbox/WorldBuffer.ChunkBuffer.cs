@@ -16,6 +16,8 @@ public partial class WorldBuffer
         private Dictionary<vec2i, ForceLoadMarker> _forceLoads = [];
         private Dictionary<vec2i, BlockChunk?> _loadedChunks = [];
 
+        public  event Action<BlockChunk>? ChunkLoaded; 
+
         private void Evict(IWorldEventArgs e)
         {
             // TO DO: implement a better chunk evict algorithm
@@ -35,17 +37,16 @@ public partial class WorldBuffer
         }
 
         private void Insert(BlockChunk chunk)
-        {
-            if (_loadedChunks.TryGetValue(chunk.ChunkCoord, out var v) && v == null)
+        { 
+            if(!_loadedChunks.TryAdd(chunk.ChunkCoord, chunk))
             {
                 _loadedChunks[chunk.ChunkCoord] = chunk;
-                return;
             }
-            _loadedChunks.Add(chunk.ChunkCoord, chunk);
             if(_loadedChunks.Count > CHUNK_COUNT_THRESHOLD)
             {
                 _world.GameTicks.RegisterOnce(this.Evict);
             }
+            this.ChunkLoaded?.Invoke(chunk);
         }
         private void Remove(BlockChunk chunk)
         {
@@ -55,27 +56,38 @@ public partial class WorldBuffer
 
         public bool IsForceLoad(vec2i coord)
         {
-            if (!_loadedChunks.ContainsKey(coord))
-            {
-                Insert(new BlockChunk(_world, coord));
-            }
             if(_forceLoads.TryGetValue(coord, out var obj))
             {
-                if(!obj.ForceLoad)
+                if (!obj.ForceLoad)
+                {
                     _forceLoads.Remove(coord);
-                else 
-                    return true;
+                    return false;
+                }
+
+                RegisterLoadIfNotLoaded(coord);
+                return true;
             }
             return false;
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="st"></param>
-        /// <returns></returns>
+        private void RegisterLoadIfNotLoaded(vec2i st)
+        {
+            lock (_chunkLoadLock)
+            {
+                if (!_loadedChunks.ContainsKey(st))
+                {
+                    _loadedChunks[st] = null;
+                    this._world.GameTicks.RegisterOnce(_ => {
+                        var newChunk = new BlockChunk(this._world, st);
+                        Insert(newChunk);
+                    });
+                }
+            }
+        }
+         
         public IForceLoadMarker MarkForceLoad(vec2i st)
         {
+            RegisterLoadIfNotLoaded(st);
             var marker = new ForceLoadMarker(this, st);
             _forceLoads.Add(st, marker);
             return marker;
@@ -98,17 +110,17 @@ public partial class WorldBuffer
         {
             lock (_chunkLoadLock)
             {
-                if (_loadedChunks.TryGetValue(st, out var chunk))
+                if (!_loadedChunks.TryGetValue(st, out var result))
                 {
-                    return chunk;
+                    _loadedChunks[st] = null;
+                    this._world.GameTicks.RegisterOnce(_ => {
+                        var newChunk = new BlockChunk(this._world, st);
+                        Insert(newChunk);
+                    });
+                    return null;
                 }
-                _loadedChunks[st] = null;
+                return result;
             }
-            this._world.GameTicks.RegisterOnce(_ => {
-                var newChunk = new BlockChunk(this._world, st);
-                Insert(newChunk); 
-            });
-            return null;
         }
 
         private void MoveForceLoadMarker(ForceLoadMarker marker, vec2i targetChunk)

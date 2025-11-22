@@ -46,7 +46,7 @@ public class IslandInstance
         FileBuffer.WorldDirectory, this._world.Settings.DirectoryName,
         IslandDirectory, $"island_{this._s}_{this._t}.{IslandExtension}");
 
-    public IDType[,] GenerateGround(int s, int t)
+    public IDType[] GenerateGround(int s, int t)
     {
         return this._template.GenerateGround(this._world.WorldTable, this._data, s - this._s, t - this._t);
     }

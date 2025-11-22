@@ -244,7 +244,7 @@ public partial class WorldBuffer
             }
         }
 
-        public IDType[,] GenerateGround(World world, int s, int t)
+        public IDType[] GenerateGround(World world, int s, int t)
         {
             SeedType seed = world.Settings.Seeds.ChunkSeed;
             SeedType rng = (seed ^ s * 73856093L ^ t * 19349663L);

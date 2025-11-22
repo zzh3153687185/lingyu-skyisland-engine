@@ -1,16 +1,16 @@
-﻿using AuraEngine.Sandbox.Blocks;
+﻿using AuraEngine.Sandbox.Biomes;
+using AuraEngine.Sandbox.Blocks;
 using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using AuraEngine.Sandbox.Biomes;
 
 namespace AuraEngine.Sandbox.Islands;
 
 public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
 {
     private class SpawnIslandData : IIslandData
-    { 
+    {
         public SeedType Seed { get; set; }
 
         private IslandBiome[]? _biomes;
@@ -50,11 +50,11 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
         return new SpawnIslandData(seed);
     }
 
-    public override IDType[,] GenerateGround(IdTables tables, IIslandData data, int s, int t)
+    public override IDType[] GenerateGround(IdTables tables, IIslandData data, int s, int t)
     {
         SpawnIslandData d = data as SpawnIslandData ?? throw new ArgumentException("Invalid island data type.", nameof(data));
         SeedType seed = d.Seed;
-        IDType[,] map = new IDType[BlockChunk.CHUNK_SIZE, BlockChunk.CHUNK_SIZE];
+        IDType[] map = new IDType[BlockChunk.CHUNK_SIZE * BlockChunk.CHUNK_SIZE];
 
         int centreX = BlockChunk.CHUNK_SIZE / 2, centreY = BlockChunk.CHUNK_SIZE / 2;
         int radius = (int)TerrainUtil.Fluctuate(seed, BlockChunk.CHUNK_SIZE * 0.9f, 0.16f);
@@ -89,11 +89,11 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
                             biome = biomes[i];
                         }
                     }
-                    map[dx, dy] = biome.GenerateGround(tables, x, y);
+                    map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)] = biome.GenerateGround(tables, x, y);
                 }
                 else
                 {
-                    map[dx, dy] = air;
+                    map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)] = air;
                 }
             }
         });

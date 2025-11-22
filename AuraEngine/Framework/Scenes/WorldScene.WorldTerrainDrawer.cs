@@ -43,6 +43,17 @@ public partial class WorldScene
                 base.Initialize(data);
                 this._idt = this._fa.SceneData.World.WorldTable;
                 SharedAssets.AfterReload += this.SharedAssets_AfterReload;
+                SceneData.World.GeneratingBuffers.Chunk.ChunkLoaded += this.ChunkBuffer_ChunkLoaded;
+            }
+
+            private void ChunkBuffer_ChunkLoaded(BlockChunk obj)
+            {
+                var chks = this.SceneData.World.GeneratingBuffers.Chunk;
+                var idt = this.SceneData.World.WorldTable;
+                foreach(var blkId in obj.ExistedBlock)
+                {
+                    this.TryInsert(idt, blkId);
+                }
             }
 
             private void SharedAssets_AfterReload()
@@ -83,42 +94,14 @@ public partial class WorldScene
             }
 
             public override void Update(IFrameEventArgs args)
-            {
-                int left, right, top, bottom;
-                recti viewport = this._fa.VisibleArea();
-                left = viewport.Left; right = viewport.Right; top = viewport.Top; bottom = viewport.Bottom;
-                var chks = this.SceneData.World.GeneratingBuffers.Chunk;
-                var idt = this.SceneData.World.WorldTable;
-                BlockChunk? chk = null;
-                vec2i chkLoc = new(int.MaxValue);
-
-                for (int x = left; x <= right; x++)
-                {
-                    for (int y = top; y <= bottom; y++)
-                    {
-                        int s = x >> BlockChunk.CHUNK_SIZE_BIT, t = y >> BlockChunk.CHUNK_SIZE_BIT;
-                        if (chk == null || chk.ChunkCoord != new vec2i(s, t))
-                        {
-                            chk = chks.GetChunkAt(new(s, t));
-                            chkLoc = new(s, t);
-                        }
-                        if (chk == null) continue;
-
-                        var id = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)];
-                        var blk = idt.GetBlock(id);
-
-                        if (blk.Texture == null)
-                            continue;
-
-                        this.TryInsert(idt, id, blk);
-                    }
-                }
+            { 
             }
 
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private void TryInsert(IdTables idt, IDType id, BlockTemplate blk)
+            private void TryInsert(IdTables idt, IDType id)
             {
                 if (this._indices[id] != 0) return;
+                var blk = idt.GetBlock(id);
                 // TO DO: this algorithm to evict old block is not good.
                 // We should implement a better dispatching algorithm
                 // Temporarily this is a FIFO algorithm
