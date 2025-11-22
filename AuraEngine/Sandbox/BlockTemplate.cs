@@ -13,7 +13,7 @@ public abstract class BlockTemplate : ISandboxTemplate
     /// <summary>
     /// The ID of the block. Only set this when loading the world id table.
     /// </summary>
-    public IDType BlockId { get; internal set; } = IDType.MaxValue;
+    protected IDType BlockId { get; set; } = IDType.MaxValue;
 
     [JsonIgnore]
     public Texture2D? Texture { get; protected set; }

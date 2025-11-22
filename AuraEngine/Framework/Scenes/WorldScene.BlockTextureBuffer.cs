@@ -78,12 +78,13 @@ public partial class WorldScene
         }
 
         public rect Read(int index)
-        {
+        { 
             int s = index % LINE_CAPACITY, t = index / LINE_CAPACITY;
             float facW = this.RawBuffer!.Width, facH = this.RawBuffer.Height;
+            float stepW = 0.5f / facW, stepH = 0.5f / facH;
             return new(
-                s * BlockTemplate.CELL_PIXEL_SIZE / facW, t * BlockTemplate.CELL_PIXEL_SIZE / facH,
-                BlockTemplate.CELL_PIXEL_SIZE / facW, BlockTemplate.CELL_PIXEL_SIZE / facH
+                s * BlockTemplate.CELL_PIXEL_SIZE / facW + stepW, t * BlockTemplate.CELL_PIXEL_SIZE / facH + stepH,
+                BlockTemplate.CELL_PIXEL_SIZE / facW - 2 * stepW, BlockTemplate.CELL_PIXEL_SIZE / facH - 2 * stepH
             );
         }
 
@@ -100,8 +101,7 @@ public partial class WorldScene
             this.RenderTarget = this.RawBuffer;
             if (_dirty)
             {
-                _dirty = false;
-               // this.RenderTarget!.GenerateMipmaps();
+                _dirty = false; 
             }
         }
     }

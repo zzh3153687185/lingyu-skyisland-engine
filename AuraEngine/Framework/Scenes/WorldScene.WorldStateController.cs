@@ -1,35 +1,19 @@
-﻿using AuraEngine.AssetLoading;
-using AuraEngine.Framework.Objects;
-using Microsoft.Xna.Framework.Input;
+﻿using AuraEngine.Framework.Objects;
 
 namespace AuraEngine.Framework.Scenes;
 
 public partial class WorldScene
 {
-    private class WorldStateController : GameObject<IWorldSceneData>
+    private partial class WorldStateController : GameObject<WorldSceneData>
     {
+        private DebugKeyHandler _handler = null!;
         public override void Update(IFrameEventArgs args)
         {
-            if(GameStates.KeyInput.Hold(Keys.LeftControl) && GameStates.KeyInput.OnPress(Keys.S))
-            {
-                RegisterSaveEvent();
-            }
-            if (GameStates.KeyInput.Hold(Keys.LeftControl) && GameStates.KeyInput.OnPress(Keys.R))
-            {
-                RegisterReloadEvent();
-            }
         }
-        void RegisterSaveEvent()
+        public override void Initialize(ISceneData data)
         {
-            this.SceneData.World.GameTicks.RegisterOnce(_ => {
-                this.SceneData.World.Files.SaveAll();
-            });
-        }
-        void RegisterReloadEvent()
-        {
-            this.SceneData.World.GameTicks.RegisterOnce(_ => {
-                SharedAssets.ReloadTexture("Reloads");
-            });
+            base.Initialize(data);
+            this.AddInstance(this._handler = new DebugKeyHandler());
         }
     }
 }

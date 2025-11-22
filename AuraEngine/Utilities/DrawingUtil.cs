@@ -1,6 +1,7 @@
 ﻿using AuraEngine.Framework;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using OpenTK.Graphics.OpenGL;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +9,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
-using OpenTK.Graphics.OpenGL;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace AuraEngine.Utilities
 {
@@ -89,40 +90,28 @@ namespace AuraEngine.Utilities
                 new VertexPositionColorTexture(new(p3, depth), cl, new(1, 0))
                 );
         }
-        private static int GetGlTextureId(Texture2D tex)
+        extension(Texture2D tex)
         {
-            // fuck monogame
-            var t = tex.GetType();
-            FieldInfo? f = null;
-            while (t != null)
+            public int GLTextureID
             {
-                f = t.GetField("glTexture", BindingFlags.NonPublic | BindingFlags.Instance);
-                if (f != null) break;
-                t = t.BaseType;
+                get
+                {
+                    // fuck monogame
+                    var t = tex.GetType();
+                    FieldInfo? f = null;
+                    while (t != null)
+                    {
+                        f = t.GetField("glTexture", BindingFlags.NonPublic | BindingFlags.Instance);
+                        if (f != null) break;
+                        t = t.BaseType;
+                    }
+                    if (f == null)
+                        throw new InvalidOperationException("Cannot find glMipmap field. Monogame version may be different.");
+                    object? v = f.GetValue(tex);
+                    return v == null ? -1 : Convert.ToInt32(v);
+                }
             }
-            if (f == null)
-                throw new InvalidOperationException("Cannot find glMipmap field. Monogame version may be different.");
-            object? v = f.GetValue(tex);
-            return v == null ? -1 : Convert.ToInt32(v);
-        }
-        public static void GenerateMipmaps(this RenderTarget2D renderTarget)
-        { 
-            if (renderTarget == null) throw new ArgumentNullException(nameof(renderTarget));
-            int mipLevels = renderTarget.LevelCount;
-            if (mipLevels <= 1) return;
-
-            RenderTarget2D? old = _current;
-            UseRenderTarget(null);
-
-            int texId = GetGlTextureId(renderTarget);
-
-            GL.BindTexture(TextureTarget.Texture2D, texId);
-            GL.GenerateMipmap(GenerateMipmapTarget.Texture2D);
-            GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.LinearMipmapLinear);
-            GL.BindTexture(TextureTarget.Texture2D, 0);
-
-            if (old != null) UseRenderTarget(old);
-        }
+        } 
     }
 } 
 

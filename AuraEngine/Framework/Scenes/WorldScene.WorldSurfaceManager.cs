@@ -1,4 +1,5 @@
-﻿using AuraEngine.Framework.Render;
+﻿using AuraEngine.Framework.Objects;
+using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
 using Microsoft.Xna.Framework.Graphics;
 

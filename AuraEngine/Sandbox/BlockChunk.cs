@@ -1,13 +1,6 @@
 ﻿using AuraEngine.Profile;
-using Microsoft.Xna.Framework.Graphics.PackedVector;
 using System;
-using System.Collections.Generic;
-using System.Diagnostics.Contracts;
-using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 
 namespace AuraEngine.Sandbox;
@@ -20,18 +13,22 @@ namespace AuraEngine.Sandbox;
 public class BlockChunk
 {
     private readonly int _s, _t;
-    public vec2i ChunkCoord => new(_s, _t);
+    public vec2i ChunkCoord => new(this._s, this._t);
 
     public const int CHUNK_SIZE_BIT = 7;
     public const int CHUNK_SIZE = 1 << CHUNK_SIZE_BIT;
+    public const int RENDER_SPLIT_SIZE_BIT = 2;
+    public const int RENDER_SPLIT_SIZE = 1 << RENDER_SPLIT_SIZE_BIT;
 
     private readonly IDType[,] _blockIds = new IDType[CHUNK_SIZE, CHUNK_SIZE];
     private readonly IDType[,] _decorateIds = new IDType[CHUNK_SIZE, CHUNK_SIZE];
+    private readonly IBlockChunkDrawer?[,] _drawers = new IBlockChunkDrawer[RENDER_SPLIT_SIZE, RENDER_SPLIT_SIZE];
     private bool _dirty = false;
 
     /// <summary>
     /// Directly get or set the block id at local chunk coordinate (x, y). <br/>
-    /// No other event will be triggered.
+    /// No other update event will be triggered.
+    /// Relative drawing component will receive an update
     /// </summary>
     /// <param name="x"></param>
     /// <param name="y"></param>
@@ -39,10 +36,10 @@ public class BlockChunk
     public IDType this[int x, int y]
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get { return _blockIds[x, y]; }
+        get { return this._blockIds[x, y]; }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        set { _blockIds[x, y] = value; }
+        set { this._blockIds[x, y] = value; }
     }
 
     private byte[] BlockIdDeserailized
@@ -73,7 +70,7 @@ public class BlockChunk
         this._world = world;
         this._s = st.X; this._t = st.Y;
         string path = this.Path;
-        this._profile = world.Files.Load(path); 
+        this._profile = world.Files.Load(path);
         this._profile.BeforeSave += () =>
         {
             if (!this._dirty) return;
@@ -114,6 +111,39 @@ public class BlockChunk
         }
     }
 
+    public void AttachDrawer(int locS, int locT, IBlockChunkDrawer drawer)
+    {
+        var old = this._drawers[locS, locT];
+        old?.Dispose();
+        this._drawers[locS, locT] = drawer;
+    }
+
+    public bool ExistDrawer(int locS, int locT)
+    {
+        var cur = this._drawers[locS, locT];
+        if (cur == null) return false;
+        if (cur.Disposed)
+        {
+            this._drawers[locS, locT] = null;
+            return false;
+        }
+        return true;
+    }
+
+    public void DrawInLocalArea(recti localUV)
+    {
+        int renderBlockSize = BlockChunk.CHUNK_SIZE / BlockChunk.RENDER_SPLIT_SIZE;
+        int l = localUV.Left / renderBlockSize;
+        int r = (localUV.Right + renderBlockSize - 1) / renderBlockSize;
+        int t = localUV.Top / renderBlockSize;
+        int b = (localUV.Bottom + renderBlockSize - 1) / renderBlockSize;
+        for (int locS = l; locS < r; locS++)
+            for (int locT = t; locT < b; locT++)
+            {
+                if (this.ExistDrawer(locS, locT)) this._drawers[locS, locT]!.Draw();
+            }
+    }
+
     private void Save(bool writeFile = false)
     {
         if (this._profile.LoadSuccessful)
@@ -129,6 +159,10 @@ public class BlockChunk
     public void Dispose()
     {
         this.Save(true);
+        foreach (IBlockChunkDrawer? drawer in this._drawers)
+        {
+            drawer?.Dispose();
+        }
         this._profile.Dispose();
     }
 }
