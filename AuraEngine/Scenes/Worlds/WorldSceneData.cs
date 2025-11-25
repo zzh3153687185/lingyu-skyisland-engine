@@ -11,7 +11,7 @@ public partial class WorldScene
 
         public WorldStateController WorldState { get; private init; } = new();
         
-        public Player Player { get; private init; }
+        public PlayerController Player { get; private init; }
         IPlayer IWorldSceneData.Player => this.Player;
 
         public Camera Camera { get; private init; } = new();
