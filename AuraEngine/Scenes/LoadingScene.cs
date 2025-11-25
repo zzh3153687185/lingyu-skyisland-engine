@@ -9,10 +9,11 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.IO;
+using AuraEngine.Framework; 
+using System.IO; 
 using System.Threading.Tasks;
 
-namespace AuraEngine.Framework.Scenes
+namespace AuraEngine.Scenes
 {
     [StartScene]
     internal sealed partial class LoadingScene : Scene<ILoadingSceneData>
@@ -251,7 +252,7 @@ namespace AuraEngine.Framework.Scenes
             }
             public override void Update(IFrameEventArgs args)
             {
-                if (GameStates.KeyInput.OnPress(Input.KeyIdentity.Alternate))
+                if (GameStates.KeyInput.OnPress(Framework.Input.KeyIdentity.Alternate))
                 {
                     this.Text = "Tips: " + RandIn(
                         MenuLocalization.LoadingTips1, MenuLocalization.LoadingTips2

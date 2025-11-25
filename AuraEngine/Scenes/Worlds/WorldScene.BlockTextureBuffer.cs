@@ -7,8 +7,9 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Diagnostics.CodeAnalysis;
+using AuraEngine.Framework;
 
-namespace AuraEngine.Framework.Scenes;
+namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {

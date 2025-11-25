@@ -1,6 +1,6 @@
 ﻿using AuraEngine.Framework.Render;
 
-namespace AuraEngine.Framework.Scenes;
+namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {

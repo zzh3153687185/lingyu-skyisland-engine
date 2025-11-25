@@ -1,5 +1,4 @@
-﻿using AuraEngine.Framework.Initialize;
-using AuraEngine.Framework.Scenes;
+﻿using AuraEngine.Framework.Initialize; 
 using AuraEngine.Sandbox;
 using System;
 using System.Collections.Generic;

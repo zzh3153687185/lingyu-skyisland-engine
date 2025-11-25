@@ -1,7 +1,7 @@
 ﻿using AuraEngine.Framework.Objects;
 using AuraEngine.Sandbox;
 
-namespace AuraEngine.Framework.Scenes;
+namespace AuraEngine.Scenes.Worlds;
 
 public interface IWorldSceneData : ISceneData
 {

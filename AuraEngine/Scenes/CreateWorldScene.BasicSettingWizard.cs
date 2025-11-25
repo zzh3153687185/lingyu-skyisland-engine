@@ -6,8 +6,9 @@ using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
+using AuraEngine.Framework;
 
-namespace AuraEngine.Framework.Scenes;
+namespace AuraEngine.Scenes;
 
 public sealed partial class CreateWorldScene
 {

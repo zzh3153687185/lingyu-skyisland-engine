@@ -7,8 +7,10 @@ using AuraEngine.Utilities;
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using AuraEngine.Framework;
+using AuraEngine.Scenes.Worlds;
 
-namespace AuraEngine.Framework.Scenes;
+namespace AuraEngine.Scenes;
 
 public partial class CreateWorldScene
 {

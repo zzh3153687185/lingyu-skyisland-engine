@@ -1,8 +1,9 @@
-﻿using AuraEngine.Framework.Objects;
-using AuraEngine.Sandbox;
+﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Objects;
+using AuraEngine.Sandbox; 
 using System;
 
-namespace AuraEngine.Framework.Scenes;
+namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {

@@ -1,9 +1,8 @@
 ﻿using AuraEngine.Framework.Audio;
 using AuraEngine.Framework.Objects;
-using AuraEngine.Utilities;
-using static AuraEngine.Framework.Scenes.LoadingScene;
+using AuraEngine.Utilities; 
 
-namespace AuraEngine.Framework.Scenes
+namespace AuraEngine.Scenes
 {
     public interface ILoadingSceneData : ISceneData, IBackgroundMusicData
     {

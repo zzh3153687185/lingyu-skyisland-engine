@@ -2,8 +2,9 @@
 using AuraEngine.Framework.Objects;
 using Microsoft.Xna.Framework.Input;
 using System.IO;
+using AuraEngine.Framework;
 
-namespace AuraEngine.Framework.Scenes;
+namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {

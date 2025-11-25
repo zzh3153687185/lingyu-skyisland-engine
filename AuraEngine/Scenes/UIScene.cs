@@ -12,11 +12,12 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Diagnostics;
+using AuraEngine.Framework;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
 
-namespace AuraEngine.Framework.Scenes
+namespace AuraEngine.Scenes
 {
     public sealed partial class UIScene : Scene<IUISceneData>
     {

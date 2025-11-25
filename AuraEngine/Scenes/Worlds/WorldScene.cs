@@ -2,9 +2,10 @@
 using AuraEngine.Sandbox;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
+using AuraEngine.Framework;
+using System; 
 
-namespace AuraEngine.Framework.Scenes;
+namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene : Scene<IWorldSceneData>
 {

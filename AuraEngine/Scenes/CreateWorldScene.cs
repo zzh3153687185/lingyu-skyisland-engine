@@ -4,8 +4,9 @@ using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
+using AuraEngine.Framework;
 
-namespace AuraEngine.Framework.Scenes;
+namespace AuraEngine.Scenes;
 
 public sealed partial class CreateWorldScene : Scene<ICreateWorldSceneData>
 {

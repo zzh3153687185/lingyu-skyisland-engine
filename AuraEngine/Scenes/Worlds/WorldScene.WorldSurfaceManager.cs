@@ -1,9 +1,9 @@
 ﻿using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
-using AuraEngine.Sandbox;
+using AuraEngine.Sandbox; 
 using Microsoft.Xna.Framework.Graphics;
 
-namespace AuraEngine.Framework.Scenes;
+namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {

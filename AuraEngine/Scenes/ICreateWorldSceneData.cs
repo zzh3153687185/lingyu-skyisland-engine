@@ -1,7 +1,7 @@
 ﻿using AuraEngine.Framework.Objects;
 using AuraEngine.Utilities;
 
-namespace AuraEngine.Framework.Scenes
+namespace AuraEngine.Scenes
 {
     public interface ICreateWorldSceneData : ISceneData, IImmData
     {

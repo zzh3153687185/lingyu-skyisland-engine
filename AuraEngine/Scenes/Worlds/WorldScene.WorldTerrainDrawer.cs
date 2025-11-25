@@ -9,8 +9,9 @@ using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using AuraEngine.Framework; 
 
-namespace AuraEngine.Framework.Scenes;
+namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
@@ -80,7 +81,7 @@ public partial class WorldScene
                     BlockTemplate ret = this._dirties[i];
                     yield return ret;
                 }
-                //         this._dirties.Clear();
+                this._dirties.Clear();
             }
 
             private readonly ushort[] _indices = new ushort[IDType.MaxValue];
