@@ -9,8 +9,9 @@ public partial class WorldScene
     {
         public World World { get; private init; }
 
-        public WorldStateController WorldState { get; private init; } = new();
-        
+        public WorldStateManager WorldState { get; private init; } = new();
+        IWorldStateManager IWorldSceneData.WorldState => WorldState;
+
         public PlayerController Player { get; private init; }
         IPlayer IWorldSceneData.Player => this.Player;
 

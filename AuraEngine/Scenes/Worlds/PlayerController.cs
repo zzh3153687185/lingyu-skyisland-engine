@@ -7,7 +7,7 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private class PlayerController : GameEntity<IWorldSceneData>, IWorldEntity, IPlayer
+    private class PlayerController : GameEntity<IWorldSceneData>, IWorldEntity, IPlayer, IController
     {
         public vec2 Location { get; private set; }
         public float Rotation { get; private set; }

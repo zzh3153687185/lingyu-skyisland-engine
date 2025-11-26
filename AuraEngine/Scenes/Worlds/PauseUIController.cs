@@ -5,7 +5,7 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private class PauseUI : GameObject<WorldSceneData>
+    private class PauseUIController : GameObject<WorldSceneData>, IController
     {
         public override void Update(IFrameEventArgs args)
         {

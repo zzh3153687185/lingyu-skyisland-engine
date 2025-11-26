@@ -8,7 +8,7 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private partial class WorldStateController
+    private partial class WorldStateManager
     {
         private class DebugKeyHandler : GameObject<WorldSceneData>
         {
