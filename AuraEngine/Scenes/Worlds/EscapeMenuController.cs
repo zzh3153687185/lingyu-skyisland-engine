@@ -6,11 +6,11 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    public class PauseUIController : GameEntity<IWorldSceneData>, IController, IPauseUIController
+    public class EscapeMenuController : GameEntity<IWorldSceneData>, IController, IEscapeMenuController
     {
         private ISurfaceMixer _surfaceMixer;
 
-        public PauseUIController(ISurfaceMixer surfaceMixer)
+        public EscapeMenuController(ISurfaceMixer surfaceMixer)
         {
             this._surfaceMixer = surfaceMixer;
         }
@@ -23,15 +23,22 @@ public partial class WorldScene
 
         public event GameEventHandler<IFrameEventArgs>? Enabled;
         public event GameEventHandler<IFrameEventArgs>? Disabled;
+        IGameObject? _fadeEasing;
 
         protected void OnEnabled(IFrameEventArgs args)
         {
-            this._surfaceMixer.WorldAlpha = 0.5f;
+            _fadeEasing?.InstanceDestroy(args);
+            _fadeEasing = this.SceneData.EasingManager
+                .Create(9f, this._surfaceMixer.WorldAlpha, 0.5f)
+                .Run(t => this._surfaceMixer.WorldAlpha = t);
             Enabled?.Invoke(this, args);
         }
         protected void OnDisabled(IFrameEventArgs args)
         {
-            this._surfaceMixer.WorldAlpha = 1.0f;
+            _fadeEasing?.InstanceDestroy(args);
+            _fadeEasing = this.SceneData.EasingManager
+                .Create(9f, this._surfaceMixer.WorldAlpha, 1.0f)
+                .Run(t => this._surfaceMixer.WorldAlpha = t);
             Disabled?.Invoke(this, args);
         }
 

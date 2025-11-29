@@ -10,5 +10,5 @@ public interface IWorldSceneData : ISceneData
     WorldScene.IPlayerController PlayerController { get; }
     WorldScene.Camera Camera { get; }
     IWorldStateManager WorldState { get; }
-    IPauseUIController PauseController { get; }
+    IEscapeMenuController EscapeMenuController { get; }
 }

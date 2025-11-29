@@ -69,7 +69,7 @@ namespace AuraEngine.Framework.Objects
 
         public event GameEventHandler<IDestroyEventArgs>? Destroy;
 
-        public virtual void InstanceDestroy(IFrameEventArgs args)
+        public void InstanceDestroy(IFrameEventArgs args)
         {
             if (IsDestroyed) return;
             IsDestroyed = true;

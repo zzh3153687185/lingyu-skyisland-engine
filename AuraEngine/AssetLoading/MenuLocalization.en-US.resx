@@ -201,4 +201,10 @@
   <data name="WorldDifficultyInsane" xml:space="preserve">
     <value>Insane</value>
   </data>
+  <data name="EscapeMenuTitleTimePause" xml:space="preserve">
+    <value>Chrono-Suspension</value>
+  </data>
+  <data name="EscapeMenuTitleTimeFlow" xml:space="preserve">
+    <value>Astral Projection</value>
+  </data>
 </root>

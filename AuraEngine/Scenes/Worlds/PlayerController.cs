@@ -48,7 +48,7 @@ public partial class WorldScene
         {
             if (GameStates.KeyInput.OnPress(Keys.Escape))
             {
-                return SceneData.PauseController;
+                return SceneData.EscapeMenuController;
             }
             return null;
         }

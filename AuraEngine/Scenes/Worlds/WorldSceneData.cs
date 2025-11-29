@@ -14,10 +14,10 @@ public partial class WorldScene
 
         #region Controllers
         public PlayerController PlayerController { get; private init; }
-        public PauseUIController PauseUIController { get; private init; }
+        public EscapeMenuController EscapeMenuController { get; private init; }
 
         IPlayerController IWorldSceneData.PlayerController => this.PlayerController;
-        IPauseUIController IWorldSceneData.PauseController => this.PauseUIController;
+        IEscapeMenuController IWorldSceneData.EscapeMenuController => this.EscapeMenuController;
         #endregion
 
         public Camera Camera { get; private init; } = new();
@@ -31,7 +31,7 @@ public partial class WorldScene
             TerrainDrawer = new() { Surface = SurfaceManager.World };
             SurfaceMixer = new() { Surface = SurfaceManager.Default };
             this.PlayerController = new() { Surface = SurfaceManager.World };
-            this.PauseUIController = new(this.SurfaceMixer) { Surface = SurfaceManager.UI };
+            this.EscapeMenuController = new(this.SurfaceMixer) { Surface = SurfaceManager.UI };
         }
     }
 }

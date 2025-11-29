@@ -202,4 +202,10 @@
   <data name="WorldDifficultyInsane" xml:space="preserve">
     <value />
   </data>
+  <data name="EscapeMenuTitleTimePause" xml:space="preserve">
+    <value />
+  </data>
+  <data name="EscapeMenuTitleTimeFlow" xml:space="preserve">
+    <value />
+  </data>
 </root>

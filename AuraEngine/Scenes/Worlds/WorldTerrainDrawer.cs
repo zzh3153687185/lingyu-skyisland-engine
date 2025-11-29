@@ -44,7 +44,13 @@ public partial class WorldScene
                 base.Initialize(data);
                 this._idt = this._fa.SceneData.World.WorldTable;
                 SharedAssets.AfterReload += this.SharedAssets_AfterReload;
+                this.Destroy += this.BlockBufferManager_Destroy;
                 SceneData.World.GeneratingBuffers.Chunk.ChunkLoaded += this.ChunkBuffer_ChunkLoaded;
+            }
+
+            private void BlockBufferManager_Destroy(IGameObject obj, IDestroyEventArgs args)
+            {
+                SharedAssets.AfterReload -= this.SharedAssets_AfterReload;
             }
 
             private void ChunkBuffer_ChunkLoaded(BlockChunk obj)
@@ -61,13 +67,6 @@ public partial class WorldScene
             {
                 for (int i = 0; i < this._blocks.Length; i++)
                     if (this._blocks[i] != null) this._dirties.Add(this._blocks[i]!);
-            }
-
-            public override void InstanceDestroy(IFrameEventArgs args)
-            {
-                if (this.IsDestroyed) return;
-                base.InstanceDestroy(args);
-                SharedAssets.AfterReload -= this.SharedAssets_AfterReload;
             }
 
             private readonly BlockTemplate?[] _blocks = new BlockTemplate?[BlockTextureBuffer.BLOCK_CAPACITY];

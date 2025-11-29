@@ -11,8 +11,7 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
 {
     private class SpawnIslandData : IIslandData
     {
-        public SeedType Seed { get; set; }
-
+        public SeedType Seed { get; set; } 
         private IslandBiome[]? _biomes;
 
         IReadOnlyList<IslandBiome> IIslandData.Biomes
@@ -51,9 +50,8 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
     }
 
     public override IDType[] GenerateGround(IdTables tables, IIslandData data, int s, int t)
-    {
-        SpawnIslandData d = data as SpawnIslandData ?? throw new ArgumentException("Invalid island data type.", nameof(data));
-        SeedType seed = d.Seed;
+    { 
+        SeedType seed = data.Seed;
         IDType[] map = new IDType[BlockChunk.CHUNK_SIZE * BlockChunk.CHUNK_SIZE];
 
         int centreX = BlockChunk.CHUNK_SIZE / 2, centreY = BlockChunk.CHUNK_SIZE / 2;

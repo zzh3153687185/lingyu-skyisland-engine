@@ -201,4 +201,10 @@
   <data name="WorldDifficultyInsane" xml:space="preserve">
     <value>炼狱</value>
   </data>
+  <data name="EscapeMenuTitleTimePause" xml:space="preserve">
+    <value>时间静止</value>
+  </data>
+  <data name="EscapeMenuTitleTimeFlow" xml:space="preserve">
+    <value>灵魂出窍</value>
+  </data>
 </root>

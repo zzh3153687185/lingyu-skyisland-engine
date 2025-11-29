@@ -115,6 +115,24 @@ namespace AuraEngine.AssetLoading {
         }
         
         /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuTitleTimeFlow {
+            get {
+                return ResourceManager.GetString("EscapeMenuTitleTimeFlow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuTitleTimePause {
+            get {
+                return ResourceManager.GetString("EscapeMenuTitleTimePause", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Press Any Key to Start! 的本地化字符串。
         /// </summary>
         internal static string GameStartTip {

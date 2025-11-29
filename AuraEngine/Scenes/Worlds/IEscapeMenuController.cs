@@ -2,7 +2,7 @@
 
 public partial class WorldScene
 {
-    public interface IPauseUIController : IController
+    public interface IEscapeMenuController : IController
     { 
     }
 }

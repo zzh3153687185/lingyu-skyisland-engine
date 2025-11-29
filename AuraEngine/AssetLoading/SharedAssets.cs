@@ -22,8 +22,8 @@ namespace AuraEngine.AssetLoading
             public bool Heavy => heavy;
             public string[] Paths => paths;
         }
-
-        public static class AssetLoadingStates
+         
+        public class AssetLoadingStates
         {
             public static string LoadingInfo { get; internal set; }
             public static bool HeavyContentLoaded { get; internal set; } = false;
@@ -60,22 +60,16 @@ namespace AuraEngine.AssetLoading
 
         private static void LoadContent(bool heavy)
         {
-            var loader = GameStates.Global.DefaultContents;
+            List<(Type, AssetAttribute)> assetContainers = GetLoadTargets(heavy);
 
-            List<(Type, AssetAttribute)> assetTypes = [];
-            foreach (var type in typeof(SharedAssets).Assembly.GetTypes())
-            {
-                if (type.GetCustomAttributes(typeof(AssetAttribute), false).FirstOrDefault() is not AssetAttribute assetAttribute)
-                    continue;
-                if (!heavy && assetAttribute.Heavy)
-                    continue;
-
-                assetTypes.Add((type, assetAttribute));
-            }
             int solved = 0;
-            foreach (var (type, assetAttribute) in assetTypes)
+            var loader = GameStates.Global.DefaultContents;
+            string root = loader.RootDirectory;
+
+            foreach (var (type, assetAttribute) in assetContainers)
             {
-                LoadIn(Path.Combine("Content", Path.Combine(assetAttribute.Paths)), loader, type, heavy);
+                LoadIn(Path.Combine(loader.RootDirectory, Path.Combine(assetAttribute.Paths)), loader, type, heavy);
+                loader.RootDirectory = root;
 
                 // temporarily we have not so much heavy content
                 // to test the loading scene async we sleep in the loading thread.
@@ -84,9 +78,25 @@ namespace AuraEngine.AssetLoading
                     Thread.Sleep(200 * 1);
 
                     solved++;
-                    AssetLoadingStates.HeavyLoadingProgress = solved * 1.0f / assetTypes.Count;
+                    AssetLoadingStates.HeavyLoadingProgress = solved * 1.0f / assetContainers.Count;
                 }
             }
+        }
+
+        private static List<(Type, AssetAttribute)> GetLoadTargets(bool heavy)
+        {
+            List<(Type, AssetAttribute)> assetContainers = [];
+            foreach (var type in typeof(SharedAssets).Assembly.GetTypes())
+            {
+                if (type.GetCustomAttributes(typeof(AssetAttribute), false).FirstOrDefault() is not AssetAttribute assetAttribute)
+                    continue;
+                if (!heavy && assetAttribute.Heavy)
+                    continue;
+
+                assetContainers.Add((type, assetAttribute));
+            }
+
+            return assetContainers;
         }
 
         internal static void ReloadTexture(string texturePath)
