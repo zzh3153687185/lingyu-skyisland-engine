@@ -1,31 +1,65 @@
-﻿using AuraEngine.Framework.Objects;
-using AuraEngine.Framework;
+﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Objects;
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private partial class WorldStateManager : GameObject<WorldSceneData>, IWorldStateManager
-    {
-        private List<IGameObject> _extractedObjs = [];
+    private partial class WorldStateManager : IGameObject, IWorldStateManager
+    { 
         public IController EnabledController { get; private set; } = null!;
+        private List<IGameObject> _subObjects = [];
         private DebugKeyHandler _handler = null!;
 
-        public override void Update(IFrameEventArgs args)
-        {
-            _extractedObjs.Clear();
-            EnabledController.Extract(_extractedObjs);
-            foreach(IGameObject obj in _extractedObjs)
-            {
-                obj.Update(args);
-            } 
+        public void Update(IFrameEventArgs args)
+        { 
+            HandleStateChange(args); 
         }
-        public override void Initialize(ISceneData data)
+
+        private void HandleStateChange(IFrameEventArgs args)
         {
-            base.Initialize(data);
-            this.EnabledController = SceneData.Player;
-            this.AddInstance(this._handler = new DebugKeyHandler());
+            IController? next = EnabledController.NextStateController(args);
+            if (next == null) return;
+            this.SetController(next);
+        }
+
+        private void SetController(IController next)
+        {
+            if (!next.Initialized) next.Initialize(this._worldSceneData);
+            EnabledController = next;
+        }
+
+        IWorldSceneData _worldSceneData = null!;
+        ISceneData IGameObject.SceneData =>  _worldSceneData;
+        public bool IsDestroyed { get; private set; } = false;
+
+        void IGameObject.Extract(ICollection<IGameObject> target)
+        {
+            target.Add(this);
+            this._subObjects.ForEach(x => x.Extract(target));
+            target.Add(this.EnabledController);
+        }
+
+        public void InstanceDestroy(IFrameEventArgs args)
+        {
+            IsDestroyed = true;
+        }
+
+        public void Initialize(ISceneData data)
+        {
+            if (data is not IWorldSceneData worldSceneData) throw new InvalidOperationException(); 
+            this._worldSceneData = worldSceneData;
+            this.SetController(worldSceneData.PlayerController);
+            this.AddInstance(this._handler = new DebugKeyHandler()); 
+        }
+
+        public void AddInstance(IGameObject obj)
+        {
+            _subObjects.Add(obj);
+            obj.Initialize(this._worldSceneData);
         }
     }
 }

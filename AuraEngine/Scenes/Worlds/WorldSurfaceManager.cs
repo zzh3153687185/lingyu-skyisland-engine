@@ -15,6 +15,7 @@ public partial class WorldScene
 
         public void Initialize(IWorldSceneData data)
         {
+            Default.Blend = BlendState.AlphaBlend;
             World = new WorldSurface(data) { 
                 Priority = -0.5f,
                 BackgroundColor = col.Gray * 0.2f,

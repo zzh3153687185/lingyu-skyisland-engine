@@ -6,8 +6,10 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private class SurfaceMixer : GameEntity<WorldSceneData>
+    private class SurfaceMixer : GameEntity<WorldSceneData>, ISurfaceMixer
     {
+        public float WorldAlpha { get; set; } = 1.0f;
+
         public override void Draw(IFrameEventArgs args)
         {
             var spb = GameStates.Global.SpriteBatch;
@@ -18,7 +20,7 @@ public partial class WorldScene
                 spb.Draw(
                     world.RenderTarget,
                     surf.XY(0.5f, 0.5f), null,
-                    col.White, 0.0f, surf.XY(0.5f, 0.5f),
+                    col.White * WorldAlpha, 0.0f, surf.XY(0.5f, 0.5f),
                     MathF.Min(surf.Size.Width / world.Size.Width, surf.Size.Height / world.Size.Height),
                     0.0f
                 );

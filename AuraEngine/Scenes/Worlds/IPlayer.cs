@@ -4,7 +4,7 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    public interface IPlayer : IWorldEntity
+    public interface IPlayerController : IWorldEntity, IController 
     {
     }
 }

@@ -23,6 +23,7 @@ public partial class WorldScene
                     var cur = info.GetValue(sceneData);
                     if (cur is IController c)
                     {
+                        // this will be managed by WorldStateManager. 
                         continue;
                     }
                     else if (cur is IGameObject obj)

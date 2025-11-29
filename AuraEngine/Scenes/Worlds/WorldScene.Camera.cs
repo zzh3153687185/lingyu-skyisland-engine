@@ -43,7 +43,7 @@ public partial class WorldScene
         float _mouseWheelChanged = 0.0f;
         private void FollowPlayer(IFrameEventArgs args)
         {
-            var player = this.SceneData.Player;
+            var player = this.SceneData.PlayerController;
             this.Centre = vec2.Lerp(this.Centre, player.Location, 0.1f * args.TimeElapsed);
             float mouseWheel = MouseSystem.MouseWheelDelta;
             _mouseWheelChanged += mouseWheel;

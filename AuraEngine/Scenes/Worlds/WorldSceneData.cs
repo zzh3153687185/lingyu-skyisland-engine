@@ -12,8 +12,13 @@ public partial class WorldScene
         public WorldStateManager WorldState { get; private init; } = new();
         IWorldStateManager IWorldSceneData.WorldState => WorldState;
 
-        public PlayerController Player { get; private init; }
-        IPlayer IWorldSceneData.Player => this.Player;
+        #region Controllers
+        public PlayerController PlayerController { get; private init; }
+        public PauseUIController PauseUIController { get; private init; }
+
+        IPlayerController IWorldSceneData.PlayerController => this.PlayerController;
+        IPauseUIController IWorldSceneData.PauseController => this.PauseUIController;
+        #endregion
 
         public Camera Camera { get; private init; } = new();
         public SurfaceMixer SurfaceMixer { get; private init; }
@@ -23,9 +28,10 @@ public partial class WorldScene
         {
             this.World = world;
             this.SurfaceManager.Initialize(this);
-            this.Player = new() { Surface = SurfaceManager.World };
             TerrainDrawer = new() { Surface = SurfaceManager.World };
             SurfaceMixer = new() { Surface = SurfaceManager.Default };
+            this.PlayerController = new() { Surface = SurfaceManager.World };
+            this.PauseUIController = new(this.SurfaceMixer) { Surface = SurfaceManager.UI };
         }
     }
 }

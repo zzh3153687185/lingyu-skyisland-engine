@@ -7,7 +7,7 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private class PlayerController : GameEntity<IWorldSceneData>, IWorldEntity, IPlayer, IController
+    private class PlayerController : GameEntity<IWorldSceneData>, IWorldEntity, IPlayerController, IController
     {
         public vec2 Location { get; private set; }
         public float Rotation { get; private set; }
@@ -42,6 +42,15 @@ public partial class WorldScene
             {
                 Location -= vec2.UnitY * speed * args.TimeElapsed;
             }
+        }
+
+        public IController? NextStateController(IFrameEventArgs args)
+        {
+            if (GameStates.KeyInput.OnPress(Keys.Escape))
+            {
+                return SceneData.PauseController;
+            }
+            return null;
         }
     }
 }

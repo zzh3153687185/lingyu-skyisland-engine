@@ -7,7 +7,8 @@ namespace AuraEngine.Scenes.Worlds;
 public interface IWorldSceneData : ISceneData
 {
     World World { get; }
-    WorldScene.IPlayer Player { get; }
+    WorldScene.IPlayerController PlayerController { get; }
     WorldScene.Camera Camera { get; }
     IWorldStateManager WorldState { get; }
+    IPauseUIController PauseController { get; }
 }
