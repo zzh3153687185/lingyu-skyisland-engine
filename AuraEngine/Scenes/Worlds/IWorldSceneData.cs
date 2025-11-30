@@ -11,4 +11,5 @@ public interface IWorldSceneData : ISceneData
     WorldScene.Camera Camera { get; }
     IWorldStateManager WorldState { get; }
     IEscapeMenuController EscapeMenuController { get; }
+    ISurfaceMixer SurfaceMixer { get; }
 }

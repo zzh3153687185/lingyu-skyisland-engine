@@ -24,6 +24,8 @@ public partial class WorldScene
         public SurfaceMixer SurfaceMixer { get; private init; }
         public WorldTerrainDrawer TerrainDrawer { get; private init; }
 
+        ISurfaceMixer IWorldSceneData.SurfaceMixer => this.SurfaceMixer;
+
         public WorldSceneData(World world)
         {
             this.World = world;
@@ -31,7 +33,7 @@ public partial class WorldScene
             TerrainDrawer = new() { Surface = SurfaceManager.World };
             SurfaceMixer = new() { Surface = SurfaceManager.Default };
             this.PlayerController = new() { Surface = SurfaceManager.World };
-            this.EscapeMenuController = new(this.SurfaceMixer) { Surface = SurfaceManager.UI };
+            this.EscapeMenuController = new() { Surface = SurfaceManager.UI };
         }
     }
 }
