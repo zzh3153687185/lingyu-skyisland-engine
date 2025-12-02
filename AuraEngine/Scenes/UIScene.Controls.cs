@@ -128,6 +128,7 @@ namespace AuraEngine.Scenes
                 });
                 _continue.LeftClick += (obj, args) =>
                 {
+                    _continue.InteractEnabled = false;
                     InteractHelper.Continue(SceneData);
                 };
                 this.AddInstance(this._createWorld = new TextButton(MenuLocalization.UINewWorld)
@@ -137,6 +138,7 @@ namespace AuraEngine.Scenes
                 });
                 _createWorld.LeftClick += (obj, args) =>
                 {
+                    _createWorld.InteractEnabled = false;
                     InteractHelper.NewWorld(SceneData);
                 };
                 this.AddInstance(this._selectWorld = new TextButton(MenuLocalization.UIWorldsList)

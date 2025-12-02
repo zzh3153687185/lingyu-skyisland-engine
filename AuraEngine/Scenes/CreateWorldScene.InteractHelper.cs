@@ -26,7 +26,7 @@ public partial class CreateWorldScene
             var em = sender.SceneData.EasingManager;
             Task g = Task.Run(() =>
             {
-                DynamicSongFactory _introMusicFactory = new(Path.Combine("Content", "Musics", "heaven_awaits.ogg"));
+                DynamicSongFactory _introMusicFactory = new(Musics.MusicHeavenAwaits);
                 ins = _introMusicFactory.CreateInstance();
                 ins.SetPosition(41180f);
                 ins.Volume = 0.0f;

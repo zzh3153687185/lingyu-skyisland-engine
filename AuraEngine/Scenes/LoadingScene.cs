@@ -305,7 +305,7 @@ namespace AuraEngine.Scenes
         public LoadingScene()
         {
             _playMusicTask = Task.Run(
-                () => _introMusicFactory = new(Path.Combine("Content", "Musics", "heaven_awaits.ogg"))
+                () => _introMusicFactory = new(Musics.MusicHeavenAwaits ?? Path.Combine("Content", "Musics", "heaven_awaits.ogg"))
             );
             this.Data = new LoadingSceneData();
             this._loadingTask = Task.Run(async () =>

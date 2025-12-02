@@ -163,7 +163,7 @@ namespace AuraEngine.AssetLoading
             typeof(Texture), typeof(Texture2D), typeof(Texture3D), typeof(FontWrapper), typeof(SpriteFont)
         ];
         private static readonly HashSet<Type> _soundTypes = [
-            typeof(SoundEffect)
+            typeof(SoundEffect), typeof(string)
         ];
         private static void DisplayInfo(Type? declaringType)
         {
@@ -201,6 +201,15 @@ namespace AuraEngine.AssetLoading
                 // Use the LoadingUtil to load the effect.
                 return LoadingUtil.LoadEffect(Path.Combine(loader.RootDirectory, path));
             }
+            else if(objectType == typeof(string))
+            {
+                // Try loading music path
+                string xnbPath = Path.Combine(loader.RootDirectory, Path.GetFileNameWithoutExtension(path));
+                string oggPath = xnbPath + ".ogg";
+                if (File.Exists(oggPath))
+                    return oggPath;
+                throw new ContentLoadException($"Could not match music file from path {path}");
+            }
             else if (objectType == typeof(IShader))
             {
                 Effect eff = LoadingUtil.LoadEffect(Path.Combine(loader.RootDirectory, path));
@@ -215,9 +224,9 @@ namespace AuraEngine.AssetLoading
             {
                 string xnbPath = Path.Combine(loader.RootDirectory, Path.GetFileNameWithoutExtension(path));
                 string pngPath = xnbPath + ".png";
-                if (File.Exists(xnbPath + ".xnb")) 
+                if (File.Exists(xnbPath + ".xnb"))
                     return loader.Load<Texture2D>(path);
-                else if (File.Exists(pngPath)) 
+                else if (File.Exists(pngPath))
                     return Texture2D.FromFile(GameStates.Global.Device, pngPath);
                 else throw new ContentLoadException($"Could not match texture file from path {path}");
             }
@@ -347,6 +356,13 @@ namespace AuraEngine.AssetLoading
 
             [Asset(false, "sndui_menu_into_world")]
             public static SoundEffect UIMenuIntoWorld { get; private set; } = null!;
+        }
+
+        [Asset(false, "Musics")]
+        public static class Musics
+        {
+            [Asset(false, "heaven_awaits")]
+            public static string MusicHeavenAwaits { get; private set; } = null!; 
         }
     }
 }

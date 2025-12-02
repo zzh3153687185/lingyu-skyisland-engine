@@ -1,10 +1,13 @@
 ﻿using AuraEngine.AssetLoading;
 using AuraEngine.Framework;
+using AuraEngine.Framework.Audio;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.SimpleControls;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Input;
 using System;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -88,6 +91,52 @@ public partial class WorldScene
                 };
                 this._quit.ApplyStyle(buttonStyle);
                 this.AddInstance(this._quit);
+
+                this.ApplyButtonEvents();
+            }
+
+            private record FrameEventArgs(float SceneTime, float TimeElapsed) : IFrameEventArgs { }
+            private record UISceneMusic(DynamicSong BackgroundMusic) : IBackgroundMusicData { }
+
+            private void ApplyButtonEvents()
+            {
+                this._resumeGame.LeftClick += this._resumeGame_LeftClick;
+                this._quit.LeftClick += this._quit_LeftClick;
+            }
+
+            private void _quit_LeftClick(IGameObject sender, IControlEventArgs<EmptyControlData> args)
+            {
+                _quit.InteractEnabled = false;
+                DynamicSong ins = null!;
+                var em = sender.SceneData.EasingManager;
+                Task g = Task.Run(() =>
+                {
+                    DynamicSongFactory _introMusicFactory = new(Musics.MusicHeavenAwaits);
+                    ins = _introMusicFactory.CreateInstance();
+                    ins.SetPosition(41180f);
+                    ins.Volume = 0.0f;
+                    ins.Play();
+                });
+
+                em.Create(30f, 1.0f, 0.0f).Run(s => GameStates.Global.GameSettings.MasterAlpha = s).RunAfterDestroyed((_, _) =>
+                {
+                    em.RunWhen(_ => g.IsCompleted, () =>
+                    {
+                        ins.SetPosition(41740f);
+                        em.Create(20f, 0.0f, 1.0f)
+                          .Run(s => ins.Volume = s)
+                          .RunAfterDestroyed((_, _) =>
+                               GameStates.ChangeScene(
+                                   new UIScene(new UISceneMusic(ins))
+                          ));
+                    });
+                });
+            }
+
+            private void _resumeGame_LeftClick(IGameObject obj, IControlEventArgs<EmptyControlData> args)
+            {
+                _quit.InteractEnabled = false;
+                this.MoveBack(new FrameEventArgs(args.SceneTime, 0.0f));
             }
 
             public override void Draw(IFrameEventArgs args)
@@ -103,9 +152,9 @@ public partial class WorldScene
                 vec2 c = resolution / new vec2(960, 640);
                 float scale = MathF.Max(1f, MathF.Min(c.X, c.Y));
 
-                foreach(var control in this.Extract())
+                foreach (var control in this.Extract())
                 {
-                    if(control is VertexButton<IWorldSceneData> bt)
+                    if (control is VertexButton<IWorldSceneData> bt)
                         bt.Scale = scale * 0.75f;
                 }
 

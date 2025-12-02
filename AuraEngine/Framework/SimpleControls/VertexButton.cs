@@ -90,7 +90,7 @@ public class VertexButton<CData, SData> : AuraControl<CData, SData>,
     {
         if (this._bounds == null) return;
         base.Update(args);
-        this._mouseOn = InPolygon(this._bounds, this.Surface.GetMouseXY());
+        this._mouseOn = this.InteractEnabled && InPolygon(this._bounds, this.Surface.GetMouseXY());
         if (MouseSystem.IsLeftClick() && this._mouseOn)
             this.OnLeftClick(args);
         this._degreeMouseOn = Lerp(this._degreeMouseOn, this._mouseOn ? 1f : 0f, args.TimeElapsed * 0.2f);
