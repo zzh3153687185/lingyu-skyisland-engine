@@ -4,8 +4,7 @@ using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.SimpleControls;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Input;
-using System.Reflection.Emit;
-using static System.Net.Mime.MediaTypeNames;
+using System;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -15,43 +14,173 @@ public partial class WorldScene
     {
         private class MainMenuPage : EscapePage
         {
-            TextEntity<IWorldSceneData> _labelTitle = null!;
-            VertexButton<IWorldSceneData> _resumeGame = null!, _continue = null!;
+            private TextEntity<IWorldSceneData> _labelTitle = null!;
+            private VertexButton<IWorldSceneData>
+                _resumeGame = null!,
+                _quests = null!, _statistic = null!,
+                _options = null!, _map = null!,
+                _quit = null!;
 
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
                 var surf = this.Surface;
-                _labelTitle = new()
+                this._labelTitle = new()
                 {
-                    Surface = this.Surface,
+                    Surface = surf,
                     Color = col.White,
                     ShadowColor = col.Black,
                     ShadowOffset = vec2.One * 1.5f,
-                    Centre = surf.XY(0.5f, 0.1f)
                 };
-                this.AddInstance(_labelTitle);
+                this.AddInstance(this._labelTitle);
+
+                this._resumeGame = new()
+                {
+                    Surface = surf,
+                    Text = MenuLocalization.EscapeMenuResume,
+                    Color = col.White,
+                    ClickedBoundColor = new(0.5f, 0.6f, 0.35f),
+                    DefaultBoundColor = new(0.25f, 0.25f, 0.25f),
+                    MouseOnBoundColor = new(0.3f, 0.3f, 0.3f),
+                    BackgroundColor = new(0.15f, 0.1f, 0.1f),
+                    ShadowColor = col.Black,
+                    ShadowOffset = vec2.One * 1.5f,
+                };
+                this.AddInstance(this._resumeGame);
+                IVertexButtonStyle buttonStyle = this._resumeGame;
+
+                this._quests = new()
+                {
+                    Surface = surf,
+                    Text = MenuLocalization.EscapeMenuQuests,
+                };
+                this._quests.ApplyStyle(buttonStyle);
+                this.AddInstance(this._quests);
+
+                this._statistic = new()
+                {
+                    Surface = surf,
+                    Text = MenuLocalization.EscapeMenuStatistic,
+                };
+                this._statistic.ApplyStyle(buttonStyle);
+                this.AddInstance(this._statistic);
+
+                this._options = new()
+                {
+                    Surface = surf,
+                    Text = MenuLocalization.EscapeMenuOptions,
+                };
+                this._options.ApplyStyle(buttonStyle);
+                this.AddInstance(this._options);
+
+                this._map = new()
+                {
+                    Surface = surf,
+                    Text = MenuLocalization.EscapeMenuMap,
+                };
+                this._map.ApplyStyle(buttonStyle);
+                this.AddInstance(this._map);
+
+                this._quit = new()
+                {
+                    Surface = surf,
+                    Text = MenuLocalization.EscapeMenuQuitToMenu,
+                };
+                this._quit.ApplyStyle(buttonStyle);
+                this.AddInstance(this._quit);
             }
 
             public override void Draw(IFrameEventArgs args)
-            { 
+            {
+            }
+
+            private vec2 _oldResolution = vec2.Zero;
+
+            private void ResetPage(vec2 resolution)
+            {
+                this._oldResolution = resolution;
+                var surf = this.Surface;
+                vec2 c = resolution / new vec2(960, 640);
+                float scale = MathF.Max(1f, MathF.Min(c.X, c.Y));
+
+                foreach(var control in this.Extract())
+                {
+                    if(control is VertexButton<IWorldSceneData> bt)
+                        bt.Scale = scale * 0.75f;
+                }
+
+                this._labelTitle.Centre = surf.XY(0.5f, 0.1f);
+                this._labelTitle.Scale = scale;
+
+                vec2 c2 = surf.XY(0.5f, 0.45f);
+                vec2 delta0 = new vec2(200, 23) * scale;
+                float moveY = (delta0.Y * 2.4f + 4f);
+                vec2 c1 = c2 - moveY * vec2.UnitY;
+
+                this._resumeGame.Bounds = [
+                    delta0 * vec2.Quadrant1 + c1, delta0 * vec2.Quadrant2 + c1,
+                    delta0 * vec2.Quadrant3 + c1, delta0 * vec2.Quadrant4 + c1
+                ];
+                vec2 delta1 = delta0 * new vec2(0.48f, 1.0f);
+                vec2 moveL = -vec2.UnitX * (delta0.X * 0.52f);
+                vec2 moveR = -moveL;
+
+                this._quests.Bounds = [
+                    delta1 * vec2.Quadrant1 + c2 + moveL, delta1 * vec2.Quadrant2 + c2 + moveL,
+                    delta1 * vec2.Quadrant3 + c2 + moveL, delta1 * vec2.Quadrant4 + c2 + moveL
+                ];
+
+                this._statistic.Bounds = [
+                    delta1 * vec2.Quadrant1 + c2 + moveR, delta1 * vec2.Quadrant2 + c2 + moveR,
+                    delta1 * vec2.Quadrant3 + c2 + moveR, delta1 * vec2.Quadrant4 + c2 + moveR
+                ];
+
+                vec2 c3 = c2 + moveY * vec2.UnitY;
+
+                this._options.Bounds = [
+                    delta1 * vec2.Quadrant1 + c3 + moveL, delta1 * vec2.Quadrant2 + c3 + moveL,
+                    delta1 * vec2.Quadrant3 + c3 + moveL, delta1 * vec2.Quadrant4 + c3 + moveL
+                ];
+
+                this._map.Bounds = [
+                    delta1 * vec2.Quadrant1 + c3 + moveR, delta1 * vec2.Quadrant2 + c3 + moveR,
+                    delta1 * vec2.Quadrant3 + c3 + moveR, delta1 * vec2.Quadrant4 + c3 + moveR
+                ];
+
+                vec2 c4 = c3 + moveY * vec2.UnitY;
+
+                this._quit.Bounds = [
+                    delta0 * vec2.Quadrant1 + c4, delta0 * vec2.Quadrant2 + c4,
+                    delta0 * vec2.Quadrant3 + c4, delta0 * vec2.Quadrant4 + c4
+                ];
             }
 
             public override void Update(IFrameEventArgs args)
             {
-                if(GameStates.KeyInput.OnPress(Keys.R) && GameStates.KeyInput.Hold(Keys.LeftControl)) {
-                    this.Extract().Foreach(s => { 
-                        if (s != this) 
-                            s.InstanceDestroy(args); 
+                if (GameStates.KeyInput.OnPress(Keys.R) && GameStates.KeyInput.Hold(Keys.LeftControl))
+                {
+                    this.Extract().Foreach(s =>
+                    {
+                        if (s != this)
+                            s.InstanceDestroy(args);
                     });
-                   // this.Initialize(this.SceneData);
+                    this._oldResolution = vec2.Zero;
+                    this.Initialize(this.SceneData);
                 }
-                _labelTitle.Text = SceneData.SyncInteractManager.TimeFlow ?
+
+                this._labelTitle.Text = this.SceneData.SyncInteractManager.TimeFlow ?
                     MenuLocalization.EscapeMenuTitleTimeFlow : MenuLocalization.EscapeMenuTitleTimePause;
-            } 
+
+                var surf = this.Surface;
+                vec2 resolution = this.Surface.XY(1f, 1f);
+                if (resolution != this._oldResolution)
+                {
+                    this.ResetPage(resolution);
+                }
+            }
 
             public override void Activate(IEscapePageActivateArgs args)
-            { 
+            {
             }
 
 

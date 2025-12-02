@@ -208,4 +208,22 @@
   <data name="EscapeMenuTitleTimeFlow" xml:space="preserve">
     <value />
   </data>
+  <data name="EscapeMenuResume" xml:space="preserve">
+    <value />
+  </data>
+  <data name="EscapeMenuOptions" xml:space="preserve">
+    <value />
+  </data>
+  <data name="EscapeMenuQuitToMenu" xml:space="preserve">
+    <value />
+  </data>
+  <data name="EscapeMenuStatistic" xml:space="preserve">
+    <value />
+  </data>
+  <data name="EscapeMenuMap" xml:space="preserve">
+    <value />
+  </data>
+  <data name="EscapeMenuQuests" xml:space="preserve">
+    <value />
+  </data>
 </root>

@@ -117,6 +117,60 @@ namespace AuraEngine.AssetLoading {
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
+        internal static string EscapeMenuMap {
+            get {
+                return ResourceManager.GetString("EscapeMenuMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuOptions {
+            get {
+                return ResourceManager.GetString("EscapeMenuOptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuQuests {
+            get {
+                return ResourceManager.GetString("EscapeMenuQuests", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuQuitToMenu {
+            get {
+                return ResourceManager.GetString("EscapeMenuQuitToMenu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuResume {
+            get {
+                return ResourceManager.GetString("EscapeMenuResume", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuStatistic {
+            get {
+                return ResourceManager.GetString("EscapeMenuStatistic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
         internal static string EscapeMenuTitleTimeFlow {
             get {
                 return ResourceManager.GetString("EscapeMenuTitleTimeFlow", resourceCulture);

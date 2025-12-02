@@ -207,4 +207,22 @@
   <data name="EscapeMenuTitleTimeFlow" xml:space="preserve">
     <value>Astral Projection</value>
   </data>
+  <data name="EscapeMenuResume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="EscapeMenuOptions" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="EscapeMenuQuitToMenu" xml:space="preserve">
+    <value>Quit To Menu</value>
+  </data>
+  <data name="EscapeMenuStatistic" xml:space="preserve">
+    <value>Statistic</value>
+  </data>
+  <data name="EscapeMenuMap" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="EscapeMenuQuests" xml:space="preserve">
+    <value>Quests</value>
+  </data>
 </root>

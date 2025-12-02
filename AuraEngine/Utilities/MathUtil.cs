@@ -26,6 +26,25 @@ namespace AuraEngine.Utilities
                     return ans;
                 }
             }
+            /// <summary>
+            /// returns (1, 1)
+            /// </summary>
+            public static vec2 Quadrant1 => new(1, 1);
+
+            /// <summary>
+            /// returns (-1, 1)
+            /// </summary>
+            public static vec2 Quadrant2 => new(-1, 1);
+
+            /// <summary>
+            /// returns (-1, -1)
+            /// </summary>
+            public static vec2 Quadrant3 => new(-1, -1);
+
+            /// <summary>
+            /// returns (1, -1)
+            /// </summary>
+            public static vec2 Quadrant4 => new(1, -1);
             public static Matrix operator * (vec2 left, Matrix right)
             {
                 return Matrix.CreateTranslation(left.X, left.Y, 0) * right;

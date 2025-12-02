@@ -207,4 +207,22 @@
   <data name="EscapeMenuTitleTimeFlow" xml:space="preserve">
     <value>灵魂出窍</value>
   </data>
+  <data name="EscapeMenuResume" xml:space="preserve">
+    <value>继续游戏</value>
+  </data>
+  <data name="EscapeMenuOptions" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="EscapeMenuQuitToMenu" xml:space="preserve">
+    <value>回到标题</value>
+  </data>
+  <data name="EscapeMenuStatistic" xml:space="preserve">
+    <value>统计</value>
+  </data>
+  <data name="EscapeMenuMap" xml:space="preserve">
+    <value>地图</value>
+  </data>
+  <data name="EscapeMenuQuests" xml:space="preserve">
+    <value>任务</value>
+  </data>
 </root>
