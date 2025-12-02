@@ -41,7 +41,6 @@ namespace AuraEngine.Framework.Objects
             target.Add(this);
             if (_subObjects is null) return;
             _subObjects.RemoveAll(x => x.IsDestroyed);
-
             foreach (var subObject in _subObjects)
             {
                 subObject.Extract(target);

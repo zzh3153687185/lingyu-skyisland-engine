@@ -1,6 +1,7 @@
 ﻿using AuraEngine.Framework.Objects;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 
 namespace AuraEngine.Framework.Render
@@ -22,24 +23,32 @@ namespace AuraEngine.Framework.Render
             }
             throw new KeyNotFoundException($"Surface '{name}' does not exist.");
         }
+        SortedSet<ISurface> _surfacesToDraw = [];
+        Dictionary<ISurface, int> _surfaceIds = [];
+        List<List<IDrawableObject>> _surfaceObjects = [];
         public void DrawAll(ISurfaceDrawArgs args)
         {
-            SortedDictionary<ISurface, List<IDrawableObject>> surfacesToDraw = [];
-            surfacesToDraw.Add(Default, []);
-            foreach (var obj in args.DrawableObjects)
+            int sz = _surfaceIds.Count;
+            _surfaceObjects.ForEach(s => s.Clear());
+            foreach(var obj in args.DrawableObjects)
             {
-                if (!surfacesToDraw.TryGetValue(obj.Surface, out List<IDrawableObject>? list))
+                if(_surfaceIds.TryGetValue(obj.Surface, out int id))
                 {
-                    list = [];
-                    surfacesToDraw.Add(obj.Surface, list);
+                    _surfaceObjects[id].Add(obj);
                 }
-                list.Add(obj);
+                else
+                {
+                    _surfaceIds.Add(obj.Surface, sz);
+                    sz++; 
+                    _surfacesToDraw.Add(obj.Surface); 
+                    _surfaceObjects.Add(new(8) { obj });
+                }
             }
-            foreach (var kvp in surfacesToDraw)
+            foreach (var surf in _surfacesToDraw)
             {
-                var surf = kvp.Key;
+                List<IDrawableObject> objs = _surfaceObjects[_surfaceIds[surf]];
                 surf.BeginDraw(args);
-                foreach(var obj in kvp.Value)
+                foreach(var obj in objs)
                 {
                     obj.Draw(args);
                 }

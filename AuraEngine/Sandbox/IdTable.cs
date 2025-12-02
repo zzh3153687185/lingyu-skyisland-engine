@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Profile;
+using AuraEngine.Sandbox.Blocks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -93,7 +94,15 @@ public class IdTables
         this._templateTables = [];
         this._world = world;
         this.TableMetadatasProfile.BeforeSave = this.Flush;
+        this.Initialize(); 
+        RegisterID0();
     }
+
+    private void RegisterID0()
+    {
+        this.Register(new AirBlock());
+    }
+
     private static readonly string SaveDirectory = "Metadata";
     private static readonly string SaveExtension = "dat";
 
@@ -155,6 +164,17 @@ public class IdTables
     { 
         return this._blockTable[id] as BlockTemplate ?? throw new KeyNotFoundException($"BlockTemplate with ID {id} not found.");
     }
+
+    /// <summary>
+    /// Attempts to retrieve the block template associated with the specified identifier.
+    /// </summary>
+    /// <param name="id">The identifier of the block to retrieve.</param>
+    /// <returns>The block template corresponding to the specified id, or <c>null</c> if block is not registered.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public BlockTemplate? TryGetBlock(IDType id)
+    {
+        return this._blockTable[id] as BlockTemplate;
+    }
     public IslandTemplate GetIsland(IDType id)
     { 
         return this._templateTables[typeof(IslandTemplate)][id] as IslandTemplate ?? throw new KeyNotFoundException($"IslandTemplate with ID {id} not found.");
@@ -168,7 +188,6 @@ public class IdTables
         lock (this._registerLock)
         {
             Type t = info.GetType().BaseType ?? throw new ArgumentException("Info must be derived from a sandbox template abstract type", nameof(info));
-            this.Initialize(); // make sure all types exist
             var table = this._templateTables[t];
             (IDType result, bool updated) = table.Register(info);
             this._updated |= updated;

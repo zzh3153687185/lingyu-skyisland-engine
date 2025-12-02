@@ -8,7 +8,9 @@ namespace AuraEngine.Sandbox;
 
 public abstract class BlockTemplate : ISandboxTemplate
 {
+    public const IDType AIR_ID = 0;
     public static int CELL_PIXEL_SIZE { get; private set; } = 32;
+
     public BlockConfig Config { get; private init; }  
 
     /// <summary>
@@ -21,6 +23,7 @@ public abstract class BlockTemplate : ISandboxTemplate
 
     [JsonIgnore]
     public rect SourceRect { get; protected set; }
+
 
     public BlockTemplate(Texture2D? texture, rect? sourceRect, BlockConfig? config = null)
     {

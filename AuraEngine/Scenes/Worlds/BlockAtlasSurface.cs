@@ -5,7 +5,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Diagnostics.CodeAnalysis;
 using AuraEngine.Framework;
 
@@ -13,13 +12,13 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private class BlockTextureBuffer : Surface
+    private class BlockAtlasSurface : Surface, IBlockAtlasSurface
     {
         // 100 MB GPU Memory
         public const int BLOCK_CAPACITY = 4096;
         public static readonly int LINE_CAPACITY = 4096 / BlockTemplate.CELL_PIXEL_SIZE;
 
-        public BlockTextureBuffer()
+        public BlockAtlasSurface()
         {
             this.Name = "BLOCK";
             this.Size = SurfaceSize.Const(
@@ -32,7 +31,7 @@ public partial class WorldScene
                 0, this.Size.Width, this.Size.Height, 0, 0, 1);
             this._effect = copyEffect;
         }
-        private readonly BasicEffect _effect; 
+        private readonly BasicEffect _effect;
 
         protected RenderTarget2D GenerateTarget(int width, int height)
         {
@@ -44,12 +43,12 @@ public partial class WorldScene
 
         private readonly struct WriteArgs
         {
-            public readonly Texture2D Texture; 
+            public readonly Texture2D Texture;
             public readonly VertexPositionTexture[] Vertices;
 
             public WriteArgs(Texture2D texture, VertexPositionTexture[] vertices)
             {
-                this.Texture = texture; 
+                this.Texture = texture;
                 this.Vertices = vertices;
             }
         }
@@ -62,7 +61,7 @@ public partial class WorldScene
 
             if (source.Size.ToPoint() != new vec2i(BlockTemplate.CELL_PIXEL_SIZE, BlockTemplate.CELL_PIXEL_SIZE))
                 throw new ArgumentException(nameof(source), "Source area must be match the block size");
-             
+
             int s = index % LINE_CAPACITY, t = index / LINE_CAPACITY;
 
             VertexPositionTexture[] vertices = new VertexPositionTexture[4];
@@ -134,6 +133,7 @@ public partial class WorldScene
                 }
             }
             this.RenderTarget = this._buf1;
+            this._writeList.Clear();
         }
     }
 }

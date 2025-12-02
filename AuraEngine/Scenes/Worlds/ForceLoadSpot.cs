@@ -7,7 +7,7 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    public class ForceLoadSpot(IWorldEntity target) : GameObject<IWorldSceneData>
+    private class ForceLoadSpot(IWorldEntity target) : GameObject<WorldSceneData>
     {
         public float ViewRange
         {

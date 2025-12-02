@@ -1,5 +1,5 @@
 ﻿using AuraEngine.Framework.Objects;
-using AuraEngine.Sandbox; 
+using AuraEngine.Sandbox;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -9,8 +9,8 @@ public partial class WorldScene
     {
         public World World { get; private init; }
 
-        public WorldStateManager WorldState { get; private init; } = new();
-        IWorldStateManager IWorldSceneData.WorldState => WorldState;
+        public PlayStateManager PlayState { get; private init; } = new();
+        IPlayStateManager IWorldSceneData.PlayState => PlayState;
 
         #region Controllers
         public PlayerController PlayerController { get; private init; }
@@ -23,13 +23,16 @@ public partial class WorldScene
         public Camera Camera { get; private init; } = new();
         public SurfaceMixer SurfaceMixer { get; private init; }
         public WorldTerrainDrawer TerrainDrawer { get; private init; }
+        public ISyncInteractManager SyncInteractManager { get; private init; }
 
         ISurfaceMixer IWorldSceneData.SurfaceMixer => this.SurfaceMixer;
+        IWorldSurfaceManager IWorldSceneData.SurfaceManager => this.SurfaceManager;
 
         public WorldSceneData(World world)
         {
             this.World = world;
             this.SurfaceManager.Initialize(this);
+            SyncInteractManager = new ClientInteractManager(world);
             TerrainDrawer = new() { Surface = SurfaceManager.World };
             SurfaceMixer = new() { Surface = SurfaceManager.Default };
             this.PlayerController = new() { Surface = SurfaceManager.World };

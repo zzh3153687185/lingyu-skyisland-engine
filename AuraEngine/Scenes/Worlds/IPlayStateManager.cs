@@ -2,7 +2,7 @@
 
 public partial class WorldScene
 {
-    public interface IWorldStateManager
+    public interface IPlayStateManager
     {
         IController EnabledController { get; }
     }

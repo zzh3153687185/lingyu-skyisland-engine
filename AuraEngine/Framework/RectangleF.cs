@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
-using System; 
+using System;
+using System.Runtime.CompilerServices;
 
 namespace AuraEngine.Framework
 {
@@ -24,6 +25,24 @@ namespace AuraEngine.Framework
         public Vector2[] GetVertexs()
         {
             return [new(this.Left, this.Top), new(this.Right, this.Top), new(this.Right, this.Bottom), new(this.Left, this.Bottom)];
+        }
+
+        /// <summary>
+        /// Get the i-th vertex of this rectangle. Automatically module 4 for index.
+        /// </summary>
+        /// <param name="index"></param>
+        /// <returns>[0]: top left, [1]: top right, [2]: bottom right, [3]: bottom left</returns>
+        public vec2 this[int index]
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get
+            { 
+                index ^= (index >> 1) & 1; 
+                return new vec2(
+                    (index & 0b1) == 0 ? this.Left : this.Right,
+                    (index & 0b10) == 0 ? this.Top : this.Bottom
+                );
+            }
         }
 
         public RectangleF(Vector2 pos, Vector2 size) : this(pos.X, pos.Y, size.X, size.Y) { }

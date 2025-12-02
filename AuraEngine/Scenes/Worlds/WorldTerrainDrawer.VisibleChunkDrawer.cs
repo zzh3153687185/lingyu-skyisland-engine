@@ -8,7 +8,7 @@ public partial class WorldScene
 {
     private partial class WorldTerrainDrawer
     {
-        private class VisibleChunkDrawer(WorldTerrainDrawer fa) : GameEntity<WorldSceneData>
+        private class VisibleChunkDrawer(WorldTerrainDrawer fa) : GameEntity<IWorldSceneData>
         {
             private readonly WorldTerrainDrawer _fa = fa;
 
@@ -20,7 +20,7 @@ public partial class WorldScene
                 int sleft = left >> BlockChunk.CHUNK_SIZE_BIT, sright = right >> BlockChunk.CHUNK_SIZE_BIT,
                     ttop = top >> BlockChunk.CHUNK_SIZE_BIT, tbottom = bottom >> BlockChunk.CHUNK_SIZE_BIT;
 
-                var chks = SceneData.World.GeneratingBuffers.Chunk;
+                var chks = SceneData.SyncInteractManager.ChunkBuffer;
 
                 for(int s = sleft;  s <= sright; s++) 
                     for(int t = ttop; t <= tbottom; t++)

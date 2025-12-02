@@ -24,18 +24,13 @@ public partial class WorldScene
         /// The previous page will be shown after this object is destroyed.
         /// </summary>
         /// <param name="args"></param>
-        public virtual void MoveBack(IFrameEventArgs args)
-        {
-            this.InstanceDestroy(args);
-        }
+        public abstract void MoveBack(IFrameEventArgs args);
 
         /// <summary>
         /// This method will be automatically called when <br/>
         /// this page becomes the active page.<br/>
         /// </summary>
         /// <param name="args"></param>
-        public virtual void Activate(IEscapePageActivateArgs args)
-        { 
-        }
+        public abstract void Activate(IEscapePageActivateArgs args);
     }
 }

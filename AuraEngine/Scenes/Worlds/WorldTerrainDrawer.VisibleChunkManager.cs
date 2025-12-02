@@ -1,12 +1,11 @@
-﻿using AuraEngine.Framework.Objects;
+﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Objects;
 using AuraEngine.Sandbox;
-using AuraEngine.Sandbox.Blocks;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using AuraEngine.Framework;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -14,10 +13,10 @@ public partial class WorldScene
 {
     private partial class WorldTerrainDrawer
     {
-        private class VisibleChunkManager(WorldTerrainDrawer fa) : GameObject<WorldSceneData>
+        private class VisibleChunkManager(WorldTerrainDrawer fa) : GameObject<IWorldSceneData>
         {
-            WorldTerrainDrawer _fa = fa;
-             
+            private readonly WorldTerrainDrawer _fa = fa;
+
             private struct VertexPT
             {
                 public Vector3 Position;
@@ -32,12 +31,12 @@ public partial class WorldScene
                     new VertexElement(12, VertexElementFormat.Vector2, VertexElementUsage.TextureCoordinate, 0)
                 );
             }
-            private class VertexGroup 
+            private class VertexGroup
             {
                 private static BasicEffect _effect = null!;
                 private readonly DynamicVertexBuffer _dynamicVertexBuffer;
                 private readonly IndexBuffer _indexBuffer;
-                private bool _isAir;
+                private readonly bool _isAir;
 
                 public VertexGroup(VertexPT[] vertices, int[] indices, bool isAir)
                 {
@@ -89,26 +88,23 @@ public partial class WorldScene
                     this._indexBuffer.Dispose();
                 }
             }
-            private int _airId = -1;
 
             // slow method. need optimize
             private VertexGroup? Generate(int s, int t, recti viewport)
             {
                 var surf = this.SceneData.SurfaceManager.Block;
                 if (surf.RenderTarget == null) return null;
-                var chks = this.SceneData.World.GeneratingBuffers.Chunk;
+                var chks = this.SceneData.SyncInteractManager.ChunkBuffer;
+                var idt = this.SceneData.SyncInteractManager.BlockTable;
                 BlockChunk? chk = chks.GetChunkAt(new(s, t));
                 if (chk == null) return null;
 
-                var idt = this.SceneData.World.WorldTable;
                 var spb = GameStates.Global.SpriteBatch;
                 var device = GameStates.Global.Device;
                 int len = (viewport.Width + 1) * (viewport.Height + 1) * 4;
-                 
+
                 bool airDrawBlock = true;
 
-                if(_airId == -1) _airId = new AirBlock().GetId(idt); 
-                  
                 VertexPT[] vertices = new VertexPT[len * 4];
                 int[] indices = new int[len * 6];
                 int idxV = 0, idxI = 0;
@@ -117,11 +113,13 @@ public partial class WorldScene
                 {
                     for (int y = viewport.Top; y <= viewport.Bottom; y++)
                     {
-                        var blk = idt.GetBlock(chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)]);
-                        if (blk.GetId(idt) == _airId) continue;
+                        IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)];
+                        if (blkId == BlockTemplate.AIR_ID) continue;
+                        var blk = idt.TryGetBlock(blkId);
+                        if (blk == null) return null;
                         airDrawBlock = false;
-                        int blkTexId = this._fa._blockBufferManager.GetIndex(blk);
-                        rect blkTexUV = surf.Read(blkTexId); 
+                        int blkTexId = this._fa._blockAtlasManager.TryGetIndex(blk);
+                        rect blkTexUV = surf.Read(blkTexId);
 
                         vertices[idxV + 0] = new(new(x + dx, y + dy, 0.0f), blkTexUV.TopLeft);
                         vertices[idxV + 1] = new(new(x + dx + 1, y + dy, 0.0f), blkTexUV.TopRight);
@@ -134,22 +132,30 @@ public partial class WorldScene
                         indices[idxI + 4] = idxV + 2;
                         indices[idxI + 5] = idxV + 3;
                         idxV += 4;
-                        idxI += 6; 
+                        idxI += 6;
                     }
-                } 
-                VertexGroup ans = new(vertices, indices, airDrawBlock); 
+                }
+                VertexGroup ans = new(vertices, indices, airDrawBlock);
                 return ans;
             }
 
             private class ChunkRenderBlock(WorldTerrainDrawer rt, VertexGroup group) : IBlockChunkDrawer
             {
-                VertexGroup _group = group;
+                private readonly VertexGroup _group = group;
                 public bool Disposed { get; private set; }
+
+                private static readonly SamplerState _scaledSampler = new()
+                {
+                    AddressU = TextureAddressMode.Clamp,
+                    AddressV = TextureAddressMode.Clamp,
+                    AddressW = TextureAddressMode.Clamp,
+                    Filter = TextureFilter.MinPointMagLinearMipPoint
+                };
 
                 public void Dispose()
                 {
-                    _group.Dispose();
-                    Disposed = true;
+                    this._group.Dispose();
+                    this.Disposed = true;
                 }
 
                 public void Draw()
@@ -159,14 +165,8 @@ public partial class WorldScene
                     var surf = rt.SceneData.SurfaceManager.World;
 
                     var state = SamplerState.PointClamp;
-                    if (rt.SceneData.Camera.Scale <= 32f) state = new()
-                    {
-                        AddressU = TextureAddressMode.Clamp,
-                        AddressV = TextureAddressMode.Clamp,
-                        AddressW = TextureAddressMode.Clamp,
-                        Filter = TextureFilter.MinPointMagLinearMipPoint
-                    };
-                    _group.ApplyAndDraw(surf.Transform, surf.Size.Width, surf.Size.Height, src.RenderTarget, state);
+                    if (rt.SceneData.Camera.Scale <= 32f) state = _scaledSampler;
+                    this._group.ApplyAndDraw(surf.Transform, surf.Size.Width, surf.Size.Height, src.RenderTarget, state);
                 }
 
                 public void OnBlockUpdate(int s, int t, BlockTemplate newBlock)
@@ -176,32 +176,32 @@ public partial class WorldScene
             }
 
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private ulong RenderBlockId(ulong s, ulong t, ulong locS, ulong locT)
+            private static ulong RenderBlockId(ulong s, ulong t, ulong locS, ulong locT)
             {
                 int renderBlockSize = (1 << BlockChunk.CHUNK_SIZE_BIT) >> BlockChunk.RENDER_SPLIT_SIZE_BIT;
-                return 
-                    (locT) | 
+                return
+                    (locT) |
                     (locS << renderBlockSize) |
                     (((s << 28) | t) << (renderBlockSize * 2));
             }
 
-            Dictionary<ulong, int> _retryCache = [];
-            float _time = 0.0f;
+            private readonly Dictionary<ulong, int> _retryCache = [];
+            private float _time = 0.0f;
 
             public override void Update(IFrameEventArgs args)
             {
-                _time += args.TimeElapsed;
-                if (_time < 1f) return;
-                _time -= 1f;
+                this._time += args.TimeElapsed;
+                if (this._time < 1f) return;
+                this._time -= 1f;
 
-                recti viewport = _fa.VisibleArea();
+                recti viewport = this._fa.VisibleArea();
 
                 int left = viewport.Left, right = viewport.Right, top = viewport.Top, bottom = viewport.Bottom;
 
                 int sleft = left >> BlockChunk.CHUNK_SIZE_BIT, sright = right >> BlockChunk.CHUNK_SIZE_BIT,
                     ttop = top >> BlockChunk.CHUNK_SIZE_BIT, tbottom = bottom >> BlockChunk.CHUNK_SIZE_BIT;
 
-                var chks = SceneData.World.GeneratingBuffers.Chunk;
+                var chks = this.SceneData.SyncInteractManager.ChunkBuffer;
                 int renderBlockSize = BlockChunk.CHUNK_SIZE / BlockChunk.RENDER_SPLIT_SIZE;
 
                 for (int s = sleft; s <= sright; s++)
@@ -215,11 +215,11 @@ public partial class WorldScene
                             {
                                 if (chk.ExistDrawer(locS, locT)) continue;
                                 ulong id = RenderBlockId((ulong)s, (ulong)t, (ulong)locS, (ulong)locT);
-                                if(_retryCache.TryGetValue(id, out int g) && (g & -g) != g)
+                                if (this._retryCache.TryGetValue(id, out int g) && (g & -g) != g)
                                 {
                                     if (g >= (1 << 5))
                                         g = (1 << 4) + 1;
-                                    _retryCache[id] = g + 1;
+                                    this._retryCache[id] = g + 1;
                                     continue;
                                 }
                                 recti blockArea = new recti(
@@ -230,8 +230,8 @@ public partial class WorldScene
                                 var vg = this.Generate(s, t, blockArea);
                                 if (vg == null)
                                 {
-                                    if(_retryCache.TryGetValue(id, out int g2)) { _retryCache[id] = g2 + 1; }
-                                    else _retryCache[id] = 9;
+                                    if (this._retryCache.TryGetValue(id, out int g2)) { this._retryCache[id] = g2 + 1; }
+                                    else this._retryCache[id] = 9;
                                     continue;
                                 }
                                 ChunkRenderBlock block = new(this._fa, vg);

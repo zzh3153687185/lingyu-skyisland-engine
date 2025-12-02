@@ -69,7 +69,7 @@ namespace AuraEngine.Framework.Objects
             // update all sub-objects in this scene.
             // Note that the children of component manager itself is not extracted,
             // so if you override this class you should manually update sub-objects of component manager.
-            this._extractedObjects.ForEach(s => s.Update(args));
+            foreach (var s in this._extractedObjects) s.Update(args);
         }
 
         private class DrawableArgs : ISurfaceDrawArgs
@@ -82,6 +82,7 @@ namespace AuraEngine.Framework.Objects
             public float SceneTime => this.Args.SceneTime;
         }
         private DrawableArgs? _drawableArgs = null;
+        private List<IDrawableObject> _drawableObjects = [];
 
         public void RenderSurfaces(IFrameEventArgs args)
         {
@@ -95,15 +96,15 @@ namespace AuraEngine.Framework.Objects
                 }
             }
             // Get all IDrawables from extracted objects
-            List<IDrawableObject> drawableObjects = [];
+            _drawableObjects.Clear();
             foreach (var obj in this._extractedObjects)
             {
                 if (obj is IDrawableObject drawable)
                 {
-                    drawableObjects.Add(drawable);
+                    _drawableObjects.Add(drawable);
                 }
             }
-            this.UpdateDrawArgs(args, drawableObjects);
+            this.UpdateDrawArgs(args, _drawableObjects);
             ISurfaceManager surfManager = this.SceneData.SurfaceManager;
             surfManager.DrawAll(this._drawableArgs);
         }

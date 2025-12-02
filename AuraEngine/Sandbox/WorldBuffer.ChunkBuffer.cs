@@ -77,10 +77,7 @@ public partial class WorldBuffer
                 if (!_loadedChunks.ContainsKey(st))
                 {
                     _loadedChunks[st] = null;
-                    this._world.GameTicks.RegisterOnce(_ => {
-                        var newChunk = new BlockChunk(this._world, st);
-                        Insert(newChunk);
-                    });
+                    this.RegisterGenerate(st);
                 }
             }
         }
@@ -113,14 +110,20 @@ public partial class WorldBuffer
                 if (!_loadedChunks.TryGetValue(st, out var result))
                 {
                     _loadedChunks[st] = null;
-                    this._world.GameTicks.RegisterOnce(_ => {
-                        var newChunk = new BlockChunk(this._world, st);
-                        Insert(newChunk);
-                    });
+                    this.RegisterGenerate(st);
                     return null;
                 }
                 return result;
             }
+        }
+
+        private void RegisterGenerate(vec2i st)
+        {
+            this._world.GameTicks.RegisterOnce(_ =>
+            {
+                var newChunk = new BlockChunk(this._world, st);
+                Insert(newChunk);
+            });
         }
 
         private void MoveForceLoadMarker(ForceLoadMarker marker, vec2i targetChunk)

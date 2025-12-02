@@ -10,14 +10,11 @@ public partial class WorldScene
     private class PlayerController : GameEntity<IWorldSceneData>, IWorldEntity, IPlayerController, IController
     {
         public vec2 Location { get; private set; }
-        public float Rotation { get; private set; }
-
-        ForceLoadSpot _forceLoader = null!;
+        public float Rotation { get; private set; } 
 
         public override void Initialize(ISceneData data)
         {
-            base.Initialize(data);
-            this.AddInstance(_forceLoader = new(this));
+            base.Initialize(data); 
         }
 
         public override void Draw(IFrameEventArgs args)
