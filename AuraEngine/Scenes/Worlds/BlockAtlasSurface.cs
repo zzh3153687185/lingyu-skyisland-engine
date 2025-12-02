@@ -27,10 +27,12 @@ public partial class WorldScene
             );
             BasicEffect copyEffect = new BasicEffect(GameStates.Global.Device);
             copyEffect.TextureEnabled = true;
+            copyEffect.LightingEnabled = false;
             copyEffect.Projection = Matrix.CreateOrthographicOffCenter(
                 0, this.Size.Width, this.Size.Height, 0, 0, 1);
-            this._effect = copyEffect;
+            this._effect = copyEffect; 
         }
+        private readonly BlendState _blend;
         private readonly BasicEffect _effect;
 
         protected RenderTarget2D GenerateTarget(int width, int height)
@@ -44,9 +46,9 @@ public partial class WorldScene
         private readonly struct WriteArgs
         {
             public readonly Texture2D Texture;
-            public readonly VertexPositionTexture[] Vertices;
+            public readonly VertexPositionColorTexture[] Vertices;
 
-            public WriteArgs(Texture2D texture, VertexPositionTexture[] vertices)
+            public WriteArgs(Texture2D texture, VertexPositionColorTexture[] vertices)
             {
                 this.Texture = texture;
                 this.Vertices = vertices;
@@ -64,7 +66,7 @@ public partial class WorldScene
 
             int s = index % LINE_CAPACITY, t = index / LINE_CAPACITY;
 
-            VertexPositionTexture[] vertices = new VertexPositionTexture[4];
+            VertexPositionColorTexture[] vertices = new VertexPositionColorTexture[4];
             float left = s * BlockTemplate.CELL_PIXEL_SIZE;
             float right = left + BlockTemplate.CELL_PIXEL_SIZE;
             float top = t * BlockTemplate.CELL_PIXEL_SIZE;
@@ -72,10 +74,10 @@ public partial class WorldScene
 
             vec2 textureSize = texture.Size;
 
-            vertices[0] = new VertexPositionTexture(new Vector3(left, top, 0), source.TopLeft / textureSize);
-            vertices[1] = new VertexPositionTexture(new Vector3(right, top, 0), source.TopRight / textureSize);
-            vertices[2] = new VertexPositionTexture(new Vector3(right, bottom, 0), source.BottomRight / textureSize);
-            vertices[3] = new VertexPositionTexture(new Vector3(left, bottom, 0), source.BottomLeft / textureSize);
+            vertices[0] = new VertexPositionColorTexture(new Vector3(left, top, 0), col.White, source.TopLeft / textureSize);
+            vertices[1] = new VertexPositionColorTexture(new Vector3(right, top, 0), col.White, source.TopRight / textureSize);
+            vertices[2] = new VertexPositionColorTexture(new Vector3(right, bottom, 0), col.White, source.BottomRight / textureSize);
+            vertices[3] = new VertexPositionColorTexture(new Vector3(left, bottom, 0), col.White, source.BottomLeft / textureSize);
 
             _writeList.Add(new(texture, vertices));
         }
@@ -112,10 +114,12 @@ public partial class WorldScene
             if (_writeList.Count == 0) return;
 
             (_buf1, _buf2) = (_buf2, _buf1);
-            this._buf1.UseRenderTarget();
+            this._buf1.UseRenderTarget(); 
             DrawingUtil.Clear(_buf2);
 
             var gd = GameStates.Global.Device;
+            gd.SamplerStates[0] = SamplerState.PointClamp;
+            gd.BlendState = BlendState.Opaque;
             foreach (var data in _writeList)
             {
                 var texture = data.Texture;

@@ -85,7 +85,7 @@ namespace AuraEngine.Utilities
 
         static BasicEffect? _fullscreenEffect;
         internal static void Clear(RenderTarget2D back)
-        {
+        { 
             int width = back.Width, height = back.Height;
             if (_current == null) 
                 throw new InvalidOperationException("You cannot clear screen with a texture");
