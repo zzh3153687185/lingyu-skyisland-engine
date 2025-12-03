@@ -316,6 +316,12 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "eff_bound.fx")]
             public static Effect EffBound { get; private set; } = null!;
 
+            [Asset(true, "eff_empty_vpct.fx")]
+            public static Effect EffEmptyVPCT { get; private set; } = null!;
+
+            [Asset(true, "eff_empty_vpt.fx")]
+            public static Effect EffEmptyVPT { get; private set; } = null!;
+
             [Asset(true, "eff_point_light.fx")]
             public static Effect EffPointLight { get; private set; } = null!;
 

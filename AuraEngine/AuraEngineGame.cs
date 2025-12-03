@@ -31,15 +31,11 @@ namespace AuraEngine
         public static readonly bool IsDesktop = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
 
         MonogameSettings _settings = new();
-
-        /// <summary>
-        /// Initializes a new instance of the game. Configures platform-specific settings, 
-        /// initializes services like settings and leaderboard managers, and sets up the 
-        /// screen manager for screen transitions.
-        /// </summary>
+         
         public AuraEngineGame()
         {
             this._graphicsDeviceManager = new GraphicsDeviceManager(this);
+            _graphicsDeviceManager.GraphicsProfile = GraphicsProfile.Reach;
             this.Window.AllowUserResizing = true;
             this.IsMouseVisible = true;
 

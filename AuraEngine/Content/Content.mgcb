@@ -38,6 +38,12 @@
 #begin Shaders/eff_col_transform.fx
 /copy:Shaders/eff_col_transform.fx
 
+#begin Shaders/eff_empty_vpct.fx
+/copy:Shaders/eff_empty_vpct.fx
+
+#begin Shaders/eff_empty_vpt.fx
+/copy:Shaders/eff_empty_vpt.fx
+
 #begin Shaders/eff_glow.fx
 /copy:Shaders/eff_glow.fx
 

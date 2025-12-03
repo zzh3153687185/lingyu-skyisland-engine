@@ -1,15 +1,10 @@
 ﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Render;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using OpenTK.Graphics.OpenGL;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace AuraEngine.Utilities
 {
@@ -27,7 +22,7 @@ namespace AuraEngine.Utilities
             if (target == _current) return;
             _current = target;
             GameStates.Global.Device.SetRenderTarget(target);
-        } 
+        }
 
         public static void Clear(col color)
         {
@@ -40,7 +35,7 @@ namespace AuraEngine.Utilities
             float Angle = Direction(P2, P1);
             float dist = GetDistance(P1, P2) + 2;
             DrawLine(Centre, Angle, dist, width, cl1, cl2, depth, texture);
-        } 
+        }
         public static void DrawLine(vec2 Centre, float angleDeg, float length, float width, col cl1, col cl2, float depth, Texture2D texture)
         {
             vec2 v1 = Polar(angleDeg, length / 2f);
@@ -66,7 +61,7 @@ namespace AuraEngine.Utilities
         public static vec2 GetSize(this GameWindow window)
         {
             return window.ClientBounds.Size.ToVector2();
-        }  
+        }
         public static void DrawLine(vec2 Centre, float angleDeg, float length, float width, col cl, float depth, Texture2D texture)
         {
             vec2 v1 = Polar(angleDeg, length / 2f);
@@ -83,18 +78,18 @@ namespace AuraEngine.Utilities
                 );
         }
 
-        static BasicEffect? _fullscreenEffect;
-        internal static void Clear(RenderTarget2D back)
-        { 
+        private static DefaultTransformShader? _fullscreenEffect;
+        internal static void ClearAndFillWith(RenderTarget2D back)
+        {
             int width = back.Width, height = back.Height;
-            if (_current == null) 
+            if (_current == null)
                 throw new InvalidOperationException("You cannot clear screen with a texture");
             if (_current.Width != width || _current.Height != height)
                 throw new ArgumentException(nameof(back), "The source target used for clear buffer must be in same size with dst target");
 
-            var device = GameStates.Global.Device; 
-            _fullscreenEffect ??= new BasicEffect(device);
-               
+            var device = GameStates.Global.Device;
+            _fullscreenEffect ??= DefaultTransformShader.NewVPT();
+
             VertexPositionTexture[] vertices =
             [
                 new VertexPositionTexture(new Vector3(-1, 1, 0), new Vector2(0, 0)),
@@ -104,17 +99,12 @@ namespace AuraEngine.Utilities
             ];
 
             device.SamplerStates[0] = SamplerState.PointClamp;
-            _fullscreenEffect.TextureEnabled = true;
-            _fullscreenEffect.Texture = back;
             _fullscreenEffect.Projection = Matrix.CreateOrthographicOffCenter(-1, 1, -1, 1, 0, 1);
-             
-            foreach (EffectPass pass in _fullscreenEffect.CurrentTechnique.Passes)
-            {
-                pass.Apply();
-                device.Textures[0] = back;
-                device.DrawUserPrimitives(Microsoft.Xna.Framework.Graphics.PrimitiveType.TriangleStrip, vertices, 0, 2);
-            }
 
+            _fullscreenEffect.ApplyParameters();
+            _fullscreenEffect.ApplyDefaultPass();
+            device.Textures[0] = back;
+            device.DrawUserPrimitives(PrimitiveType.TriangleStrip, vertices, 0, 2);
         }
 
         extension(RenderTarget2D tar)
@@ -154,7 +144,7 @@ namespace AuraEngine.Utilities
                     return v == null ? -1 : Convert.ToInt32(v);
                 }
             }
-        } 
+        }
     }
-} 
+}
 

@@ -50,15 +50,17 @@ namespace AuraEngine.Framework
                 return SDL_GL_GetProcAddress(procName);
             }
         }
-
+         
         public static void InitializeOpenTK()
         {
             // Try to initialize OpenTK GL bindings using SDL's proc address getter.
             // This is necessary because we call OpenTK.GL.* directly elsewhere (GenerateMipmaps).
-            // Attempt to find and call GL.LoadBindings(Func<string, IntPtr>) via reflection to
-            // avoid depending on a specific OpenTK overload at compile time. 
             var glType = typeof(GL);
-            GL.LoadBindings(new MonogameSDLBindingContext());
+            GL.LoadBindings(new MonogameSDLBindingContext()); 
+            string versionString = GL.GetString(StringName.Version);
+            string glslVersionString = GL.GetString(StringName.ShadingLanguageVersion);
+            Console.WriteLine($"OpenGL Version: {versionString}");
+            Console.WriteLine($"GLSL Shader Version: {glslVersionString}");
         }
 
         /// <summary>

@@ -1,5 +1,4 @@
-﻿using AuraEngine.AssetLoading;
-using AuraEngine.Framework.Objects;
+﻿using AuraEngine.Framework.Objects;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
@@ -12,7 +11,7 @@ namespace AuraEngine.Framework.Render
     public class Shader : IShader, IGameObject
     {
         public Shader(Effect effect)
-        { 
+        {
             this.InnerEffect = effect;
         }
 
@@ -25,8 +24,8 @@ namespace AuraEngine.Framework.Render
         public bool IsDestroyed => this.Disposed;
 
         public virtual void ApplyParameters()
-        { 
-            InnerEffect.Parameters["iTime"]?.SetValue(this.Time);
+        {
+            this.InnerEffect.Parameters["iTime"]?.SetValue(this.Time);
         }
 
         protected List<Texture2D> UniformSamplers { get; private set; } = [];
@@ -68,6 +67,11 @@ namespace AuraEngine.Framework.Render
         public void InstanceDestroy(IFrameEventArgs args)
         {
             this.Disposed = true;
+        }
+
+        public void ApplyDefaultPass()
+        {
+            this.InnerEffect.CurrentTechnique.Passes[0].Apply();
         }
     }
 }

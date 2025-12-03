@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Objects;
+using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -33,7 +34,7 @@ public partial class WorldScene
             }
             private class VertexGroup
             {
-                private static BasicEffect _effect = null!;
+                private static DefaultTransformShader _effect = null!;
                 private readonly DynamicVertexBuffer _dynamicVertexBuffer;
                 private readonly IndexBuffer _indexBuffer;
                 private readonly bool _isAir;
@@ -49,7 +50,7 @@ public partial class WorldScene
                     );
                     this._dynamicVertexBuffer.SetData(vertices);
                     this._indexBuffer.SetData(indices);
-                    _effect ??= new(device);
+                    _effect ??= DefaultTransformShader.NewVPT();
                     this._isAir = isAir;
                 }
                 public void ApplyAndDraw(Matrix view, int width, int height, Texture2D texture, SamplerState state)
@@ -64,26 +65,21 @@ public partial class WorldScene
                         0, 1          // near, far
                     );
                     _effect.View = view;
-                    _effect.TextureEnabled = true;
-                    _effect.VertexColorEnabled = false;
                     _effect.World = Matrix.Identity;
-                    _effect.Texture = texture;
                     device.SamplerStates[0] = state;
-                    foreach (EffectPass pass in _effect.CurrentTechnique.Passes)
-                    {
-                        pass.Apply();
-                        device.Textures[0] = texture;
-                        device.DrawIndexedPrimitives(
-                            PrimitiveType.TriangleList,
-                            0,                          // baseVertex
-                            0,                          // startIndex
-                            this._indexBuffer.IndexCount / 3  // primitiveCount
-                        );
-                    }
+
+                    _effect.ApplyParameters();
+                    _effect.ApplyDefaultPass();
+                    device.Textures[0] = texture;
+                    device.DrawIndexedPrimitives(
+                        PrimitiveType.TriangleList,
+                        0,                          // baseVertex
+                        0,                          // startIndex
+                        this._indexBuffer.IndexCount / 3  // primitiveCount
+                    );
                 }
                 public void Dispose()
-                {
-                    _effect.Dispose();
+                { 
                     this._dynamicVertexBuffer.Dispose();
                     this._indexBuffer.Dispose();
                 }
