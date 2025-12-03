@@ -8,6 +8,7 @@ public interface IWorldSceneData : ISceneData
 { 
     WorldScene.IPlayerController PlayerController { get; }
     WorldScene.Camera Camera { get; }
+    IOfflineRenderQueue OfflineRenderQueue { get; }
     IPlayStateManager PlayState { get; }
     IEscapeMenuController EscapeMenuController { get; }
     ISurfaceMixer SurfaceMixer { get; } 
