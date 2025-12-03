@@ -24,9 +24,7 @@ public class DefaultTransformShader : Shader
     public override void ApplyParameters()
     {
         base.ApplyParameters();
-        this.InnerEffect.Parameters["WorldViewProjection"].SetValue(World * View * Projection);
-        if(Texture != null)
-            this.InnerEffect.Parameters["SpriteTexture"].SetValue(Texture);
+        this.InnerEffect.Parameters["WorldViewProjection"].SetValue(World * View * Projection);　　
     }
 
     // Uniform variables 
@@ -34,7 +32,5 @@ public class DefaultTransformShader : Shader
 
     public Matrix World { get; set; } = Matrix.Identity;
     public Matrix View { get; set;  } = Matrix.Identity;
-    public Matrix Projection { get; set;  } = Matrix.Identity;
-
-    public Texture? Texture { get; set; }
+    public Matrix Projection { get; set;  } = Matrix.Identity;　
 }

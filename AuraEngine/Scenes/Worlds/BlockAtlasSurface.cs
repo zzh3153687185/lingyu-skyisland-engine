@@ -121,8 +121,7 @@ public partial class WorldScene
             {
                 var texture = data.Texture;
                 var vertices = data.Vertices;
-
-                this._effect.Texture = texture;
+                　
                 this._effect.ApplyParameters();
                 // this.InnerEffect.Parameters["WorldViewProjection"].SetValue(World * View * Projection);
                 // this.InnerEffect.Parameters["SpriteTexture"].SetValue(Texture);

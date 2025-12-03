@@ -183,7 +183,9 @@ namespace AuraEngine.AssetLoading
                 string pathWithoutExtension = Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, Path.GetFileNameWithoutExtension(path));
                 while (File.Exists(
                     Path.Combine(loader.RootDirectory, pathWithoutExtension + size.ToString() + (extension.IsNullOrEmpty() ? ".xnb" : extension))
-                )) size++;
+                )) size++; 
+                if(size == 0)
+                    throw new ContentLoadException($"Could not match any file to array from path {path}");
                 Array arr = Array.CreateInstance(objectType.GetElementType()!, size);
                 for (int i = 0; i < size; i++)
                 {
