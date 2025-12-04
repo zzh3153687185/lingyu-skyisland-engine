@@ -154,7 +154,7 @@ namespace AuraEngine.Scenes
         private class IntoWorldEffect : GameObject<UISceneData>
         {
             /// <summary>
-            /// First phase of effect. Takes 45 frames
+            /// First phase of effect. Takes 50 frames
             /// </summary>
             private void EffectStep0()
             {
@@ -193,10 +193,10 @@ namespace AuraEngine.Scenes
                     new ShaderProduction<ColorTransformShader>(
                         this.SceneData.ShaderManager.Create<ColorTransformShader>()
                 ));
-                this.SceneData.EasingManager.Create(144f, vec3.Zero, vec3.One * 1.05f, EasingType.EaseInOutQuad).Run(s =>
+                this.SceneData.EasingManager.Create(134f, vec3.Zero, vec3.One * 1.04f, EasingType.EaseInOutQuad).Run(s =>
                     colTransform.Shader.Offset = s
                 );
-                this.SceneData.EasingManager.Create(150f, vec3.One, vec3.One * 4, EasingType.EaseInOutQuad).Run(s =>
+                this.SceneData.EasingManager.Create(140f, vec3.One, vec3.One * 2, EasingType.EaseInOutQuad).Run(s =>
                     colTransform.Shader.Factor = s
                 );
 
@@ -207,10 +207,10 @@ namespace AuraEngine.Scenes
                     new ShaderProduction<TransformShader>(
                         this.SceneData.ShaderManager.Create<TransformShader>()
                 ));
-                this.SceneData.EasingManager.Create(130f, 1.0f, 9.0f, EasingType.EaseInSine).Run(s =>
+                this.SceneData.EasingManager.Create(120f, 1.0f, 9.0f, EasingType.EaseInSine).Run(s =>
                     transform.Shader.Scale = s
                 );
-                this.SceneData.EasingManager.Create(130f, vec2.Zero, delta * 1.2f, EasingType.EaseOutCubic).Run(s =>
+                this.SceneData.EasingManager.Create(120f, vec2.Zero, delta * 1.2f, EasingType.EaseOutCubic).Run(s =>
                     transform.Shader.Offset = s
                 );
 
@@ -218,21 +218,21 @@ namespace AuraEngine.Scenes
                     new ShaderProduction<StepSampleShader>(
                         this.SceneData.ShaderManager.Create<StepSampleShader>()
                 ));
-                this.SceneData.EasingManager.Create(130f, 0.0f, 12f, EasingType.Linear).Run(s =>
+                this.SceneData.EasingManager.Create(120f, 0.0f, 72f, EasingType.EaseInQuad).Run(s =>
                     stepSample.Shader.Intensity = s
                 );
                 stepSample.Shader.LightPosUV = vec2.One * 0.5f;
 
-                this.RunAfter(150f, () => {
+                this.RunAfter(140f, () => {
                     // dispose all render productions
                     colTransform.Dispose();
                     transform.Dispose();
                     stepSample.Dispose();
                 });
 
-                this.RunAfter(110f, () => {
+                this.RunAfter(100f, () => {
                     // master alpha 1 -> 0
-                    this.SceneData.EasingManager.Create(40f, 1f, 0f, EasingType.EaseOutQuad).Run(s =>
+                    this.SceneData.EasingManager.Create(50f, 1f, 0f, EasingType.EaseOutQuad).Run(s =>
                         GameStates.Global.GameSettings.MasterAlpha = s
                     );
                 });

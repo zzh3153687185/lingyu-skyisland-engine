@@ -36,7 +36,7 @@ public sealed partial class UIScene
                 Sounds.UIMenuIntoWorld.Play();
             });
 
-            data.IntoWorldEffect.RunAfter(250, () => {
+            data.IntoWorldEffect.RunAfter(200, () => {
                 data.IntoWorldEffect.RunWhen(s => w != null, () => {
                     GameStates.ChangeScene(new WorldScene(w));
                 });
