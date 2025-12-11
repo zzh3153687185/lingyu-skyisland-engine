@@ -42,14 +42,14 @@ public class ChunkGenerating
         for (int i = -1; i <= 1; i++) 
             for (int j = -1; j <= 1; j++)
             {
-                IDType[,] grid = world.GeneratingBuffers.Terrain.GenerateGround(world, i, j);
+                IDType[] grid = world.GeneratingBuffers.Terrain.GenerateGround(world, i, j);
 
                 using var writer = new StreamWriter($"chunk_{i}_{j}.txt");
                 for (int t = 0; t < grid.GetLength(1); t++)
                 {
                     for (int s = 0; s < grid.GetLength(0); s++)
                     {
-                        writer.Write(grid[s, t].ToString());
+                        writer.Write(grid[(s << BlockChunk.CHUNK_SIZE_BIT) | t].ToString());
                         if (s < grid.GetLength(0) - 1) writer.Write(' ');
                     }
                     writer.WriteLine();

@@ -15,17 +15,20 @@ namespace AuraEngine.Framework
             public static IScene GetMainScene(List<Assembly> assemblies)
             {
                 List<Type> mainSceneTypes = [];
-                foreach (Assembly assembly in assemblies)
-                {
-                    Type[] types = assembly.GetTypes();
-                    foreach (Type type in types)
+                if (BeforeInitializeSettings.IntroScene != null) 
+                    mainSceneTypes.Add(BeforeInitializeSettings.IntroScene);
+                else 
+                    foreach (Assembly assembly in assemblies)
                     {
-                        if (type.GetCustomAttribute<StartSceneAttribute>() != null)
+                        Type[] types = assembly.GetTypes();
+                        foreach (Type type in types)
                         {
-                            mainSceneTypes.Add(type);
+                            if (type.GetCustomAttribute<StartSceneAttribute>() != null)
+                            {
+                                mainSceneTypes.Add(type);
+                            }
                         }
                     }
-                }
                 // if multiple main scene types found, throw an exception
                 if (mainSceneTypes.Count > 1)
                 {

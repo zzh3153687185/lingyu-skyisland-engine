@@ -16,7 +16,7 @@ public abstract class BlockTemplate : ISandboxTemplate
     /// <summary>
     /// The ID of the block. Only set this when loading the world id table.
     /// </summary>
-    protected IDType BlockId { get; set; } = IDType.MaxValue;
+    private IDType _blockId { get; set; } = IDType.MaxValue;
 
     [JsonIgnore]
     public Texture2D? Texture { get; protected set; }
@@ -43,7 +43,7 @@ public abstract class BlockTemplate : ISandboxTemplate
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IDType GetId(IdTables table)
     {
-        if (this.BlockId != IDType.MaxValue) return this.BlockId;
-        return this.BlockId = table.Register(this);
+        if (this._blockId != IDType.MaxValue) return this._blockId;
+        return this._blockId = table.Register(this);
     }
 }
