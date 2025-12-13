@@ -6,11 +6,11 @@ using System.Collections.Generic;
 namespace AuraEngine.Framework.Render
 {
     /// <summary>
-    /// The default implement of the IShader interface.
+    /// The effect load from mgfxc.
     /// </summary>
-    public class Shader : IShader, IGameObject
+    public class MGShader : IShader, IGameObject
     {
-        public Shader(Effect effect)
+        public MGShader(Effect effect)
         {
             this.InnerEffect = effect;
         }
@@ -55,6 +55,14 @@ namespace AuraEngine.Framework.Render
         public float TickSpeed { get; set; } = 1.0f;
         public float Time { get; set; } = 0.0f;
 
+        public EffectParameter? this[string name]
+        {
+            get
+            {
+                return this.InnerEffect.Parameters[name];
+            }
+        }
+        
         public virtual void Update(IFrameEventArgs args)
         {
             this.Time += args.TimeElapsed * this.TickSpeed;
@@ -70,7 +78,7 @@ namespace AuraEngine.Framework.Render
             this.Disposed = true;
         }
 
-        public void ApplyDefaultPass()
+        public void ApplyEffect()
         {
             this.InnerEffect.CurrentTechnique.Passes[0].Apply();
         }

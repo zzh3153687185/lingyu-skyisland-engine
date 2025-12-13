@@ -3,6 +3,7 @@ using AuraEngine.Framework.Render;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -88,21 +89,21 @@ namespace AuraEngine.Utilities
                 throw new ArgumentException(nameof(back), "The source target used for clear buffer must be in same size with dst target");
 
             var device = GameStates.Global.Device;
-            _fullscreenEffect ??= DefaultTransformShader.NewVPT();
+            _fullscreenEffect ??= DefaultTransformShader.NewVP2T();
 
-            VertexPositionTexture[] vertices =
+            Vp2t[] vertices =
             [
-                new VertexPositionTexture(new Vector3(-1, 1, 0), new Vector2(0, 0)),
-                new VertexPositionTexture(new Vector3(1, 1, 0), new Vector2(1, 0)),
-                new VertexPositionTexture(new Vector3(-1, -1, 0), new Vector2(0, 1)),
-                new VertexPositionTexture(new Vector3(1, -1, 0), new Vector2(1, 1))
+                new Vp2t(new(-1, 1), new Vector2(0, 0)),
+                new Vp2t(new(1, 1), new Vector2(1, 0)),
+                new Vp2t(new(-1, -1), new Vector2(0, 1)),
+                new Vp2t(new(1, -1), new Vector2(1, 1))
             ];
 
             device.SamplerStates[0] = SamplerState.PointClamp;
             _fullscreenEffect.Projection = Matrix.CreateOrthographicOffCenter(-1, 1, -1, 1, 0, 1);
 
             _fullscreenEffect.ApplyParameters();
-            _fullscreenEffect.ApplyDefaultPass();
+            _fullscreenEffect.ApplyEffect();
             device.Textures[0] = back;
             device.DrawUserPrimitives(PrimitiveType.TriangleStrip, vertices, 0, 2);
         }
@@ -119,12 +120,24 @@ namespace AuraEngine.Utilities
             }
         }
         extension(Texture2D tex)
-        {
+        { 
             public vec2 Size
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 get => tex.Bounds.Size.ToVector2();
             }
+            public void Dump()
+            {
+                string folder = "Dump";
+                Directory.CreateDirectory(folder);
+                string path = Path.Combine(folder, tex.Name.ReplaceIfEmpty("texture") + DateTime.Now.ToString("yyyy_M_d_H_m_s") + ".png");
+                FileStream fs = new(path, FileMode.OpenOrCreate);
+                tex.SaveAsPng(fs, tex.Width, tex.Height);
+                fs.Close();
+            }
+        }
+        extension(Texture tex)
+        {
             public int GLTextureID
             {
                 get

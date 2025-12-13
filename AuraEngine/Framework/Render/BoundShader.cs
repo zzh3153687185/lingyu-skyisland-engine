@@ -5,7 +5,7 @@ namespace AuraEngine.Framework.Render
     /// <summary>
     /// A shader that renders a bound shape (circle or rectangle) with adjustable parameters as mask.
     /// </summary>
-    public class BoundShader : Shader
+    public class BoundShader : MGShader
     {
         public BoundShader() : base(Shaders.EffBound)
         {

@@ -5,20 +5,30 @@ using System;
 
 namespace AuraEngine.Framework.Render;
 
-public class DefaultTransformShader : Shader
+public class DefaultTransformShader : MGShader
 {
     private DefaultTransformShader(Effect effect) : base(effect)
     {
     } 
 
-    public static DefaultTransformShader NewVPCT()
+    public static DefaultTransformShader NewVP2CT()
     {
-        return new(Shaders.EffEmptyVPCT);
+        return new(Shaders.EffEmptyVP2CT);
     } 
 
-    public static DefaultTransformShader NewVPT()
+    public static DefaultTransformShader NewVP2T()
     {
-        return new(Shaders.EffEmptyVPT);
+        return new(Shaders.EffEmptyV2PT);
+    }
+
+    public static DefaultTransformShader NewVP4CT()
+    {
+        return new(Shaders.EffEmptyVP4CT);
+    }
+
+    public static DefaultTransformShader NewVP4T()
+    {
+        return new(Shaders.EffEmptyVP4T);
     }
 
     public override void ApplyParameters()

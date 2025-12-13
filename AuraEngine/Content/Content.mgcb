@@ -38,11 +38,17 @@
 #begin Shaders/eff_col_transform.fx
 /copy:Shaders/eff_col_transform.fx
 
-#begin Shaders/eff_empty_vpct.fx
-/copy:Shaders/eff_empty_vpct.fx
+#begin Shaders/eff_empty_vp2ct.fx
+/copy:Shaders/eff_empty_vp2ct.fx
 
-#begin Shaders/eff_empty_vpt.fx
-/copy:Shaders/eff_empty_vpt.fx
+#begin Shaders/eff_empty_vp2t.fx
+/copy:Shaders/eff_empty_vp2t.fx
+
+#begin Shaders/eff_empty_vp4ct.fx
+/copy:Shaders/eff_empty_vp4ct.fx
+
+#begin Shaders/eff_empty_vp4t.fx
+/copy:Shaders/eff_empty_vp4t.fx
 
 #begin Shaders/eff_glow.fx
 /copy:Shaders/eff_glow.fx
@@ -64,6 +70,9 @@
 
 #begin Shaders/eff_transparent.fx
 /copy:Shaders/eff_transparent.fx
+
+#begin Shaders/mat_water.fx
+/copy:Shaders/mat_water.fx
 
 #begin Shaders/Tmp/anim_init.hash
 /copy:Shaders/Tmp/anim_init.hash

@@ -58,9 +58,9 @@ namespace AuraEngine.Framework.Render
             this.IsDestroyed = true;
         }
 
-        public Shader Create(Effect effect)
+        public MGShader Create(Effect effect)
         {
-            Shader shader = new(effect);
+            MGShader shader = new(effect);
             this.AddInstance(shader);
             return shader;
         }

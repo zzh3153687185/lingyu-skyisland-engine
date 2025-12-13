@@ -30,7 +30,7 @@ namespace AuraEngine.Framework.Render
             if (shader == this._currentShader) return;
             shader.ApplyParameters();
             shader.ApplyTextures(1);
-            shader.InnerEffect.CurrentTechnique.Passes[0].Apply();
+            shader.ApplyEffect();
             this._currentShader = shader;
         }
 
@@ -142,16 +142,17 @@ namespace AuraEngine.Framework.Render
         /// Mark the render target buffer as unused and return it to the pool.
         /// </summary>
         /// <param name="target"></param>
-        public static void ReleaseBuffer(RenderTarget2D target)
+        public static bool ReleaseBuffer(RenderTarget2D? target)
         {
             for (int i = 0; i < _buffer.Length; i++)
             {
                 if (_buffer[i] == target)
                 {
                     _bufferAllocated[i] = false;
-                    return;
+                    return true;
                 }
-            } 
+            }
+            return false;
         }
     }
 }

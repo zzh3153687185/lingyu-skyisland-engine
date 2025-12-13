@@ -3,7 +3,7 @@
     /// <summary>
     /// The seismic shader which creates a seismic wave effect.
     /// </summary>
-    public class SeismicShader : Shader
+    public class SeismicShader : MGShader
     { 
         public SeismicShader() : base(Shaders.EffSeismic)
         {

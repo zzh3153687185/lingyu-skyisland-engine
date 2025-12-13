@@ -62,7 +62,7 @@ namespace AuraEngine.Framework.Input
             _lclk = _lhd && _lastState.LeftButton == ButtonState.Released;
             _rclk = _rhd && _lastState.RightButton == ButtonState.Released;
             _lrls = !_lhd && _lastState.LeftButton == ButtonState.Pressed;
-            _rrls = !_rhd && _lastState.RightButton == ButtonState.Released;
+            _rrls = !_rhd && _lastState.RightButton == ButtonState.Pressed;
         }
         private static MouseState _currentState, _lastState;
 

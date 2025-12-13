@@ -25,7 +25,7 @@ public partial class WorldScene
                 LINE_CAPACITY * BlockTemplate.CELL_PIXEL_SIZE,
                 ((BLOCK_CAPACITY + LINE_CAPACITY - 1) / LINE_CAPACITY) * BlockTemplate.CELL_PIXEL_SIZE
             );
-            DefaultTransformShader copyEffect = DefaultTransformShader.NewVPT();
+            DefaultTransformShader copyEffect = DefaultTransformShader.NewVP2T();
             copyEffect.Projection = Matrix.CreateOrthographicOffCenter(
                 0, this.Size.Width, this.Size.Height, 0, 0, 1);
             this._effect = copyEffect;
@@ -43,9 +43,9 @@ public partial class WorldScene
         private readonly struct WriteArgs
         {
             public readonly Texture2D Texture;
-            public readonly VertexPositionTexture[] Vertices;
+            public readonly Vp2t[] Vertices;
 
-            public WriteArgs(Texture2D texture, VertexPositionTexture[] vertices)
+            public WriteArgs(Texture2D texture, Vp2t[] vertices)
             {
                 this.Texture = texture;
                 this.Vertices = vertices;
@@ -63,7 +63,7 @@ public partial class WorldScene
 
             int s = index % LINE_CAPACITY, t = index / LINE_CAPACITY;
 
-            VertexPositionTexture[] vertices = new VertexPositionTexture[4];
+            Vp2t[] vertices = new Vp2t[4];
             float left = s * BlockTemplate.CELL_PIXEL_SIZE;
             float right = left + BlockTemplate.CELL_PIXEL_SIZE;
             float top = t * BlockTemplate.CELL_PIXEL_SIZE;
@@ -71,10 +71,10 @@ public partial class WorldScene
 
             vec2 textureSize = texture.Size;
 
-            vertices[0] = new VertexPositionTexture(new Vector3(left, top, 0), source.TopLeft / textureSize);
-            vertices[1] = new VertexPositionTexture(new Vector3(right, top, 0), source.TopRight / textureSize);
-            vertices[2] = new VertexPositionTexture(new Vector3(right, bottom, 0), source.BottomRight / textureSize);
-            vertices[3] = new VertexPositionTexture(new Vector3(left, bottom, 0), source.BottomLeft / textureSize);
+            vertices[0] = new Vp2t(new (left, top), source.TopLeft / textureSize);
+            vertices[1] = new Vp2t(new (right, top), source.TopRight / textureSize);
+            vertices[2] = new Vp2t(new (right, bottom), source.BottomRight / textureSize);
+            vertices[3] = new Vp2t(new (left, bottom), source.BottomLeft / textureSize);
 
             this._writeList.Add(new(texture, vertices));
         }
@@ -125,7 +125,7 @@ public partial class WorldScene
                 this._effect.ApplyParameters();
                 // this.InnerEffect.Parameters["WorldViewProjection"].SetValue(World * View * Projection);
                 // this.InnerEffect.Parameters["SpriteTexture"].SetValue(Texture);
-                this._effect.ApplyDefaultPass();
+                this._effect.ApplyEffect();
                 // InnerEffect.CurrentTechnique.Passes[0].Apply();
                 gd.Textures[0] = texture;
                 gd.DrawUserIndexedPrimitives(

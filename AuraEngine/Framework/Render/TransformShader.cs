@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace AuraEngine.Framework.Render;
 
-public class TransformShader : Shader
+public class TransformShader : MGShader
 {
     public TransformShader() : base(Shaders.EffTransform)
     {

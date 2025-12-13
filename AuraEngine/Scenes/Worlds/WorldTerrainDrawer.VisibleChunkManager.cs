@@ -17,21 +17,7 @@ public partial class WorldScene
         private class VisibleChunkManager(WorldTerrainDrawer fa) : GameObject<IWorldSceneData>
         {
             private readonly WorldTerrainDrawer _fa = fa;
-
-            private struct VertexPT
-            {
-                public Vector3 Position;
-                public Vector2 TextureCoordinate;
-                public VertexPT(vec3 p, vec2 uv)
-                {
-                    this.Position = p; this.TextureCoordinate = uv;
-                }
-
-                public static readonly VertexDeclaration VertexDeclaration = new VertexDeclaration(
-                    new VertexElement(0, VertexElementFormat.Vector3, VertexElementUsage.Position, 0),
-                    new VertexElement(12, VertexElementFormat.Vector2, VertexElementUsage.TextureCoordinate, 0)
-                );
-            }
+             
             private class VertexGroup
             {
                 private static DefaultTransformShader _effect = null!;
@@ -39,18 +25,18 @@ public partial class WorldScene
                 private readonly IndexBuffer _indexBuffer;
                 private readonly bool _isAir;
 
-                public VertexGroup(VertexPT[] vertices, int[] indices, bool isAir)
+                public VertexGroup(Vp2t[] vertices, int[] indices, bool isAir)
                 {
                     var device = GameStates.Global.Device;
                     this._dynamicVertexBuffer = new(
-                        device, VertexPT.VertexDeclaration, vertices.Length, BufferUsage.WriteOnly
+                        device, Vp2t.VertexDeclaration, vertices.Length, BufferUsage.WriteOnly
                     );
                     this._indexBuffer = new(
                         device, IndexElementSize.ThirtyTwoBits, indices.Length, BufferUsage.None
                     );
                     this._dynamicVertexBuffer.SetData(vertices);
                     this._indexBuffer.SetData(indices);
-                    _effect ??= DefaultTransformShader.NewVPT();
+                    _effect ??= DefaultTransformShader.NewVP2T();
                     this._isAir = isAir;
                 }
                 public void ApplyAndDraw(Matrix view, int width, int height, Texture2D texture, SamplerState state)
@@ -69,7 +55,7 @@ public partial class WorldScene
                     device.SamplerStates[0] = state;
 
                     _effect.ApplyParameters();
-                    _effect.ApplyDefaultPass();
+                    _effect.ApplyEffect();
                     device.Textures[0] = texture;
                     device.DrawIndexedPrimitives(
                         PrimitiveType.TriangleList,
@@ -101,7 +87,7 @@ public partial class WorldScene
 
                 bool airDrawBlock = true;
 
-                VertexPT[] vertices = new VertexPT[len * 4];
+                Vp2t[] vertices = new Vp2t[len * 4];
                 int[] indices = new int[len * 6];
                 int idxV = 0, idxI = 0;
                 int dx = s * BlockChunk.CHUNK_SIZE, dy = t * BlockChunk.CHUNK_SIZE;
@@ -117,10 +103,10 @@ public partial class WorldScene
                         int blkTexId = this._fa._blockAtlasManager.TryGetIndex(blk);
                         rect blkTexUV = surf.Read(blkTexId);
 
-                        vertices[idxV + 0] = new(new(x + dx, y + dy, 0.0f), blkTexUV.TopLeft);
-                        vertices[idxV + 1] = new(new(x + dx + 1, y + dy, 0.0f), blkTexUV.TopRight);
-                        vertices[idxV + 2] = new(new(x + dx + 1, y + 1 + dy, 0.0f), blkTexUV.BottomRight);
-                        vertices[idxV + 3] = new(new(x + dx, y + 1 + dy, 0.0f), blkTexUV.BottomLeft);
+                        vertices[idxV + 0] = new(new(x + dx, y + dy), blkTexUV.TopLeft);
+                        vertices[idxV + 1] = new(new(x + dx + 1, y + dy), blkTexUV.TopRight);
+                        vertices[idxV + 2] = new(new(x + dx + 1, y + 1 + dy), blkTexUV.BottomRight);
+                        vertices[idxV + 3] = new(new(x + dx, y + 1 + dy), blkTexUV.BottomLeft);
                         indices[idxI + 0] = idxV + 0;
                         indices[idxI + 1] = idxV + 1;
                         indices[idxI + 2] = idxV + 2;

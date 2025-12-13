@@ -3,7 +3,7 @@
     /// <summary>
     /// A point light shader. Effect path: Content/Shaders/eff_point_light.fx
     /// </summary>
-    public class PointLightShader : Shader
+    public class PointLightShader : MGShader
     {
         public PointLightShader() : base(Shaders.EffPointLight)
         {

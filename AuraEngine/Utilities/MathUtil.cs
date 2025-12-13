@@ -45,13 +45,21 @@ namespace AuraEngine.Utilities
             /// returns (1, -1)
             /// </summary>
             public static vec2 Quadrant4 => new(1, -1);
-            public static Matrix operator * (vec2 left, Matrix right)
+            public static Matrix operator *(vec2 left, Matrix right)
             {
                 return Matrix.CreateTranslation(left.X, left.Y, 0) * right;
             }
-            public static Matrix operator * (Matrix left, vec2 right)
+            public static Matrix operator *(Matrix left, vec2 right)
             {
                 return left * Matrix.CreateTranslation(right.X, right.Y, 0);
+            }
+            public static vec2 operator +(vec2i left, vec2 right)
+            {
+                return new vec2(left.X + right.X, left.Y + right.Y);
+            }
+            public static vec2 operator +(vec2 left, vec2i right)
+            {
+                return new vec2(left.X + right.X, left.Y + right.Y);
             }
         }
         extension(vec3 vec)

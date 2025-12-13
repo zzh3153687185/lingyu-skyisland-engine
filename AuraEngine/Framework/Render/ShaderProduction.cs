@@ -15,7 +15,7 @@ namespace AuraEngine.Framework.Render
         public override RenderTarget2D Apply(RenderTarget2D source, IFrameEventArgs args)
         {
             // Apply the shader effect to the source render target.
-            this.Shader.InnerEffect.Parameters["iResolution"]?.SetValue(source.Bounds.Size.ToVector2());
+            this.Shader["iResolution"]?.SetValue(source.Bounds.Size.ToVector2());
 
             // Create a new render target to hold the result.
             RenderTarget2D result = GetBuffer(source.Width, source.Height);

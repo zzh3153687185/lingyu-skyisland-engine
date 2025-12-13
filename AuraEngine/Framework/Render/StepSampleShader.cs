@@ -2,7 +2,7 @@
 
 namespace AuraEngine.Framework.Render;
 
-public class StepSampleShader : Shader
+public class StepSampleShader : MGShader
 {
     public StepSampleShader() : base(Shaders.EffStepSample)
     {

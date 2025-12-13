@@ -54,6 +54,10 @@ namespace AuraEngine.Framework.Render
                 }
                 surf.EndDraw();
             }
+            foreach(var surf in _surfacesToDraw)
+            {
+                RenderProduction.ReleaseBuffer(surf.RenderTarget);
+            }
         }
 
         private readonly Dictionary<string, ISurface> _surfaces = [];

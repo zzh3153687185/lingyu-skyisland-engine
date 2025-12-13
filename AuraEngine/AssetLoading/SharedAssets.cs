@@ -75,7 +75,7 @@ namespace AuraEngine.AssetLoading
                 // to test the loading scene async we sleep in the loading thread.
                 if (heavy)
                 {
-                    Thread.Sleep(200 * 1);
+                    Thread.Sleep(100 * 1);
 
                     solved++;
                     AssetLoadingStates.HeavyLoadingProgress = solved * 1.0f / assetContainers.Count;
@@ -134,7 +134,7 @@ namespace AuraEngine.AssetLoading
                 string fullPath = Path.GetFileNameWithoutExtension(Path.Combine(paths));
                 try
                 {
-                    prop.SetValue(prop.DeclaringType, LoadProperty(loader, prop.PropertyType, fullPath));
+                    prop.SetValue(prop.DeclaringType, LoadProperty(loader, target, prop.PropertyType, fullPath));
                 }
                 catch (ContentLoadException e)
                 {
@@ -174,7 +174,7 @@ namespace AuraEngine.AssetLoading
             else AssetLoadingStates.LoadingInfo = declaringType.Name + " is loading...";
         }
 
-        private static object LoadProperty(ContentManager loader, Type objectType, string path)
+        private static object LoadProperty(ContentManager loader, Type containerType, Type objectType, string path)
         {
             if (objectType.IsArray)
             {
@@ -190,7 +190,7 @@ namespace AuraEngine.AssetLoading
                 for (int i = 0; i < size; i++)
                 {
                     arr.SetValue(
-                        LoadProperty(loader, objectType.GetElementType()!, pathWithoutExtension + i.ToString() + extension),
+                        LoadProperty(loader, containerType, objectType.GetElementType()!, pathWithoutExtension + i.ToString() + extension),
                         i
                     );
                 }
@@ -203,14 +203,28 @@ namespace AuraEngine.AssetLoading
                 // Use the LoadingUtil to load the effect.
                 return LoadingUtil.LoadEffect(Path.Combine(loader.RootDirectory, path));
             }
-            else if(objectType == typeof(string))
+            else if (objectType == typeof(string))
             {
-                // Try loading music path
-                string xnbPath = Path.Combine(loader.RootDirectory, Path.GetFileNameWithoutExtension(path));
-                string oggPath = xnbPath + ".ogg";
-                if (File.Exists(oggPath))
-                    return oggPath;
-                throw new ContentLoadException($"Could not match music file from path {path}");
+                if (containerType == typeof(Musics))
+                {
+                    // Try loading music path
+                    string xnbPath = Path.Combine(loader.RootDirectory, Path.GetFileNameWithoutExtension(path));
+                    string oggPath = xnbPath + ".ogg";
+                    if (File.Exists(oggPath))
+                        return oggPath;
+                    throw new ContentLoadException($"Could not match music file from path {path}");
+                }
+                else if (containerType == typeof(Shaders))
+                {
+                    // Try loading compute shader path
+                    string csPath = Path.Combine(loader.RootDirectory, Path.GetFileNameWithoutExtension(path)) + ".comp";
+                    if (File.Exists(csPath))
+                    { 
+                        return File.ReadAllText(csPath);
+                    }
+                    throw new ContentLoadException($"Could not match compute shader file from path {path}");
+                }
+                throw new NotImplementedException();
             }
             else if (objectType == typeof(IShader))
             {
@@ -312,17 +326,23 @@ namespace AuraEngine.AssetLoading
             [Asset(false, "anim_initbg.fx")]
             public static Effect AnimInitBack { get; private set; } = null!;
 
+            [Asset(false, "eff_empty_vp2ct.fx")]
+            public static Effect EffEmptyVP2CT { get; private set; } = null!;
+
+            [Asset(false, "eff_empty_vp2t.fx")]
+            public static Effect EffEmptyV2PT { get; private set; } = null!;
+
+            [Asset(false, "eff_empty_vp4ct.fx")]
+            public static Effect EffEmptyVP4CT { get; private set; } = null!;
+
+            [Asset(false, "eff_empty_vp4t.fx")]
+            public static Effect EffEmptyVP4T { get; private set; } = null!;
+
             [Asset(false, "eff_transparent.fx")]
             public static IShader EffTransparent { get; private set; } = null!;
 
             [Asset(true, "eff_bound.fx")]
             public static Effect EffBound { get; private set; } = null!;
-
-            [Asset(true, "eff_empty_vpct.fx")]
-            public static Effect EffEmptyVPCT { get; private set; } = null!;
-
-            [Asset(true, "eff_empty_vpt.fx")]
-            public static Effect EffEmptyVPT { get; private set; } = null!;
 
             [Asset(true, "eff_point_light.fx")]
             public static Effect EffPointLight { get; private set; } = null!;
@@ -347,6 +367,18 @@ namespace AuraEngine.AssetLoading
 
             [Asset(true, "anim_divine.fx")]
             public static Effect AnimDivine { get; private set; } = null!;
+
+            [Asset(true, "mat_water.fx")]
+            public static Effect MatWater { get; private set; } = null!;
+
+            [Asset(true, "mat_water_generate.comp")]
+            public static string MatWaterGenerate { get; internal set; } = null!;
+
+            [Asset(true, "mat_water_sim.comp")]
+            public static string MatWaterSimulate { get; internal set; } = null!;
+
+            [Asset(true, "mat_water_interact.comp")]
+            public static string MatWaterInteract { get; internal set; } = null!;
         }
 
         [Asset(false, "Fonts")]
