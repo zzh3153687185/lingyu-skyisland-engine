@@ -83,18 +83,22 @@ float4 MainPS(VertexShaderOutput input) : COLOR
            hr = tex2D(WaterInfoTextureSampler, infoLoc + e.zy * iWaterInfoTexel).ra,
            ht = tex2D(WaterInfoTextureSampler, infoLoc + e.yx * iWaterInfoTexel).ra,
            hb = tex2D(WaterInfoTextureSampler, infoLoc + e.yz * iWaterInfoTexel).ra;
-    if (hl.y > 0.5) hl.x = h;
-    if (hr.y > 0.5) hr.x = h;
-    if (ht.y > 0.5) ht.x = h;
-    if (hb.y > 0.5) hb.x = h;
+    if (hl.y > 0.5) hl.x = 2 * h - hr.x;
+    if (hr.y > 0.5) hr.x = 2 * h - hl.x;
+    if (ht.y > 0.5) ht.x = 2 * h - hb.x;
+    if (hb.y > 0.5) hb.x = 2 * h - ht.x;
     float dx = (hr.x - hl.x) * 0.5 / iWaterInfoTexel.x;
     float dz = (hb.x - ht.x) * 0.5 / iWaterInfoTexel.y;
+    float3 n = normalize(float3(-dx, 1.0, -dz));
+    float specular = pow(max(0.0, dot(n, normalize(float3(0.1, 0.9, 0.1)))), 4096.0) * iIntensity;
+    
     float2 atlasId = floor((input.TexCoord - iAtlasOffset) / iTileUVSize);
     sampleLoc = input.TexCoord - float2(dx, dz) * iDistortIntensity * iIntensity;
     float2 atlasId2 = floor((sampleLoc - iAtlasOffset) / iTileUVSize);
     sampleLoc += (atlasId - atlasId2) * iTileUVSize;
 
     return tex2D(WaterTextureSampler, sampleLoc) * 1.00001 +
+        specular * float4(1.0, 1.0, 1.0, 1.0) +
         (h - iExpectedHeight) * iIntensity * float4(1.0, 1.0, 1.0, 1.0) +
         float4(tex2D(WaterInfoTextureSampler, infoLoc).rgb * 0.5 + 0.5, 1.0) * 0.0;
 

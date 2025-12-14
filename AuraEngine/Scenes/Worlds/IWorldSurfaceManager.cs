@@ -6,7 +6,7 @@ public partial class WorldScene
 {
     public interface IWorldSurfaceManager : ISurfaceManager
     {
-        IBlockAtlasSurface Block { get; }
+        IBlockAtlasSurface BlockAtlas { get; }
         Surface UI { get; }
         Surface World { get; }
     }

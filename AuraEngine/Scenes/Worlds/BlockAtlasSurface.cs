@@ -82,11 +82,10 @@ public partial class WorldScene
         public rect Read(int index)
         {
             int s = index % LINE_CAPACITY, t = index / LINE_CAPACITY;
-            float facW = this._buf1!.Width, facH = this._buf1.Height;
-            float stepW = 0.05f / facW, stepH = 0.05f / facH;
+            float facW = this._buf1!.Width, facH = this._buf1.Height; 
             return new(
-                s * BlockTemplate.CELL_PIXEL_SIZE / facW + stepW, t * BlockTemplate.CELL_PIXEL_SIZE / facH + stepH,
-                BlockTemplate.CELL_PIXEL_SIZE / facW - 2 * stepW, BlockTemplate.CELL_PIXEL_SIZE / facH - 2 * stepH
+                s * BlockTemplate.CELL_PIXEL_SIZE / facW, t * BlockTemplate.CELL_PIXEL_SIZE / facH,
+                BlockTemplate.CELL_PIXEL_SIZE / facW, BlockTemplate.CELL_PIXEL_SIZE / facH
             );
         }
 

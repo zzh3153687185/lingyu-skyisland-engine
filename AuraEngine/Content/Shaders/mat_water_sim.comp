@@ -151,7 +151,7 @@ void main() {
     vec3 state_new = state_center - u_dt * divergence;
     
     float viscosity = 0.0015;
-    float stability = 0.0015;
+    float stability = 0.025;
     
     vec3 laplacian_x = (state_left + state_right - 2.0 * state_center) / (u_dx * u_dx);
     vec3 laplacian_y = (state_top + state_bottom - 2.0 * state_center) / (u_dx * u_dx);
@@ -159,7 +159,8 @@ void main() {
     
     state_new += viscosity * u_dt * laplacian;
     state_new.x = mix(state_new.x, u_worldHeight, stability * u_dt);
-    state_new.x = clamp(state_new.x, 0.01, 2.0);
+    state_new.x = max(state_new.x, 0.01);
+    if (state_new.x > 0.7) state_new /= (state_new.x / 0.7);
     state_new.yz = clamp(state_new.yz, -10.0, 10.0);
     
     imageStore(u_newStateTex, coord, vec4(state_new, dep));

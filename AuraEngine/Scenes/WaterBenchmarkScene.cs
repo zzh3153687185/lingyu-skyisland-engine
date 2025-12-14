@@ -13,7 +13,6 @@ using System;
 
 namespace AuraEngine.Scenes;
 
-[StartScene]
 public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
 {
     private class WaterBlock : IDisposable
@@ -198,7 +197,7 @@ public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
                         continue;
 
                     if (_blocks[p.X, p.Y] == null) continue;
-                    _blocks[p.X, p.Y].Interact(mouse, 0.5f, 0.2f);
+                    _blocks[p.X, p.Y].Interact(mouse, 2.1f, 0.3f);
                 }
         }
     }
@@ -226,8 +225,7 @@ public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
         Vp2t[] _vertices = new Vp2t[4 * 4 * 4];
 
         int ww = this._blocks.GetLength(0), hh = this._blocks.GetLength(1);
-        if (GameStates.KeyInput.Hold(Keys.Space) ||
-            GameStates.KeyInput.OnPress(Keys.Tab))
+        if (true)
         {
             for (int x = 0; x < ww; x++)
                 for (int y = 0; y < hh; y++)

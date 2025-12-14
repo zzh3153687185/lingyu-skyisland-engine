@@ -11,28 +11,38 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private partial class WorldTerrainDrawer : GameEntity<WorldSceneData>
+    private partial class WorldBlockDrawer : GameEntity<WorldSceneData>, IVisibleAreaProvider, IWorldBlockDrawer
     {
+        public IAtlasManager BlockAtlasManager => this._blockAtlasManager;
 
-        private BlockAtlasManager _blockAtlasManager = null!;
-        private BlockAtlasDrawer _blockAtlasDrawer = null!;
+        private AtlasManager _blockAtlasManager = null!;
+        private AtlasDrawer _blockAtlasDrawer = null!;
         private VisibleChunkManager _visibleChunkManager = null!;
         private VisibleChunkDrawer _visibleChunkDrawer = null!;
+        private RenderGroupManager _blockRenderGroupManager = null!;
 
         public override void Initialize(ISceneData data)
         {
             base.Initialize(data);
 
-            this._blockAtlasManager = new BlockAtlasManager(this);
+            this._blockAtlasManager = new AtlasManager();
+            // first to update atlas
             this.AddInstance(this._blockAtlasManager);
 
-            this._visibleChunkManager = new VisibleChunkManager(this);
+            this._blockRenderGroupManager = new RenderGroupManager(this);
+            // then update render groups
+            this.AddInstance(this._blockRenderGroupManager);
+
+            this._visibleChunkManager = new VisibleChunkManager(this, this._blockRenderGroupManager);
+            // then update visible chunks using the render groups
             this.AddInstance(this._visibleChunkManager);
 
-            this._blockAtlasDrawer = new(this._blockAtlasManager) { Surface = this.SceneData.SurfaceManager.Block };
+            this._blockAtlasDrawer = new(this._blockAtlasManager) { Surface = this.SceneData.SurfaceManager.BlockAtlas };
+            // in draw stage we first update atlas
             this.AddInstance(this._blockAtlasDrawer);
 
             this._visibleChunkDrawer = new(this) { Surface = this.SceneData.SurfaceManager.World };
+            // finally draw visible chunks
             this.AddInstance(this._visibleChunkDrawer);
         }
 
@@ -40,7 +50,8 @@ public partial class WorldScene
         private bool _visDirty = true;
         private readonly vec2[] _visibleVertices = new vec2[4];
         private readonly vec2[] _vertexDirections = [new(-1, -1), new(1, -1), new(1, 1), new(1, -1)];
-        private recti VisibleArea()
+          
+        public recti VisibleArea()
         {
             if (!this._visDirty) return this._visCache;
             var cam = this.SceneData.Camera;

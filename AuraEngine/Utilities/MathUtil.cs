@@ -9,6 +9,25 @@ namespace AuraEngine.Utilities
 {
     public static class MathUtil
     {
+        extension(vec2i vec)
+        {
+            public static vec2i operator *(vec2i left, int right)
+            {
+                return new vec2i(left.X * right, left.Y * right);
+            }
+            public static vec2i operator *(int left, vec2i right)
+            {
+                return new vec2i(left * right.X, left * right.Y);
+            }
+            public static vec2i operator /(vec2i left, vec2i right)
+            {
+                return new vec2i(left.X / right.X, left.Y / right.Y);
+            }
+            public static vec2i operator /(vec2i left, int right)
+            {
+                return new vec2i(left.X / right, left.Y / right);
+            }
+        }
         extension(vec2 vec)
         {
             public float Direction
@@ -106,7 +125,7 @@ namespace AuraEngine.Utilities
                 if (u1.Y > u2.Y) (u1, u2) = (u2, u1);
                 vec2 v = u2 - u1;
                 vec2 w = target - u1;
-                if(v.Cross(w) < 0 && target.Y >= u1.Y && target.Y < u2.Y)
+                if (v.Cross(w) < 0 && target.Y >= u1.Y && target.Y < u2.Y)
                 {
                     flag = !flag;
                 }
@@ -287,7 +306,7 @@ namespace AuraEngine.Utilities
             hash *= 0xc4ceb9fe1a85ec53L;
             hash ^= hash >> 33;
 
-            return (int)(hash & 0x7FFFFFFF) % range + x; 
+            return (int)(hash & 0x7FFFFFFF) % range + x;
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float GetRandom(float x, float y)
@@ -305,7 +324,7 @@ namespace AuraEngine.Utilities
             return inputs[GetRandom(0, inputs.Length - 1)];
         }
         public static void Shuffle<T>(this T[] array, SeedType seed)
-        { 
+        {
             const SeedType a = 1664525;
             const SeedType c = 1013904223;
             const SeedType m = 1L << 32;
@@ -315,13 +334,13 @@ namespace AuraEngine.Utilities
             for (int i = array.Length - 1; i > 0; i--)
             {
                 unchecked { state = (a * state + c) % m; }
-                 
+
                 int j = (int)(state % (i + 1));
-                 
+
                 (array[i], array[j]) = (array[j], array[i]);
             }
         }
-         
+
         internal static float Cos(vec2 a, vec2 b)
         {
             return vec2.Dot(a, b) / (a.Length() * b.Length());

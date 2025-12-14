@@ -3,7 +3,8 @@ using AuraEngine.Framework.Objects;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using System;
-using AuraEngine.Framework; 
+using AuraEngine.Framework;
+using AuraEngine.Sandbox;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -14,7 +15,7 @@ public partial class WorldScene
         Free = 0,
         Follower = 1,
     }
-    public class Camera : GameObject<IWorldSceneData>
+    public class Camera : GameObject<IWorldSceneData>, IWorldEntity
     {
         private CameraState _state;
         public void ChangeState(CameraState state)
@@ -22,6 +23,7 @@ public partial class WorldScene
             this._state = state;
         }
 
+        vec2 IWorldEntity.Location => this.Centre;
         public vec2 Centre { get; private set; } = vec2.Zero;
         public float Rotation { get; private set; } = 0.0f;
         public float Scale { get; private set; } = 64.0f;

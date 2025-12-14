@@ -104,7 +104,7 @@ public class BlockChunk
         UpdateDrawer(x, y, block);
     }
     private readonly object _drawerLock = new object();
-    private readonly IBlockChunkDrawer?[,] _drawers = new IBlockChunkDrawer[RENDER_SPLIT_SIZE, RENDER_SPLIT_SIZE];
+    private readonly IBlockGroupDrawer?[,] _drawers = new IBlockGroupDrawer[RENDER_SPLIT_SIZE, RENDER_SPLIT_SIZE];
 
     void UpdateDrawer(int x, int y, BlockTemplate block)
     { 
@@ -122,7 +122,7 @@ public class BlockChunk
                 }
                 else
                 {
-                    curDrawer.OnBlockUpdate(locS, locT, block);
+                    curDrawer.OnBlockChanged(locS, locT, block);
                 }
             }
         }
@@ -201,7 +201,7 @@ public class BlockChunk
         }
     }
 
-    public void AttachDrawer(int locS, int locT, IBlockChunkDrawer drawer)
+    internal void AttachDrawer(int locS, int locT, IBlockGroupDrawer drawer)
     {
         var old = this._drawers[locS, locT];
         old?.Dispose();
@@ -249,7 +249,7 @@ public class BlockChunk
     public void Dispose()
     {
         this.FlushToProfile(true);
-        foreach (IBlockChunkDrawer? drawer in this._drawers)
+        foreach (IBlockGroupDrawer? drawer in this._drawers)
         {
             drawer?.Dispose();
         }

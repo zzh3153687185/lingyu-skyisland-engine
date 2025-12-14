@@ -9,9 +9,9 @@ public partial class WorldScene
     {
         public WorldSurface World { get; private set; } = null!;
         public UISurface UI { get; private set; } = null!;
-        public BlockAtlasSurface Block { get; private set; } = null!;
+        public BlockAtlasSurface BlockAtlas { get; private set; } = null!;
 
-        IBlockAtlasSurface IWorldSurfaceManager.Block => this.Block;
+        IBlockAtlasSurface IWorldSurfaceManager.BlockAtlas => this.BlockAtlas;
         Surface IWorldSurfaceManager.UI => this.UI;
         Surface IWorldSurfaceManager.World => this.World;
 
@@ -29,7 +29,7 @@ public partial class WorldScene
             {
                 Priority = -0.3f
             };
-            this.Block = new()
+            this.BlockAtlas = new()
             {
                 Priority = -0.7f
             };

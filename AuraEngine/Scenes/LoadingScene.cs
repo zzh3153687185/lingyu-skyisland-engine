@@ -15,6 +15,7 @@ using System.Threading.Tasks;
 
 namespace AuraEngine.Scenes;
 
+[StartScene]
 internal sealed partial class LoadingScene : Scene<ILoadingSceneData>
 {
     private const int SIZE_SCALE = 16;

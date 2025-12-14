@@ -6,15 +6,15 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private partial class WorldTerrainDrawer
+    private partial class WorldBlockDrawer
     {
-        private class VisibleChunkDrawer(WorldTerrainDrawer fa) : GameEntity<IWorldSceneData>
+        private class VisibleChunkDrawer(IVisibleAreaProvider visibleAreaProvider) : GameEntity<IWorldSceneData>
         {
-            private readonly WorldTerrainDrawer _fa = fa;
+            private readonly IVisibleAreaProvider _visibleAreaProvider = visibleAreaProvider;
 
             public override void Draw(IFrameEventArgs args)
             {
-                var viewport = _fa.VisibleArea();
+                var viewport = _visibleAreaProvider.VisibleArea();
                 int left = viewport.Left, right = viewport.Right, top = viewport.Top, bottom = viewport.Bottom;
 
                 int sleft = left >> BlockChunk.CHUNK_SIZE_BIT, sright = right >> BlockChunk.CHUNK_SIZE_BIT,

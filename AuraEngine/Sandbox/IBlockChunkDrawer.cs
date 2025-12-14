@@ -1,10 +1,11 @@
-﻿namespace AuraEngine.Sandbox;
+﻿
+namespace AuraEngine.Sandbox;
 
-public interface IBlockChunkDrawer
+public interface IBlockGroupDrawer
 {
     bool Disposed { get; }
 
-    public void OnBlockUpdate(int s, int t, BlockTemplate newBlock);
+    public void OnBlockChanged(vec2i loc, BlockTemplate newBlock);
     public void Draw();
-    public void Dispose();
+    public void Dispose(); 
 }

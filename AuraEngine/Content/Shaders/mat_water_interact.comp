@@ -17,7 +17,8 @@ void main() {
     vec2 worldPos = u_coordTopLeft + coord * 1.0 / size * u_tileCount; 
     float distsq = dot(worldPos - u_hitPosition, worldPos - u_hitPosition);
     vec4 state = imageLoad(u_stateTex, coord);
-    state.xyz *= vec3(u_hitStrength * exp(-distsq / (u_hitRadius * u_hitRadius)) / state.x * vec3(1.0, 0.7, 0.7) + 1.0);
+    state.xyz *= vec3(u_hitStrength * exp(-distsq / (u_hitRadius * u_hitRadius)) / state.x + 1.0);
+    if (state.x > 0.5) state.xyz /= (state.x / 0.5);
 
     imageStore(u_stateTex, coord, state);
 }
