@@ -18,7 +18,8 @@ public partial class WorldScene
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
-                this._idt = this.SceneData.SyncInteractManager.BlockTable;
+                this._idt = this.SceneData.SyncInteractManager.IdTable;
+                _blocks = new BlockTemplate?[this.SceneData.SurfaceManager.BlockAtlas.BlockCapacity];
                 SharedAssets.AfterReload += this.SharedAssets_AfterReload;
                 this.Destroy += this.BlockBufferManager_Destroy; 
             }
@@ -34,7 +35,7 @@ public partial class WorldScene
                     if (this._atlaIds[i] != 0) this._dirties.Add(this._atlaIds[i]);
             }
 
-            private readonly BlockTemplate?[] _blocks = new BlockTemplate?[BlockAtlasSurface.BLOCK_CAPACITY];
+            private BlockTemplate?[] _blocks;
             private ushort _blockPointer = 1;
             private readonly List<IDType> _dirties = new(32);
 
@@ -49,7 +50,7 @@ public partial class WorldScene
             }
 
             private readonly ushort[] _atlaIds = new ushort[IDType.MaxValue];
-            private IBlockTableInteracter _idt = null!;
+            private IIdTableInteracter _idt = null!; 
 
             /// <summary>
             /// Get the index of the block in the atlas, or 0 if the block is not in the atlas.
@@ -77,7 +78,7 @@ public partial class WorldScene
                     // This block exist in the atlas.
                     return old;
                 }
-                IBlockTableInteracter idt = this._idt;
+                IIdTableInteracter idt = this._idt;
                 var blk = idt.TryGetBlock(blkId) 
                     ?? throw new InvalidOperationException("Block not found in the ID table: " + blkId);
                 // TO DO: this algorithm to evict old block is not good.
@@ -88,7 +89,7 @@ public partial class WorldScene
                 this._dirties.Add(blkId);
                 IDType ret = this._blockPointer;
                 this._blockPointer++;
-                if (this._blockPointer >= BlockAtlasSurface.BLOCK_CAPACITY) this._blockPointer = 1;
+                if (this._blockPointer >= this._blocks.Length) this._blockPointer = 1;
                 return ret;
             }
         }

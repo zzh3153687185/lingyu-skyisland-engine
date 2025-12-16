@@ -5,5 +5,7 @@ public partial class WorldScene
     public interface IWorldBlockDrawer
     {
         IAtlasManager BlockAtlasManager { get; }
+
+        GroupRenderStepManager GetStepManager<TStep>() where TStep : IRenderGroupStep;
     }
 }

@@ -58,7 +58,7 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
         int radius = (int)TerrainUtil.Fluctuate(seed, BlockChunk.CHUNK_SIZE * 0.9f, 0.16f);
 
         var biomes = data.Biomes;
-        IDType air = new AirBlock().GetId(tables);
+        IDType air = new VoidBlock().GetId(tables);
 
         Parallel.For(0, BlockChunk.CHUNK_SIZE, dx =>
         {

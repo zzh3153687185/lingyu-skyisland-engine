@@ -1,5 +1,4 @@
-﻿using AuraEngine.Framework;
-using AuraEngine.Framework.Render;
+﻿using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -23,7 +22,7 @@ public interface IRenderGroupStep : IDisposable
 
     public void Initialize(IWorldSceneData sceneData, BlockChunk chunk, vec2i groupLocalCoord);
 
-    public void Update(IFrameEventArgs args);
+    public void Update(IRenderGroupArgs args);
 
     public void Draw();
 
@@ -36,4 +35,6 @@ public interface IRenderGroupStep : IDisposable
         );
         return viewport;
     }
+
+    void BlockChange(vec2i loc, BlockTemplate newBlock);
 }

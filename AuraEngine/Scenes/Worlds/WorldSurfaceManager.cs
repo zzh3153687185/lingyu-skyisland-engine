@@ -29,7 +29,7 @@ public partial class WorldScene
             {
                 Priority = -0.3f
             };
-            this.BlockAtlas = new()
+            this.BlockAtlas = new(new(32, 32))
             {
                 Priority = -0.7f
             };

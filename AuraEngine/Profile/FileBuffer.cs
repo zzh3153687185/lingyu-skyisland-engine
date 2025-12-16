@@ -310,7 +310,10 @@ public class FileBuffer
     {
         if (_profiles.TryGetValue(path, out var entry))
         {
-            return entry;
+            if (entry.Disposed)
+                _profiles.Remove(path);
+            else
+                return entry;
         }
         entry = ProfileEntry.Load(path);
         _profiles[path] = entry;
@@ -320,7 +323,10 @@ public class FileBuffer
     {
         if (_profiles.TryGetValue(path, out var entry))
         {
-            return entry;
+            if (entry.Disposed)
+                _profiles.Remove(path);
+            else
+                return entry;
         }
         entry = ProfileEntry.LoadOrCreate(path, objFactory);
         _profiles[path] = entry;
@@ -330,7 +336,10 @@ public class FileBuffer
     {
         if (_profiles.TryGetValue(path, out var entry))
         {
-            return entry;
+            if (entry.Disposed)
+                _profiles.Remove(path);
+            else
+                return entry;
         }
         entry = ProfileEntry.LoadOrCreate(path, obj);
         _profiles[path] = entry;
@@ -340,7 +349,10 @@ public class FileBuffer
     {
         if (_profiles.TryGetValue(path, out var entry))
         {
-            return entry;
+            if (entry.Disposed)
+                _profiles.Remove(path);
+            else
+                return entry;
         }
         entry = ProfileEntry.LoadOrCreate(path, data);
         _profiles[path] = entry;

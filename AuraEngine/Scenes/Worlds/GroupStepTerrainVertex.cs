@@ -77,7 +77,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
         if (atlaSurf == null) return null;
         vec2 halfTexelSize = new vec2(0.05f, 0.05f) / atlaSurf.Size;
         var chks = data.SyncInteractManager.ChunkBuffer;
-        var idt = data.SyncInteractManager.BlockTable;
+        var idt = data.SyncInteractManager.IdTable;
         var atlas = data.BlockDrawer.BlockAtlasManager;
         int s = chk.ChunkCoord.X, t = chk.ChunkCoord.Y;
 
@@ -165,10 +165,15 @@ public class GroupStepTerrainVertex : IRenderGroupStep
         );
     }
 
-    public void Update(IFrameEventArgs args)
+    public void Update(IRenderGroupArgs args)
     {
         if (_glResources != null) return;
         if (_data == null || _chunk == null) return;
         _glResources = Generate(_data, _chunk, _drawArea);
+    }
+
+    public void BlockChange(vec2i loc, BlockTemplate newBlock)
+    {
+        throw new System.NotImplementedException();
     }
 }

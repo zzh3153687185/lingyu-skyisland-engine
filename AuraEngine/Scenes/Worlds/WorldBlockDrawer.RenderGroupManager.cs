@@ -17,7 +17,8 @@ public partial class WorldScene
         {
             private readonly WorldBlockDrawer _wbd = wbd;
              
-            private GroupRenderStepManager[] _renderSteps = null!;
+            private GroupRenderStepManager[] _renderStepManagers = null!;
+            Dictionary<Type, GroupRenderStepManager> _managerComponents = [];
 
             public override void Initialize(ISceneData data)
             {
@@ -47,7 +48,7 @@ public partial class WorldScene
                         totalCount++;
                     }
                 }
-                this._renderSteps = new GroupRenderStepManager[totalCount];
+                this._renderStepManagers = new GroupRenderStepManager[totalCount];
                 totalCount = 0;
                 foreach (var steps in stepsInLayer)
                 {
@@ -56,17 +57,18 @@ public partial class WorldScene
                     {
                         var stepAttribute = step.GetCustomAttribute<RenderGroupStepAttribute>()!;
                         if (stepAttribute.ManagerType == null)
-                            this._renderSteps[totalCount] = new GroupRenderStepManager(step);
+                            this._renderStepManagers[totalCount] = new GroupRenderStepManager(step);
                         else if (stepAttribute.ManagerType.IsAssignableTo(typeof(GroupRenderStepManager)))
                         {
                             if (!stepAttribute.ManagerType.HasParameterlessConstructor())
                                 throw new InvalidImplementationException($"Manager Type {stepAttribute.ManagerType} must has parameterless constructor.");
-                            this._renderSteps[totalCount] = (GroupRenderStepManager)Activator.CreateInstance(stepAttribute.ManagerType)!;
-                            this._renderSteps[totalCount].StepType = step;
+                            this._renderStepManagers[totalCount] = (GroupRenderStepManager)Activator.CreateInstance(stepAttribute.ManagerType)!;
+                            this._renderStepManagers[totalCount].StepType = step;
+                            this._managerComponents.Add(step, this._renderStepManagers[totalCount]);
                         }
                         else
                             throw new InvalidImplementationException("Manager Type must be null or inherited from GroupRenderStepManager");
-                        this._renderSteps[totalCount].Initialize(this.SceneData);
+                        this._renderStepManagers[totalCount].Initialize(this.SceneData);
                         totalCount++;
                     }
                 }
@@ -74,6 +76,7 @@ public partial class WorldScene
 
             private class BlockGroupDrawer : IBlockGroupDrawer
             {
+                private readonly bool[] _activated;
                 private readonly GroupRenderStepManager[] _renderStepManagers;
                 private readonly int _stepCount;
                 BlockChunk _chk;
@@ -84,13 +87,14 @@ public partial class WorldScene
                 {  
                     _groupLocalCoord = groupLocalCoord;
                     _chk = chk;
-                    int groupSize = (1 << BlockChunk.CHUNK_SIZE) >> BlockChunk.RENDER_SPLIT_SIZE_BIT;
+                    int groupSize = (1 << BlockChunk.CHUNK_SIZE_BIT) >> BlockChunk.RENDER_SPLIT_SIZE_BIT;
                     this._renderStepManagers = renderStepManagers;
                     _groupArea = new(
                         chk.ChunkCoord * BlockChunk.CHUNK_SIZE + groupLocalCoord * groupSize,
                         new(groupSize - 1, groupSize - 1)
                     );
                     this._renderSteps = new IRenderGroupStep[this._stepCount = renderStepManagers.Length];
+                    this._activated = new bool[this._stepCount];
                 } 
 
                 private readonly IRenderGroupStep?[] _renderSteps;
@@ -106,20 +110,22 @@ public partial class WorldScene
                 { 
                     for(int i = 0; i < _stepCount; i++)
                     {
-                        if (_renderSteps[i] == null)
+                        if (_renderSteps[i] == null || !_activated[i])
                             continue;
                         if (_renderSteps[i]!.Disposed) _renderSteps[i] = null;
                         else _renderSteps[i]!.Draw();
                     }
                 }
 
-                public void Update(IFrameEventArgs timeElapsed, recti visibleArea)
-                {
+                public void Update(IRenderGroupArgs args)
+                { 
                     bool flag = false;
-                    bool willDraw = visibleArea.Intersects(this._groupArea);
+                    recti visibleArea = args.VisibleArea;   
+                    bool willDraw = visibleArea.Intersects(this._groupArea); 
                     for (int i = 0; i < _stepCount; i++)
                     {
                         bool sizeEligible = visibleArea.Width * visibleArea.Height <= _renderStepManagers[i].StepAttribute.MaximumBlockCapacity;
+                        this._activated[i] = sizeEligible;
                         if (_renderSteps[i] == null)
                         {
                             // try create new step
@@ -137,7 +143,7 @@ public partial class WorldScene
                                 if (sizeEligible)
                                 {
                                     _renderStepManagers[i].Heartbeat(_renderSteps[i]!);
-                                    _renderSteps[i]!.Update(timeElapsed);
+                                    _renderSteps[i]!.Update(args);
                                 }
                                 flag = true;
                             }
@@ -156,26 +162,42 @@ public partial class WorldScene
             }
 
             List<BlockGroupDrawer> _drawers = new(256);
+             
+            class RenderGroupArgs() : IRenderGroupArgs
+            {
+                public float SceneTime { get; set; }
+                public float TimeElapsed { get; set; }
+                public recti VisibleArea { get; set; } = recti.Infinity;
+            }
+            RenderGroupArgs _updateArg = new(), _initArg = new();
 
             public IBlockGroupDrawer Create(BlockChunk chk, vec2i groupLocalCoord)
             {
-                BlockGroupDrawer drawer = new(chk, groupLocalCoord, this._renderSteps);
+                BlockGroupDrawer drawer = new(chk, groupLocalCoord, this._renderStepManagers);
                 _drawers.Add(drawer);
-                drawer.Update(new FrameEventArgs(), recti.Infinity);
+                drawer.Update(_initArg);
                 return drawer;
             }
 
             public override void Update(IFrameEventArgs args)
             {
-                foreach (var step in this._renderSteps)
+                foreach (var step in this._renderStepManagers)
                 {
                     step.Update(args);
                 }
                 recti area = this._wbd.VisibleArea();
+                _updateArg.SceneTime = args.SceneTime;
+                _updateArg.TimeElapsed = args.TimeElapsed;
+                _updateArg.VisibleArea = area;
                 this._drawers.RemoveAll(s => {
-                    s.Update(args, area);
+                    s.Update(_updateArg);
                     return s.Disposed;
                 });
+            }
+
+            public GroupRenderStepManager GetStepManager<TStep>()
+            { 
+                return this._managerComponents[typeof(TStep)];
             }
         }
     }

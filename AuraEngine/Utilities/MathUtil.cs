@@ -11,6 +11,10 @@ namespace AuraEngine.Utilities
     {
         extension(vec2i vec)
         {
+            public static vec2i vec2i(int x, int y)
+            {
+                return new vec2i(x, y);
+            }
             public static vec2i operator *(vec2i left, int right)
             {
                 return new vec2i(left.X * right, left.Y * right);
@@ -29,7 +33,10 @@ namespace AuraEngine.Utilities
             }
         }
         extension(vec2 vec)
-        {
+        { 
+            public vec2 XX => new vec2(vec.X, vec.X);
+            public vec2 YY => new vec2(vec.Y, vec.Y);
+
             public float Direction
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -82,8 +89,13 @@ namespace AuraEngine.Utilities
             }
         }
         extension(vec3 vec)
-        {
+        { 
             public vec2 XY => new vec2(vec.X, vec.Y);
+            public vec2 YZ => new vec2(vec.Y, vec.Z);
+            public vec2 XZ => new vec2(vec.X, vec.Z);
+            public vec2 XX => new vec2(vec.X, vec.X);
+            public vec2 YY => new vec2(vec.Y, vec.Y);
+            public vec2 ZZ => new vec2(vec.Z, vec.Z);
         }
 
         internal static Random rander = new();

@@ -1,6 +1,5 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Render;
-using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -14,21 +13,27 @@ public partial class WorldScene
 {
     private class BlockAtlasSurface : Surface, IBlockAtlasSurface
     {
-        // 100 MB GPU Memory
-        public const int BLOCK_CAPACITY = 4096;
-        public static readonly int LINE_CAPACITY = 4096 / BlockTemplate.CELL_PIXEL_SIZE;
+        private readonly int _blockCapacity = 4096;
+        private readonly int _lineCapacity;
 
-        public BlockAtlasSurface()
+        public int BlockCapacity => _blockCapacity;
+
+        public vec2i BlockTextureSize { get; private init; }
+
+        public BlockAtlasSurface(vec2i blockTextureSize)
         {
+            this.BlockTextureSize = blockTextureSize;
+            this._lineCapacity = 4096 / blockTextureSize.X;
             this.Name = "BLOCK";
             this.Size = SurfaceSize.Const(
-                LINE_CAPACITY * BlockTemplate.CELL_PIXEL_SIZE,
-                ((BLOCK_CAPACITY + LINE_CAPACITY - 1) / LINE_CAPACITY) * BlockTemplate.CELL_PIXEL_SIZE
+                this._lineCapacity * blockTextureSize.X,
+                ((this._blockCapacity + this._lineCapacity - 1) / this._lineCapacity) * blockTextureSize.Y
             );
             DefaultTransformShader copyEffect = DefaultTransformShader.NewVP2T();
             copyEffect.Projection = Matrix.CreateOrthographicOffCenter(
                 0, this.Size.Width, this.Size.Height, 0, 0, 1);
             this._effect = copyEffect;
+            this.BlockTextureSize = blockTextureSize;
         }
         private readonly DefaultTransformShader _effect;
 
@@ -55,41 +60,42 @@ public partial class WorldScene
 
         public void Write(Texture2D texture, rect source, int index)
         {
-            if (index >= BLOCK_CAPACITY || index < 0)
+            if (index >= this._blockCapacity || index < 0)
                 throw new ArgumentOutOfRangeException(nameof(index), "Invalid index to write the texture");
 
-            if (source.Size.ToPoint() != new vec2i(BlockTemplate.CELL_PIXEL_SIZE, BlockTemplate.CELL_PIXEL_SIZE))
+            if (source.Size.ToPoint() != this.BlockTextureSize)
                 throw new ArgumentException(nameof(source), "Source area must be match the block size");
 
-            int s = index % LINE_CAPACITY, t = index / LINE_CAPACITY;
+            int s = index % this._lineCapacity, t = index / this._lineCapacity;
 
             Vp2t[] vertices = new Vp2t[4];
-            float left = s * BlockTemplate.CELL_PIXEL_SIZE;
-            float right = left + BlockTemplate.CELL_PIXEL_SIZE;
-            float top = t * BlockTemplate.CELL_PIXEL_SIZE;
-            float bottom = top + BlockTemplate.CELL_PIXEL_SIZE;
+            float left = s * this.BlockTextureSize.X;
+            float right = left + this.BlockTextureSize.X;
+            float top = t * this.BlockTextureSize.Y;
+            float bottom = top + this.BlockTextureSize.Y;
 
             vec2 textureSize = texture.Size;
 
-            vertices[0] = new Vp2t(new (left, top), source.TopLeft / textureSize);
-            vertices[1] = new Vp2t(new (right, top), source.TopRight / textureSize);
-            vertices[2] = new Vp2t(new (right, bottom), source.BottomRight / textureSize);
-            vertices[3] = new Vp2t(new (left, bottom), source.BottomLeft / textureSize);
+            vertices[0] = new Vp2t(new(left, top), source.TopLeft / textureSize);
+            vertices[1] = new Vp2t(new(right, top), source.TopRight / textureSize);
+            vertices[2] = new Vp2t(new(right, bottom), source.BottomRight / textureSize);
+            vertices[3] = new Vp2t(new(left, bottom), source.BottomLeft / textureSize);
 
             this._writeList.Add(new(texture, vertices));
         }
 
         public rect Read(int index)
         {
-            int s = index % LINE_CAPACITY, t = index / LINE_CAPACITY;
-            float facW = this._buf1!.Width, facH = this._buf1.Height; 
+            int s = index % this._lineCapacity, t = index / this._lineCapacity;
+            float facW = 1.0f / this._buf1!.Width, facH = 1.0f / this._buf1.Height;
             return new(
-                s * BlockTemplate.CELL_PIXEL_SIZE / facW, t * BlockTemplate.CELL_PIXEL_SIZE / facH,
-                BlockTemplate.CELL_PIXEL_SIZE / facW, BlockTemplate.CELL_PIXEL_SIZE / facH
+                s * this.BlockTextureSize.X * facW, t * this.BlockTextureSize.Y * facH,
+                this.BlockTextureSize.X * facW, this.BlockTextureSize.Y * facH
             );
         }
 
         private RenderTarget2D? _buf1, _buf2;
+
         [MemberNotNull(nameof(_buf1), nameof(_buf2))]
         private void EnsureTargetExist()
         {
@@ -120,7 +126,7 @@ public partial class WorldScene
             {
                 var texture = data.Texture;
                 var vertices = data.Vertices;
-                　
+
                 this._effect.ApplyParameters();
                 // this.InnerEffect.Parameters["WorldViewProjection"].SetValue(World * View * Projection);
                 // this.InnerEffect.Parameters["SpriteTexture"].SetValue(Texture);

@@ -1,10 +1,16 @@
-﻿using AuraEngine.Framework;
+﻿using AuraEngine.AssetLoading;
+using AuraEngine.Framework;
 using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
+using AuraEngine.Utilities;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using OpenTK.Graphics.OpenGL4;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection.Metadata.Ecma335;
+using static AuraEngine.AssetLoading.SharedAssets;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -14,10 +20,12 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
     public interface IWaterSmallGroup
     {
         vec2i BlockWorldCoord { get; }
-        float Gravity { get; set; } 
+        float Gravity { get; set; }
+        bool Disposed { get; }
+        Texture2D WaterParticle { get; }
 
         void Dispose();
-        void Interact(vec2 worldPos, float intensity, float radius); 
+        void Interact(vec2 worldPos, float intensity, float radius);
     }
     private class WaterSmallGroup : IDisposable, IWaterSmallGroup
     {
@@ -38,20 +46,18 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
         });
 
         private const float WORLD_HEIGHT = 0.2f;
-        private vec2i _blockWorldCoord;
-        public bool[,] IsWater;
+        private vec2i _blockWorldCoord; 
         public vec2i BlockWorldCoord => this._blockWorldCoord;
 
         public WaterSmallGroup(int waterSizeInAtlas, vec2i topLeftWorldCoord, bool[,] isWater)
-        {
-            this.IsWater = isWater;
+        {  
             if (isWater.GetLength(0) != TILE_COUNT || isWater.GetLength(1) != TILE_COUNT)
                 throw new ArgumentException(
                     $"isWater size must be {TILE_COUNT}x{TILE_COUNT}.", nameof(isWater));
             this._blockWorldCoord = topLeftWorldCoord;
             var device = GameStates.Global.Device;
             int tileLength = TILE_COUNT * waterSizeInAtlas;
-            this._tileLength = tileLength; 
+            this._tileLength = tileLength;
             this.TexelSize = 1.0f / tileLength;
             this._particleFront = new(device, tileLength, tileLength, false, SurfaceFormat.Vector4);
             this._particleBack = new(device, tileLength, tileLength, false, SurfaceFormat.Vector4);
@@ -74,7 +80,13 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
         private readonly int _tileLength;
         public float Gravity { get; set; } = 0.981f;
         public float TexelSize { get; set; }
-        public Texture2D WaterParticle => this._particleFront; 
+        public Texture2D WaterParticle {
+            get
+            {
+                this.SurviveTime = 0.0f;
+                return _particleFront;
+            }
+        }
 
         private static readonly string[] _dirUniforms = [
             "u_hasRight",
@@ -110,8 +122,11 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
             (this._particleFront, this._particleBack) = (this._particleBack, this._particleFront);
         }
 
+        public bool Disposed { get; private set; }
+
         public void Dispose()
-        { 
+        {
+            this.Disposed = true;
             this._particleFront.Dispose();
             this._particleBack.Dispose();
         }
@@ -147,15 +162,15 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
     ];
 
     private readonly int _availableCapacity = 64;
-    private readonly Texture2D?[] _tmpRBLT = new Texture2D?[4]; 
+    private readonly Texture2D?[] _tmpRBLT = new Texture2D?[4];
 
     public IWaterSmallGroup FetchBlock(int waterSizeInAtlas, vec2i topLeftWorldCoord, bool[,] isWater)
     {
         vec2i tileCoord = topLeftWorldCoord / TILE_COUNT;
-        if (_availableGroups.TryGetValue(tileCoord, out var availableGroup))
+        if (this._availableGroups.TryGetValue(tileCoord, out var availableGroup))
             return availableGroup;
         WaterSmallGroup group = new(waterSizeInAtlas, topLeftWorldCoord, isWater);
-        _availableGroups[tileCoord] = group;
+        this._availableGroups[tileCoord] = group;
         return group;
     }
 
@@ -175,6 +190,7 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
         }
         foreach (var loc in this._toEvict)
         {
+            this._availableGroups[loc].Dispose();
             this._availableGroups.Remove(loc);
         }
         foreach (var kvp in this._availableGroups)
@@ -206,7 +222,6 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
 )]
 public class GroupStepFluidSimulate : IRenderGroupStep
 {
-
     public bool Disposed { get; private set; }
 
     public void Dispose()
@@ -215,28 +230,142 @@ public class GroupStepFluidSimulate : IRenderGroupStep
         this.Disposed = true;
     }
 
+    Vp2t[] _vertices = new Vp2t[4];
+    int[] _indices = new int[4];
     public void Draw()
     {
-        if (_worldSceneData == null) return;
-        
+        if (this._worldSceneData == null || _chunk == null || _waterShader == null || _smallGroups.Count == 0) return;
+        int smallGroupCount = _smallGroups.Count;
+        int g = GroupStepFluidSimulateManager.TILE_COUNT;
+        var atlasMng = _worldSceneData.BlockDrawer.BlockAtlasManager;
+        var idt = _worldSceneData.SyncInteractManager.IdTable;
+        var surfWorld = _worldSceneData.SurfaceManager.World;
+        var surfAtlas = _worldSceneData.SurfaceManager.BlockAtlas;
+        int vertexCountEachGroup = g * g * 4; 
+        if(_vertices.Length != vertexCountEachGroup)
+        {
+            _vertices = new Vp2t[vertexCountEachGroup];
+        }
+        int indiceCountEachGroup = g * g * 6; 
+        if (_indices.Length != indiceCountEachGroup)
+        {
+            _indices = new int[indiceCountEachGroup];
+        }
+
+        _waterShader.AtlasOffset = vec2.Zero;
+        int width = surfWorld.RenderTarget!.Width, height = surfWorld.RenderTarget.Height;
+        _waterShader.WorldViewProjection = surfWorld.Transform * Matrix.CreateOrthographicOffCenter(
+            0, width,     // left, right
+            height, 0,    // bottom, top 
+            0, 1          // near, far
+        );
+        _waterShader.TileCount = new(g, g);
+        _waterShader.TileUVSize = surfAtlas.BlockTextureSize.ToVector2() / surfAtlas.RenderTarget!.Size;
+        vec2 halfTexelOffset = new vec2(0.5f, 0.5f) / surfAtlas.RenderTarget!.Size;
+
+        foreach (var smallGroup in _smallGroups.Values)
+        {
+            if (smallGroup.Disposed) continue;
+            int indiceOffset = 0;
+            int vertexOffset = 0;
+            vec2i loc0 = smallGroup.BlockWorldCoord;
+            for (int dx = 0; dx < g; dx++)
+                for (int dy = 0; dy < g; dy++)
+                {
+                    vec2i loc = loc0 + new vec2i(dx, dy);
+                    IDType id = _chunk[loc];
+                    BlockTemplate? blk = idt.TryGetBlock(id);
+                    if (blk == null || !blk.Config.IsFluid) continue;
+                    IDType atlasLoc = atlasMng.TryGetIndex(id);
+                    if (atlasLoc == 0) continue;
+                    rect uv = surfAtlas.Read(atlasLoc);
+                    _vertices[vertexOffset + 0] = new(loc + vec2.Zero, uv[0] + vec2.Quadrant1 * halfTexelOffset);
+                    _vertices[vertexOffset + 1] = new(loc + vec2.UnitX, uv[1] + vec2.Quadrant2 * halfTexelOffset);
+                    _vertices[vertexOffset + 2] = new(loc + vec2.One, uv[2] + vec2.Quadrant3 * halfTexelOffset);
+                    _vertices[vertexOffset + 3] = new(loc + vec2.UnitY, uv[3] + vec2.Quadrant4 * halfTexelOffset);
+                    _indices[indiceOffset + 0] = vertexOffset;
+                    _indices[indiceOffset + 1] = vertexOffset + 1;
+                    _indices[indiceOffset + 2] = vertexOffset + 2;
+                    _indices[indiceOffset + 3] = vertexOffset;
+                    _indices[indiceOffset + 4] = vertexOffset + 2;
+                    _indices[indiceOffset + 5] = vertexOffset + 3;
+                    vertexOffset += 4;
+                    indiceOffset += 6;
+                }
+
+            var device = GameStates.Global.Device;
+            _waterShader.WaterInfo = smallGroup.WaterParticle;
+            _waterShader.ApplyParameters();
+            _waterShader.ApplyEffect();
+            device.Textures[0] = surfAtlas.RenderTarget;
+            _waterShader.ApplyTextures(1);
+
+            device.DrawUserIndexedPrimitives(
+                Microsoft.Xna.Framework.Graphics.PrimitiveType.TriangleList,
+                _vertices,
+                0,
+                vertexOffset,
+                _indices,
+                0,
+                indiceOffset / 3
+            );
+        }
+
     }
 
-    IWorldSceneData? _worldSceneData;
-    recti _drawArea;
-    BlockChunk? _chunk;
+    private bool _initializedResources = false;
+    private IWorldSceneData? _worldSceneData;
+    private recti _drawArea;
+    private BlockChunk? _chunk;
 
     public void Initialize(IWorldSceneData sceneData, BlockChunk chunk, vec2i groupLocalCoord)
-    { 
-        _worldSceneData = sceneData;
+    {
+        this._worldSceneData = sceneData;
         recti drawArea = IRenderGroupStep.ToDrawArea(groupLocalCoord);
         this._drawArea = drawArea;
         this._chunk = chunk;
+        this._waterShader = sceneData.ShaderManager.Create<MaterialWaterShader>();
     }
 
-    public void Update(IFrameEventArgs args)
+    private MaterialWaterShader? _waterShader;
+
+    private readonly Dictionary<vec2i, GroupStepFluidSimulateManager.IWaterSmallGroup> _smallGroups = [];
+     
+    public void Update(IRenderGroupArgs args)
     {
-        throw new NotImplementedException();
+        if (this._worldSceneData == null || this._chunk == null) return;
+        var idt = this._worldSceneData.SyncInteractManager.IdTable;
+        int g = GroupStepFluidSimulateManager.TILE_COUNT;
+        object mng = this._worldSceneData!.BlockDrawer.GetStepManager<GroupStepFluidSimulate>();
+        if (mng is not GroupStepFluidSimulateManager fluidMng) return;
+        vec2i atlas = this._worldSceneData.SurfaceManager.BlockAtlas.BlockTextureSize;
+
+        recti intersection = this._drawArea.GetIntersection(args.VisibleArea);
+        if(intersection.Width < 0 || intersection.Height < 0) return;
+
+        for (int x = intersection.Left / g; x <= intersection.Right / g; x++)
+            for (int y = intersection.Top / g; y <= intersection.Bottom / g; y++)
+            {
+                if (_smallGroups.TryGetValue(new(x, y), out var v))
+                {
+                    if (!v.Disposed) continue;
+                    _smallGroups.Remove(new(x, y));
+                }
+                bool flag = false;
+                for (int dx = 0; dx < g; dx++)
+                    for (int dy = 0; dy < g; dy++)
+                    {
+                        vec2i loc = new vec2i(x, y) * g + new vec2i(dx, dy);
+                        var blk = idt.TryGetBlock(this._chunk[loc]);
+                        if (blk == null) continue;
+                        this._isWater[dx, dy] = flag |= blk.Config.IsFluid;
+                    }
+                if (!flag) continue;
+                _smallGroups.Add(new(x, y), fluidMng.FetchBlock(atlas.X, new vec2i(x, y) * g, _isWater));
+            }
     }
+    private readonly bool[,] _isWater = new bool[GroupStepFluidSimulateManager.TILE_COUNT, GroupStepFluidSimulateManager.TILE_COUNT];
+     
 
     public void BlockChange(vec2i loc, BlockTemplate newBlock)
     {

@@ -1,6 +1,7 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Profile;
 using AuraEngine.Sandbox.Blocks;
+using AuraEngine.Sandbox.Items;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -86,6 +87,7 @@ public class IdTables
 
     private readonly Dictionary<Type, TemplateTable> _templateTables;
     private TemplateTable _blockTable = null!;
+    private TemplateTable _itemTable = null!;
 
     private readonly World _world;
 
@@ -100,7 +102,8 @@ public class IdTables
 
     private void RegisterID0()
     {
-        this.Register(new AirBlock());
+        this.Register(new VoidBlock());
+        this.Register(new VoidItem());
     }
 
     private static readonly string SaveDirectory = "Metadata";
@@ -156,6 +159,7 @@ public class IdTables
             }
             this._templateTables[type] = new(type);
         }
+        this._itemTable = this._templateTables[typeof(ItemTemplate)];
         this._blockTable = this._templateTables[typeof(BlockTemplate)];
     }
 
@@ -163,8 +167,7 @@ public class IdTables
     public BlockTemplate GetBlock(IDType id)
     { 
         return this._blockTable[id] as BlockTemplate ?? throw new KeyNotFoundException($"BlockTemplate with ID {id} not found.");
-    }
-
+    } 
     /// <summary>
     /// Attempts to retrieve the block template associated with the specified identifier.
     /// </summary>
@@ -178,6 +181,14 @@ public class IdTables
     public IslandTemplate GetIsland(IDType id)
     { 
         return this._templateTables[typeof(IslandTemplate)][id] as IslandTemplate ?? throw new KeyNotFoundException($"IslandTemplate with ID {id} not found.");
+    }
+    public ItemTemplate? TryGetItem(IDType id)
+    {
+        return this._itemTable[id] as ItemTemplate;
+    }
+    public ItemTemplate GetItem(IDType id)
+    {
+        return this._itemTable[id] as ItemTemplate ?? throw new KeyNotFoundException($"ItemTemplate with ID {id} not found.");
     }
 
     private readonly object _registerLock = new();

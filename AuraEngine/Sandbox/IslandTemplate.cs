@@ -17,6 +17,12 @@ public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplat
         return this.IslandId = table.Register(this);
     }
 
+    public string NamespaceIdentifier
+    {
+        get => field ??= this.GetType().SandboxName!;
+        protected set => field = value;
+    }
+
     public IslandTemplate Duplicate()
     {
         return (IslandTemplate)Activator.CreateInstance(this.GetType())!;

@@ -33,7 +33,7 @@ public class World
     {
         this.Settings = settings;
         this.Settings.Save();
-        GlobalProfile.Instance.LastPlayedWorld = settings.DirectoryName;
+        GlobalProfile.Instance?.LastPlayedWorld = settings.DirectoryName;
         this.GeneratingBuffers = new WorldBuffer(this);
         this.WorldTable = new IdTables(this);
         this.WorldTable.Initialize();

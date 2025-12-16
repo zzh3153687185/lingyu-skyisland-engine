@@ -161,6 +161,15 @@ namespace AuraEngine.Framework
         public readonly bool Contains(vec2i pos)
         {
             return pos.X >= this.X && pos.Y >= this.Y && pos.X <= this.X + this.Width && pos.Y <= this.Y + this.Height;
-        } 
+        }
+
+        internal recti GetIntersection(recti visibleArea)
+        {
+            int l = Math.Max(this.Left, visibleArea.Left);
+            int r = Math.Min(this.Right, visibleArea.Right);
+            int t = Math.Max(this.Top, visibleArea.Top);
+            int b = Math.Min(this.Bottom, visibleArea.Bottom);
+            return new(l, t, r - l, b - t);
+        }
     }
 }

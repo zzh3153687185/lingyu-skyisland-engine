@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace AuraEngine.Framework.Animation;
@@ -7,7 +8,8 @@ public readonly struct Vector2EasingAdapter :
     IAdditionOperators<Vector2EasingAdapter, Vector2EasingAdapter, Vector2EasingAdapter>,
     ISubtractionOperators<Vector2EasingAdapter, Vector2EasingAdapter, Vector2EasingAdapter>,
     IMultiplyOperators<Vector2EasingAdapter, float, Vector2EasingAdapter>,
-    IEqualityOperators<Vector2EasingAdapter, Vector2EasingAdapter, bool>
+    IEqualityOperators<Vector2EasingAdapter, Vector2EasingAdapter, bool>,
+    IEquatable<Vector2EasingAdapter>
 {
     public readonly float X, Y;
     public Vector2EasingAdapter(float x, float y)
@@ -52,5 +54,19 @@ public readonly struct Vector2EasingAdapter :
         return new Vector2EasingAdapter(v.X, v.Y);
     }
 
+    public override int GetHashCode()
+    {
+        return (int)(this.X * 131 + this.Y * 1523);
+    }
 
+    public bool Equals(vec2e v)
+    {
+        return this.X == v.X && this.Y == v.Y;
+    }
+
+    public override bool Equals(object? obj)
+    {
+        if (obj is not vec2e e) return false;
+        return this.Equals(e);
+    }
 }

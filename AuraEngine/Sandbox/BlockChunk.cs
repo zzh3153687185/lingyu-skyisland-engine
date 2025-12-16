@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Threading;
-using System.Xml.Serialization;
 
 
 namespace AuraEngine.Sandbox;
@@ -55,8 +54,9 @@ public class BlockChunk
 
     /// <summary>
     /// Directly get or set the block id at local chunk coordinate (x, y). <br/>
-    /// No other update event will be triggered.
-    /// Relative drawing component will receive an update
+    /// No other update event will be triggered. <br/>
+    /// Relative drawing component will receive an update. <br/>
+    /// (x, y) is wrapping sampler. coordinate out of bound will be wrapped to correct area.
     /// </summary>
     /// <param name="x"></param>
     /// <param name="y"></param>
@@ -64,10 +64,22 @@ public class BlockChunk
     public IDType this[int x, int y]
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get {
-            _rwLock.EnterReadLock();
-            IDType result = this._backIds[((x | (y << CHUNK_SIZE_BIT))) & CHUNK_ARRAY_MASK]; 
-            _rwLock.ExitReadLock();
+        get
+        {
+            this._rwLock.EnterReadLock();
+            IDType result = this._backIds[((x | (y << CHUNK_SIZE_BIT))) & CHUNK_ARRAY_MASK];
+            this._rwLock.ExitReadLock();
+            return result;
+        }
+    }
+    public IDType this[vec2i loc]
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            this._rwLock.EnterReadLock();
+            IDType result = this._backIds[((loc.X | (loc.Y << CHUNK_SIZE_BIT))) & CHUNK_ARRAY_MASK];
+            this._rwLock.ExitReadLock();
             return result;
         }
     }
@@ -85,8 +97,8 @@ public class BlockChunk
         IDType value = block.GetId(this._idt);
         int idx = (x | (y << CHUNK_SIZE_BIT)) & CHUNK_ARRAY_MASK;
 
-        _rwLock.EnterWriteLock();
-        IDType old = this._backIds[idx]; 
+        this._rwLock.EnterWriteLock();
+        IDType old = this._backIds[idx];
         this._blockCounts[old]--;
         if (this._blockCounts[old] == 0) this._existedBlock.Remove(old);
 
@@ -99,20 +111,20 @@ public class BlockChunk
         this._blockCounts[value]++;
         this._dirty = true;
 
-        _rwLock.ExitWriteLock();
+        this._rwLock.ExitWriteLock();
 
-        UpdateDrawer(x, y, block);
+        this.UpdateDrawer(x, y, block);
     }
     private readonly object _drawerLock = new object();
     private readonly IBlockGroupDrawer?[,] _drawers = new IBlockGroupDrawer[RENDER_SPLIT_SIZE, RENDER_SPLIT_SIZE];
 
-    void UpdateDrawer(int x, int y, BlockTemplate block)
-    { 
+    private void UpdateDrawer(int x, int y, BlockTemplate block)
+    {
         int locS = (x << RENDER_SPLIT_SIZE_BIT) >> CHUNK_SIZE_BIT,
             locT = (y << RENDER_SPLIT_SIZE_BIT) >> CHUNK_SIZE_BIT;
 
-        lock (_drawerLock)
-        { 
+        lock (this._drawerLock)
+        {
             var curDrawer = this._drawers[locS, locT];
             if (curDrawer != null)
             {
@@ -122,7 +134,7 @@ public class BlockChunk
                 }
                 else
                 {
-                    curDrawer.OnBlockChanged(locS, locT, block);
+                    curDrawer.OnBlockChanged(new(locS, locT), block);
                 }
             }
         }

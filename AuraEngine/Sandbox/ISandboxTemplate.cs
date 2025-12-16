@@ -7,4 +7,5 @@
 public interface ISandboxTemplate
 {
     public IDType GetId(IdTables table);
+    public string NamespaceIdentifier { get; }
 }

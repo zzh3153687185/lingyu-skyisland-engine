@@ -13,7 +13,7 @@ public partial class WorldScene
         private class AtlasDrawer : GameEntity<IWorldSceneData>
         {
             private readonly IAtlasManager _atlasManager; 
-            private IBlockTableInteracter _blockTableInteracter = null!;
+            private IIdTableInteracter _blockTableInteracter = null!;
 
             public AtlasDrawer(IAtlasManager ins)
             {
@@ -23,7 +23,7 @@ public partial class WorldScene
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
-                _blockTableInteracter = SceneData.SyncInteractManager.BlockTable;
+                _blockTableInteracter = SceneData.SyncInteractManager.IdTable;
             }
 
             List<IDType> _unsolved = [];

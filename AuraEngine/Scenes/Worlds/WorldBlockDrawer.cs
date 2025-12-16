@@ -132,5 +132,10 @@ public partial class WorldScene
                 this._drawBlockInfo ^= true;
             }
         }
+
+        public GroupRenderStepManager GetStepManager<TStep>() where TStep : IRenderGroupStep
+        {
+            return this._blockRenderGroupManager.GetStepManager<TStep>();
+        }
     }
 }
