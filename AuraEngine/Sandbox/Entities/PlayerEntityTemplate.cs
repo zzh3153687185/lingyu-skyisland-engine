@@ -2,34 +2,30 @@
 using AuraEngine.Sandbox.Slots;
 using System;
 using System.Collections.Generic;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
+using System.Linq;
 
 namespace AuraEngine.Sandbox.Entities;
-
-public abstract class InitiativeEntityTemplate : EntityTemplate
-{
-    public override void Behave(IWorldEntity self, World world)
-    { 
-        var data = self.Data as InitiativeEntityData
-            ?? throw new InvalidImplementationException("InitiativeEntity template updated an entity which is not InitiativeEntity instance.");
-        data.EffectCollection.TickUpdate(self);
-    }
-}
 
 public class PlayerEntityTemplate : InitiativeEntityTemplate
 {
     private class PlayerEntityData : InitiativeEntityData, IPlayerEntityData
     {
-        public int ContainerId { get; set; } 
-        
+        public int InventoryId { get; set; }
+        public int EquipmentId { get; set; }
+
+        public PlayerEntityData() { }
+
         public PlayerEntityData(World world)
         {
-            ContainerId = world.GeneratingBuffers.Container.Create<PlayerBackpack>(); 
+            this.InventoryId = world.GeneratingBuffers.Container.Create<PlayerInventory>();
+            this.EquipmentId = world.GeneratingBuffers.Container.Create<PlayerEquipments>();
         }
     }
 
-    object _dataLock;
+    public PlayerEntityTemplate()
+    {
+        this.EntityDataType = typeof(PlayerEntityData);
+    }
 
     public override EntityData CreateEntityData(World world)
     {
@@ -39,7 +35,7 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
 
     public override void UIUpdate(IWorldEntity self, IFrameEventArgs args)
     {
-        var data = self.Data as PlayerEntityData 
+        var data = self.Data as PlayerEntityData
             ?? throw new InvalidImplementationException("Player template updated an entity which is not player instance.");
     }
     public override void Behave(IWorldEntity self, World world)
@@ -47,27 +43,44 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
         base.Behave(self, world);
         var data = self.Data as PlayerEntityData
             ?? throw new InvalidImplementationException("Player template updated an entity which is not player instance.");
-    } 
+    }
 
     public override void Delete(IWorldEntity worldEntity)
     {
         throw new NotImplementedException();
     }
-
-    public class PlayerBackpack : ItemContainer
+    public class PlayerInventory() : SolidItemContainer(9, 64)
+    { 
+    }
+    public class PlayerEquipments : ItemContainer
     {
-        public const int ITEM_SLOTS = 40;
-        public const int EQUIP_SLOTS = 4;
-
-        private EquipmentSlotReader _equipReader;
-
-        public PlayerBackpack() : base(ITEM_SLOTS + EQUIP_SLOTS)
+        private static readonly SortedDictionary<EquipmentType, int> _slotCounts = new()
         {
-            for(int i = 0; i < this.Slots.Length; i++)
-            {
-                this.Slots[i] = new SolidItemSlot(i < ITEM_SLOTS ? 0 : 1, i, 256);
-            }
-            _equipReader = new(this);
+            [EquipmentType.Helmet] = 1,
+            [EquipmentType.Chestplate] = 1,
+            [EquipmentType.Leggings] = 1,
+            [EquipmentType.Boots] = 1,
+            [EquipmentType.SpatialStorage] = 2
+        };
+
+        private readonly EquipmentSlotReader? _equipReader;
+
+        public PlayerEquipments() : base(_slotCounts.Values.Sum())
+        {
+            this._equipReader = new(this);
         }
-    } 
+
+        public override void BeforeInitialize(IdTables idt)
+        {
+            int i = 0;
+            foreach (var (type, count) in _slotCounts)
+            {
+                for (int c = 0; c < count; c++)
+                {
+                    this.Slots[i] = new EquipmentItemSlot(idt, 0, count, type);
+                    i++;
+                }
+            }
+        }
+    }
 }

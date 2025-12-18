@@ -6,7 +6,7 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private partial class ClientInteractManager : GameObject<IWorldSceneData>, ISyncInteractManager
+    private partial class SinglePlayerInteractManager : GameObject<IWorldSceneData>, ISyncInteractManager
     {
         private readonly World _world;
         private readonly BlockChunkInteracter _blockChunkInteracter;
@@ -14,7 +14,7 @@ public partial class WorldScene
         private readonly InitiativeInteractManager _initiativeInteractManager;
         private readonly EntityInteracter _entityInteracter;
 
-        public ClientInteractManager(World world)
+        public SinglePlayerInteractManager(World world)
         {
             this._world = world;
             this._blockChunkInteracter = new BlockChunkInteracter(world);

@@ -203,7 +203,7 @@ public partial class WorldBuffer
                     this._evictCandicates[c & 3].Add(c);
 
                     T container = new();
-                    container.Initialize(_world, c);
+                    container.InitializeLocal(_world, c);
                     this._containerEntries.Add(new ContainerEntry { Container = container });
                 }
                 else
@@ -212,7 +212,7 @@ public partial class WorldBuffer
                     this._evictCandicates[c & 3].Add(c);
 
                     T container = new();
-                    container.Initialize(_world, c);
+                    container.InitializeLocal(_world, c);
 
                     this._containerEntries[c] = new ContainerEntry { Container = container };
                 }
@@ -285,7 +285,7 @@ public partial class WorldBuffer
                     }
 
                     T result = new();
-                    result.Initialize(_world, id);
+                    result.InitializeLocal(_world, id);
                     this._containerEntries[id].Container = result;
                     this._containerEntries[id].UnusedTime = 0;
                     this._containerEntries[id].ReloadAfterEvictCount++;

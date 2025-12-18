@@ -2,6 +2,7 @@
 using AuraEngine.Framework;
 using AuraEngine.Profile;
 using System;
+using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox;
 
@@ -13,7 +14,8 @@ public partial class WorldBuffer
     public partial class EntityBuffer
     {
         private class WorldEntity<T> : IWorldEntity<T> where T : IEntityData
-        {  
+        {
+            [JsonConverter(typeof(GuidJsonConverter))]
             public Guid Id { get; private set; } = Guid.NewGuid();
             public vec2 Location => this.Data.Location;
             public float Rotation => this.Data.Rotation;
@@ -23,7 +25,7 @@ public partial class WorldBuffer
 
             private string Path => System.IO.Path.Combine(
                 FileBuffer.WorldDirectory, this._world.Settings.DirectoryName,
-                ENTITY_DAT_DIRECTORY, $"{this.Id}.{ENTITY_DAT_EXTENSION}");
+                ENTITY_DAT_DIRECTORY, $"{this.Id:N}.{ENTITY_DAT_EXTENSION}");
 
             public T Data { get; private set; }
             IEntityData IWorldEntity.Data => this.Data;
@@ -38,32 +40,16 @@ public partial class WorldBuffer
                 this._world = world;
                 this._profile = world.Files.Load(this.Path);
                 this.Template = world.WorldTable.GetEntity(data.TemplateId);
-                this._profile.Save(data, false);
-            }
-            public WorldEntity(World world, Guid id)
-            {
-                this.Id = id;
-                this._world = world;
-                this._profile = world.Files.Load(this.Path);
-                if (this._profile.TryDeseralize(out T? data))
-                {
-                    this.Data = data;
-                    this.Template = world.WorldTable.GetEntity(this.Data.TemplateId);
-                }
-                else
-                {
-                    throw new ResourceFaultException($"The data of entity at id {id} cannot deserialize to proper {typeof(T).Name} instance.");
-                }
-            }
+                this._profile.BeforeSave += () => FlushToProfile(false);
+            } 
             public WorldEntity(World world, IDType templateId, Guid entityId)
             {
-                if (typeof(T) != typeof(EntityData) && typeof(T) != typeof(IEntityData))
-                    throw new InvalidImplementationException("Using template to initialize this world entity must use base type as generic parameter.");
                 this.Id = entityId;
                 this._world = world;
                 var type =
                     this._world.WorldTable.GetEntity(templateId).EntityDataType;
                 this._profile = world.Files.Load(this.Path);
+                this._profile.BeforeSave += () => FlushToProfile(false);
                 if (this._profile.TryDeseralize(type, out object? d) && d is T data)
                 {
                     this.Data = data;

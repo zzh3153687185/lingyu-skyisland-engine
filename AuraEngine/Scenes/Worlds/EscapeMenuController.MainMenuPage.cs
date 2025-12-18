@@ -109,6 +109,7 @@ public partial class WorldScene
                 _quit.InteractEnabled = false;
                 DynamicSong ins = null!;
                 var em = sender.SceneData.EasingManager;
+                this.SceneData.SyncInteractManager.InitiativeInteracter.SaveWorld();
                 Task g = Task.Run(() =>
                 {
                     DynamicSongFactory _introMusicFactory = new(Musics.MusicHeavenAwaits);

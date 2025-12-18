@@ -8,6 +8,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -143,15 +144,8 @@ public class FileBuffer
                 Path = fullPath,
                 _data = defaultData
             };
-        }
-
-        /// <summary>
-        /// Attempts to deserialize the loaded data into the specified type. Ensure that Load was successful before calling this method.
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <returns></returns>
-        /// <exception cref="InvalidOperationException"></exception>
-        public bool TryDeseralize<T>([NotNullWhen(true)] out T? result)
+        } 
+        public bool TryDeseralize<T>([NotNullWhen(true)] out T? result, JsonSerializerOptions? options = null)
         {
             this._lock.EnterUpgradeableReadLock();
             try
@@ -168,7 +162,7 @@ public class FileBuffer
                 try
                 {
                     string json = Encoding.UTF8.GetString(this._data);
-                    T? ret = JsonSerializer.Deserialize<T>(json);
+                    T? ret = JsonSerializer.Deserialize<T>(json, options);
                     if (ret == null)
                     {
                         result = default;
@@ -241,10 +235,10 @@ public class FileBuffer
             this.Dirty = true;
         }
 
-        public void Save(object obj, bool writeFile = true)
+        public void Save(object obj, bool writeFile = true, JsonSerializerOptions? options = null)
         {
             this.DeserializedData = obj;
-            string json = JsonSerializer.Serialize(obj);
+            string json = JsonSerializer.Serialize(obj, options);
             byte[] data = Encoding.UTF8.GetBytes(json);
             this.Save(data, writeFile);
         }

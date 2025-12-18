@@ -17,6 +17,12 @@ public partial class WorldScene
     }
     public class Camera : GameObject<IWorldSceneData>
     {
+        public override void Initialize(ISceneData data)
+        {
+            base.Initialize(data);
+            this.Centre = this.SceneData.PlayerController.Entity.Data.Location;
+        }
+
         private CameraState _state;
         public void ChangeState(CameraState state)
         {

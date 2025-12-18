@@ -8,7 +8,7 @@ namespace AuraEngine.Sandbox;
 public interface IEquipmentSlot
 {
     [JsonIgnore]
-    EquipmentSlotType EquipmentType { get; }
+    EquipmentType EquipmentType { get; }
 
     event SlotEventHandler<ISlotEventArgs> EquipmentChanged;
 }

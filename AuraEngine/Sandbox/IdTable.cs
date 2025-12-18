@@ -195,7 +195,7 @@ public class IdTables
     public ItemTemplate GetItem(IDType id)
     {
         return this._itemTable[id] as ItemTemplate ?? throw new KeyNotFoundException($"ItemTemplate with ID {id} not found.");
-    }
+    } 
 
     public EntityTemplate GetEntity(IDType id)
     {

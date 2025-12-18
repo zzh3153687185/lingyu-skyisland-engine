@@ -39,7 +39,7 @@ public class EquipmentSlotReader
         }
     }
 
-    public IEquipmentSlot[] GetSlots(EquipmentSlotType type)
+    public IEquipmentSlot[] GetSlots(EquipmentType type)
     {
         return _slots[(int)type];
     }

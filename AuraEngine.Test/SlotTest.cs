@@ -13,9 +13,9 @@ namespace AuraEngine.Test;
 [TestClass]
 public sealed class SlotTest
 {
-    public class ItemA() : ItemTemplate(new ItemPropertyTag() { State = ItemState.Solid })
+    public class ItemA() : ItemTemplate(new ItemPropertyTag() { })
     { }
-    public class ItemB() : ItemTemplate(new ItemPropertyTag() { State = ItemState.Solid })
+    public class ItemB() : ItemTemplate(new ItemPropertyTag() { })
     { }
 
     /// <summary>
@@ -33,9 +33,9 @@ public sealed class SlotTest
     public void Test()
     {
         InitializeGraphics();
-        World world = new World(new WorldSettings() { DirectoryName = "test", Seeds = new() { ChunkSeed = 0 } });
-        SolidItemContainer container = new(world, "a", 100, 256);
-        container.Initialize();
+        World world = new World(new WorldSettings("test") { Seeds = new() { ChunkSeed = 0 } });
+        SolidItemContainer container = new(100, 256);
+        container.InitializeLocal(world, 0);
         var idt = world.WorldTable;
         ItemA itemA = new ItemA();
         container.Insert(0, new(itemA.GetId(idt), 10, itemA.DefaultTag));

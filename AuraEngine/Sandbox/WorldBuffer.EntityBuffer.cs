@@ -2,19 +2,17 @@
 using AuraEngine.Framework;
 using AuraEngine.Profile;
 using AuraEngine.Sandbox.Entities;
-using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
+using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox;
 
 public partial class WorldBuffer
 {
     public partial class EntityBuffer
-    { 
+    {
         private static readonly string MetadataSaveDirectory = "Metadata";
         private static readonly string MetadataSaveExtension = "dat";
 
@@ -24,30 +22,48 @@ public partial class WorldBuffer
 
         private readonly World _world;
 
-        private readonly Dictionary<Guid, IWorldEntity> _entities = []; 
+        private readonly Dictionary<Guid, IWorldEntity> _entities = [];
+
+        private Dictionary<PlayerIdentityToken, Guid> _players = [];
+        private Dictionary<Guid, IDType> _templateMap = [];
 
         private class ProfileData
         {
             public required RandomDevice Rander { get; set; }
-            public Dictionary<PlayerIdentityToken, Guid> Players { get; set; } = [];
+            public List<KeyValuePair<PlayerIdentityToken, Guid>> Players { get; set; } = [];
+            public List<KeyValuePair<Guid, IDType>> TemplateIds { get; set; } = [];
+        }
+        [JsonSerializable(typeof(ProfileData))]
+        private partial class EBufProfileDataJsonContext : JsonSerializerContext
+        {
         }
 
-        ProfileData _data;
-        IProfileEntry _profile;
+        private ProfileData _data;
+        private IProfileEntry _profile;
 
         public EntityBuffer(World world)
-        { 
-            this._world = world; 
+        {
+            this._world = world;
 
             Directory.CreateDirectory(System.IO.Path.Combine(
-                FileBuffer.WorldDirectory, this._world.Settings.DirectoryName,
-                ENTITY_DAT_DIRECTORY
+                FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, 
+                this._world.Settings.DirectoryName, ENTITY_DAT_DIRECTORY
             ));
 
             this._profile = world.Files.Load(this.Path);
-            if (_profile.LoadSuccessful && _profile.TryDeseralize(out ProfileData? data))
+            if (this._profile.LoadSuccessful && this._profile.TryDeseralize(
+                out ProfileData? data,
+                EBufProfileDataJsonContext.Default.Options))
             {
                 this._data = data;
+                foreach(var (identity, guid) in this._data.Players)
+                {
+                    this._players.TryAdd(identity, guid);
+                }
+                foreach(var (guid, templateId) in this._data.TemplateIds)
+                {
+                    this._templateMap.TryAdd(guid, templateId);
+                }
             }
             else
             {
@@ -64,7 +80,9 @@ public partial class WorldBuffer
 
         public void FlushToFile(bool writeFile)
         {
-            this._profile.Save(this._data, writeFile);
+            this._data.Players = [.. this._players];
+            this._data.TemplateIds = [.. this._templateMap];
+            this._profile.Save(this._data, writeFile, EBufProfileDataJsonContext.Default.Options);
         }
 
         public IWorldEntity<TData> Create<TTemplate, TData>(vec2 location = default, float rotation = 0.0f) where TTemplate : EntityTemplate, new() where TData : IEntityData
@@ -75,7 +93,7 @@ public partial class WorldBuffer
             data.Location = location;
             data.Rotation = rotation;
             WorldEntity<TData> entity = new(this._world, Guid.NewGuid(), data);
-            this._entities.Add(entity.Id, entity);
+            this.Add(entity);
             return entity;
         }
 
@@ -87,7 +105,7 @@ public partial class WorldBuffer
             data.Location = location;
             data.Rotation = rotation;
             WorldEntity<TData> entity = new(this._world, Guid.NewGuid(), data);
-            this._entities.Add(entity.Id, entity);
+            this.Add(entity);
             return entity;
         }
 
@@ -98,7 +116,15 @@ public partial class WorldBuffer
 
         public IWorldEntity<TData> Load<TData>(Guid entityId) where TData : IEntityData
         {
-            return new WorldEntity<TData>(this._world, entityId);
+            var ret = new WorldEntity<TData>(this._world, _templateMap[entityId], entityId);
+            this.Add(ret);
+            return ret;
+        }
+
+        private void Add(IWorldEntity entity)
+        {
+            this._entities.Add(entity.Id, entity);
+            this._templateMap.TryAdd(entity.Id, entity.Data.TemplateId);
         }
 
         public void UIUpdate(IFrameEventArgs args)
@@ -106,19 +132,20 @@ public partial class WorldBuffer
             foreach (var entity in this._entities) entity.Value.UIUpdate(args);
         }
 
-        PlayerEntityTemplate _template = new();
+        private PlayerEntityTemplate _template = new();
 
         public IWorldEntity<IPlayerEntityData> GetPlayer(PlayerIdentityToken token)
         {
-            if (this._data.Players.TryGetValue(token, out var id))
-                return Load<IPlayerEntityData>(id);
-            else {
-                IWorldEntity<IPlayerEntityData> ret = Create<IPlayerEntityData>(
-                    _template, 
-                    _world.GlobalData.WorldRespawnPoint, 
+            if (this._players.TryGetValue(token, out var id))
+                return this.Load<IPlayerEntityData>(id);
+            else
+            {
+                IWorldEntity<IPlayerEntityData> ret = this.Create<IPlayerEntityData>(
+                    this._template,
+                    this._world.GlobalData.WorldRespawnPoint,
                     GetRandom(this._data.Rander, 0.0f, 6.28f)
                 );
-                this._data.Players.Add(token, ret.Id); 
+                this._players.Add(token, ret.Id);
                 return ret;
             }
         }

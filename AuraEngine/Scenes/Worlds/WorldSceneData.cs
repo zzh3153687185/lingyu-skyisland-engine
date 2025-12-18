@@ -36,7 +36,7 @@ public partial class WorldScene
         {
             this.World = world;
             this.SurfaceManager.Initialize(this);
-            SyncInteractManager = new ClientInteractManager(world);
+            SyncInteractManager = new SinglePlayerInteractManager(world);
             this.OfflineRenderQueue = new OfflineRenderQueue();
             BlockDrawer = new() { Surface = SurfaceManager.World };
             SurfaceMixer = new() { Surface = SurfaceManager.Default };

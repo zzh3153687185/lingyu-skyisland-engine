@@ -7,7 +7,7 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private partial class ClientInteractManager 
+    private partial class SinglePlayerInteractManager 
     {
         private class EntityInteracter(World world) : GameObject<IWorldSceneData>, IEntityInteracter
         {
