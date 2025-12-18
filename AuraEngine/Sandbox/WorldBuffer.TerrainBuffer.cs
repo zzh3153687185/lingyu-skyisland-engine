@@ -37,6 +37,13 @@ public partial class WorldBuffer
                     this._buckets[(k, s)] = list = new(4);
                 list.Add(p);
             }
+            public bool Remove(vec2 p)
+            {
+                var (k, s) = this.CellIndex(p);
+                if(!this._buckets.TryGetValue((k, s), out var list))
+                    return false;
+                return list.Remove(p);
+            }
 
             public (vec2 point, float dist) Nearest(vec2 q)
             {
@@ -161,7 +168,7 @@ public partial class WorldBuffer
 
         private readonly PolarGridNNf _grid = new();
 
-        private readonly Dictionary<(int, int), IslandInstance> _islands = [];
+        private readonly Dictionary<vec2i, IslandInstance> _islands = [];
 
         private int ChunkLevel(int s, int t)
         {
@@ -174,14 +181,16 @@ public partial class WorldBuffer
         private void Insert(IslandInstance island)
         {
             int s = island.IslandChunkCoord.X, t = island.IslandChunkCoord.Y;
-            this._islands[(s, t)] = island;
+            this._islands[new vec2i(s, t)] = island;
             this.SavedData.IslandIds.Add(new vec2i(s, t), island.Template.GetId(this._world.WorldTable));
             this._grid.Insert(new vec2(s, t));
         }
         private void Evict(IslandInstance island)
         {
             island.Unload();
-            this._islands.Remove((island.IslandChunkCoord.X, island.IslandChunkCoord.Y));
+            int s = island.IslandChunkCoord.X, t = island.IslandChunkCoord.Y;
+            this._islands.Remove(new vec2i(s, t));
+            this._grid.Remove(new vec2(s, t));
         }
 
         private static readonly string SaveDirectory = "Metadata";
@@ -223,7 +232,7 @@ public partial class WorldBuffer
             else 
                 unchecked
                 {
-                    template = IslandTemplate.RandomInLevel(0, rng ^ (loc.X * 1331) ^ (loc.Y * 10000000007));
+                    template = IslandTemplate.RandomInLevel(0, rng ^ ((ulong)loc.X * 1331UL) ^ ((ulong)loc.Y * 10000000007UL));
                 }
             return template;
         }
@@ -231,7 +240,7 @@ public partial class WorldBuffer
         {
             int level = this.ChunkLevel(s, t);
 
-            if (_islands.ContainsKey((s, t))) return;
+            if (_islands.ContainsKey(new vec2i(s, t))) return;
 
             if (SavedData.PlacedLevel == -1 && level > SavedData.PlacedLevel)
             {
@@ -247,12 +256,15 @@ public partial class WorldBuffer
         public IDType[] GenerateGround(World world, int s, int t)
         {
             SeedType seed = world.Settings.Seeds.ChunkSeed;
-            SeedType rng = (seed ^ s * 73856093L ^ t * 19349663L);
-
+            SeedType rng;
+            unchecked
+            {
+                rng = (seed ^ (SeedType)s * 73856093UL ^ (SeedType)t * 19349663UL);
+            }
             this.EnsureIslandExists(world, s, t, rng);
 
             vec2i loc = this._grid.Nearest(new vec2(s, t)).point.ToPoint();
-            var island = this._islands[(loc.X, loc.Y)];
+            var island = this._islands[loc];
 
             return island.GenerateGround(s, t);
         }

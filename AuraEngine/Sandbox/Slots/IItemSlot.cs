@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Text.Json.Serialization;
 
-namespace AuraEngine.Sandbox;
+namespace AuraEngine.Sandbox.Slots;
 
 public interface IItemSlot
 {

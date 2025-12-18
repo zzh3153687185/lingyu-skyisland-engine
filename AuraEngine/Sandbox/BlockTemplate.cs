@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox;
 
+[WorldTemplate]
 public abstract class BlockTemplate : ISandboxTemplate
 {
     public const IDType AIR_ID = 0; 

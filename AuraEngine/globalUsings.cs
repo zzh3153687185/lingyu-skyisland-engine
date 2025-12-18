@@ -23,4 +23,4 @@ global using static AuraEngine.Utilities.MathUtil;
 global using static AuraEngine.AssetLoading.SharedAssets;
 global using AuraEngine.Framework.Animation;
 global using IDType = ushort;
-global using SeedType = long;
+global using SeedType = ulong;

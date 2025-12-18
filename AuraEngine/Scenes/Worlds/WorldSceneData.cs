@@ -1,4 +1,5 @@
 ﻿using AuraEngine.Framework.Objects;
+using AuraEngine.Profile;
 using AuraEngine.Sandbox;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -39,7 +40,7 @@ public partial class WorldScene
             this.OfflineRenderQueue = new OfflineRenderQueue();
             BlockDrawer = new() { Surface = SurfaceManager.World };
             SurfaceMixer = new() { Surface = SurfaceManager.Default };
-            this.PlayerController = new() { Surface = SurfaceManager.World };
+            this.PlayerController = new(GlobalProfile.Instance.PlayerName!) { Surface = SurfaceManager.World };
             this.EscapeMenuController = new() { Surface = SurfaceManager.UI };
         }
     }

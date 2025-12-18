@@ -11,6 +11,7 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
 {
     private class SpawnIslandData : IIslandData
     {
+        public IDType TemplateId { get; set; }
         public SeedType Seed { get; set; } 
         private IslandBiome[]? _biomes;
 
@@ -36,17 +37,18 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
             }
         }
 
-        public SpawnIslandData(SeedType seed)
+        public SpawnIslandData(SeedType seed, IDType id)
         {
             this.Seed = seed;
+            this.TemplateId = id;
         }
         [Obsolete("For json serialize only.")]
         public SpawnIslandData() { }
     }
 
-    public override IIslandData CreateIslandData(SeedType seed)
+    public override IIslandData CreateIslandData(World world, SeedType seed)
     {
-        return new SpawnIslandData(seed);
+        return new SpawnIslandData(seed, this.GetId(world.WorldTable));
     }
 
     public override IDType[] GenerateGround(IdTables tables, IIslandData data, int s, int t)

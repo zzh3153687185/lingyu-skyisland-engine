@@ -7,33 +7,49 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace AuraEngine.Sandbox;
+namespace AuraEngine.Sandbox.Slots;
 
 public abstract class ItemContainer
 {
-    public string Name { get; }
+    public int Id { get; private set; }
     public IItemSlot[] Slots { get; private set; }
-    private readonly World _world;
+    private World _world = null!;
 
     /// <summary>
-    /// Create a new abstract item container. You must manually instantiate all alots of the array.
+    /// Create a new item container. You must manually instantiate all alots of the array.
     /// </summary>
     /// <param name="name"></param>
     /// <param name="slotCount"></param>
-    public ItemContainer(World world, string name, int slotCount)
+    public ItemContainer(int slotCount)
     {
-        this._world = world;
-        this.Name = name;
         this.Slots = new IItemSlot[slotCount];
     }
 
-    public void Initialize()
+    bool _deletingAccess = false;
+
+    private ItemContainer()
+    {
+        this.Slots = null!;
+        _deletingAccess = true;
+    }
+    private class DeleteAccessingItemContainer() : ItemContainer() { }
+
+    public void Initialize(World world, int id)
     {
         if (this._initialized) return;
+        if(_deletingAccess)
+        {
+            this.LoadSlots();
+            _initialized = true;
+            return;
+        }
+        _world = world;
+        _initialized = true;
+        this.Id = id;
         this.ConfigureIndexer();
-        this.Load();
+        this.LoadAll();
     }
-    private readonly bool _initialized = false;
+    private bool _initialized = false;
 
     private class ItemSlotData
     {
@@ -49,12 +65,12 @@ public abstract class ItemContainer
     private class ContainerSerializeData
     {
         [JsonPropertyName("S")]
-        public ItemSlotData[] Slots { get; set; }
+        public required ItemSlotData[] Slots { get; set; }
 
         [JsonPropertyName("T")]
-        public string[] TypeNames { get; set; }
+        public required string[] TypeNames { get; set; }
     }
-     
+
     private bool _dirty = false;
 
     private IProfileEntry _profile = null!;
@@ -64,17 +80,33 @@ public abstract class ItemContainer
 
     private string Path => System.IO.Path.Combine(
         FileBuffer.WorldDirectory, this._world.Settings.DirectoryName,
-        CONTAINER_DIRECTORY, $"{this.Name}.{CONTAINER_EXTENSION}");
+        CONTAINER_DIRECTORY, $"{this.Id}.{CONTAINER_EXTENSION}");
+
+    public bool Deleted { get; private set; }
+
+    private void LoadSlots()
+    {
+        this._profile = this._world.Files.Load(this.Path);
+        if (this._profile.LoadSuccessful)
+        {
+            string json = Encoding.UTF8.GetString(this._profile.Data);
+            ContainerSerializeData? data = JsonSerializer.Deserialize<ContainerSerializeData>(json);
+            if (data == null) return;
+            this.Slots = new IItemSlot[data.Slots.Length];
+            for(int i = 0; i < data.Slots.Length; i++)
+            {
+                this.Slots[i] = new InfinityItemSlot(0, i) { Stored = data.Slots[i].Stored ?? ItemRegistery.None };
+            }
+        }
+    }
 
     [MemberNotNull(nameof(_profile))]
-    public void Load()
+    private void LoadAll()
     {
         for (int i = 0; i < this.Slots.Length; i++) this.Slots[i].Stored = new();
         this._profile = this._world.Files.Load(this.Path);
         this._profile.BeforeSave += () =>
         {
-            if (!this._dirty) return;
-            this._dirty = false;
             this.FlushToProfile(false);
         };
         if (this._profile.LoadSuccessful)
@@ -84,7 +116,7 @@ public abstract class ItemContainer
             if (data != null)
             {
                 Type?[] types = new Type?[data.TypeNames.Length];
-                for(int i = 0; i < data.TypeNames.Length; i++)
+                for (int i = 0; i < data.TypeNames.Length; i++)
                 {
                     types[i] = Type.GetType(data.TypeNames[i]);
                 }
@@ -95,8 +127,8 @@ public abstract class ItemContainer
                     this.Slots[i].Stored = sdat.Stored ?? ItemRegistery.None;
                     Type? type = types[sdat.DataTypeIndex];
                     if (type == null) continue;
-                    object slotData = JsonSerializer.Serialize(sdat, type);
-                    this.Slots[i].SlotData = slotData;
+                    object? slotData = sdat.SlotData != null ? JsonSerializer.Deserialize(sdat.SlotData, type) : null;
+                    this.Slots[i].SlotData = slotData ?? Activator.CreateInstance(type)!;
                 }
             }
         }
@@ -104,7 +136,7 @@ public abstract class ItemContainer
 
     public void FlushToProfile(bool writeFile)
     {
-        if (!this._dirty) return;
+        if (!this._dirty || Deleted) return;
         this._dirty = false;
         ItemSlotData[] data = new ItemSlotData[this.Slots.Length];
         Dictionary<Type, int> types = [];
@@ -129,9 +161,48 @@ public abstract class ItemContainer
             TypeNames = new string[types.Count]
         };
         foreach (var kvp in types) dat.TypeNames[kvp.Value] = kvp.Key.AssemblyQualifiedName!;
-        string json = JsonSerializer.Serialize(data);
+        string json = JsonSerializer.Serialize(dat);
         byte[] bytes = Encoding.UTF8.GetBytes(json);
         this._profile.Save(bytes, writeFile);
+    }
+
+    public void Delete(object sender, IDeleteEventArgs args)
+    {
+        var idt = this._world.WorldTable;
+        List<int> toRecursiveDelete = [];
+        foreach (IItemSlot slot in this.Slots)
+        {
+            ItemTemplate item = idt.GetItem(slot.Stored.ItemId);
+            if (item.ItemConfig.HasDeleteAction)
+                item.Delete(this, args);
+
+            int? containerId = slot.Stored.Tag.ContainerId;
+
+            if (containerId.HasValue)
+            {
+                int cid = containerId.Value;
+                toRecursiveDelete.Add(cid);
+                continue;
+            } 
+        }
+        this._profile.Delete();
+        this.Deleted = true;
+
+        // prevent deadlock, delete the items in next ticks
+        if (toRecursiveDelete.Count > 0)
+            this._world.GameTicks.RegisterOnce(w =>
+            {
+                foreach (var cid in toRecursiveDelete)
+                {
+                    var tar = _world.GeneratingBuffers.Container.TryAccess<ItemContainer>(cid);
+                    if (tar == null)
+                    {
+                        tar = new DeleteAccessingItemContainer();
+                        tar.Initialize(_world, cid);
+                    }
+                    tar.Delete(this, args);
+                }
+            });
     }
 
     private ContainerIndexer _containerIndexer = null!;

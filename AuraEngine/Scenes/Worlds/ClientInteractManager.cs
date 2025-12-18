@@ -12,6 +12,7 @@ public partial class WorldScene
         private readonly BlockChunkInteracter _blockChunkInteracter;
         private readonly BlockTableInteracter _blockTableInteracter;
         private readonly InitiativeInteractManager _initiativeInteractManager;
+        private readonly EntityInteracter _entityInteracter;
 
         public ClientInteractManager(World world)
         {
@@ -19,6 +20,15 @@ public partial class WorldScene
             this._blockChunkInteracter = new BlockChunkInteracter(world);
             this._blockTableInteracter = new BlockTableInteracter(world);
             this._initiativeInteractManager = new InitiativeInteractManager(world);
+            this._entityInteracter = new EntityInteracter(world);
+        }
+
+        public override void Initialize(ISceneData data)
+        {
+            base.Initialize(data);
+            
+            // only entity interacter will be updated by ui thread for entity movement
+            this.AddInstance(_entityInteracter);
         }
 
         public bool TimeFlow { get; set; }
@@ -28,6 +38,7 @@ public partial class WorldScene
         public IBlockChunkInteracter ChunkBuffer => this._blockChunkInteracter;
         public IIdTableInteracter IdTable => this._blockTableInteracter;
         public IInitiativeInteractManager InitiativeInteracter => this._initiativeInteractManager;
+        public IEntityInteracter EntityBuffer => this._entityInteracter;
 
         public override void Update(IFrameEventArgs args)
         {

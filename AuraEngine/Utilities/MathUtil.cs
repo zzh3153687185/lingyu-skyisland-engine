@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using AuraEngine.Framework;
+using Microsoft.Xna.Framework;
 using System;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
@@ -111,7 +112,7 @@ namespace AuraEngine.Utilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SeedType Bits(this SeedType seed, int low, int high)
         {
-            return (seed >> low) & ((1L << (high - low + 1)) - 1);
+            return (seed >> low) & ((1UL << (high - low + 1)) - 1);
         }
 
         public static bool InTriangle(vec2 v1, vec2 v2, vec2 v3, vec2 target)
@@ -296,6 +297,18 @@ namespace AuraEngine.Utilities
         /// <param name="y"></param>
         /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float GetRandom(RandomDevice rander, float x, float y)
+        {
+            SeedType s = rander.Next();
+            return (s * 1.0f / SeedType.MaxValue) * (y - x) + x;
+        }
+        /// <summary>
+        /// Get a random integer in the range [x, y]. <br/>
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
+        /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetRandom(int x, int y)
         {
             return rander.Next(x, y + 1);
@@ -343,7 +356,7 @@ namespace AuraEngine.Utilities
 
             SeedType state = seed;
 
-            for (int i = array.Length - 1; i > 0; i--)
+            for (uint i = (uint)array.Length - 1; i > 0; i--)
             {
                 unchecked { state = (a * state + c) % m; }
 

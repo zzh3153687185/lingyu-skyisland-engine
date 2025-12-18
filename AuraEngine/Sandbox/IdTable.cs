@@ -5,6 +5,7 @@ using AuraEngine.Sandbox.Items;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
 
@@ -88,6 +89,7 @@ public class IdTables
     private readonly Dictionary<Type, TemplateTable> _templateTables;
     private TemplateTable _blockTable = null!;
     private TemplateTable _itemTable = null!;
+    private TemplateTable _entityTable = null!;
 
     private readonly World _world;
 
@@ -150,17 +152,21 @@ public class IdTables
         // get all abstract types implemented ISandboxTemplate and push it as key to template tables
         foreach (var type in GameStates.InitializeData.LoadedAssemblies!
                      .SelectMany(s => s.GetTypes())
-                     .Where(p => typeof(ISandboxTemplate).IsAssignableFrom(p) && !p.IsInterface && p.IsAbstract))
+                     .Where(p => p.GetCustomAttribute<WorldTemplateAttribute>() != null))
         {
             if (this._templateTables.ContainsKey(type))
             {
                 // already loaded by profile
                 continue;
             }
-            this._templateTables[type] = new(type);
+            if (typeof(ISandboxTemplate).IsAssignableFrom(type) && type.IsAbstract)
+                this._templateTables[type] = new(type);
+            else
+                throw new InvalidImplementationException($"Template Type {type.Name} for table to maintaining must be abstract and implement ISandboxTemplate");
         }
         this._itemTable = this._templateTables[typeof(ItemTemplate)];
         this._blockTable = this._templateTables[typeof(BlockTemplate)];
+        this._entityTable = this._templateTables[typeof(EntityTemplate)];
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -191,14 +197,25 @@ public class IdTables
         return this._itemTable[id] as ItemTemplate ?? throw new KeyNotFoundException($"ItemTemplate with ID {id} not found.");
     }
 
+    public EntityTemplate GetEntity(IDType id)
+    {
+        return this._entityTable[id] as EntityTemplate ?? throw new KeyNotFoundException($"ItemTemplate with ID {id} not found.");
+    }
+
     private readonly object _registerLock = new();
     private bool _updated = false;
 
     internal IDType Register(ISandboxTemplate info)
     {
+        Type? t = info.GetType();
+        while (t != null)
+        {
+            if (this._templateTables.ContainsKey(t)) break;
+            t = t.BaseType;
+        }
+        if (t == null) throw new ArgumentException("Info must be derived from a sandbox template abstract type", nameof(info));
         lock (this._registerLock)
         {
-            Type t = info.GetType().BaseType ?? throw new ArgumentException("Info must be derived from a sandbox template abstract type", nameof(info));
             var table = this._templateTables[t];
             (IDType result, bool updated) = table.Register(info);
             this._updated |= updated;

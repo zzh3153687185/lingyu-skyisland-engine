@@ -7,6 +7,8 @@ using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using AuraEngine.Framework;
+using AuraEngine.Sandbox;
+using AuraEngine.Profile;
 
 namespace AuraEngine.Scenes
 {
@@ -105,7 +107,7 @@ namespace AuraEngine.Scenes
             }
 #endif
             private ImageEntity _title = null!;
-            private TextButton
+            private LightTextButton
                 _continue = null!,
                 _createWorld = null!,
                 _selectWorld = null!,
@@ -121,17 +123,22 @@ namespace AuraEngine.Scenes
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(400, -100)
                 });
-                this.AddInstance(this._continue = new TextButton(MenuLocalization.UIContinue)
+                this.AddInstance(this._continue = new LightTextButton(MenuLocalization.UIContinue)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 240),
                 });
-                _continue.LeftClick += (obj, args) =>
+                if (GlobalProfile.Instance.LastPlayedWorld.IsNullOrEmpty())
                 {
                     _continue.InteractEnabled = false;
+                    this._continue.MouseOffTextColor = col.Silver;
+                    this._continue.MouseOnTextColor = col.Silver;
+                }
+                _continue.LeftClick += (obj, args) =>
+                {
                     InteractHelper.Continue(SceneData);
                 };
-                this.AddInstance(this._createWorld = new TextButton(MenuLocalization.UINewWorld)
+                this.AddInstance(this._createWorld = new LightTextButton(MenuLocalization.UINewWorld)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 300),
@@ -141,7 +148,7 @@ namespace AuraEngine.Scenes
                     _createWorld.InteractEnabled = false;
                     InteractHelper.NewWorld(SceneData);
                 };
-                this.AddInstance(this._selectWorld = new TextButton(MenuLocalization.UIWorldsList)
+                this.AddInstance(this._selectWorld = new LightTextButton(MenuLocalization.UIWorldsList)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 360),
@@ -150,17 +157,17 @@ namespace AuraEngine.Scenes
                 {
                     InteractHelper.SelectWorld(SceneData);
                 };
-                this.AddInstance(this._settings = new TextButton(MenuLocalization.UISettings)
+                this.AddInstance(this._settings = new LightTextButton(MenuLocalization.UISettings)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(800 + 300, 240),
                 });
-                this.AddInstance(this._mods = new TextButton(MenuLocalization.UIMods)
+                this.AddInstance(this._mods = new LightTextButton(MenuLocalization.UIMods)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(800 + 300, 300),
                 });
-                this.AddInstance(this._contributors = new TextButton(MenuLocalization.UIContributors)
+                this.AddInstance(this._contributors = new LightTextButton(MenuLocalization.UIContributors)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(800 + 300, 360),
@@ -171,7 +178,7 @@ namespace AuraEngine.Scenes
                 };
                 this.Extract().Foreach(s =>
                 {
-                    if (s is TextButton bt) bt.Scale = 1f;
+                    if (s is LightTextButton bt) bt.Scale = 1f;
                 });
             }
             public override void Update(IFrameEventArgs args)

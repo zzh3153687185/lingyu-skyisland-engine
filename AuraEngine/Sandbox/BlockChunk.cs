@@ -173,8 +173,6 @@ public class BlockChunk
         this._profile = world.Files.Load(path);
         this._profile.BeforeSave += () =>
         {
-            if (!this._dirty) return;
-            this._dirty = false;
             this.FlushToProfile(false);
         };
         if (!this._profile.LoadSuccessful)
@@ -248,6 +246,9 @@ public class BlockChunk
 
     private void FlushToProfile(bool writeFile = false)
     {
+        if (!this._dirty) return;
+        this._dirty = false;
+
         if (this._profile.LoadSuccessful)
         {
             this._profile.Save(this.BlockIdSerailized, writeFile);

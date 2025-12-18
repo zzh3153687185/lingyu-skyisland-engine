@@ -55,6 +55,8 @@ namespace AuraEngine.Framework.Objects
 
         public virtual void Initialize(ISceneData data)
         {
+            if (data == null)
+                throw new InvalidOperationException("You cannot add child instance to this object before this object is initialized.");
             if(data is T sceneData)
             {
                 SceneData = sceneData;

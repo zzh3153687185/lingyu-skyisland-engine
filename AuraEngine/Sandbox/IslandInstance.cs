@@ -25,10 +25,10 @@ public class IslandInstance
 
         unchecked
         {
-            islandSeed = world.Settings.Seeds.ChunkSeed ^ st.X * 73856093L ^ st.Y * 19349663L;
+            islandSeed = world.Settings.Seeds.ChunkSeed ^ (ulong)st.X * 73856093L ^ (ulong)st.Y * 19349663L;
         }
 
-        this._profile = world.Files.LoadOrCreate(path, () => this._data = this._template.CreateIslandData(islandSeed));
+        this._profile = world.Files.LoadOrCreate(path, () => this._data = this._template.CreateIslandData(world, islandSeed));
 
         if (this._data == null)
         {

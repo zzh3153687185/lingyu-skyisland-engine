@@ -54,21 +54,19 @@ public partial class CreateWorldScene
             World? world = null!;
             Task g = Task.Run(() => {
                 var srcConfig = ((ICreateWorldSceneData)sender.SceneData).CreateConfig;
-                string directoryName;
+                string directoryName = srcConfig.WorldName.Replace(' ', '_');
                 // check is srcConfig.WorldName can be use as file name. if not, use time span as directoryName
                 try
                 {
-                    Directory.CreateDirectory(Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, srcConfig.WorldName));
-                    directoryName = srcConfig.WorldName;
+                    Directory.CreateDirectory(Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, directoryName));
                 }
                 catch {
                     directoryName = "world_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
                     Directory.CreateDirectory(Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, directoryName));
                 }
 
-                world = new(new WorldSettings()
-                {
-                    DirectoryName = directoryName,
+                world = new(new WorldSettings(directoryName)
+                { 
                     DisplayName = srcConfig.WorldName,
                     Difficulty = srcConfig.Difficulty,
                     Seeds = new WorldSeed() { ChunkSeed = srcConfig.Seed }

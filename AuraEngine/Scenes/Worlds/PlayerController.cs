@@ -1,20 +1,23 @@
 ﻿using AuraEngine.Framework.Objects;
 using AuraEngine.Sandbox;
 using Microsoft.Xna.Framework.Input;
-using AuraEngine.Framework; 
+using AuraEngine.Framework;
+using AuraEngine.Sandbox.Entities;
+using AuraEngine.Profile;
 
 namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private class PlayerController : GameEntity<IWorldSceneData>, IWorldEntity, IPlayerController, IController
+    private class PlayerController(string playerName) : GameEntity<IWorldSceneData>, IPlayerController, IController
     {
-        public vec2 Location { get; private set; }
-        public float Rotation { get; private set; } 
+        private string _playerName = playerName;
+        public IWorldEntity<IPlayerEntityData> Entity { get; private set; } = null!;
 
         public override void Initialize(ISceneData data)
         {
-            base.Initialize(data); 
+            base.Initialize(data);
+            Entity= this.SceneData.SyncInteractManager.EntityBuffer.GetPlayer(new() { Name = GlobalProfile.Instance.PlayerName ?? string.Empty });
         }
 
         public override void Draw(IFrameEventArgs args)
@@ -25,19 +28,19 @@ public partial class WorldScene
             float speed = 1.0f;
             if (GameStates.KeyInput.Hold(Keys.Right))
             {
-                Location += vec2.UnitX * speed * args.TimeElapsed;
+                Entity.Data.Location += vec2.UnitX * speed * args.TimeElapsed;
             }
             if (GameStates.KeyInput.Hold(Keys.Left))
             {
-                Location -= vec2.UnitX * speed * args.TimeElapsed;
+                Entity.Data.Location -= vec2.UnitX * speed * args.TimeElapsed;
             }
             if (GameStates.KeyInput.Hold(Keys.Down))
             {
-                Location += vec2.UnitY * speed * args.TimeElapsed;
+                Entity.Data.Location += vec2.UnitY * speed * args.TimeElapsed;
             }
             if (GameStates.KeyInput.Hold(Keys.Up))
             {
-                Location -= vec2.UnitY * speed * args.TimeElapsed;
+                Entity.Data.Location -= vec2.UnitY * speed * args.TimeElapsed;
             }
         }
 

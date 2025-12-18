@@ -16,6 +16,11 @@ public interface IProfileEntry
     ReadOnlySpan<byte> Data { get; }
 
     /// <summary>
+    /// Deletes the current resource and relative files. Discard all changes.
+    /// </summary>
+    void Delete();
+
+    /// <summary>
     /// Releases all resources used by the object and saves any unsaved changes.
     /// </summary>
     /// <remarks>If there are unsaved changes, this method will persist them before disposing of the

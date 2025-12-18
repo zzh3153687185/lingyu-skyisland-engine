@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Sandbox;
+using AuraEngine.Sandbox.Slots;
 using Microsoft.Xna.Framework;
 using Newtonsoft.Json;
 using System;
@@ -60,11 +61,11 @@ public sealed class SlotTest
         SolidItemContainer sameContainer = new(world, "a", 100, 256);
         sameContainer.Initialize();
 
-        ItemRegistery reg6 = container.Fetch(0, capacity: 1);
-        ItemRegistery reg7 = container.Fetch(0, capacity: 100);
-        ItemRegistery reg8 = container.Fetch(0, capacity: 1000);
-        ItemRegistery reg9 = container.Fetch(0, capacity: 1000);
-        ItemRegistery reg10 = container.Fetch(0, capacity: 1000);
+        ItemRegistery reg6 = sameContainer.Fetch(0, capacity: 1);
+        ItemRegistery reg7 = sameContainer.Fetch(0, capacity: 100);
+        ItemRegistery reg8 = sameContainer.Fetch(0, capacity: 1000);
+        ItemRegistery reg9 = sameContainer.Fetch(0, capacity: 1000);
+        ItemRegistery reg10 = sameContainer.Fetch(0, capacity: 1000);
 
         Console.WriteLine(reg6);
         Console.WriteLine(reg7);
@@ -72,6 +73,6 @@ public sealed class SlotTest
         Console.WriteLine(reg9);
         Console.WriteLine(reg10);
 
-
+        sameContainer.Dispose();
     }
 }

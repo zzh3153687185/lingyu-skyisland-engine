@@ -22,6 +22,8 @@ public class FileBuffer
     {
         public bool Disposed { get; private set; } = false;
         public string Path { get; private init; } = string.Empty;
+        public string Name => field ??= System.IO.Path.GetRelativePath(ProfileDirectory, this.Path);
+
         public ReadOnlySpan<byte> Data => this._data;
         private byte[]? _data;
 
@@ -56,7 +58,7 @@ public class FileBuffer
             {
                 return new ProfileEntry
                 {
-                    Path = path,
+                    Path = fullPath,
                     _data = null
                 };
             }
@@ -64,7 +66,7 @@ public class FileBuffer
             byte[] data = File.ReadAllBytes(fullPath);
             return new ProfileEntry
             {
-                Path = path,
+                Path = fullPath,
                 _data = data
             };
         }
@@ -82,7 +84,7 @@ public class FileBuffer
                 File.WriteAllBytes(fullPath, data);
                 return new ProfileEntry
                 {
-                    Path = path,
+                    Path = fullPath,
                     _data = data,
                     DeserializedData = defaultObj
                 };
@@ -91,7 +93,7 @@ public class FileBuffer
             data = File.ReadAllBytes(fullPath);
             return new ProfileEntry
             {
-                Path = path,
+                Path = fullPath,
                 _data = data
             };
         }
@@ -108,7 +110,7 @@ public class FileBuffer
                 File.WriteAllBytes(fullPath, data);
                 return new ProfileEntry
                 {
-                    Path = path,
+                    Path = fullPath,
                     _data = data,
                     DeserializedData = defaultObj
                 };
@@ -117,7 +119,7 @@ public class FileBuffer
             data = File.ReadAllBytes(fullPath);
             return new ProfileEntry
             {
-                Path = path,
+                Path = fullPath,
                 _data = data
             };
         } 
@@ -130,7 +132,7 @@ public class FileBuffer
                 File.WriteAllBytes(fullPath, defaultData);
                 return new ProfileEntry
                 {
-                    Path = path,
+                    Path = fullPath,
                     _data = defaultData,
                 };
             }
@@ -138,7 +140,7 @@ public class FileBuffer
             defaultData = File.ReadAllBytes(fullPath);
             return new ProfileEntry
             {
-                Path = path,
+                Path = fullPath,
                 _data = defaultData
             };
         }
@@ -258,7 +260,7 @@ public class FileBuffer
                     this.DeserializedData = null;
                     if (writeFile)
                     {
-                        File.WriteAllBytes(System.IO.Path.Combine(ProfileDirectory, this.Path), data);
+                        File.WriteAllBytes(this.Path, data);
                         Dirty = false;
                     }
                     else
@@ -279,7 +281,7 @@ public class FileBuffer
                 this._lock.EnterReadLock();
                 try
                 {
-                    File.WriteAllBytes(System.IO.Path.Combine(ProfileDirectory, this.Path), this._data);
+                    File.WriteAllBytes(this.Path, this._data);
                 }
                 finally
                 {
@@ -295,6 +297,16 @@ public class FileBuffer
                 this.SaveBytes();
             }
             Disposed = true;
+            _data = null; DeserializedData = null;
+        }
+
+        public void Delete()
+        {
+            this.Disposed = true;
+            if (this.LoadSuccessful)
+            {
+                File.Delete(this.Path);
+            }
             _data = null; DeserializedData = null;
         }
     }
@@ -378,7 +390,7 @@ public class FileBuffer
             {
                 entry.SaveBytes();
             }
-            if(entry.Disposed) disposed.Add(entry.Path);
+            if(entry.Disposed) disposed.Add(entry.Name);
         }
 
         foreach(string path in disposed)

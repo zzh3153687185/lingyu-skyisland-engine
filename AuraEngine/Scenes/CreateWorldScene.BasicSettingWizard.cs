@@ -134,7 +134,7 @@ public sealed partial class CreateWorldScene
             {
                 unchecked
                 {
-                    this.SceneData.CreateConfig.Seed = DateTime.Now.Ticks * 998244353L;
+                    this.SceneData.CreateConfig.Seed = (SeedType)DateTime.Now.Ticks * 998244353UL;
                 }
             }
             else if (SeedType.TryParse(this._boxSeed.Text, out SeedType seed))
@@ -143,7 +143,7 @@ public sealed partial class CreateWorldScene
             }
             else
             {
-                this.SceneData.CreateConfig.Seed = this._boxSeed.Text.GetHashCode();
+                this.SceneData.CreateConfig.Seed = (SeedType)this._boxSeed.Text.GetHashCode();
             }
 
             this.SceneData.CreateConfig.Difficulty = this._difficultyPanel.Difficulty;

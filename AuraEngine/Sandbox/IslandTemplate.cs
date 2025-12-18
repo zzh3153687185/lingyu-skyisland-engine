@@ -6,6 +6,7 @@ using System.Linq;
 
 namespace AuraEngine.Sandbox;
 
+[WorldTemplate]
 public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplate
 {
     public Type IslandDataType { get; private init; } = dataType;
@@ -30,7 +31,7 @@ public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplat
     
     public int Level { get; private init; } = level;
 
-    public abstract IIslandData CreateIslandData(SeedType rng);
+    public abstract IIslandData CreateIslandData(World world, SeedType rng);
 
     private class IslandGroup(IEnumerable<IslandTemplate> templates)
     {
@@ -42,7 +43,7 @@ public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplat
             unchecked
             {
                 SeedType hash = (((rng * 31) ^ 0x9E3779B9) << 8) ^ rng;
-                return this._templates[hash % this._templates.Length];
+                return this._templates[hash % (SeedType)this._templates.Length];
             }
         }
     }

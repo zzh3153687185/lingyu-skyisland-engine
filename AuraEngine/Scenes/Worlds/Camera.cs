@@ -15,15 +15,14 @@ public partial class WorldScene
         Free = 0,
         Follower = 1,
     }
-    public class Camera : GameObject<IWorldSceneData>, IWorldEntity
+    public class Camera : GameObject<IWorldSceneData>
     {
         private CameraState _state;
         public void ChangeState(CameraState state)
         {
             this._state = state;
         }
-
-        vec2 IWorldEntity.Location => this.Centre;
+         
         public vec2 Centre { get; private set; } = vec2.Zero;
         public float Rotation { get; private set; } = 0.0f;
         public float Scale { get; private set; } = 64.0f;
@@ -46,7 +45,7 @@ public partial class WorldScene
         private void FollowPlayer(IFrameEventArgs args)
         {
             var player = this.SceneData.PlayerController;
-            this.Centre = vec2.Lerp(this.Centre, player.Location, 0.1f * args.TimeElapsed);
+            this.Centre = vec2.Lerp(this.Centre, player.Entity.Data.Location, 0.1f * args.TimeElapsed);
             float mouseWheel = MouseSystem.MouseWheelDelta;
             _mouseWheelChanged += mouseWheel;
             if (MathF.Abs(_mouseWheelChanged) > 1e-2f)

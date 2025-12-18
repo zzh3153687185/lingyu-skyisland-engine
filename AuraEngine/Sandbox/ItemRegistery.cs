@@ -60,6 +60,16 @@ public readonly struct ItemRegistery :
         return new(l.ItemId, l.Count + r.Count, l.Tag);
     }
 
+    public static ItemRegistery operator +(ItemRegistery l, long count)
+    {
+        return new(l.ItemId, l.Count + count, l.Tag);
+    } 
+
+    public static ItemRegistery operator -(ItemRegistery l, long count)
+    {
+        return new(l.ItemId, l.Count - count, l.Tag);
+    } 
+
     public static bool operator ==(ItemRegistery left, ItemRegistery right)
     {
         return left.Equals(right);
@@ -73,5 +83,5 @@ public readonly struct ItemRegistery :
     public override string ToString()
     {
         return JsonSerializer.Serialize(this);
-    }
+    } 
 }

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime.Serialization;
 
-namespace AuraEngine.Sandbox;
+namespace AuraEngine.Sandbox.Slots;
 
 public abstract class ItemSlot<TSlotData>(int port, int id) : IItemSlot where TSlotData : class, new()
 {

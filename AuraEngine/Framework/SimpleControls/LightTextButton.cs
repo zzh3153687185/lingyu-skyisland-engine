@@ -5,24 +5,24 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace AuraEngine.Framework.SimpleControls;
 
-public class TextButton : TextButton<EmptyControlData, ISceneData>
+public class LightTextButton : LightTextButton<EmptyControlData, ISceneData>
 {
-    public TextButton() { }
-    public TextButton(string text) : base(text) { }
+    public LightTextButton() { }
+    public LightTextButton(string text) : base(text) { }
 }
 
-public class TextButton<SData> : TextButton<EmptyControlData, SData>
+public class LightTextButton<SData> : LightTextButton<EmptyControlData, SData>
     where SData : class, ISceneData
 {
-    public TextButton() { }
-    public TextButton(string text) : base(text) { }
+    public LightTextButton() { }
+    public LightTextButton(string text) : base(text) { }
 }
 
-public class TextButton<CData, SData> : AuraControl<CData, SData>
+public class LightTextButton<CData, SData> : AuraControl<CData, SData>
     where CData : class, IControlData, new() where SData : class, ISceneData
 {
-    public TextButton() { }
-    public TextButton(string text) : base(text) { }
+    public LightTextButton() { }
+    public LightTextButton(string text) : base(text) { }
 
     private PointLightShader _shd = null!;
     public override void Initialize(ISceneData data)
@@ -33,6 +33,12 @@ public class TextButton<CData, SData> : AuraControl<CData, SData>
         this.Depth = 0.1f;
     }
     private float _mouseOn = 0.0f;
+
+    public float MouseOffLight { get; set; } = 0.3f;
+    public float MouseOnLight { get; set; } = 0.4f;
+    public col MouseOffTextColor { get; set; } = col.White;
+    public col MouseOnTextColor { get; set; } = new(1.0f, 0.9f, 0.7f);
+
     public override void Update(IFrameEventArgs args)
     {
         base.Update(args);
@@ -71,11 +77,11 @@ public class TextButton<CData, SData> : AuraControl<CData, SData>
             textSize / 2f, vec2.One * Lerp(1.65f, 1.8f, this._mouseOn), SpriteEffects.None,
             0.9f, this._shd
         );
-        this._shd.Intensity = Lerp(0.3f, 0.4f, this._mouseOn);
+        this._shd.Intensity = Lerp(MouseOffLight, MouseOnLight, this._mouseOn);
         this._shd.Radius = new vec2(0.45f, 0.5f);
         this._shd.OutIntensity = 0.0f;
         this._shd.Gamma = 0.5f;
-        base.Color = col.Lerp(col.White, new col(1.0f, 0.9f, 0.7f, 1.0f), this._mouseOn);
+        base.Color = col.Lerp(MouseOffTextColor, MouseOnTextColor, this._mouseOn);
 
         base.Draw(args);
     }

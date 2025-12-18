@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace AuraEngine.Sandbox;
+namespace AuraEngine.Sandbox.Slots;
 
 public class SolidItemSlot(int port, int id, long capacity) : ItemSlot<SolidItemSlot.SolidSlotData>(port, id)
 {

@@ -11,5 +11,6 @@ public partial class WorldScene
         IBlockChunkInteracter ChunkBuffer { get; }
         IIdTableInteracter IdTable { get; }
         IInitiativeInteractManager InitiativeInteracter { get; }
+        IEntityInteracter EntityBuffer { get; }
     }
 }

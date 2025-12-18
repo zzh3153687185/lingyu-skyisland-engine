@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace AuraEngine.Sandbox;
+namespace AuraEngine.Sandbox.Slots;
 
 public class SolidItemContainer : ItemContainer
 { 
-    public SolidItemContainer(World world, string name, int slotCount, long slotCapacity) : base(world, name, slotCount)
+    public SolidItemContainer(int slotCount, long slotCapacity) : base(slotCount)
     {
         for (int i = 0; i < slotCount; i++)
         {
