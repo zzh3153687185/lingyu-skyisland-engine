@@ -75,5 +75,5 @@ public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplat
         }
     }
 
-    public abstract IDType[] GenerateGround(IdTables tables, IIslandData data, int s, int t);
+    public abstract CellData[] Generate(IdTables tables, IIslandData data, int s, int t);
 }

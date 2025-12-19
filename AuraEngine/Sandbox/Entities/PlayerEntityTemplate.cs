@@ -30,7 +30,7 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
     public override EntityData CreateEntityData(World world)
     {
         world.WorldTable.Register(this);
-        return new PlayerEntityData(world);
+        return new PlayerEntityData(world) { EffectCollection = new()};
     }
 
     public override void UIUpdate(IWorldEntity self, IFrameEventArgs args)

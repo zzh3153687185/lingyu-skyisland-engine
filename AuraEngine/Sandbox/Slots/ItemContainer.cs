@@ -1,11 +1,4 @@
-﻿using AuraEngine.Profile;
-using AuraEngine.Utilities;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox.Slots;
 
@@ -34,15 +27,15 @@ public abstract partial class ItemContainer
     public void InitializeLocal(World world, int id)
     {
         if (this._initialized) return;
-        if(_deletingAccess)
+        if (this._deletingAccess)
         {
             this.LoadSlots();
-            _initialized = true;
+            this._initialized = true;
             return;
         }
         this.BeforeInitialize(world.WorldTable);
-        _world = world;
-        _initialized = true;
+        this._world = world;
+        this._initialized = true;
         this.Id = id;
         this.ConfigureIndexer();
         this.LoadAll();
@@ -173,7 +166,7 @@ public abstract partial class ItemContainer
     {
         this._dirty = true;
         return this._containerIndexer.Insert(port, items);
-    } 
+    }
 
     private void ConfigureIndexer()
     {

@@ -6,10 +6,16 @@ namespace AuraEngine.Sandbox;
 
 public class EntityEffectCollection
 {
-    public List<AuraEffect> Effects { get; set; }
+    [JsonInclude]
+    private List<AuraEffect> _effects { get; set; } = [];
 
+    private Queue<AuraEffect> _dirties = [];
 
-
+    public void AddEffect(AuraEffect effect)
+    {
+        _dirties.Enqueue(effect);
+    }
+      
     public void TickUpdate(IWorldEntity entity)
     {
 

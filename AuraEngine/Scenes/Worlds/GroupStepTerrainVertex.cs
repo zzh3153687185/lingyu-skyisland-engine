@@ -3,18 +3,19 @@ using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics; 
+using Microsoft.Xna.Framework.Graphics;
+using System.Reflection.Metadata.Ecma335;
 
 namespace AuraEngine.Scenes.Worlds;
 
 [RenderGroupStep(
-    Layer = GroupDrawStepLayer.Ground, 
-    MaximumBlockCapacity = int.MaxValue, 
-    Priority = 0f, 
+    Layer = GroupDrawStepLayer.Ground,
+    MaximumBlockCapacity = int.MaxValue,
+    Priority = 0f,
     MaxConcurrentGroupCount = 100
     )]
 public class GroupStepTerrainVertex : IRenderGroupStep
-{ 
+{
     private class TerrainVertexGroup
     {
         private static DefaultTransformShader _effect = null!;
@@ -68,7 +69,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
             this._indexBuffer.Dispose();
         }
     }
-     
+
     private TerrainVertexGroup? Generate(IWorldSceneData data, BlockChunk chk, recti drawArea)
     {
         var surf = data.SurfaceManager.BlockAtlas;
@@ -93,7 +94,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
         {
             for (int y = drawArea.Top; y <= drawArea.Bottom; y++)
             {
-                IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)];
+                IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Terrain;
                 if (blkId == BlockTemplate.AIR_ID) continue;
                 var blk = idt.TryGetBlock(blkId);
                 if (blk == null) return null;
@@ -120,13 +121,13 @@ public class GroupStepTerrainVertex : IRenderGroupStep
         return ans;
     }
 
-    TerrainVertexGroup? _glResources = null!;
+    private TerrainVertexGroup? _glResources = null!;
     public bool Disposed { get; private set; }
 
     public void Dispose()
     {
-        if (Disposed) return;
-        Disposed = true;
+        if (this.Disposed) return;
+        this.Disposed = true;
     }
 
     private static readonly SamplerState _scaledSampler = new()
@@ -139,41 +140,42 @@ public class GroupStepTerrainVertex : IRenderGroupStep
 
     public void Draw()
     {
-        if (_glResources == null || _data == null) return;
-        var atlas = _data.SurfaceManager.BlockAtlas;
+        if (this._glResources == null || this._data == null) return;
+        var atlas = this._data.SurfaceManager.BlockAtlas;
         var atlasTex = atlas.RenderTarget;
         if (atlasTex == null) return;
-        float camScale = _data.Camera.Scale;
-        var world = _data.SurfaceManager.World;
+        float camScale = this._data.Camera.Scale;
+        var world = this._data.SurfaceManager.World;
         var size = world.Size;
-        _glResources.ApplyAndDraw(
+        this._glResources.ApplyAndDraw(
             world.Transform, new(size.Width, size.Height), atlasTex,
             camScale > 32f ? SamplerState.PointClamp : _scaledSampler
         );
     }
 
-    IWorldSceneData? _data;
-    BlockChunk? _chunk;
-    recti _drawArea;
+    private IWorldSceneData? _data;
+    private BlockChunk? _chunk;
+    private recti _drawArea;
     public void Initialize(IWorldSceneData data, BlockChunk chunk, vec2i groupLocalCoord)
-    { 
-        _data = data;
-        _chunk = chunk; 
-        _glResources = Generate(
+    {
+        this._data = data;
+        this._chunk = chunk;
+        this._glResources = this.Generate(
             data, chunk,
-            _drawArea = IRenderGroupStep.ToDrawArea(groupLocalCoord)
+            this._drawArea = IRenderGroupStep.ToDrawArea(groupLocalCoord)
         );
     }
 
     public void Update(IRenderGroupArgs args)
     {
-        if (_glResources != null) return;
-        if (_data == null || _chunk == null) return;
-        _glResources = Generate(_data, _chunk, _drawArea);
+        if (this._glResources != null) return;
+        if (this._data == null || this._chunk == null) return;
+        this._glResources = this.Generate(this._data, this._chunk, this._drawArea);
     }
 
     public void BlockChange(vec2i loc, BlockTemplate newBlock)
     {
+        if (!newBlock.Config.IsTerrain) return;
         throw new System.NotImplementedException();
     }
 }

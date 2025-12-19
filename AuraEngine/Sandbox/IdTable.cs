@@ -199,7 +199,7 @@ public class IdTables
 
     public EntityTemplate GetEntity(IDType id)
     {
-        return this._entityTable[id] as EntityTemplate ?? throw new KeyNotFoundException($"ItemTemplate with ID {id} not found.");
+        return this._entityTable[id] as EntityTemplate ?? throw new KeyNotFoundException($"EntityTemplate with ID {id} not found.");
     }
 
     private readonly object _registerLock = new();

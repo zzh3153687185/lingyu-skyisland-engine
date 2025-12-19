@@ -273,7 +273,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
                 for (int dy = 0; dy < g; dy++)
                 {
                     vec2i loc = loc0 + new vec2i(dx, dy);
-                    IDType id = _chunk[loc];
+                    IDType id = _chunk[loc].Terrain;
                     BlockTemplate? blk = idt.TryGetBlock(id);
                     if (blk == null || !blk.Config.IsFluid) continue;
                     IDType atlasLoc = atlasMng.TryGetIndex(id);
@@ -356,7 +356,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
                     for (int dy = 0; dy < g; dy++)
                     {
                         vec2i loc = new vec2i(x, y) * g + new vec2i(dx, dy);
-                        var blk = idt.TryGetBlock(this._chunk[loc]);
+                        var blk = idt.TryGetBlock(this._chunk[loc].Terrain);
                         if (blk == null) continue;
                         this._isWater[dx, dy] = flag |= blk.Config.IsFluid;
                     }
@@ -369,6 +369,8 @@ public class GroupStepFluidSimulate : IRenderGroupStep
 
     public void BlockChange(vec2i loc, BlockTemplate newBlock)
     {
+        if (!newBlock.Config.IsTerrain) return;
+        if (!newBlock.Config.IsFluid) return;
         throw new NotImplementedException();
     }
 }

@@ -3,14 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox.Slots;
 
-public interface IItemSlot
+public interface IItemSlot: IReadonlySlot
 {
-    [JsonIgnore]
-    int Id { get; }
-
-    ItemRegistery Stored { get; set; } 
+    new ItemRegistery Stored { get; set; } 
     object SlotData { get; set; }
-    int Port { get; }
 
     /// <summary>
     /// Try insert the specified item, and returns the rest items registry which is not inserted to this slot after acceptance.

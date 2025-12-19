@@ -1,13 +1,17 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Profile;
+using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection.Metadata.Ecma335;
+using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox;
 
 public partial class WorldBuffer
 {
-    public class TerrainBuffer
+    public class IslandBuffer
     {
         private readonly World _world;
 
@@ -178,7 +182,7 @@ public partial class WorldBuffer
             return 1;
         }
 
-        private void Insert(IslandInstance island)
+        private void InsertNew(IslandInstance island)
         {
             int s = island.IslandChunkCoord.X, t = island.IslandChunkCoord.Y;
             this._islands[new vec2i(s, t)] = island;
@@ -198,22 +202,24 @@ public partial class WorldBuffer
 
         private string Path => System.IO.Path.Combine(
             FileBuffer.WorldDirectory, this._world.Settings.DirectoryName,
-            SaveDirectory, $"tbuf.{SaveExtension}");
+            SaveDirectory, $"ibuf.{SaveExtension}");
 
         private readonly IProfileEntry _profile;
         private class TerrainSavedData
         {
-            public Dictionary<vec2i, IDType> IslandIds { get; private init; } = [];
-            public int PlacedLevel { get; internal set; } = -1;
+            [JsonConverter(typeof(DictionaryVec2iConverter<IDType>))]
+            public Dictionary<vec2i, IDType> IslandIds { get; set; } = [];　
+
+            public int PlacedLevel { get; set; } = -1;
         }
         private TerrainSavedData SavedData { get; set; }  
 
         private void Save()
         {
-            this._profile.Save(new TerrainSavedData(), true);
+            this._profile.Save(this.SavedData, true);
         }
 
-        public TerrainBuffer(World world)
+        public IslandBuffer(World world)
         {
             this._world = world;
             TerrainSavedData? savedData = null;
@@ -222,6 +228,12 @@ public partial class WorldBuffer
                 throw new ResourceFaultException("Terrain Buffer Profile is broken.");
             this.SavedData = savedData;
             this._profile.BeforeSave += this.Save;
+            this.BuildDS();
+        }
+
+        private void BuildDS()
+        {
+            this.SavedData.IslandIds.Foreach(s => this._grid.Insert(s.Key.ToVector2()));
         }
 
         private IslandTemplate SelectTemplateFor(vec2i loc, SeedType rng)
@@ -248,12 +260,12 @@ public partial class WorldBuffer
                 // spawn island. 
 
                 var island = new IslandInstance(world, template, vec2i.Zero);
-                this.Insert(island);
+                this.InsertNew(island);
                 SavedData.PlacedLevel = 0;
             }
         }
 
-        public IDType[] GenerateGround(World world, int s, int t)
+        public CellData[] Generate(World world, int s, int t)
         {
             SeedType seed = world.Settings.Seeds.ChunkSeed;
             SeedType rng;
@@ -266,7 +278,7 @@ public partial class WorldBuffer
             vec2i loc = this._grid.Nearest(new vec2(s, t)).point.ToPoint();
             var island = this._islands[loc];
 
-            return island.GenerateGround(s, t);
+            return island.Generate(s, t);
         }
     }
 }

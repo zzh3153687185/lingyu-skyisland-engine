@@ -3,6 +3,7 @@ using AuraEngine.Sandbox.Blocks;
 using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace AuraEngine.Sandbox.Islands;
@@ -51,10 +52,10 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
         return new SpawnIslandData(seed, this.GetId(world.WorldTable));
     }
 
-    public override IDType[] GenerateGround(IdTables tables, IIslandData data, int s, int t)
-    { 
+    public override CellData[] Generate(IdTables tables, IIslandData data, int s, int t)
+    {
         SeedType seed = data.Seed;
-        IDType[] map = new IDType[BlockChunk.CHUNK_SIZE * BlockChunk.CHUNK_SIZE];
+        CellData[] map = new CellData[BlockChunk.CHUNK_SIZE * BlockChunk.CHUNK_SIZE];
 
         int centreX = BlockChunk.CHUNK_SIZE / 2, centreY = BlockChunk.CHUNK_SIZE / 2;
         int radius = (int)TerrainUtil.Fluctuate(seed, BlockChunk.CHUNK_SIZE * 0.9f, 0.16f);
@@ -62,9 +63,9 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
         var biomes = data.Biomes;
         IDType air = new VoidBlock().GetId(tables);
 
-        Parallel.For(0, BlockChunk.CHUNK_SIZE, dx =>
+        Parallel.For(0, BlockChunk.CHUNK_SIZE, dy =>
         {
-            for (int dy = 0; dy < BlockChunk.CHUNK_SIZE; dy++)
+            for (int dx = 0; dx < BlockChunk.CHUNK_SIZE; dx++)
             {
                 int x = s * BlockChunk.CHUNK_SIZE + dx - centreX, y = t * BlockChunk.CHUNK_SIZE + dy - centreY;
                 (x, y) = TerrainUtil.Distort(
@@ -81,24 +82,42 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
                 {
                     // find the nearest biome 
                     IslandBiome biome = biomes[0];
+                    int idx = 0;
                     vec2 cur = new(x, y);
                     for (int i = 1; i < biomes.Count; i++)
                     {
                         if ((cur - biomes[i].IslandLocalUV).LengthSquared() < (cur - biome.IslandLocalUV).LengthSquared())
                         {
                             biome = biomes[i];
+                            idx = i;
                         }
                     }
-                    map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)] = biome.GenerateGround(tables, x, y);
+                    map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)].Metadata = idx;
                 }
                 else
                 {
-                    map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)] = air;
+                    map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)].Metadata = -1;
                 }
             }
         });
-        // }
+        Parallel.ForEach(biomes, biome =>
+        {
+            biome.Prepare(map.AsSpan());
+        });
 
+        Parallel.For(0, BlockChunk.CHUNK_SIZE, dy =>
+        {
+            for (int dx = 0; dx < BlockChunk.CHUNK_SIZE; dx++)
+            {
+                int biomeId = map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)].Metadata;
+                if (biomeId < 0 || biomeId >= biomes.Count)
+                {
+                    map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)] = CellData.Void;
+                    continue;
+                }
+                map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)] = biomes[biomeId].GenerateTerrain(tables, dx, dy);
+            }
+        });
         return map;
     }
 }
