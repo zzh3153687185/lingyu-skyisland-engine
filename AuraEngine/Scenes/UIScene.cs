@@ -311,7 +311,10 @@ namespace AuraEngine.Scenes
                 this._scene = scene;
                 this.PaintObjects = new() { Surface = this.SurfaceManager.Paint };
                 this.Paint = new() { Surface = this.SurfaceManager.Default };
-                this.Background = new() { Surface = this.SurfaceManager.Default };
+                this.Background = new() { Surface = this.SurfaceManager.Default };                
+                // TO DO: add a render production to Default surface
+                // Such as a shader production
+                // and design the shader.
             }
         }
          
