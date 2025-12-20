@@ -6,17 +6,22 @@ public partial class WorldScene
 {
     private partial class SinglePlayerInteractManager
     {
-        private class BlockTableInteracter : IIdTableInteracter
+        private class WorldTableInteracter : IIdTableInteracter
         {
             private readonly IdTables _idt;
-            public BlockTableInteracter(World world)
+            public WorldTableInteracter(World world)
             {
                 this._idt = world.WorldTable;
             }
 
-            public BlockTemplate? TryGetBlock(ushort id)
+            public BlockTemplate? TryGetBlock(IDType id)
             {
                 return _idt.TryGetBlock(id);
+            }
+
+            public ItemTemplate? TryGetItem(IDType id)
+            {
+                return _idt.TryGetItem(id);
             }
         }
     }

@@ -59,6 +59,7 @@ VertexShaderOutput MainVS(in VertexShaderInput input)
  
 float2 iTileCount;
 float2 iWaterInfoTexel;
+float2 iAtlasTexel;
 float2 iAtlasOffset;
 float2 iTileUVSize;
 float iExpectedHeight;
@@ -93,13 +94,13 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     float specular = pow(max(0.0, dot(n, normalize(float3(0.1, 0.9, 0.1)))), 4096.0) * iIntensity;
     
     float2 atlasId = floor((input.TexCoord - iAtlasOffset) / iTileUVSize);
-    sampleLoc = input.TexCoord - float2(dx, dz) * iDistortIntensity * iIntensity;
+    sampleLoc = input.TexCoord - float2(dx, dz) * iDistortIntensity * iIntensity * iAtlasTexel;
     float2 atlasId2 = floor((sampleLoc - iAtlasOffset) / iTileUVSize);
     sampleLoc += (atlasId - atlasId2) * iTileUVSize;
 
     return tex2D(WaterTextureSampler, sampleLoc) * 1.00001 +
         specular * float4(1.0, 1.0, 1.0, 1.0) +
-        (h - iExpectedHeight) * iIntensity * float4(1.0, 1.0, 1.0, 1.0) +
+        (h - iExpectedHeight) * iIntensity * float4(1.0, 1.0, 1.0, 1.0) * 1.0 +
         float4(tex2D(WaterInfoTextureSampler, infoLoc).rgb * 0.5 + 0.5, 1.0) * 0.0;
 
 }

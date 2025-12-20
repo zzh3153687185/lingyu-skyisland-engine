@@ -58,6 +58,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
             height, 0,    // bottom, top 
             0, 1          // near, far
         );
+        _waterShader.AtlasTexel = vec2.One / surfAtlas.RenderTarget!.Size;
         _waterShader.TileCount = new(g, g);
         _waterShader.TileUVSize = surfAtlas.BlockTextureSize.ToVector2() / surfAtlas.RenderTarget!.Size;
         vec2 halfTexelOffset = new vec2(0.5f, 0.5f) / surfAtlas.RenderTarget!.Size;
@@ -176,19 +177,20 @@ public class GroupStepFluidSimulate : IRenderGroupStep
 
     public void AcceptMomentum(MomentumDistribution momentum)
     {
+        if (_smallGroups.Count == 0) return;
         vec3 centreIntensity = momentum.EstimateSample(
             new rect(momentum.Centre - vec2.One * 0.5f, vec2.One)
         );
-        int g = GroupStepFluidSimulateManager.TILE_COUNT;
-        vec2 locUV = momentum.Centre - this._drawArea.TopLeft;
-        vec2i smallGroupId = (locUV / new vec2(g, g)).ToPoint();
+        int g = GroupStepFluidSimulateManager.TILE_COUNT; 
+        vec2i smallGroupId = (momentum.Centre / new vec2(g, g)).ToPoint();
         for(int i = -1; i <= 1; i++)
         {
             for(int j = -1; j <= 1; j++)
             {
                 vec2i p = smallGroupId + new vec2i(i, j);
                 this._smallGroups.TryGetValue(p, out var water);
-                water?.Interact(momentum.Centre, centreIntensity.Length(), momentum.Range);
+                if (water == null) continue;
+                water.Interact(momentum.Centre, centreIntensity.Length(), momentum.Range);
             }
         }
     }

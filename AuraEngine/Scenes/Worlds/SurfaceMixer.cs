@@ -31,7 +31,7 @@ public partial class WorldScene
                 spb.Draw(
                     uiWorld.RenderTarget,
                     surf.XY(0.5f, 0.5f), null,
-                    col.White * WorldUIAlpha, 0.0f, surf.XY(0.5f, 0.5f),
+                    new col(WorldUIAlpha, WorldUIAlpha, WorldUIAlpha, 1.0f), 0.0f, surf.XY(0.5f, 0.5f),
                     MathF.Min(surf.Size.Width / uiWorld.Size.Width, surf.Size.Height / uiWorld.Size.Height),
                     0.1f
                 );

@@ -104,7 +104,7 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
                     simulator.BindToLayout(rblt[j]!, i, TextureAccess.ReadOnly);
                 simulator[_dirUniforms[j]].SetValue(rblt[j] != null);
             }
-            simulator["u_dt"].SetValue(MathF.Min(timeElapsedFr, 1.25f) * 0.002f);
+            simulator["u_dt"].SetValue(MathF.Min(timeElapsedFr * 2.0f, 1.25f) * 0.003f);
             simulator["u_gravity"].SetValue(this.Gravity);
             simulator["u_dx"].SetValue(this.TexelSize);
             simulator["u_worldHeight"].SetValue(WORLD_HEIGHT);

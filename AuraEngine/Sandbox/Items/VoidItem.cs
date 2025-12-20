@@ -4,5 +4,6 @@ public sealed class VoidItem: ItemTemplate
 { 
     public VoidItem() : base(new())
     {
+        this.ItemConfig = new ItemConfig() { Mass = 0.5f };
     }
 }

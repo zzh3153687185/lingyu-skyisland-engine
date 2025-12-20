@@ -1,4 +1,6 @@
-﻿namespace AuraEngine.Framework.Physics;
+﻿using System;
+
+namespace AuraEngine.Framework.Physics;
 
 public class DownwardMomentum : MomentumDistribution
 {
@@ -13,6 +15,7 @@ public class DownwardMomentum : MomentumDistribution
     public override vec3 EstimateSample(rect area)
     {
         float distsq = (this.Centre - area.Centre).LengthSquared();
-        return new vec3(0, -distsq * _intensity * area.Width * area.Height, 0);
+        float factor = 1.0f / MathF.Max(1f, distsq);
+        return new vec3(0, -factor * _intensity * area.Width * area.Height, 0);
     }
 }

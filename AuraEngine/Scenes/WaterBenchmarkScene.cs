@@ -13,6 +13,7 @@ using System;
 
 namespace AuraEngine.Scenes;
 
+//[StartScene]
 public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
 {
     private class WaterBlock : IDisposable
