@@ -1,4 +1,6 @@
-﻿namespace AuraEngine.Scenes.Worlds;
+﻿using AuraEngine.Framework.Physics;
+
+namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
@@ -7,5 +9,7 @@ public partial class WorldScene
         IAtlasManager BlockAtlasManager { get; }
 
         GroupRenderStepManager GetStepManager<TStep>() where TStep : IRenderGroupStep;
+
+        public void AcceptMomentum(MomentumDistribution momentum);
     }
 }

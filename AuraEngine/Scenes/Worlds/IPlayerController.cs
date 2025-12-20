@@ -5,8 +5,9 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    public interface IPlayerController : IController
+    public interface IPlayerController : IWorldController
     {
         IWorldEntity<IPlayerEntityData> Entity { get; }
+        PlayerInventoryView? InventoryView { get; }
     }
 }

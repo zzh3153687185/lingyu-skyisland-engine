@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Objects;
+using AuraEngine.Framework.Physics;
 using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
 using System;
@@ -52,7 +53,11 @@ public partial class WorldScene
                 totalCount = 0;
                 foreach (var steps in stepsInLayer)
                 {
-                    steps.Sort();
+                    steps.Sort((x, y) => { 
+                        var xAttribute = x.GetCustomAttribute<RenderGroupStepAttribute>()!;
+                        var yAttribute = y.GetCustomAttribute<RenderGroupStepAttribute>()!;
+                        return xAttribute.Priority.CompareTo(yAttribute.Priority);
+                    });
                     foreach (var step in steps)
                     {
                         var stepAttribute = step.GetCustomAttribute<RenderGroupStepAttribute>()!;
@@ -159,9 +164,18 @@ public partial class WorldScene
                         this._renderSteps[i]?.BlockChange(loc, newBlock);
                     }
                 }
-            }
 
-            List<BlockGroupDrawer> _drawers = new(256);
+                public void AcceptMomentum(MomentumDistribution momentum)
+                {
+                    foreach (var step in this._renderSteps)
+                    {
+                        if (step == null || step.Disposed) continue;
+                        step.AcceptMomentum(momentum);
+                    }
+                }
+            }
+             
+            Dictionary<vec2i, BlockGroupDrawer> _drawerMap = new(64);
              
             class RenderGroupArgs() : IRenderGroupArgs
             {
@@ -169,35 +183,60 @@ public partial class WorldScene
                 public float TimeElapsed { get; set; }
                 public recti VisibleArea { get; set; } = recti.Infinity;
             }
+             
             RenderGroupArgs _updateArg = new(), _initArg = new();
 
             public IBlockGroupDrawer Create(BlockChunk chk, vec2i groupLocalCoord)
             {
                 BlockGroupDrawer drawer = new(chk, groupLocalCoord, this._renderStepManagers);
-                _drawers.Add(drawer);
+                vec2i groupWorldCoord = groupLocalCoord + chk.ChunkCoord * BlockChunk.RENDER_SPLIT_SIZE;
+                _drawerMap[groupWorldCoord] = drawer;
                 drawer.Update(_initArg);
                 return drawer;
             }
 
+            List<vec2i> _toRemove = [];
             public override void Update(IFrameEventArgs args)
             {
                 foreach (var step in this._renderStepManagers)
                 {
                     step.Update(args);
                 }
+                
                 recti area = this._wbd.VisibleArea();
                 _updateArg.SceneTime = args.SceneTime;
                 _updateArg.TimeElapsed = args.TimeElapsed;
                 _updateArg.VisibleArea = area;
-                this._drawers.RemoveAll(s => {
-                    s.Update(_updateArg);
-                    return s.Disposed;
-                });
-            }
 
+                _toRemove.Clear();
+
+                foreach (var pair in _drawerMap)
+                {
+                    var (loc, drawer) = pair;
+                    drawer.Update(_updateArg);
+                    if (drawer.Disposed) _toRemove.Add(loc);
+                }
+                foreach (var loc in _toRemove)
+                {
+                    _drawerMap.Remove(loc);
+                }
+            }
+            
             public GroupRenderStepManager GetStepManager<TStep>()
             { 
                 return this._managerComponents[typeof(TStep)];
+            }
+
+            public void AcceptMomentum(MomentumDistribution momentum)
+            { 
+                float groupSize = (1 << BlockChunk.CHUNK_SIZE_BIT) >> BlockChunk.RENDER_SPLIT_SIZE_BIT;
+                vec2i groupLoc = (momentum.Centre / groupSize).ToPoint();
+                for(int dx = -1; dx <= 1; dx++)
+                    for(int dy = -1; dy <= 1; dy++)
+                    {
+                        if (_drawerMap.TryGetValue(groupLoc + new vec2i(dx, dy), out var group))
+                            group.AcceptMomentum(momentum);
+                    }
             }
         }
     }

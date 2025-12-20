@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Objects;
+using AuraEngine.Framework.Physics;
 using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
@@ -136,6 +137,11 @@ public partial class WorldScene
         public GroupRenderStepManager GetStepManager<TStep>() where TStep : IRenderGroupStep
         {
             return this._blockRenderGroupManager.GetStepManager<TStep>();
+        }
+
+        public void AcceptMomentum(MomentumDistribution momentum)
+        {
+            this._blockRenderGroupManager.AcceptMomentum(momentum);
         }
     }
 }

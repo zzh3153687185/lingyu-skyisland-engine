@@ -61,6 +61,7 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
         int radius = (int)TerrainUtil.Fluctuate(seed, BlockChunk.CHUNK_SIZE * 0.9f, 0.16f);
 
         var biomes = data.Biomes;
+        IDType shift = IDType.MaxValue >> 1;
         IDType air = new VoidBlock().GetId(tables);
 
         Parallel.For(0, BlockChunk.CHUNK_SIZE, dy =>
@@ -92,7 +93,13 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
                             idx = i;
                         }
                     }
-                    map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)].Metadata = idx;
+
+                    map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)] = new()
+                    {
+                        Terrain = (IDType)(x + shift),
+                        Overlay = (IDType)(y + shift),
+                        Metadata = idx
+                    };
                 }
                 else
                 {
@@ -109,13 +116,19 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
         {
             for (int dx = 0; dx < BlockChunk.CHUNK_SIZE; dx++)
             {
-                int biomeId = map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)].Metadata;
+                CellData cell = map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)];
+                int biomeId = cell.Metadata;
                 if (biomeId < 0 || biomeId >= biomes.Count)
                 {
                     map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)] = CellData.Void;
                     continue;
                 }
-                map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)] = biomes[biomeId].GenerateTerrain(tables, dx, dy);
+                int x = cell.Terrain - shift, y = cell.Overlay - shift;
+                map[dx | (dy << BlockChunk.CHUNK_SIZE_BIT)] = biomes[biomeId].GenerateTerrain(
+                    tables, 
+                    new vec2i(x, y), 
+                    new vec2i(dx + s * BlockChunk.CHUNK_SIZE, dy + t * BlockChunk.CHUNK_SIZE)
+                );
             }
         });
         return map;

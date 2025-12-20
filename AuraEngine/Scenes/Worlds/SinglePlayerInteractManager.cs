@@ -13,10 +13,12 @@ public partial class WorldScene
         private readonly BlockTableInteracter _blockTableInteracter;
         private readonly InitiativeInteractManager _initiativeInteractManager;
         private readonly EntityInteracter _entityInteracter;
+        private readonly ContainerInteracter _containerInteracter;
 
         public SinglePlayerInteractManager(World world)
         {
             this._world = world;
+            this._containerInteracter = new ContainerInteracter(world);
             this._blockChunkInteracter = new BlockChunkInteracter(world);
             this._blockTableInteracter = new BlockTableInteracter(world);
             this._initiativeInteractManager = new InitiativeInteractManager(world);
@@ -31,10 +33,11 @@ public partial class WorldScene
             this.AddInstance(_entityInteracter);
         }
 
-        public bool TimeFlow { get; set; }
+        public bool TimeFlow => this._world.GlobalData.TimeFlow = false;
 
         public SyncServiceState ServiceState { get; set; }
 
+        public IContainerInteracter ContainerBuffer => this._containerInteracter;
         public IBlockChunkInteracter ChunkBuffer => this._blockChunkInteracter;
         public IIdTableInteracter IdTable => this._blockTableInteracter;
         public IInitiativeInteractManager InitiativeInteracter => this._initiativeInteractManager;

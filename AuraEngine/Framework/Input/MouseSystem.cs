@@ -1,4 +1,4 @@
-﻿using AuraEngine.Framework.Render;
+﻿using AuraEngine.Framework.Render; 
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -27,7 +27,7 @@ namespace AuraEngine.Framework.Input
             vec2 real = RawPosition;
             vec2 surfSize = surface.XY(1f, 1f);
             vec2 xyCentre = surfSize / 2f;
-            vec2 resolution = GameStates.Global.Window.GetSize();
+            vec2 resolution = GameStates.Global.Window.Size;
             vec2 delta = real - resolution / 2f;
 
             delta /= MathF.Min(resolution.Y / surfSize.Y, resolution.X / surfSize.X);

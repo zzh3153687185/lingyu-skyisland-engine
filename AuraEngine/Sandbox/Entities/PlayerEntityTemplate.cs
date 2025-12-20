@@ -49,8 +49,19 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
     {
         throw new NotImplementedException();
     }
-    public class PlayerInventory() : SolidItemContainer(9, 64)
-    { 
+    public class PlayerInventory : ItemContainer
+    {
+        public const int REAL_SLOT_COUNT = 9;
+        public const int SLOT_CAPACITY = 256;
+
+        public PlayerInventory() : base(REAL_SLOT_COUNT + 1)
+        { 
+            for (int i = 0; i < REAL_SLOT_COUNT; i++)
+            {
+                Slots[i] = new SolidItemSlot(0, i, SLOT_CAPACITY);
+            }
+            Slots[REAL_SLOT_COUNT] = new SolidItemSlot(1, REAL_SLOT_COUNT, SLOT_CAPACITY);
+        }
     }
     public class PlayerEquipments : ItemContainer
     {

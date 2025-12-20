@@ -41,7 +41,7 @@ public partial class WorldScene
             BlockDrawer = new() { Surface = SurfaceManager.World };
             SurfaceMixer = new() { Surface = SurfaceManager.Default };
             this.PlayerController = new(GlobalProfile.Instance.PlayerName!) { Surface = SurfaceManager.World };
-            this.EscapeMenuController = new() { Surface = SurfaceManager.UI };
+            this.EscapeMenuController = new() { Surface = SurfaceManager.EscapeUI };
         }
     }
 }

@@ -1,14 +1,16 @@
 ﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Physics;
 using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 
 namespace AuraEngine.Scenes.Worlds;
 
 [RenderGroupStep(
-    Layer = GroupDrawStepLayer.Ground,
+    Layer = GroupDrawStepLayer.Overlay,
     MaximumBlockCapacity = int.MaxValue,
     Priority = 0f,
     MaxConcurrentGroupCount = 100
@@ -93,7 +95,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         {
             for (int y = drawArea.Top; y <= drawArea.Bottom; y++)
             {
-                IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Terrain;
+                IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Overlay;
                 if (blkId == BlockTemplate.AIR_ID) continue;
                 var blk = idt.TryGetBlock(blkId);
                 if (blk == null) return null;
@@ -121,6 +123,9 @@ public class GroupStepOverlayVertex : IRenderGroupStep
     }
 
     private OverlayVertexGroup? _glResources = null!;
+    private vec3[] _momentums = new vec3
+        [(1 << (2 * BlockChunk.CHUNK_SIZE_BIT)) >> (2 * BlockChunk.RENDER_SPLIT_SIZE_BIT)];
+
     public bool Disposed { get; private set; }
 
     public void Dispose()
@@ -167,13 +172,56 @@ public class GroupStepOverlayVertex : IRenderGroupStep
 
     public void Update(IRenderGroupArgs args)
     {
-        if (this._glResources != null) return;
+        if (this._glResources != null)
+        {
+            UpdateMomentum(args);
+            return;
+        }
         if (this._data == null || this._chunk == null) return;
         this._glResources = this.Generate(this._data, this._chunk, this._drawArea);
+    }
+
+    float _momentumStep = 0.0f;
+
+    private void UpdateMomentum(IRenderGroupArgs args)
+    {
+        _momentumStep += args.TimeElapsed;
+        if (args.VisibleArea.Width * args.VisibleArea.Height >= 1024)
+        {
+            return;
+        }
+        if(_momentumStep >= 200.0f)
+        {
+            _momentumStep = 0.0f;
+            Array.Clear(_momentums);
+            return;
+        }
+        // TO DO: implement momentum animation
     }
 
     public void BlockChange(vec2i loc, BlockTemplate newBlock)
     {
         if (newBlock.Config.IsTerrain) return;
+    }
+
+    public void AcceptMomentum(MomentumDistribution momentum)
+    {
+        int r = (int)MathF.Ceiling(momentum.Range);
+        int cx = (int)momentum.Centre.X, cy = (int)momentum.Centre.Y;
+        int groupSize = BlockChunk.GROUP_SIZE;
+
+        for (int y = -r; y <= r; y++)
+        {
+            int ry = cy + y - _drawArea.Top;
+            if (ry < 0 || ry >= groupSize) continue;
+            for (int x = -r; x <= r; x++)
+            {
+                int rx = cx + x - _drawArea.Left;
+                if (rx < 0 || rx >= groupSize) continue;
+                this._momentums[rx | (ry << BlockChunk.GROUP_SIZE_BIT)] += 
+                    momentum.EstimateSample(new rect(new vec2(cx + x, cy + y), vec2.One));
+            }
+        }
+        return;
     }
 }

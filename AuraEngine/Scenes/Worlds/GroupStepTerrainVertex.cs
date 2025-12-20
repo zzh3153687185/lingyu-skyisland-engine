@@ -1,4 +1,5 @@
 ﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Physics;
 using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
@@ -177,5 +178,10 @@ public class GroupStepTerrainVertex : IRenderGroupStep
     {
         if (!newBlock.Config.IsTerrain) return;
         throw new System.NotImplementedException();
+    }
+
+    public void AcceptMomentum(MomentumDistribution momentum)
+    {
+        return;
     }
 }

@@ -4,6 +4,6 @@ public partial class WorldScene
 {
     public interface IPlayStateManager
     {
-        IController EnabledController { get; }
+        IWorldController EnabledController { get; }
     }
 }

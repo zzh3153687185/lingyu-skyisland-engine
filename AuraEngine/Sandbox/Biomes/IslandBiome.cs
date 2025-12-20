@@ -17,10 +17,9 @@ public abstract class IslandBiome
     /// Generates terrain data for the specified grid coordinates using the provided identifier tables.
     /// </summary>
     /// <param name="tables">The IdTables used to resolve block configs and features during generation. Cannot be null.</param>
-    /// <param name="u">The local horizontal grid coordinate for which to generate terrain data. Ranged in [0, 128) and guaranteed to be in this biome.</param>
-    /// <param name="v">The local vertical grid coordinate for which to generate terrain data. Ranged in [0, 128) and guaranteed to be in this biome.</param>
+    /// <param name="distortedUV">The local horizontal and vertical grid coordinate for which to generate terrain data. Guaranteed to be in this biome.</param> 
     /// <returns>A CellData object representing the generated terrain at the specified coordinates.</returns>
-    public abstract CellData GenerateTerrain(IdTables tables, int u, int v);
+    public abstract CellData GenerateTerrain(IdTables tables, vec2i distortedUV, vec2i originalWorldUV);
 
     /// <summary>
     /// Gives the whole map to prepare for terrain generating. <br/>

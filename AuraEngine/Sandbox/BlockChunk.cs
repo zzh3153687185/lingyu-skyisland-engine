@@ -22,8 +22,12 @@ public class BlockChunk
     public const int CHUNK_SIZE_BIT = 7;
     public const int CHUNK_SIZE = 1 << CHUNK_SIZE_BIT;
     public const int CHUNK_ARRAY_MASK = CHUNK_SIZE * CHUNK_SIZE - 1;
+    
     public const int RENDER_SPLIT_SIZE_BIT = 2;
     public const int RENDER_SPLIT_SIZE = 1 << RENDER_SPLIT_SIZE_BIT;
+
+    public const int GROUP_SIZE_BIT = CHUNK_SIZE_BIT - RENDER_SPLIT_SIZE_BIT;
+    public const int GROUP_SIZE = 1 << GROUP_SIZE_BIT;
 
     private ushort[] _blockCounts;
     public ReadOnlySpan<ushort> BlockCounts => this._blockCounts;
@@ -150,9 +154,15 @@ public class BlockChunk
     {
         get
         {
-            int areaSize = CHUNK_SIZE * CHUNK_SIZE * sizeof(CellData);
-            this._serializationBuffer ??= new byte[areaSize];
-            Buffer.BlockCopy(this._cells, 0, this._serializationBuffer, 0, areaSize);
+            fixed (CellData* src = this._cells)
+            {
+                int areaSize = CHUNK_SIZE * CHUNK_SIZE * sizeof(CellData);
+                this._serializationBuffer ??= new byte[areaSize];
+                fixed (byte* dst = this._serializationBuffer)
+                {
+                    Buffer.MemoryCopy(src, dst, areaSize, areaSize);
+                }
+            } 
             return this._serializationBuffer;
         }
     }

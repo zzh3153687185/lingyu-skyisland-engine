@@ -1,6 +1,8 @@
 ﻿using AuraEngine.Framework;
 using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -34,7 +36,7 @@ namespace AuraEngine.Utilities
             }
         }
         extension(vec2 vec)
-        { 
+        {
             public vec2 XX => new vec2(vec.X, vec.X);
             public vec2 YY => new vec2(vec.Y, vec.Y);
 
@@ -52,7 +54,8 @@ namespace AuraEngine.Utilities
                     ans.Normalize();
                     return ans;
                 }
-            }
+            } 
+
             /// <summary>
             /// returns (1, 1)
             /// </summary>
@@ -88,9 +91,17 @@ namespace AuraEngine.Utilities
             {
                 return new vec2(left.X + right.X, left.Y + right.Y);
             }
+            public static vec2 operator -(vec2i left, vec2 right)
+            {
+                return new vec2(left.X - right.X, left.Y - right.Y);
+            }
+            public static vec2 operator -(vec2 left, vec2i right)
+            {
+                return new vec2(left.X - right.X, left.Y - right.Y);
+            } 
         }
         extension(vec3 vec)
-        { 
+        {
             public vec2 XY => new vec2(vec.X, vec.Y);
             public vec2 YZ => new vec2(vec.Y, vec.Z);
             public vec2 XZ => new vec2(vec.X, vec.Z);

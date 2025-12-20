@@ -21,7 +21,7 @@ public partial class WorldScene
                     !info.PropertyType.IsAssignableTo(typeof(IComponentManager)))
                 {
                     var cur = info.GetValue(sceneData);
-                    if (cur is IController c)
+                    if (cur is IWorldController c)
                     {
                         // this will be managed by WorldStateManager. 
                         continue;

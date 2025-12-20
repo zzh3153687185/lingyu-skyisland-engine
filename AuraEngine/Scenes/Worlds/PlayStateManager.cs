@@ -9,7 +9,8 @@ public partial class WorldScene
 {
     private partial class PlayStateManager : IGameObject, IPlayStateManager
     {
-        public IController EnabledController { get; private set; } = null!;
+        public IWorldController EnabledController { get; private set; } = null!;
+        private HashSet<IWorldController> _availableControllers = [];
         private readonly List<IGameObject> _subObjects = [];
         private DebugKeyHandler _handler = null!;
 
@@ -20,14 +21,16 @@ public partial class WorldScene
 
         private void HandleStateChange(IFrameEventArgs args)
         {
-            IController? next = this.EnabledController.NextStateController(args);
+            IWorldController? next = this.EnabledController.NextStateController(args);
             if (next == null) return;
             this.SetController(next);
         }
 
-        private void SetController(IController next)
+        private void SetController(IWorldController next)
         {
             if (!next.Initialized) next.Initialize(this._worldSceneData);
+            _availableControllers.RemoveWhere(x => x.IsDestroyed);
+            _availableControllers.Add(next);
             this.EnabledController = next;
         }
 
@@ -39,7 +42,7 @@ public partial class WorldScene
         {
             target.Add(this);
             foreach (var x in this._subObjects) x.Extract(target);
-            target.Add(this.EnabledController);
+            foreach (var x in this._availableControllers) x.Extract(target);
         }
 
         public void InstanceDestroy(IFrameEventArgs args)

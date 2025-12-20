@@ -52,6 +52,8 @@ public class World
     public void Dispose()
     {
         this.Disposed = true;
+        this.Settings.Save();
+        this.GlobalData.Save();
         this.Files.SaveAll();
     }
 }

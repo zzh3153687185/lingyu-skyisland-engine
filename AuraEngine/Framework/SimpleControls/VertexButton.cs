@@ -65,7 +65,8 @@ public class VertexButton<CData, SData> : AuraControl<CData, SData>,
 
     private float _degreeMouseOn = 0.0f;
     private float _degreeClicked = 0.0f;
-    private bool _mouseOn = false;
+    private bool _mouseHover = false;
+    public override bool MouseHover => _mouseHover;
 
     public event GameEventHandler<IControlEventArgs<CData>>? LeftClick;
 
@@ -90,10 +91,10 @@ public class VertexButton<CData, SData> : AuraControl<CData, SData>,
     {
         if (this._bounds == null) return;
         base.Update(args);
-        this._mouseOn = this.InteractEnabled && InPolygon(this._bounds, this.Surface.GetMouseXY());
-        if (MouseSystem.IsLeftClick() && this._mouseOn)
+        this._mouseHover = this.InteractEnabled && InPolygon(this._bounds, this.Surface.GetMouseXY());
+        if (MouseSystem.IsLeftClick() && this._mouseHover)
             this.OnLeftClick(args);
-        this._degreeMouseOn = Lerp(this._degreeMouseOn, this._mouseOn ? 1f : 0f, args.TimeElapsed * 0.2f);
+        this._degreeMouseOn = Lerp(this._degreeMouseOn, this._mouseHover ? 1f : 0f, args.TimeElapsed * 0.2f);
         this._degreeClicked = Lerp(this._degreeClicked, 0.0f, args.TimeElapsed * 0.15f);
     }
 

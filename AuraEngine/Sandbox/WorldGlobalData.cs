@@ -35,6 +35,9 @@ public class WorldGlobalData
     [JsonConverter(typeof(Vector2JsonConverter))]
     public vec2 WorldRespawnPoint { get; set; }
 
+    [JsonIgnore]
+    public bool TimeFlow { get; set; } = true;
+
     private void WorldTimeUpdate(IWorldEventArgs args)
     {
         this.WorldStandardTime += args.TimeElapsed;

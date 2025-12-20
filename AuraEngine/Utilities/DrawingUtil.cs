@@ -59,10 +59,10 @@ namespace AuraEngine.Utilities
             float dist = GetDistance(P1, P2) + 2;
             DrawLine(Centre, angle, dist, width, cl, depth, texture);
         }
-        public static vec2 GetSize(this GameWindow window)
+        extension(GameWindow window)
         {
-            return window.ClientBounds.Size.ToVector2();
-        }
+            public vec2 Size => window.ClientBounds.Size.ToVector2();
+        } 
         public static void DrawLine(vec2 Centre, float angleDeg, float length, float width, col cl, float depth, Texture2D texture)
         {
             vec2 v1 = Polar(angleDeg, length / 2f);

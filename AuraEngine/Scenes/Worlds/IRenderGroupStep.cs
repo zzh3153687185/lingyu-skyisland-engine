@@ -1,4 +1,5 @@
-﻿using AuraEngine.Framework.Render;
+﻿using AuraEngine.Framework.Physics;
+using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -26,9 +27,11 @@ public interface IRenderGroupStep : IDisposable
 
     public void Draw();
 
+    public void AcceptMomentum(MomentumDistribution momentum);
+
     public static recti ToDrawArea(vec2i groupLocalCoord)
     {
-        int groupSize = (1 << BlockChunk.CHUNK_SIZE_BIT) >> BlockChunk.RENDER_SPLIT_SIZE_BIT;
+        int groupSize = BlockChunk.GROUP_SIZE;
         var viewport = new recti(
             groupLocalCoord * groupSize,
             new vec2i(groupSize - 1, groupSize - 1)

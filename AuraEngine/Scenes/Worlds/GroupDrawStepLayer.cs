@@ -9,7 +9,7 @@ public enum GroupDrawStepLayer
     WaterEffect = 1 << 1,
     Ground = 1 << 2,
     GroundEffect = 1 << 3,
-    DecorateShadow = 1 << 4,
-    Decorate = 1 << 5,
-    DecorateEffect = 1 << 6,
+    OverlayShadow = 1 << 4,
+    Overlay = 1 << 5,
+    OverlayEffect = 1 << 6,
 }

@@ -6,7 +6,7 @@ public class GrasslandBiome : IslandBiome
 {
     private readonly BlockTemplate _block = new GrassBlock();
 
-    public override CellData GenerateTerrain(IdTables tables, int u, int v)
+    public override CellData GenerateTerrain(IdTables tables, vec2i _, vec2i __)
     {
         return new()
         {

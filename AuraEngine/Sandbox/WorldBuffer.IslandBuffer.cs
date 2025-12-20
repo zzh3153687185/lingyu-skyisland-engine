@@ -3,8 +3,6 @@ using AuraEngine.Profile;
 using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Metadata.Ecma335;
 using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox;
@@ -44,7 +42,7 @@ public partial class WorldBuffer
             public bool Remove(vec2 p)
             {
                 var (k, s) = this.CellIndex(p);
-                if(!this._buckets.TryGetValue((k, s), out var list))
+                if (!this._buckets.TryGetValue((k, s), out var list))
                     return false;
                 return list.Remove(p);
             }
@@ -208,11 +206,11 @@ public partial class WorldBuffer
         private class TerrainSavedData
         {
             [JsonConverter(typeof(DictionaryVec2iConverter<IDType>))]
-            public Dictionary<vec2i, IDType> IslandIds { get; set; } = [];　
+            public Dictionary<vec2i, IDType> IslandIds { get; set; } = [];
 
             public int PlacedLevel { get; set; } = -1;
         }
-        private TerrainSavedData SavedData { get; set; }  
+        private TerrainSavedData SavedData { get; set; }
 
         private void Save()
         {
@@ -239,9 +237,9 @@ public partial class WorldBuffer
         private IslandTemplate SelectTemplateFor(vec2i loc, SeedType rng)
         {
             IslandTemplate template;
-            if (SavedData.IslandIds.TryGetValue(loc, out IDType templateId))
-                template = _world.WorldTable.GetIsland(templateId);
-            else 
+            if (this.SavedData.IslandIds.TryGetValue(loc, out IDType templateId))
+                template = this._world.WorldTable.GetIsland(templateId);
+            else
                 unchecked
                 {
                     template = IslandTemplate.RandomInLevel(0, rng ^ ((ulong)loc.X * 1331UL) ^ ((ulong)loc.Y * 10000000007UL));
@@ -252,17 +250,30 @@ public partial class WorldBuffer
         {
             int level = this.ChunkLevel(s, t);
 
-            if (_islands.ContainsKey(new vec2i(s, t))) return;
+            if (this.SavedData.IslandIds.ContainsKey(new vec2i(s, t))) return;
 
-            if (SavedData.PlacedLevel == -1 && level > SavedData.PlacedLevel)
+            if (this.SavedData.PlacedLevel == -1 && level > this.SavedData.PlacedLevel)
             {
-                IslandTemplate template = SelectTemplateFor(new(s, t), rng);
+                IslandTemplate template = this.SelectTemplateFor(vec2i.Zero, rng);
                 // spawn island. 
 
                 var island = new IslandInstance(world, template, vec2i.Zero);
                 this.InsertNew(island);
-                SavedData.PlacedLevel = 0;
+                this.SavedData.PlacedLevel = 0;
             }
+        }
+
+        public IslandInstance GetIsland(World world, vec2i loc)
+        {
+            if (this._islands.TryGetValue(loc, out var ret)) return ret;
+            if (this.SavedData.IslandIds.TryGetValue(loc, out var id))
+            {
+                var template = this._world.WorldTable.GetIsland(id);
+                ret = new IslandInstance(this._world, template, loc);
+                this._islands[loc] = ret;
+                return ret;
+            }
+            throw new InvalidOperationException($"Island at loc {loc} does not exists.");
         }
 
         public CellData[] Generate(World world, int s, int t)
@@ -276,7 +287,7 @@ public partial class WorldBuffer
             this.EnsureIslandExists(world, s, t, rng);
 
             vec2i loc = this._grid.Nearest(new vec2(s, t)).point.ToPoint();
-            var island = this._islands[loc];
+            var island = this.GetIsland(world, loc);
 
             return island.Generate(s, t);
         }

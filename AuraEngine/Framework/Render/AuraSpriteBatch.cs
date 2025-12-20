@@ -262,45 +262,57 @@ namespace AuraEngine.Framework.Render
         /// Give the vertexs information of sprite to draw on the current RenderTarget
         /// </summary>
         /// <param name="texture">the texture sprite</param>
-        /// <param name="vertexs">The vertexs given. Make them in clockwise order! </param>
+        /// <param name="vertices">The vertexs given. Make them in clockwise order! </param>
         /// <param name="depth">The depth to sort</param>
-        public void DrawVertex(Texture2D texture, float depth, params VertexPositionColorTexture[] vertexs)
+        public void DrawVertex(Texture2D texture, float depth, params VertexPositionColorTexture[] vertices)
         {
-            this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), vertexs, null));
+            this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), vertices, null));
         }
         /// <summary>
         /// Give the vertexs information of sprite to draw on the current RenderTarget
         /// </summary>
         /// <param name="texture">the texture sprite</param>
-        /// <param name="vertexs">The vertexs given. Make them in clockwise order! </param>
+        /// <param name="vertices">The vertexs given. Make them in clockwise order! </param>
         /// <param name="depth">The depth to sort</param>
-        public void DrawVertex(Texture2D texture, float depth, int[] indices, IShader? specificShader = null, params VertexPositionColorTexture[] vertexs)
+        public void DrawVertex(Texture2D texture, float depth, int[] indices, IShader? specificShader = null, params VertexPositionColorTexture[] vertices)
         {
-            this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), indices, vertexs, specificShader ?? this._effect));
+            this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), indices, vertices, specificShader ?? this._effect));
         }
         /// <summary>
         /// Give the vertexs information of sprite to draw on the current RenderTarget
         /// </summary>
         /// <param name="texture">the texture sprite</param>
-        /// <param name="vertexs">The vertexs given. Make them in clockwise order! </param>
+        /// <param name="vertices">The vertexs given. Make them in clockwise order! </param>
         /// <param name="depth">The depth to sort</param>
-        public void DrawVertex(Texture2D texture, float depth, IShader? specificShader = null, params VertexPositionColor[] vertexs)
+        public void DrawVertex(Texture2D texture, float depth, int[] indices ,col color, IShader? specificShader = null, params Vp2t[] vertices)
         {
-            VertexPositionColorTexture[] vpctVertexs = new VertexPositionColorTexture[vertexs.Length];
+            VertexPositionColorTexture[] v = new VertexPositionColorTexture[vertices.Length];
+            for (int i = 0; i < v.Length; i++) v[i] = new(new(vertices[i].Position, 0.0f), color, vertices[i].TexCoord);
+            this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), indices, v, specificShader ?? this._effect));
+        }
+        /// <summary>
+        /// Give the vertexs information of sprite to draw on the current RenderTarget
+        /// </summary>
+        /// <param name="texture">the texture sprite</param>
+        /// <param name="vertices">The vertexs given. Make them in clockwise order! </param>
+        /// <param name="depth">The depth to sort</param>
+        public void DrawVertex(Texture2D texture, float depth, IShader? specificShader = null, params VertexPositionColor[] vertices)
+        {
+            VertexPositionColorTexture[] vpctVertexs = new VertexPositionColorTexture[vertices.Length];
             float t = 99999f, b = -99999f, l = 99999f, r = -99999f;
-            for (int i = 0; i < vertexs.Length; i++)
+            for (int i = 0; i < vertices.Length; i++)
             {
-                t = MathF.Min(t, vertexs[i].Position.Y);
-                b = MathF.Max(b, vertexs[i].Position.Y);
-                l = MathF.Min(l, vertexs[i].Position.X);
-                r = MathF.Max(r, vertexs[i].Position.X);
+                t = MathF.Min(t, vertices[i].Position.Y);
+                b = MathF.Max(b, vertices[i].Position.Y);
+                l = MathF.Min(l, vertices[i].Position.X);
+                r = MathF.Max(r, vertices[i].Position.X);
             }
 
-            for (int i = 0; i < vertexs.Length; i++)
+            for (int i = 0; i < vertices.Length; i++)
             {
-                float u = (vertexs[i].Position.X - l) / (r - l);
-                float v = (vertexs[i].Position.Y - t) / (b - t);
-                vpctVertexs[i] = new(vertexs[i].Position, vertexs[i].Color, new(u, v));
+                float u = (vertices[i].Position.X - l) / (r - l);
+                float v = (vertices[i].Position.Y - t) / (b - t);
+                vpctVertexs[i] = new(vertices[i].Position, vertices[i].Color, new(u, v));
             }
 
             this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), vpctVertexs, specificShader ?? this._effect));

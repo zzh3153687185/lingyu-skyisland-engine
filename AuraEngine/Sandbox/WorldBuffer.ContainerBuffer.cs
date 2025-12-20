@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection.Metadata.Ecma335;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace AuraEngine.Sandbox;
 
