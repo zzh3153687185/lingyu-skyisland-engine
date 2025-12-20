@@ -1,4 +1,5 @@
 ﻿using AuraEngine.Framework.Objects;
+using AuraEngine.Profile;
 using AuraEngine.Sandbox;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -22,10 +23,11 @@ public partial class WorldScene
 
         public Camera Camera { get; private init; } = new();
         public SurfaceMixer SurfaceMixer { get; private init; }
-        public WorldTerrainDrawer TerrainDrawer { get; private init; }
+        public WorldBlockDrawer BlockDrawer { get; private init; }
         public OfflineRenderQueue OfflineRenderQueue { get; private init; }
         public ISyncInteractManager SyncInteractManager { get; private init; }
 
+        IWorldBlockDrawer IWorldSceneData.BlockDrawer => this.BlockDrawer;
         ISurfaceMixer IWorldSceneData.SurfaceMixer => this.SurfaceMixer;
         IWorldSurfaceManager IWorldSceneData.SurfaceManager => this.SurfaceManager;
         IOfflineRenderQueue IWorldSceneData.OfflineRenderQueue => this.OfflineRenderQueue;
@@ -34,12 +36,12 @@ public partial class WorldScene
         {
             this.World = world;
             this.SurfaceManager.Initialize(this);
-            SyncInteractManager = new ClientInteractManager(world);
+            SyncInteractManager = new SinglePlayerInteractManager(world);
             this.OfflineRenderQueue = new OfflineRenderQueue();
-            TerrainDrawer = new() { Surface = SurfaceManager.World };
+            BlockDrawer = new() { Surface = SurfaceManager.World };
             SurfaceMixer = new() { Surface = SurfaceManager.Default };
-            this.PlayerController = new() { Surface = SurfaceManager.World };
-            this.EscapeMenuController = new() { Surface = SurfaceManager.UI };
+            this.PlayerController = new(GlobalProfile.Instance.PlayerName!) { Surface = SurfaceManager.World };
+            this.EscapeMenuController = new() { Surface = SurfaceManager.EscapeUI };
         }
     }
 }

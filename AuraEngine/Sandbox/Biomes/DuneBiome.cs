@@ -5,8 +5,10 @@ namespace AuraEngine.Sandbox.Biomes;
 public class DuneBiome : IslandBiome
 {
     private readonly BlockTemplate _blockBase = new SandstoneBlock();
-    public override IDType GenerateGround(IdTables tables, int u, int v)
+    public override CellData GenerateTerrain(IdTables tables, vec2i distortedUV, vec2i _)
     {
-        return this._blockBase.GetId(tables);
+        return new(){
+            Terrain = this._blockBase.GetId(tables)
+        };
     }
 }

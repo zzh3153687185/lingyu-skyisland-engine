@@ -6,7 +6,7 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    public abstract class EscapePage : GameEntity<IWorldSceneData> 
+    public abstract class EscapePage : UICollection
     { 
         public bool DrawWhenNotActive { get; set; } = false;
 

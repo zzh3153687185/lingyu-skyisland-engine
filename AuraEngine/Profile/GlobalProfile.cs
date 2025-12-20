@@ -2,6 +2,7 @@
 using AuraEngine.Sandbox;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -43,15 +44,20 @@ public class GlobalProfile
         }
     }
 
-    private static void SaveInstance()
+    public static void SaveInstance()
     {
         string filePath = Path.Combine(FileBuffer.ProfileDirectory, GLOBAL_PROFILE_NAME);
         string data = JsonSerializer.Serialize(Instance);
         File.WriteAllText(filePath, data);
     }
-
+     
     /// <summary>
     /// The last played world directory name.
     /// </summary>
     public string? LastPlayedWorld { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The display name of the player.
+    /// </summary>
+    public string? PlayerName { get; set; } = "Player Name";
 }

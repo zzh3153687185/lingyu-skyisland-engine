@@ -8,11 +8,13 @@ public partial class WorldScene
     private class WorldSurfaceManager : SurfaceManager, IWorldSurfaceManager
     {
         public WorldSurface World { get; private set; } = null!;
-        public UISurface UI { get; private set; } = null!;
-        public BlockAtlasSurface Block { get; private set; } = null!;
+        public UISurface EscapeUI { get; private set; } = null!;
+        public UISurface WorldUI { get; private set; } = null!;
+        public BlockAtlasSurface BlockAtlas { get; private set; } = null!;
 
-        IBlockAtlasSurface IWorldSurfaceManager.Block => this.Block;
-        Surface IWorldSurfaceManager.UI => this.UI;
+        IBlockAtlasSurface IWorldSurfaceManager.BlockAtlas => this.BlockAtlas;
+        Surface IWorldSurfaceManager.WorldUI => this.WorldUI;
+        Surface IWorldSurfaceManager.EscapeUI => this.EscapeUI;
         Surface IWorldSurfaceManager.World => this.World;
 
         public void Initialize(IWorldSceneData data)
@@ -25,11 +27,17 @@ public partial class WorldScene
                 Blend = BlendState.AlphaBlend,
                 Sampler = SamplerState.PointWrap
             };
-            this.UI = new()
+            this.EscapeUI = new("EscapeUI")
             {
-                Priority = -0.3f
+                Priority = -0.3f,
+                Blend = BlendState.AlphaBlend,
             };
-            this.Block = new()
+            this.WorldUI = new("WorldUI")
+            {
+                Priority = -0.1f,
+                Blend = BlendState.AlphaBlend,
+            };
+            this.BlockAtlas = new(new(32, 32))
             {
                 Priority = -0.7f
             };

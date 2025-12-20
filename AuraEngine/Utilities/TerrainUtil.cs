@@ -1,11 +1,5 @@
 ﻿using AuraEngine.Sandbox.Biomes;
-using AuraEngine.Sandbox.Islands;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.InteropServices;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace AuraEngine.Utilities;
 
@@ -132,7 +126,7 @@ public static class TerrainUtil
     /// <param name="value"></param>
     /// <param name="scale"></param>
     /// <returns></returns>
-    internal static float Fluctuate(long seed, float value, float scale)
+    internal static float Fluctuate(SeedType seed, float value, float scale)
     {
         return value * Lerp(1 - scale, 1 + scale, MathF.Sin(((seed & 0xFFFF) ^ 0x0822) * MathF.PI) * 0.5f + 0.5f);
     }
@@ -146,19 +140,19 @@ public static class TerrainUtil
     /// <param name="biomeTypes"></param>
     /// <param name="settings"></param>
     /// <returns></returns>
-    internal static IslandBiome[] RandBiomesInCircle(int radius, SeedType rng, (Type type, int weight)[] biomeTypes, BiomesGenerateSettings settings)
+    internal static IslandBiome[] RandBiomesInCircle(int radius, SeedType rng, (Type type, uint weight)[] biomeTypes, BiomesGenerateSettings settings)
     {
         IslandBiome[] result = new IslandBiome[settings.BiomeCount];
         vec2[] locations = new vec2[settings.BiomeCount];
         float mind = settings.MinimumDistance;
-        int totalWeight = 0;
-        for(int i = 0; i < biomeTypes.Length; i++) totalWeight += biomeTypes[i].weight;
+        uint totalWeight = 0;
+        for (uint i = 0; i < biomeTypes.Length; i++) totalWeight += biomeTypes[i].weight;
         SeedType a = rng.Bits(0, 16), b = rng.Bits(16, 32), c = rng.Bits(32, 48);
-        for (int i = 0; i < settings.BiomeCount; i++)
-        {  
+        for (uint i = 0; i < settings.BiomeCount; i++)
+        {
             vec2 candidate;
             bool valid;
-            int attempts = 0;
+            uint attempts = 0;
             do
             {
                 float angle = 2 * MathF.PI * ((a + i * 65521 + attempts * 1237) % 65536) / 65536f;
@@ -178,18 +172,18 @@ public static class TerrainUtil
 
             locations[i] = candidate;
 
-            int biomeIdx, rand;
+            uint biomeIdx, rand;
             if (settings.IncludeAllBiomes)
             {
-                rand = (int)(i * totalWeight * 1.0f / settings.BiomeCount);
+                rand = (uint)(i * totalWeight * 1.0f / settings.BiomeCount);
             }
             else
             {
-                rand = (int)(c % totalWeight);
+                rand = (uint)(c % totalWeight);
             }
-            int sum = 0;
+            uint sum = 0;
             biomeIdx = 0;
-            for (int j = 0; j < biomeTypes.Length; j++)
+            for (uint j = 0; j < biomeTypes.Length; j++)
             {
                 sum += biomeTypes[j].weight;
                 if (rand < sum)
@@ -206,12 +200,13 @@ public static class TerrainUtil
             b = (b * 1103515245 + 12345) & 0xFFFF;
             c = (c * 1103515245 + 12345) & 0xFFFF;
         }
-        Array.Sort(locations, (vec2 a, vec2 b) => { 
+        Array.Sort(locations, (vec2 a, vec2 b) =>
+        {
             return (int)(a.LengthSquared() - b.LengthSquared());
         });
         bool[] vis = new bool[locations.Length];
         int inLandCnt = 0, edgeCnt = 0;
-        for(int i =  0; i < locations.Length; i++)
+        for (uint i = 0; i < locations.Length; i++)
         {
             SeedType seed = i ^ rng ^ (rng.Bits(48, 64) >> 24);
             int j;

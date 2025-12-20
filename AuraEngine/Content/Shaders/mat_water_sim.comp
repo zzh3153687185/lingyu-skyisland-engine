@@ -1,0 +1,167 @@
+﻿#version 430 core
+
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(rgba32f, binding = 0) readonly  uniform image2D u_stateTex;      
+layout(rgba32f, binding = 1) writeonly uniform image2D u_newStateTex;  
+
+layout(rgba32f, binding = 2) readonly  uniform image2D u_stateRight; 
+layout(rgba32f, binding = 3) readonly  uniform image2D u_stateBottom; 
+layout(rgba32f, binding = 4) readonly  uniform image2D u_stateLeft; 
+layout(rgba32f, binding = 5) readonly  uniform image2D u_stateTop; 
+
+uniform bool u_hasLeft;    
+uniform bool u_hasRight;   
+uniform bool u_hasBottom;    
+uniform bool u_hasTop;   
+
+uniform float u_dt;
+uniform float u_gravity;
+uniform float u_dx; 
+uniform float u_worldHeight;
+
+vec3 sampleState(ivec2 texSize, ivec2 coord, ivec2 offset) {
+    ivec2 sampleCoord = coord + offset;
+    vec2 reflectionFac = vec2(1.0, 1.0);  
+    vec4 state;
+    
+    if (sampleCoord.x < 0) 
+    {
+        if (u_hasLeft) {
+            state = imageLoad(u_stateLeft, ivec2(texSize.x - 1, sampleCoord.y));
+        }
+        else {
+            state = imageLoad(u_stateTex, coord - offset); 
+            reflectionFac.x *= -0.8;  
+        }
+    } 
+    else if (sampleCoord.x >= texSize.x) 
+    {
+        if (u_hasRight) {
+            state = imageLoad(u_stateRight, ivec2(0, sampleCoord.y));
+        }
+        else {
+            state = imageLoad(u_stateTex, coord - offset); 
+            reflectionFac.x *= -0.8;  
+        } 
+    }
+    else if (sampleCoord.y < 0) 
+    {
+        if (u_hasTop) {
+            state = imageLoad(u_stateTop, ivec2(sampleCoord.x, texSize.y - 1));
+        }
+        else {
+            state = imageLoad(u_stateTex, coord - offset); 
+            reflectionFac.y *= -0.8;  
+        } 
+    } 
+    else if (sampleCoord.y >= texSize.y) 
+    {
+        if (u_hasBottom) {
+            state = imageLoad(u_stateBottom, ivec2(sampleCoord.x, 0));
+        }
+        else {
+            state = imageLoad(u_stateTex, coord - offset); 
+            reflectionFac.y *= -0.8;  
+        } 
+    }
+    else state = imageLoad(u_stateTex, sampleCoord); 
+
+    if (state.a > 0.5) {
+        state = imageLoad(u_stateTex, coord - offset);
+        reflectionFac *= (abs(offset) * -2 + ivec2(1)) * 0.8;
+    }
+
+    state.yz *= reflectionFac;
+    
+    return state.rgb;
+}
+
+void main() {
+    ivec2 coord = ivec2(gl_GlobalInvocationID.xy);
+    ivec2 size = imageSize(u_stateTex);
+    
+    if (coord.x >= size.x || coord.y >= size.y) return;
+
+    float dep = imageLoad(u_stateTex, coord).a;
+    if (dep > 0.5) {
+        imageStore(u_newStateTex, coord, vec4(1.0));
+        return;
+    }
+    
+    vec3 state_center = sampleState(size, coord, ivec2(0, 0));
+    vec3 state_left = sampleState(size, coord, ivec2(-1, 0));
+    vec3 state_right = sampleState(size, coord, ivec2(1, 0));
+    vec3 state_top = sampleState(size, coord, ivec2(0, -1));
+    vec3 state_bottom = sampleState(size, coord, ivec2(0, 1)); 
+    
+    float h = max(state_center.x, 0.01);
+    vec2 hu = vec2(state_center.y, state_center.z);
+    vec2 u = hu / h;
+    
+    float hL = max(state_left.x, 0.01);
+    float hR = max(state_right.x, 0.01);
+    float hT = max(state_top.x, 0.01);
+    float hB = max(state_bottom.x, 0.01);
+    
+    vec2 huL = vec2(state_left.y, state_left.z);
+    vec2 huR = vec2(state_right.y, state_right.z);
+    vec2 huT = vec2(state_top.y, state_top.z);
+    vec2 huB = vec2(state_bottom.y, state_bottom.z);
+    
+    vec3 fluxL, fluxR, fluxT, fluxB;
+    
+    vec2 uL = huL / hL;
+    vec2 uR = huR / hR;
+    
+    float hL_avg = 0.5 * (h + hL);
+    vec2 uL_avg = 0.5 * (u + uL);
+    float pL = 0.5 * u_gravity * hL_avg * hL_avg;
+    fluxL.x = hL_avg * uL_avg.x;
+    fluxL.y = hL_avg * uL_avg.x * uL_avg.x + pL;
+    fluxL.z = hL_avg * uL_avg.x * uL_avg.y;
+    
+    float hR_avg = 0.5 * (h + hR);
+    vec2 uR_avg = 0.5 * (u + uR);
+    float pR = 0.5 * u_gravity * hR_avg * hR_avg;
+    fluxR.x = hR_avg * uR_avg.x;
+    fluxR.y = hR_avg * uR_avg.x * uR_avg.x + pR;
+    fluxR.z = hR_avg * uR_avg.x * uR_avg.y;
+    
+    vec2 uT = huT / hT;
+    vec2 uB = huB / hB;
+    
+    float hT_avg = 0.5 * (h + hT);
+    vec2 uT_avg = 0.5 * (u + uT);
+    float pT = 0.5 * u_gravity * hT_avg * hT_avg;
+    fluxT.x = hT_avg * uT_avg.y;
+    fluxT.y = hT_avg * uT_avg.x * uT_avg.y;
+    fluxT.z = hT_avg * uT_avg.y * uT_avg.y + pT;
+    
+    float hB_avg = 0.5 * (h + hB);
+    vec2 uB_avg = 0.5 * (u + uB);
+    float pB = 0.5 * u_gravity * hB_avg * hB_avg;
+    fluxB.x = hB_avg * uB_avg.y;
+    fluxB.y = hB_avg * uB_avg.x * uB_avg.y;
+    fluxB.z = hB_avg * uB_avg.y * uB_avg.y + pB;
+    
+    vec3 divergence = vec3(0.0);
+    divergence += (fluxR - fluxL) / u_dx;  
+    divergence += (fluxB - fluxT) / u_dx;  
+     
+    vec3 state_new = state_center - u_dt * divergence;
+    
+    float viscosity = 0.0015;
+    float stability = 0.025;
+    
+    vec3 laplacian_x = (state_left + state_right - 2.0 * state_center) / (u_dx * u_dx);
+    vec3 laplacian_y = (state_top + state_bottom - 2.0 * state_center) / (u_dx * u_dx);
+    vec3 laplacian = laplacian_x + laplacian_y;
+    
+    state_new += viscosity * u_dt * laplacian;
+    state_new.x = mix(state_new.x, u_worldHeight, stability * u_dt);
+    state_new.x = max(state_new.x, 0.01);
+    if (state_new.x > 0.7) state_new /= (state_new.x / 0.7);
+    state_new.yz = clamp(state_new.yz, -10.0, 10.0);
+    
+    imageStore(u_newStateTex, coord, vec4(state_new, dep));
+}

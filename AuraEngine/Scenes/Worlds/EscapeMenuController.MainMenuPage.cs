@@ -27,7 +27,7 @@ public partial class WorldScene
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
-                var surf = this.Surface;
+                var surf = this.SceneData.SurfaceManager.EscapeUI;
                 this._labelTitle = new()
                 {
                     Surface = surf,
@@ -109,6 +109,7 @@ public partial class WorldScene
                 _quit.InteractEnabled = false;
                 DynamicSong ins = null!;
                 var em = sender.SceneData.EasingManager;
+                this.SceneData.SyncInteractManager.InitiativeInteracter.SaveWorld();
                 Task g = Task.Run(() =>
                 {
                     DynamicSongFactory _introMusicFactory = new(Musics.MusicHeavenAwaits);
@@ -137,18 +138,14 @@ public partial class WorldScene
             {
                 _quit.InteractEnabled = false;
                 this.MoveBack(new FrameEventArgs(args.SceneTime, 0.0f));
-            }
-
-            public override void Draw(IFrameEventArgs args)
-            {
-            }
+            } 
 
             private vec2 _oldResolution = vec2.Zero;
 
             private void ResetPage(vec2 resolution)
             {
                 this._oldResolution = resolution;
-                var surf = this.Surface;
+                var surf = SceneData.SurfaceManager.EscapeUI;
                 vec2 c = resolution / new vec2(960, 640);
                 float scale = MathF.Max(1f, MathF.Min(c.X, c.Y));
 
@@ -220,8 +217,8 @@ public partial class WorldScene
                 this._labelTitle.Text = this.SceneData.SyncInteractManager.TimeFlow ?
                     MenuLocalization.EscapeMenuTitleTimeFlow : MenuLocalization.EscapeMenuTitleTimePause;
 
-                var surf = this.Surface;
-                vec2 resolution = this.Surface.XY(1f, 1f);
+                var surf = this.SceneData.SurfaceManager.EscapeUI;
+                vec2 resolution = surf.XY(1f, 1f);
                 if (resolution != this._oldResolution)
                 {
                     this.ResetPage(resolution);

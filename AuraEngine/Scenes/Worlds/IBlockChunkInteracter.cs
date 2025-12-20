@@ -8,8 +8,4 @@ public partial class WorldScene
     {
         BlockChunk? GetChunkAt(vec2i st); 
     }
-    public interface IBlockTableInteracter
-    {
-        BlockTemplate? TryGetBlock(IDType id); 
-    }
 }

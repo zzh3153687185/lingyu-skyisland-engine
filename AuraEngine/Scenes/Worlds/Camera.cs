@@ -3,7 +3,8 @@ using AuraEngine.Framework.Objects;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using System;
-using AuraEngine.Framework; 
+using AuraEngine.Framework;
+using AuraEngine.Sandbox;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -16,12 +17,18 @@ public partial class WorldScene
     }
     public class Camera : GameObject<IWorldSceneData>
     {
+        public override void Initialize(ISceneData data)
+        {
+            base.Initialize(data);
+            this.Centre = this.SceneData.PlayerController.Entity.Data.Location;
+        }
+
         private CameraState _state;
         public void ChangeState(CameraState state)
         {
             this._state = state;
         }
-
+         
         public vec2 Centre { get; private set; } = vec2.Zero;
         public float Rotation { get; private set; } = 0.0f;
         public float Scale { get; private set; } = 64.0f;
@@ -44,7 +51,7 @@ public partial class WorldScene
         private void FollowPlayer(IFrameEventArgs args)
         {
             var player = this.SceneData.PlayerController;
-            this.Centre = vec2.Lerp(this.Centre, player.Location, 0.1f * args.TimeElapsed);
+            this.Centre = vec2.Lerp(this.Centre, player.Entity.Data.Location, 0.1f * args.TimeElapsed);
             float mouseWheel = MouseSystem.MouseWheelDelta;
             _mouseWheelChanged += mouseWheel;
             if (MathF.Abs(_mouseWheelChanged) > 1e-2f)

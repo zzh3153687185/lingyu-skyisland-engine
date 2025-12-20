@@ -13,25 +13,31 @@ public class LakeBiome : IslandBiome
     private readonly BlockTemplate _sand = new SandBlock();
     private readonly BlockTemplate _grass = new GrassBlock();
     private readonly BlockTemplate _water = new LakeBlock();
-    
-    public override IDType GenerateGround(IdTables tables, int u, int v)
+
+    public override CellData GenerateTerrain(IdTables tables, vec2i distortedUV, vec2i worldUV)
     {
-        float dx = u - IslandLocalUV.X;
-        float dy = v - IslandLocalUV.Y;
+        float dx = distortedUV.X - this.IslandLocalUV.X;
+        float dy = distortedUV.Y - this.IslandLocalUV.Y;
         float len = dx * dx + dy * dy;
-        if (dx * dx + dy * dy < _radius * _radius)
-            return this._water.GetId(tables);
-        else if(dx * dx + dy * dy > (_radius + 3) *(_radius + 3))
-            return this._grass.GetId(tables);
+        IDType terrain;
+        if (len < this._radius * this._radius)
+            terrain = this._water.GetId(tables);
+        else if (len > (this._radius + 3) * (this._radius + 3))
+            terrain = this._grass.GetId(tables);
         else
-            return this._sand.GetId(tables);
+            terrain = this._sand.GetId(tables);
+
+        return new()
+        {
+            Terrain = terrain
+        };
     }
-    
+
     private int _radius;
-    
+
     public override void Initialize()
     {
-        _radius = MathUtil.GetRandom(14, 24, Seed);
+        this._radius = MathUtil.GetRandom(14, 24, this.Seed);
         base.Initialize();
     }
 }

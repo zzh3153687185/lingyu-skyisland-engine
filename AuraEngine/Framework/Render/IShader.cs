@@ -11,9 +11,10 @@ namespace AuraEngine.Framework.Render
     /// has been disposed. Members should be used in accordance with the graphics device's lifecycle and resource
     /// management requirements.</remarks>
     public interface IShader
-    {
-        Effect InnerEffect { get; }
-        bool Disposed { get; } 
+    { 
+        bool Disposed { get; }
+
+        void ApplyEffect();
 
         /// <summary>
         /// Write uniform arguments.
@@ -23,5 +24,15 @@ namespace AuraEngine.Framework.Render
         /// Write the register textures to graphic device
         /// </summary>
         void ApplyTextures(int offset);
+
+        /// <summary>
+        /// Gets the uniform variable with the specified name.
+        /// </summary>
+        /// <param name="name">The name of the uniform variable to retrieve. Cannot be null.</param>
+        /// <returns>The uniform variable associated with the specified name, or null if no such variable exists.</returns>
+        public EffectParameter? this[string name]
+        {
+            get;
+        }
     }
 }

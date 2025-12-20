@@ -6,6 +6,7 @@ using System.Linq;
 
 namespace AuraEngine.Sandbox;
 
+[WorldTemplate]
 public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplate
 {
     public Type IslandDataType { get; private init; } = dataType;
@@ -17,6 +18,12 @@ public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplat
         return this.IslandId = table.Register(this);
     }
 
+    public string NamespaceIdentifier
+    {
+        get => field ??= this.GetType().SandboxName!;
+        protected set => field = value;
+    }
+
     public IslandTemplate Duplicate()
     {
         return (IslandTemplate)Activator.CreateInstance(this.GetType())!;
@@ -24,7 +31,7 @@ public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplat
     
     public int Level { get; private init; } = level;
 
-    public abstract IIslandData CreateIslandData(SeedType rng);
+    public abstract IIslandData CreateIslandData(World world, SeedType rng);
 
     private class IslandGroup(IEnumerable<IslandTemplate> templates)
     {
@@ -36,7 +43,7 @@ public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplat
             unchecked
             {
                 SeedType hash = (((rng * 31) ^ 0x9E3779B9) << 8) ^ rng;
-                return this._templates[hash % this._templates.Length];
+                return this._templates[hash % (SeedType)this._templates.Length];
             }
         }
     }
@@ -68,5 +75,5 @@ public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplat
         }
     }
 
-    public abstract IDType[] GenerateGround(IdTables tables, IIslandData data, int s, int t);
+    public abstract CellData[] Generate(IdTables tables, IIslandData data, int s, int t);
 }

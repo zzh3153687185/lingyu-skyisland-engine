@@ -7,9 +7,9 @@ public partial class WorldScene
 {
     public class UISurface : Surface
     {
-        public UISurface() : base()
+        public UISurface(string name) : base()
         {
-            this.Name = "UI";
+            this.Name = name;
             this.RenderOrder = SpriteSortMode.FrontToBack;
         }
     }

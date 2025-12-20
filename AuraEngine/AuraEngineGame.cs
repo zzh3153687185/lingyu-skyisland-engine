@@ -98,7 +98,7 @@ namespace AuraEngine
         /// Provides a snapshot of timing values used for rendering.
         /// </param>
         protected override void Draw(GameTime gameTime)
-        {
+        { 
             RenderTarget2D target = GameStates.Draw(gameTime);
             // draw the target to the screen.
             DrawingUtil.UseRenderTarget(null);

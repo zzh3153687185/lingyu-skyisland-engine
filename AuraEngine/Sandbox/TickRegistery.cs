@@ -14,6 +14,17 @@ public class TickEventRegistery
     {
         _oneFireEntry = new(this);
         for(int i = 0; i < 3; i++) this._eventEntries[i] = new(this);
+        this._scheduledEntry = new(this);
+
+        this._world = world;
+    }
+
+    public bool _started = false;
+
+    public void Start()
+    {
+        if (_started) throw new InvalidOperationException("You cannot start game tick multiple times.");
+        _started = true;
 
         ThreadStart th = new(this.UpdateLoop);
         Thread thread = new(th)
@@ -22,7 +33,6 @@ public class TickEventRegistery
             Name = "World Tick Thread"
         };
         thread.Start();
-        this._world = world;
     }
 
     private readonly World _world;
@@ -36,7 +46,12 @@ public class TickEventRegistery
         public float SceneTime => this._reg._totalFrames;
         public float RunBehindFrames => MathF.Max(0.0f, this._reg._runBehindMs / 16.0f);
     }
+    private class ScheduledEventArgs(TickEventRegistery reg) : IGameEventArgs, IScheduledEventArgs
+    {
+        private readonly TickEventRegistery _reg = reg;
 
+        public float SceneTime => this._reg._totalFrames;
+    }
     private class OneFireEventEntry(TickEventRegistery reg)
     {
         private List<Action<IWorldEventArgs>> _allEvents = new(4);
@@ -56,6 +71,39 @@ public class TickEventRegistery
         public void Add(Action<IWorldEventArgs> e)
         {
             _allEvents.Add(e);
+        }
+    }
+    private class ScheduledEntry(TickEventRegistery reg)
+    {
+        private class ScheduledAction
+        {
+            public required Action<IScheduledEventArgs> Action { get; init; }
+            public float CycleTimeFr { get; init; }
+            public float Countdown { get; set; }
+        }
+        List<ScheduledAction> _allEvents = [];
+        private float _lastTotalFrames;
+        private readonly ScheduledEventArgs _args = new(reg);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void Add(float timeFrame, Action<IScheduledEventArgs> action)
+        {
+            _allEvents.Add(new() { Action = action, CycleTimeFr = timeFrame, Countdown = timeFrame});
+        }
+        public void Update()
+        {
+            float curTime = reg._totalFrames;
+            float elapsed = curTime - _lastTotalFrames;
+            this._lastTotalFrames = curTime;
+            foreach (var elem in _allEvents)
+            {
+                elem.Countdown -= elapsed;
+                if(elem.Countdown <= 0)
+                {
+                    elem.Countdown += elem.CycleTimeFr;
+                    elem.Action.Invoke(_args);
+                }
+            }
         }
     }
     private class EventEntry(TickEventRegistery reg)
@@ -93,6 +141,7 @@ public class TickEventRegistery
     private float _runBehindMs = 0.0f;
     private readonly EventEntry[] _eventEntries = new EventEntry[3];
     private readonly OneFireEventEntry _oneFireEntry;
+    private readonly ScheduledEntry _scheduledEntry;
 
     public void Register(Action<IWorldEventArgs> action, GameTickGroup group)
     {
@@ -121,6 +170,9 @@ public class TickEventRegistery
             this._oneFireEntry.Update();
 
             this._totalFrames = stopwatch.ElapsedMilliseconds / 16f;
+            this._scheduledEntry.Update();
+
+            this._totalFrames = stopwatch.ElapsedMilliseconds / 16f;
             if (!runBehind || flag) 
                 this._eventEntries[0].Update();
 
@@ -130,6 +182,8 @@ public class TickEventRegistery
             else
                 this._eventEntries[2].Update();
             flag = !flag;
+
+            this.UpdateSchedule();
 
             float curMs = stopwatch.ElapsedMilliseconds;
             float sleepTimeMs = nextUpdateMs - curMs;
@@ -145,8 +199,18 @@ public class TickEventRegistery
         }
     }
 
+    public void UpdateSchedule()
+    {
+
+    }
+
     public void RegisterOnce(Action<IWorldEventArgs> args)
     {
         _oneFireEntry.Add(args);
+    }
+
+    public void RegisterScheduled(float timeFr, Action<IScheduledEventArgs> action)
+    {
+        _scheduledEntry.Add(timeFr, action);
     }
 }

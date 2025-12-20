@@ -1,5 +1,8 @@
-﻿using Microsoft.Xna.Framework;
+﻿using AuraEngine.Framework;
+using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -9,8 +12,34 @@ namespace AuraEngine.Utilities
 {
     public static class MathUtil
     {
+        extension(vec2i vec)
+        {
+            public static vec2i vec2i(int x, int y)
+            {
+                return new vec2i(x, y);
+            }
+            public static vec2i operator *(vec2i left, int right)
+            {
+                return new vec2i(left.X * right, left.Y * right);
+            }
+            public static vec2i operator *(int left, vec2i right)
+            {
+                return new vec2i(left * right.X, left * right.Y);
+            }
+            public static vec2i operator /(vec2i left, vec2i right)
+            {
+                return new vec2i(left.X / right.X, left.Y / right.Y);
+            }
+            public static vec2i operator /(vec2i left, int right)
+            {
+                return new vec2i(left.X / right, left.Y / right);
+            }
+        }
         extension(vec2 vec)
         {
+            public vec2 XX => new vec2(vec.X, vec.X);
+            public vec2 YY => new vec2(vec.Y, vec.Y);
+
             public float Direction
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -25,7 +54,8 @@ namespace AuraEngine.Utilities
                     ans.Normalize();
                     return ans;
                 }
-            }
+            } 
+
             /// <summary>
             /// returns (1, 1)
             /// </summary>
@@ -45,18 +75,39 @@ namespace AuraEngine.Utilities
             /// returns (1, -1)
             /// </summary>
             public static vec2 Quadrant4 => new(1, -1);
-            public static Matrix operator * (vec2 left, Matrix right)
+            public static Matrix operator *(vec2 left, Matrix right)
             {
                 return Matrix.CreateTranslation(left.X, left.Y, 0) * right;
             }
-            public static Matrix operator * (Matrix left, vec2 right)
+            public static Matrix operator *(Matrix left, vec2 right)
             {
                 return left * Matrix.CreateTranslation(right.X, right.Y, 0);
             }
+            public static vec2 operator +(vec2i left, vec2 right)
+            {
+                return new vec2(left.X + right.X, left.Y + right.Y);
+            }
+            public static vec2 operator +(vec2 left, vec2i right)
+            {
+                return new vec2(left.X + right.X, left.Y + right.Y);
+            }
+            public static vec2 operator -(vec2i left, vec2 right)
+            {
+                return new vec2(left.X - right.X, left.Y - right.Y);
+            }
+            public static vec2 operator -(vec2 left, vec2i right)
+            {
+                return new vec2(left.X - right.X, left.Y - right.Y);
+            } 
         }
         extension(vec3 vec)
         {
             public vec2 XY => new vec2(vec.X, vec.Y);
+            public vec2 YZ => new vec2(vec.Y, vec.Z);
+            public vec2 XZ => new vec2(vec.X, vec.Z);
+            public vec2 XX => new vec2(vec.X, vec.X);
+            public vec2 YY => new vec2(vec.Y, vec.Y);
+            public vec2 ZZ => new vec2(vec.Z, vec.Z);
         }
 
         internal static Random rander = new();
@@ -72,7 +123,7 @@ namespace AuraEngine.Utilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SeedType Bits(this SeedType seed, int low, int high)
         {
-            return (seed >> low) & ((1L << (high - low + 1)) - 1);
+            return (seed >> low) & ((1UL << (high - low + 1)) - 1);
         }
 
         public static bool InTriangle(vec2 v1, vec2 v2, vec2 v3, vec2 target)
@@ -98,7 +149,7 @@ namespace AuraEngine.Utilities
                 if (u1.Y > u2.Y) (u1, u2) = (u2, u1);
                 vec2 v = u2 - u1;
                 vec2 w = target - u1;
-                if(v.Cross(w) < 0 && target.Y >= u1.Y && target.Y < u2.Y)
+                if (v.Cross(w) < 0 && target.Y >= u1.Y && target.Y < u2.Y)
                 {
                     flag = !flag;
                 }
@@ -257,6 +308,18 @@ namespace AuraEngine.Utilities
         /// <param name="y"></param>
         /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float GetRandom(RandomDevice rander, float x, float y)
+        {
+            SeedType s = rander.Next();
+            return (s * 1.0f / SeedType.MaxValue) * (y - x) + x;
+        }
+        /// <summary>
+        /// Get a random integer in the range [x, y]. <br/>
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
+        /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetRandom(int x, int y)
         {
             return rander.Next(x, y + 1);
@@ -279,7 +342,7 @@ namespace AuraEngine.Utilities
             hash *= 0xc4ceb9fe1a85ec53L;
             hash ^= hash >> 33;
 
-            return (int)(hash & 0x7FFFFFFF) % range + x; 
+            return (int)(hash & 0x7FFFFFFF) % range + x;
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float GetRandom(float x, float y)
@@ -297,23 +360,23 @@ namespace AuraEngine.Utilities
             return inputs[GetRandom(0, inputs.Length - 1)];
         }
         public static void Shuffle<T>(this T[] array, SeedType seed)
-        { 
+        {
             const SeedType a = 1664525;
             const SeedType c = 1013904223;
             const SeedType m = 1L << 32;
 
             SeedType state = seed;
 
-            for (int i = array.Length - 1; i > 0; i--)
+            for (uint i = (uint)array.Length - 1; i > 0; i--)
             {
                 unchecked { state = (a * state + c) % m; }
-                 
+
                 int j = (int)(state % (i + 1));
-                 
+
                 (array[i], array[j]) = (array[j], array[i]);
             }
         }
-         
+
         internal static float Cos(vec2 a, vec2 b)
         {
             return vec2.Dot(a, b) / (a.Length() * b.Length());

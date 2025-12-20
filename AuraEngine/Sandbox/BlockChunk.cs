@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Threading;
-using System.Xml.Serialization;
 
 
 namespace AuraEngine.Sandbox;
@@ -23,8 +22,12 @@ public class BlockChunk
     public const int CHUNK_SIZE_BIT = 7;
     public const int CHUNK_SIZE = 1 << CHUNK_SIZE_BIT;
     public const int CHUNK_ARRAY_MASK = CHUNK_SIZE * CHUNK_SIZE - 1;
+    
     public const int RENDER_SPLIT_SIZE_BIT = 2;
     public const int RENDER_SPLIT_SIZE = 1 << RENDER_SPLIT_SIZE_BIT;
+
+    public const int GROUP_SIZE_BIT = CHUNK_SIZE_BIT - RENDER_SPLIT_SIZE_BIT;
+    public const int GROUP_SIZE = 1 << GROUP_SIZE_BIT;
 
     private ushort[] _blockCounts;
     public ReadOnlySpan<ushort> BlockCounts => this._blockCounts;
@@ -35,39 +38,49 @@ public class BlockChunk
     private void MakeBlockStatistic()
     {
         this._blockCounts = new ushort[IDType.MaxValue + 1];
-        this._existedBlock = new(16);
-        foreach (IDType id in this._backIds)
+        this._existedBlock = new(16); 
+        foreach (CellData cell in this._cells)
         {
-            if (this._blockCounts[id] == 0) this._existedBlock.Add(id);
-            this._blockCounts[id]++;
-        }
-        foreach (IDType id in this._decorateIds)
-        {
-            if (this._blockCounts[id] == 0) this._existedBlock.Add(id);
-            this._blockCounts[id]++;
+            IDType id1 = cell.Terrain, id2 = cell.Overlay;
+            if (this._blockCounts[id1] == 0) this._existedBlock.Add(id1);
+            this._blockCounts[id1]++;
+            if (this._blockCounts[id2] == 0) this._existedBlock.Add(id2);
+            this._blockCounts[id2]++;
         }
     }
 
-    private readonly ReaderWriterLockSlim _rwLock = new ReaderWriterLockSlim();
-    private readonly IDType[] _backIds;
-    private readonly IDType[] _decorateIds = new IDType[CHUNK_SIZE * CHUNK_SIZE];
+    private readonly ReaderWriterLockSlim _rwLock = new();
+    private readonly CellData[] _cells; 
     private bool _dirty = false;
 
     /// <summary>
     /// Directly get or set the block id at local chunk coordinate (x, y). <br/>
-    /// No other update event will be triggered.
-    /// Relative drawing component will receive an update
+    /// No other update event will be triggered. <br/>
+    /// Relative drawing component will receive an update. <br/>
+    /// (x, y) is wrapping sampler. coordinate out of bound will be wrapped to correct area.
     /// </summary>
     /// <param name="x"></param>
     /// <param name="y"></param>
     /// <returns></returns>
-    public IDType this[int x, int y]
+    public CellData this[int x, int y]
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get {
-            _rwLock.EnterReadLock();
-            IDType result = this._backIds[((x | (y << CHUNK_SIZE_BIT))) & CHUNK_ARRAY_MASK]; 
-            _rwLock.ExitReadLock();
+        get
+        {
+            this._rwLock.EnterReadLock();
+            CellData result = this._cells[((x | (y << CHUNK_SIZE_BIT))) & CHUNK_ARRAY_MASK];
+            this._rwLock.ExitReadLock();
+            return result;
+        }
+    }
+    public CellData this[vec2i loc]
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            this._rwLock.EnterReadLock();
+            CellData result = this._cells[((loc.X | (loc.Y << CHUNK_SIZE_BIT))) & CHUNK_ARRAY_MASK];
+            this._rwLock.ExitReadLock();
             return result;
         }
     }
@@ -85,34 +98,42 @@ public class BlockChunk
         IDType value = block.GetId(this._idt);
         int idx = (x | (y << CHUNK_SIZE_BIT)) & CHUNK_ARRAY_MASK;
 
-        _rwLock.EnterWriteLock();
-        IDType old = this._backIds[idx]; 
-        this._blockCounts[old]--;
-        if (this._blockCounts[old] == 0) this._existedBlock.Remove(old);
+        this._rwLock.EnterWriteLock();
+        IDType toRemove;
 
-        if (block.Config.IsDecorate)
-            this._decorateIds[idx] = value;
+        if (block.Config.IsTerrain)
+        {
+            toRemove = this._cells[idx].Terrain;
+            this._cells[idx].Terrain = value;
+        }
         else
-            this._backIds[idx] = value;
+        {
+            toRemove = this._cells[idx].Overlay;
+            this._cells[idx].Overlay = value;
+        }
+        
+        this._blockCounts[toRemove]--;
+        if (this._blockCounts[toRemove] == 0) this._existedBlock.Remove(toRemove);
 
         if (this._blockCounts[value] == 0) this._existedBlock.Add(value);
         this._blockCounts[value]++;
+        
         this._dirty = true;
 
-        _rwLock.ExitWriteLock();
+        this._rwLock.ExitWriteLock();
 
-        UpdateDrawer(x, y, block);
+        this.UpdateDrawer(x, y, block);
     }
     private readonly object _drawerLock = new object();
-    private readonly IBlockChunkDrawer?[,] _drawers = new IBlockChunkDrawer[RENDER_SPLIT_SIZE, RENDER_SPLIT_SIZE];
+    private readonly IBlockGroupDrawer?[,] _drawers = new IBlockGroupDrawer[RENDER_SPLIT_SIZE, RENDER_SPLIT_SIZE];
 
-    void UpdateDrawer(int x, int y, BlockTemplate block)
-    { 
+    private void UpdateDrawer(int x, int y, BlockTemplate block)
+    {
         int locS = (x << RENDER_SPLIT_SIZE_BIT) >> CHUNK_SIZE_BIT,
             locT = (y << RENDER_SPLIT_SIZE_BIT) >> CHUNK_SIZE_BIT;
 
-        lock (_drawerLock)
-        { 
+        lock (this._drawerLock)
+        {
             var curDrawer = this._drawers[locS, locT];
             if (curDrawer != null)
             {
@@ -122,26 +143,31 @@ public class BlockChunk
                 }
                 else
                 {
-                    curDrawer.OnBlockUpdate(locS, locT, block);
+                    curDrawer.OnBlockChanged(new(locS, locT), block);
                 }
             }
         }
     }
 
     private byte[]? _serializationBuffer;
-    private byte[] BlockIdSerailized
+    private unsafe byte[] BlockIdSerialized
     {
         get
         {
-            int areaSize = CHUNK_SIZE * CHUNK_SIZE * sizeof(IDType);
-            this._serializationBuffer ??= new byte[areaSize * 2];
-            Buffer.BlockCopy(this._backIds, 0, this._serializationBuffer, 0, areaSize);
-            Buffer.BlockCopy(this._decorateIds, 0, this._serializationBuffer, areaSize, areaSize);
+            fixed (CellData* src = this._cells)
+            {
+                int areaSize = CHUNK_SIZE * CHUNK_SIZE * sizeof(CellData);
+                this._serializationBuffer ??= new byte[areaSize];
+                fixed (byte* dst = this._serializationBuffer)
+                {
+                    Buffer.MemoryCopy(src, dst, areaSize, areaSize);
+                }
+            } 
             return this._serializationBuffer;
         }
     }
 
-    private readonly IProfileEntry _profile;
+    private readonly IProfileEntry? _profile;
 
     private readonly World _world;
 
@@ -161,20 +187,18 @@ public class BlockChunk
         this._profile = world.Files.Load(path);
         this._profile.BeforeSave += () =>
         {
-            if (!this._dirty) return;
-            this._dirty = false;
             this.FlushToProfile(false);
         };
         if (!this._profile.LoadSuccessful)
         {
             // ungenerated chunk. 
-            this._backIds = world.GeneratingBuffers.Terrain.GenerateGround(world, st.X, st.Y);
-            this._profile.Save(this.BlockIdSerailized, writeFile: false);
+            this._cells = world.GeneratingBuffers.Island.Generate(world, st.X, st.Y);
+            this._profile.Save(this.BlockIdSerialized, writeFile: false);
             this._dirty = true;
         }
         else
         {
-            this._backIds = new IDType[CHUNK_SIZE * CHUNK_SIZE];
+            this._cells = new CellData[CHUNK_SIZE * CHUNK_SIZE];
             this.Load();
         }
         this.MakeBlockStatistic();
@@ -183,25 +207,22 @@ public class BlockChunk
 
     public void Load()
     {
+        if (this._profile == null) return;
         unsafe
         {
             fixed (byte* src = this._profile.Data)
             {
-                int areaSize = CHUNK_SIZE * CHUNK_SIZE * sizeof(ushort);
-                fixed (ushort* dst = this._backIds)
+                int areaSize = CHUNK_SIZE * CHUNK_SIZE * sizeof(CellData);
+                fixed (CellData* dst = this._cells)
                 {
                     Buffer.MemoryCopy(src, dst, areaSize, areaSize);
-                }
-                fixed (ushort* dst = this._decorateIds)
-                {
-                    Buffer.MemoryCopy(src + areaSize, dst, areaSize, areaSize);
-                }
+                } 
                 this._profile.MarkDirty();
             }
         }
     }
 
-    public void AttachDrawer(int locS, int locT, IBlockChunkDrawer drawer)
+    internal void AttachDrawer(int locS, int locT, IBlockGroupDrawer drawer)
     {
         var old = this._drawers[locS, locT];
         old?.Dispose();
@@ -236,9 +257,13 @@ public class BlockChunk
 
     private void FlushToProfile(bool writeFile = false)
     {
+        if (!this._dirty) return;
+        if (this._profile == null) return;
+        this._dirty = false;
+
         if (this._profile.LoadSuccessful)
         {
-            this._profile.Save(this.BlockIdSerailized, writeFile);
+            this._profile.Save(this.BlockIdSerialized, writeFile);
         }
         else
         {
@@ -249,10 +274,10 @@ public class BlockChunk
     public void Dispose()
     {
         this.FlushToProfile(true);
-        foreach (IBlockChunkDrawer? drawer in this._drawers)
+        foreach (IBlockGroupDrawer? drawer in this._drawers)
         {
             drawer?.Dispose();
         }
-        this._profile.Dispose();
+        this._profile?.Dispose();
     }
 }

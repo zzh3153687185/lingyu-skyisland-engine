@@ -10,6 +10,8 @@ namespace AuraEngine.Framework.Objects
         public bool IsDestroyed { get; private set; }
         public bool Initialized { get; private set; }
 
+        public TreeUpdateOrder UpdateOrder { get; protected init; } = TreeUpdateOrder.SelfFirst;
+
         ISceneData IGameObject.SceneData => this.SceneData;
 
         List<IGameObject>? _subObjects = null;
@@ -38,12 +40,25 @@ namespace AuraEngine.Framework.Objects
 
         public void Extract(ICollection<IGameObject> target)
         {
-            target.Add(this);
-            if (_subObjects is null) return;
-            _subObjects.RemoveAll(x => x.IsDestroyed);
-            foreach (var subObject in _subObjects)
+            if (this.UpdateOrder == TreeUpdateOrder.SelfFirst)
             {
-                subObject.Extract(target);
+                target.Add(this);
+                if (_subObjects is null) return;
+                _subObjects.RemoveAll(x => x.IsDestroyed);
+                foreach (var subObject in _subObjects)
+                {
+                    subObject.Extract(target);
+                }
+            }
+            else
+            {
+                if (_subObjects is null) { target.Add(this); return; }
+                _subObjects.RemoveAll(x => x.IsDestroyed);
+                foreach (var subObject in _subObjects)
+                {
+                    subObject.Extract(target);
+                }
+                target.Add(this);
             }
         }
         protected IEnumerable<IGameObject> Extract()
@@ -55,6 +70,8 @@ namespace AuraEngine.Framework.Objects
 
         public virtual void Initialize(ISceneData data)
         {
+            if (data == null)
+                throw new InvalidOperationException("You cannot add child instance to this object before this object is initialized.");
             if(data is T sceneData)
             {
                 SceneData = sceneData;

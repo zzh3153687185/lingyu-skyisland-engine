@@ -45,7 +45,7 @@ namespace AuraEngine.Scenes
             private float l0 = 0.0f;
             private float _t;
 
-            private Shader? _shader;
+            private MGShader? _shader;
 
             public override void Initialize(ISceneData data)
             {
@@ -55,8 +55,8 @@ namespace AuraEngine.Scenes
             private void RenderShader()
             {
                 ISurface surf = this.SceneData.SurfaceManager.Paint;
-                ShaderProduction<Shader> prod = surf.AppendProduction(
-                    new ShaderProduction<Shader>(this.SceneData.ShaderManager.Create(Shaders.AnimInit))
+                ShaderProduction<MGShader> prod = surf.AppendProduction(
+                    new ShaderProduction<MGShader>(this.SceneData.ShaderManager.Create(Shaders.AnimInit))
                 );
                 this._shader = prod.Shader;
             }
@@ -116,7 +116,7 @@ namespace AuraEngine.Scenes
         }
         private class BackgroundObject : GameEntity<UISceneData>
         {
-            private Shader _backAnim = null!;
+            private MGShader _backAnim = null!;
 
             public override void Initialize(ISceneData data)
             {
@@ -129,7 +129,7 @@ namespace AuraEngine.Scenes
                 var spb = GameStates.Global.SpriteBatch;
                 Texture2D[] backs = Textures.MainUIBackground;
 
-                Shader?[] shaders = new Shader[backs.Length];
+                MGShader?[] shaders = new MGShader[backs.Length];
                 shaders[0] = _backAnim;
                 float intensity = 100f;
                 float scale = 2.0f;

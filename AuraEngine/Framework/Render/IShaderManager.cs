@@ -5,7 +5,7 @@ namespace AuraEngine.Framework.Render
 { 
     public interface IShaderManager : IGameObject
     {
-        Shader Create(Effect animInit);
+        MGShader Create(Effect animInit);
         T Create<T>() where T : IShader, IGameObject, new();
     }
 }

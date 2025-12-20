@@ -6,10 +6,10 @@ using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox;
 
+[WorldTemplate]
 public abstract class BlockTemplate : ISandboxTemplate
 {
-    public const IDType AIR_ID = 0;
-    public static int CELL_PIXEL_SIZE { get; private set; } = 32;
+    public const IDType AIR_ID = 0; 
 
     public BlockConfig Config { get; private init; }  
 
@@ -24,6 +24,10 @@ public abstract class BlockTemplate : ISandboxTemplate
     [JsonIgnore]
     public rect SourceRect { get; protected set; }
 
+    public string NamespaceIdentifier { 
+        get => field ??= this.GetType().SandboxName!; 
+        protected set => field = value; 
+    }
 
     public BlockTemplate(Texture2D? texture, rect? sourceRect, BlockConfig? config = null)
     {

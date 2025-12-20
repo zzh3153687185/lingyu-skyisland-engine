@@ -18,8 +18,7 @@ namespace AuraEngine.Framework.Render
             }
 
             internal void DrawBatch(SpriteSortMode sortMode)
-            { 
-                this._lastPass = auraSpriteBatch._spritePass;
+            {  
                 SpriteBatchItem[] _current;
                 _current = [.. this._items];
                 if (_current.Length == 0) return;
@@ -43,14 +42,13 @@ namespace AuraEngine.Framework.Render
                 }
                 this._items.Clear();
             }
-
-            private EffectPass? _lastPass;
+             
             private IShader? _lastShader;
             private void DrawItem(SpriteBatchItem item)
             { 
-                if(_lastPass != null)
+                if(_lastShader != null)
                 {
-                    _lastPass = null; _lastShader = null;
+                    _lastShader = null;
                     auraSpriteBatch._spritePass.Apply(); 
                 }
                 graphicsDevice.Textures[0] = item.Texture;
@@ -58,7 +56,7 @@ namespace AuraEngine.Framework.Render
             }
             private void DrawItemSampler(IShader effect, SpriteBatchItem item)
             {
-                if (this._lastShader == effect && this._lastPass == effect.InnerEffect.CurrentTechnique.Passes[0])
+                if (this._lastShader == effect)
                 {
                     graphicsDevice.Textures[0] = item.Texture;
                     graphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, item.Vertexs, 0, item.Vertexs.Length, item.Indices, 0, item.PrimitiveCount, VertexPositionColorTexture.VertexDeclaration);
@@ -66,22 +64,25 @@ namespace AuraEngine.Framework.Render
                 }
                 effect.ApplyParameters();
                 this._lastShader = effect;
-                this._lastPass = effect.InnerEffect.CurrentTechnique.Passes[0];
-                var paramResolution = effect.InnerEffect.Parameters["iResolution"];
-                if(paramResolution != null)
+
+                if (effect is MGShader mgEff)
                 {
-                    float t = float.MaxValue, b = float.MinValue, l = float.MaxValue, r = float.MinValue;
-                    foreach(var vertex in item.Vertexs)
+                    var paramResolution = mgEff.InnerEffect.Parameters["iResolution"];
+                    if (paramResolution != null)
                     {
-                        if (vertex.Position.X < l) l = vertex.Position.X;
-                        if (vertex.Position.X > r) r = vertex.Position.X;
-                        if (vertex.Position.Y < t) t = vertex.Position.Y;
-                        if (vertex.Position.Y > b) b = vertex.Position.Y;
+                        float t = float.MaxValue, b = float.MinValue, l = float.MaxValue, r = float.MinValue;
+                        foreach (var vertex in item.Vertexs)
+                        {
+                            if (vertex.Position.X < l) l = vertex.Position.X;
+                            if (vertex.Position.X > r) r = vertex.Position.X;
+                            if (vertex.Position.Y < t) t = vertex.Position.Y;
+                            if (vertex.Position.Y > b) b = vertex.Position.Y;
+                        }
+                        paramResolution.SetValue(new vec2(r - l, b - t));
                     }
-                    paramResolution.SetValue(new vec2(r - l, b - t));
                 }
 
-                this._lastPass.Apply();
+                this._lastShader.ApplyEffect();
 
                 graphicsDevice.Textures[0] = item.Texture;
                 effect.ApplyTextures(1);

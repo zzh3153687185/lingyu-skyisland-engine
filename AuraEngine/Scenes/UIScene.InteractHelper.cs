@@ -16,11 +16,27 @@ public sealed partial class UIScene
     {
         public static void Continue(UISceneData data)
         {
+            string? path = GlobalProfile.Instance.LastPlayedWorld;
+            if (path.IsNullOrEmpty())
+            {
+                return;
+            }
+
             World? w = null!;
+            Exception? worldInitException = null;
             Task g = Task.Run(() => {
-                string path = GlobalProfile.Instance.LastPlayedWorld 
-                    ?? throw new InvalidOperationException("Cannot continue before play first game");
-                w = new World(path);
+#if !DEBUG
+                try
+                {
+#endif
+                    w = new World(path);
+#if !DEBUG
+                }
+                catch(Exception e)
+                {
+                    worldInitException = e;
+                }
+#endif
             });
             data.IntoWorldEffect.ApplyEffect();
 
@@ -39,6 +55,9 @@ public sealed partial class UIScene
             data.IntoWorldEffect.RunAfter(200, () => {
                 data.IntoWorldEffect.RunWhen(s => w != null, () => {
                     GameStates.ChangeScene(new WorldScene(w));
+                });
+                data.IntoWorldEffect.RunWhen(s => worldInitException != null, () => {
+                    throw new NotImplementedException();
                 });
             });
         }

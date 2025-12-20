@@ -1,6 +1,6 @@
 ﻿namespace AuraEngine.Framework.Render;
 
-public class ColorTransformShader : Shader
+public class ColorTransformShader : MGShader
 {
     public ColorTransformShader() : base(Shaders.EffColorTransform)
     {

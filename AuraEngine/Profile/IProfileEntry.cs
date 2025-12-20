@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace AuraEngine.Profile;
 
@@ -14,6 +16,11 @@ public interface IProfileEntry
     bool Disposed { get; }
     Action? BeforeSave { get; set; }
     ReadOnlySpan<byte> Data { get; }
+
+    /// <summary>
+    /// Deletes the current resource and relative files. Discard all changes.
+    /// </summary>
+    void Delete();
 
     /// <summary>
     /// Releases all resources used by the object and saves any unsaved changes.
@@ -40,7 +47,7 @@ public interface IProfileEntry
     /// </summary>
     /// <param name="obj"></param>
     /// <param name="writeFile"></param>
-    void Save(object obj, bool writeFile = true);
+    void Save(object obj, bool writeFile = true, JsonSerializerOptions? options = null);
 
     /// <summary>
     /// Saves the current byte data to the file system if changes have been made since the last save.
@@ -48,6 +55,13 @@ public interface IProfileEntry
     /// <remarks>This method writes the internal byte array to the file specified only if the data is marked as dirty. The operation
     /// is thread-safe and will not perform any action if there are no changes to save.</remarks>
     void SaveBytes();
-    bool TryDeseralize<T>([NotNullWhen(true)] out T? result);
+
+    /// <summary>
+    /// Attempts to deserialize the loaded data into the specified type. Ensure that Load was successful before calling this method.
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    /// <returns></returns>
+    /// <exception cref="InvalidOperationException"></exception>
+    bool TryDeseralize<T>([NotNullWhen(true)] out T? result, JsonSerializerOptions? options = null);
     bool TryDeseralize(Type type, [NotNullWhen(true)] out object? result);
 }

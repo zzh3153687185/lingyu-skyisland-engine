@@ -1,12 +1,15 @@
 ﻿namespace AuraEngine.Sandbox;
 
-public struct BlockConfig
+public readonly struct BlockConfig
 {
-    public readonly int Width, Height;
-    public readonly bool IsDecorate;
+    public int Width { get; init; }
+    public int Height { get; init; }
+    public bool IsTerrain { get; init; }
+    public bool IsFluid { get; init; }
     public BlockConfig()
     {
-        IsDecorate = false;
-        Width = 1; Height = 1;
-    }
+        this.IsTerrain = false;
+        this.IsFluid = false;
+        this.Width = 1; this.Height = 1;
+    } 
 }

@@ -23,6 +23,14 @@ namespace AuraEngine.Framework.Render
 
         protected List<Texture2D> UniformSamplers { get; private set; } = [];
 
+        public EffectParameter? this[string name]
+        {
+            get
+            {
+                return this.InnerEffect.Parameters[name];
+            }
+        }
+
         public void ApplyTextures(int offset)
         {
             for (int i = 0; i < this.UniformSamplers.Count; i++)
@@ -30,6 +38,11 @@ namespace AuraEngine.Framework.Render
                 if (this.UniformSamplers[i] != null)
                     GameStates.Global.Device.Textures[i + offset] = this.UniformSamplers[i];
             }
-        } 
+        }
+
+        public void ApplyEffect()
+        {
+            this.InnerEffect.CurrentTechnique.Passes[0].Apply();
+        }
     }
 }

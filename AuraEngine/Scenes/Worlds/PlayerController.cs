@@ -1,51 +1,101 @@
-﻿using AuraEngine.Framework.Objects;
+﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Objects;
+using AuraEngine.Profile;
 using AuraEngine.Sandbox;
+using AuraEngine.Sandbox.Entities;
 using Microsoft.Xna.Framework.Input;
-using AuraEngine.Framework; 
+using System.Threading.Tasks;
 
 namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private class PlayerController : GameEntity<IWorldSceneData>, IWorldEntity, IPlayerController, IController
-    {
-        public vec2 Location { get; private set; }
-        public float Rotation { get; private set; } 
+    private partial class PlayerController(string playerName) : GameEntity<IWorldSceneData>, IPlayerController, IWorldController
+    { 
+        private readonly string _playerName = playerName;
+        public IWorldEntity<IPlayerEntityData> Entity { get; private set; } = null!;
+
+        UICollection _uiCollection = new();
+        public UICollection ControlCollection => _uiCollection;
+
+        private Task? _uiSetupTask;
 
         public override void Initialize(ISceneData data)
         {
-            base.Initialize(data); 
+            base.Initialize(data);
+
+            this.Entity = this.SceneData.SyncInteractManager.EntityBuffer.GetPlayer(new() { Name = GlobalProfile.Instance.PlayerName ?? string.Empty });
+            this.AddInstance(this._uiCollection);
+
+            this._mouseHandler = new(this) { Surface = this.SceneData.SurfaceManager.WorldUI };
+            this.AddInstance(this._mouseHandler);
+
+            this._uiSetupTask = this.SetupUIAsync();
+        }
+
+        public PlayerInventoryView? InventoryView => _playerInventoryView;
+
+        private PlayerInventoryView? _playerInventoryView;
+        private MouseHandler? _mouseHandler;
+
+        private async Task SetupUIAsync()
+        {
+            var cbuf = this.SceneData.SyncInteractManager.ContainerBuffer;
+            var surfaces = this.SceneData.SurfaceManager;
+
+            this._uiCollection.AddInstance(
+                this._playerInventoryView = new PlayerInventoryView(this.Entity) 
+                { 
+                    Surface = surfaces.WorldUI 
+                }
+            );
         }
 
         public override void Draw(IFrameEventArgs args)
-        { 
+        {
         }
+
+        private void UpdateUI(IFrameEventArgs args)
+        {
+            var surf = this.SceneData.SurfaceManager.WorldUI;
+            var player = this._playerInventoryView!;
+            int count = PlayerEntityTemplate.PlayerInventory.REAL_SLOT_COUNT;
+            vec2 size1 = player.SlotSize * new vec2(count, 1) + new vec2(9, 0) * (count - 1);
+            player.Area = new(
+                new vec2(surf.Size.Width * 0.5f, surf.Size.Height - 15f) - size1 * new vec2(0.5f, 1.0f),
+                size1
+            );
+        }
+
         public override void Update(IFrameEventArgs args)
         {
+            if (this._uiSetupTask is not null && this._uiSetupTask.IsCompleted) this.UpdateUI(args);
+            if (this.SceneData.PlayState.EnabledController != this) return;
+
             float speed = 1.0f;
             if (GameStates.KeyInput.Hold(Keys.Right))
             {
-                Location += vec2.UnitX * speed * args.TimeElapsed;
+                this.Entity.Data.Location += vec2.UnitX * speed * args.TimeElapsed;
             }
             if (GameStates.KeyInput.Hold(Keys.Left))
             {
-                Location -= vec2.UnitX * speed * args.TimeElapsed;
+                this.Entity.Data.Location -= vec2.UnitX * speed * args.TimeElapsed;
             }
             if (GameStates.KeyInput.Hold(Keys.Down))
             {
-                Location += vec2.UnitY * speed * args.TimeElapsed;
+                this.Entity.Data.Location += vec2.UnitY * speed * args.TimeElapsed;
             }
             if (GameStates.KeyInput.Hold(Keys.Up))
             {
-                Location -= vec2.UnitY * speed * args.TimeElapsed;
+                this.Entity.Data.Location -= vec2.UnitY * speed * args.TimeElapsed;
             }
         }
 
-        public IController? NextStateController(IFrameEventArgs args)
+        public IWorldController? NextStateController(IFrameEventArgs args)
         {
             if (GameStates.KeyInput.OnPress(Keys.Escape))
             {
-                return SceneData.EscapeMenuController;
+                return this.SceneData.EscapeMenuController;
             }
             return null;
         }

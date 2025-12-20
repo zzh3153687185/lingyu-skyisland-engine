@@ -5,11 +5,9 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace AuraEngine.Profile;
 
@@ -22,6 +20,8 @@ public class FileBuffer
     {
         public bool Disposed { get; private set; } = false;
         public string Path { get; private init; } = string.Empty;
+        public string Name => field ??= System.IO.Path.GetRelativePath(ProfileDirectory, this.Path);
+
         public ReadOnlySpan<byte> Data => this._data;
         private byte[]? _data;
 
@@ -56,7 +56,7 @@ public class FileBuffer
             {
                 return new ProfileEntry
                 {
-                    Path = path,
+                    Path = fullPath,
                     _data = null
                 };
             }
@@ -64,7 +64,7 @@ public class FileBuffer
             byte[] data = File.ReadAllBytes(fullPath);
             return new ProfileEntry
             {
-                Path = path,
+                Path = fullPath,
                 _data = data
             };
         }
@@ -82,7 +82,7 @@ public class FileBuffer
                 File.WriteAllBytes(fullPath, data);
                 return new ProfileEntry
                 {
-                    Path = path,
+                    Path = fullPath,
                     _data = data,
                     DeserializedData = defaultObj
                 };
@@ -91,7 +91,7 @@ public class FileBuffer
             data = File.ReadAllBytes(fullPath);
             return new ProfileEntry
             {
-                Path = path,
+                Path = fullPath,
                 _data = data
             };
         }
@@ -108,7 +108,7 @@ public class FileBuffer
                 File.WriteAllBytes(fullPath, data);
                 return new ProfileEntry
                 {
-                    Path = path,
+                    Path = fullPath,
                     _data = data,
                     DeserializedData = defaultObj
                 };
@@ -117,10 +117,10 @@ public class FileBuffer
             data = File.ReadAllBytes(fullPath);
             return new ProfileEntry
             {
-                Path = path,
+                Path = fullPath,
                 _data = data
             };
-        } 
+        }
         public static ProfileEntry LoadOrCreate(string path, byte[] defaultData)
         {
             string fullPath = System.IO.Path.Combine(ProfileDirectory, path);
@@ -130,7 +130,7 @@ public class FileBuffer
                 File.WriteAllBytes(fullPath, defaultData);
                 return new ProfileEntry
                 {
-                    Path = path,
+                    Path = fullPath,
                     _data = defaultData,
                 };
             }
@@ -138,18 +138,11 @@ public class FileBuffer
             defaultData = File.ReadAllBytes(fullPath);
             return new ProfileEntry
             {
-                Path = path,
+                Path = fullPath,
                 _data = defaultData
             };
         }
-
-        /// <summary>
-        /// Attempts to deserialize the loaded data into the specified type. Ensure that Load was successful before calling this method.
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <returns></returns>
-        /// <exception cref="InvalidOperationException"></exception>
-        public bool TryDeseralize<T>([NotNullWhen(true)] out T? result)
+        public bool TryDeseralize<T>([NotNullWhen(true)] out T? result, JsonSerializerOptions? options = null)
         {
             this._lock.EnterUpgradeableReadLock();
             try
@@ -166,7 +159,7 @@ public class FileBuffer
                 try
                 {
                     string json = Encoding.UTF8.GetString(this._data);
-                    T? ret = JsonSerializer.Deserialize<T>(json);
+                    T? ret = JsonSerializer.Deserialize<T>(json, options);
                     if (ret == null)
                     {
                         result = default;
@@ -239,10 +232,10 @@ public class FileBuffer
             this.Dirty = true;
         }
 
-        public void Save(object obj, bool writeFile = true)
+        public void Save(object obj, bool writeFile = true, JsonSerializerOptions? options = null)
         {
             this.DeserializedData = obj;
-            string json = JsonSerializer.Serialize(obj);
+            string json = JsonSerializer.Serialize(obj, options);
             byte[] data = Encoding.UTF8.GetBytes(json);
             this.Save(data, writeFile);
         }
@@ -258,8 +251,8 @@ public class FileBuffer
                     this.DeserializedData = null;
                     if (writeFile)
                     {
-                        File.WriteAllBytes(System.IO.Path.Combine(ProfileDirectory, this.Path), data);
-                        Dirty = false;
+                        File.WriteAllBytes(this.Path, data);
+                        this.Dirty = false;
                     }
                     else
                         this.Dirty = true;
@@ -272,14 +265,14 @@ public class FileBuffer
         }
 
         public void SaveBytes()
-        { 
+        {
             if (this._data != null && this.Dirty)
             {
                 this.Dirty = false;
                 this._lock.EnterReadLock();
                 try
                 {
-                    File.WriteAllBytes(System.IO.Path.Combine(ProfileDirectory, this.Path), this._data);
+                    File.WriteAllBytes(this.Path, this._data);
                 }
                 finally
                 {
@@ -290,12 +283,22 @@ public class FileBuffer
 
         public void Dispose()
         {
-            if (Dirty)
+            if (this.Dirty)
             {
                 this.SaveBytes();
             }
-            Disposed = true;
-            _data = null; DeserializedData = null;
+            this.Disposed = true;
+            this._data = null; this.DeserializedData = null;
+        }
+
+        public void Delete()
+        {
+            this.Disposed = true;
+            if (this.LoadSuccessful)
+            {
+                File.Delete(this.Path);
+            }
+            this._data = null; this.DeserializedData = null;
         }
     }
 
@@ -308,42 +311,54 @@ public class FileBuffer
     private readonly Dictionary<string, ProfileEntry> _profiles = [];
     public IProfileEntry Load(string path)
     {
-        if (_profiles.TryGetValue(path, out var entry))
+        if (this._profiles.TryGetValue(path, out var entry))
         {
-            return entry;
+            if (entry.Disposed)
+                this._profiles.Remove(path);
+            else
+                return entry;
         }
         entry = ProfileEntry.Load(path);
-        _profiles[path] = entry;
+        this._profiles[path] = entry;
         return entry;
     }
     public IProfileEntry LoadOrCreate(string path, Func<object> objFactory)
     {
-        if (_profiles.TryGetValue(path, out var entry))
+        if (this._profiles.TryGetValue(path, out var entry))
         {
-            return entry;
+            if (entry.Disposed)
+                this._profiles.Remove(path);
+            else
+                return entry;
         }
         entry = ProfileEntry.LoadOrCreate(path, objFactory);
-        _profiles[path] = entry;
+        this._profiles[path] = entry;
         return entry;
     }
     public IProfileEntry LoadOrCreate(string path, object obj)
     {
-        if (_profiles.TryGetValue(path, out var entry))
+        if (this._profiles.TryGetValue(path, out var entry))
         {
-            return entry;
+            if (entry.Disposed)
+                this._profiles.Remove(path);
+            else
+                return entry;
         }
         entry = ProfileEntry.LoadOrCreate(path, obj);
-        _profiles[path] = entry;
+        this._profiles[path] = entry;
         return entry;
     }
     public IProfileEntry LoadOrCreate(string path, byte[] data)
     {
-        if (_profiles.TryGetValue(path, out var entry))
+        if (this._profiles.TryGetValue(path, out var entry))
         {
-            return entry;
+            if (entry.Disposed)
+                this._profiles.Remove(path);
+            else
+                return entry;
         }
         entry = ProfileEntry.LoadOrCreate(path, data);
-        _profiles[path] = entry;
+        this._profiles[path] = entry;
         return entry;
     }
 
@@ -355,41 +370,54 @@ public class FileBuffer
     /// <summary>
     /// Saves all dirty profiles to disk. Invoke BeforeSave event before saving.
     /// </summary>
-    public void SaveAll()
+    public IEnumerable<Exception> SaveAll()
     {
         BeforeSave?.Invoke();
         List<string> disposed = [];
-        _profiles.Foreach(s => s.Value.BeforeSave?.Invoke());
-        foreach (var entry in _profiles.Values.Where(e => e.Dirty))
+        List<Exception> exceptions = [];
+        this._profiles.Foreach(s =>
+        {
+            try
+            {
+                s.Value.BeforeSave?.Invoke();
+            }
+            catch (Exception e)
+            {
+                exceptions.Add(e);
+            }
+        });
+        foreach (var entry in this._profiles.Values.Where(e => e.Dirty))
         {
             if (!entry.Data.IsEmpty)
             {
                 entry.SaveBytes();
             }
-            if(entry.Disposed) disposed.Add(entry.Path);
+            if (entry.Disposed) disposed.Add(entry.Name);
         }
 
-        foreach(string path in disposed)
+        foreach (string path in disposed)
         {
-            _profiles.Remove(path);
+            this._profiles.Remove(path);
         }
+
+        return exceptions;
     }
-/*    public void Save(string path, byte[] data, bool writeFile = true)
-    {
-        if (_profiles.TryGetValue(path, out var entry))
+    /*    public void Save(string path, byte[] data, bool writeFile = true)
         {
-            entry.Save(data, writeFile);
+            if (_profiles.TryGetValue(path, out var entry))
+            {
+                entry.Save(data, writeFile);
+            }
+            else
+            {
+                entry = ProfileEntry.LoadOrCreate(path, data);
+                _profiles[path] = entry;
+            }
         }
-        else
+        public void Save(string path, object obj, bool writeFile = true)
         {
-            entry = ProfileEntry.LoadOrCreate(path, data);
-            _profiles[path] = entry;
-        }
-    }
-    public void Save(string path, object obj, bool writeFile = true)
-    {
-        string json = JsonSerializer.Serialize(obj);
-        byte[] data = Encoding.UTF8.GetBytes(json);
-        Save(path, data, writeFile);
-    }*/
+            string json = JsonSerializer.Serialize(obj);
+            byte[] data = Encoding.UTF8.GetBytes(json);
+            Save(path, data, writeFile);
+        }*/
 }

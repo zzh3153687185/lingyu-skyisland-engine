@@ -20,9 +20,9 @@ public partial class WorldScene
     {
         EscapePageActivateType ActivateType { get; }
     }
-    public partial class EscapeMenuController : GameEntity<IWorldSceneData>, IController, IEscapeMenuController
+    public partial class EscapeMenuController : GameEntity<IWorldSceneData>, IWorldController, IEscapeMenuController
     {
-        private class EscapePageActivateArgs(IFrameEventArgs args, WorldScene.EscapePageActivateType activateType) : IFrameEventArgs, IEscapePageActivateArgs
+        private class EscapePageActivateArgs(IFrameEventArgs args, EscapePageActivateType activateType) : IFrameEventArgs, IEscapePageActivateArgs
         {
             private readonly IFrameEventArgs _args = args;
             public EscapePageActivateType ActivateType { get; private init; } = activateType;
@@ -38,11 +38,7 @@ public partial class WorldScene
         }
 
         public void IntoNextPage(EscapePage page, IFrameEventArgs args)
-        {
-            if (page is not IDrawableObject obj || obj.Surface != this.Surface)
-            {
-                throw new ArgumentException("Next page must be drawable and in ui surface.", nameof(page));
-            }
+        { 
             EscapePageActivateType type = EscapePageActivateType.NextPage;
             if (page.IsDestroyed)
             {
@@ -63,44 +59,57 @@ public partial class WorldScene
         private readonly Stack<EscapePage> _trace = [];
         public event GameEventHandler<IFrameEventArgs>? Enabled;
         public event GameEventHandler<IFrameEventArgs>? Disabled;
-        private IGameObject? _fadeEasing;
+        private List<IGameObject> _fadeEasing = [];
 
         private ISurfaceMixer SurfaceMixer => this.SceneData.SurfaceMixer;
 
+        public UICollection ControlCollection => _trace.Peek();
+
         protected void OnEnabled(IFrameEventArgs args)
         {
+            _enabledTotalTime = 0.0f;
             while (this._trace.Count > 0)
             {
                 this._trace.Peek().InstanceDestroy(args);
                 this._trace.Pop();
             }
-            this.IntoNextPage(new MainMenuPage() { Surface = this.Surface }, args);
+            this.IntoNextPage(new MainMenuPage(), args);
 
-            this._fadeEasing?.InstanceDestroy(args);
-            this._fadeEasing = this.SceneData.EasingManager
+            this._fadeEasing.ForEach(s => s.InstanceDestroy(args));
+            this._fadeEasing.Clear();
+            this._fadeEasing.Add(this.SceneData.EasingManager
                 .Create(9f, this.SurfaceMixer.WorldAlpha, 0.5f)
-                .Run(t => this.SurfaceMixer.WorldAlpha = t);
+                .Run(t => this.SurfaceMixer.WorldAlpha = t));
+            this._fadeEasing.Add(this.SceneData.EasingManager
+                .Create(9f, this.SurfaceMixer.WorldUIAlpha, 0.5f)
+                .Run(t => this.SurfaceMixer.WorldUIAlpha = t));
+            this._fadeEasing.Add(this.SceneData.EasingManager
+                .Create(9f, this.SurfaceMixer.EscapeUIAlpha, 1.0f)
+                .Run(t => this.SurfaceMixer.EscapeUIAlpha = t));
 
             Enabled?.Invoke(this, args);
         }
         protected void OnDisabled(IFrameEventArgs args)
         {
-            this._fadeEasing?.InstanceDestroy(args);
-            this._fadeEasing = this.SceneData.EasingManager
+            this._fadeEasing.ForEach(s => s.InstanceDestroy(args));
+            this._fadeEasing.Clear();
+            this._fadeEasing.Add(this.SceneData.EasingManager
                 .Create(9f, this.SurfaceMixer.WorldAlpha, 1.0f)
-                .Run(t => this.SurfaceMixer.WorldAlpha = t);
+                .Run(t => this.SurfaceMixer.WorldAlpha = t));
+            this._fadeEasing.Add(this.SceneData.EasingManager
+                .Create(9f, this.SurfaceMixer.WorldUIAlpha, 1.0f)
+                .Run(t => this.SurfaceMixer.WorldUIAlpha = t));
+            this._fadeEasing.Add(this.SceneData.EasingManager
+                .Create(9f, this.SurfaceMixer.EscapeUIAlpha, 0.0f)
+                .Run(t => this.SurfaceMixer.EscapeUIAlpha = t));
+
             Disabled?.Invoke(this, args);
         }
 
         private bool _resumeGame = false;
 
-        public IController? NextStateController(IFrameEventArgs args)
+        public IWorldController? NextStateController(IFrameEventArgs args)
         {
-            if (!this._enabled)
-            {
-                this._enabled = true;
-                this.OnEnabled(args);
-            }
             if (this._resumeGame)
             {
                 this._resumeGame = false;
@@ -144,14 +153,26 @@ public partial class WorldScene
             peek.MoveBack(args);
         }
 
+        float _enabledTotalTime = 0.0f;
+
         public override void Update(IFrameEventArgs args)
         {
+            if (this.SceneData.PlayState.EnabledController != this) return;
+
+            if (!this._enabled)
+            {
+                this._enabled = true;
+                this.OnEnabled(args);
+            }
+
             this.HandleBack(args);
 
-            if (GameStates.KeyInput.OnPress(Keys.Escape))
+            if (GameStates.KeyInput.OnPress(Keys.Escape) && _enabledTotalTime >= 2.0f)
                 this.HandleEscapePressed(args);
 
             this.RunPeekObjects(args);
+
+            _enabledTotalTime += args.TimeElapsed;
         }
 
         private void RunPeekObjects(IFrameEventArgs args)

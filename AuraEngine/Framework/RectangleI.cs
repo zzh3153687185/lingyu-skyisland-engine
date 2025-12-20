@@ -47,9 +47,13 @@ namespace AuraEngine.Framework
             this.Offset(delta);
         }
 
-        public readonly bool Intersects(RectangleI collideRectAno)
+        public readonly bool Intersects(RectangleI ano)
         {
-            throw new NotImplementedException();
+            int xsg1 = this.Right - ano.Left, xsg2 = this.Left - ano.Right;
+            int ysg1 = this.Top - ano.Bottom, ysg2 = this.Bottom - ano.Top;
+            xsg1 = Math.Sign(xsg1); xsg2 = Math.Sign(xsg2);
+            ysg1 = Math.Sign(ysg1); ysg2 = Math.Sign(ysg2);
+            return xsg1 * xsg2 <= 0 && ysg1 * ysg2 <= 0;
         }
 
         public readonly Rectangle ToRectangle()
@@ -157,6 +161,15 @@ namespace AuraEngine.Framework
         public readonly bool Contains(vec2i pos)
         {
             return pos.X >= this.X && pos.Y >= this.Y && pos.X <= this.X + this.Width && pos.Y <= this.Y + this.Height;
-        } 
+        }
+
+        internal recti GetIntersection(recti visibleArea)
+        {
+            int l = Math.Max(this.Left, visibleArea.Left);
+            int r = Math.Min(this.Right, visibleArea.Right);
+            int t = Math.Max(this.Top, visibleArea.Top);
+            int b = Math.Min(this.Bottom, visibleArea.Bottom);
+            return new(l, t, r - l, b - t);
+        }
     }
 }
