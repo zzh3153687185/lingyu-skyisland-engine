@@ -62,7 +62,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
         );
         _waterShader.AtlasTexel = vec2.One / surfAtlas.RenderTarget!.Size;
         _waterShader.TileCount = new(g, g);
-        _waterShader.TileUVSize = surfAtlas.BlockTextureSize.ToVector2() / surfAtlas.RenderTarget!.Size;
+        _waterShader.TileUVSize = surfAtlas.BlockTextureSize / surfAtlas.RenderTarget!.Size;
         _waterShader.Intensity = _intensity;
         vec2 halfTexelOffset = new vec2(0.5f, 0.5f) / surfAtlas.RenderTarget!.Size;
 
@@ -188,7 +188,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
             new rect(momentum.Centre - vec2.One * 0.5f, vec2.One)
         );
         int g = GroupStepFluidSimulateManager.TILE_COUNT; 
-        vec2i smallGroupId = (momentum.Centre / new vec2(g, g)).ToPoint();
+        vec2i smallGroupId = (vec2i)(momentum.Centre / new vec2(g, g));
         for(int i = -1; i <= 1; i++)
         {
             for(int j = -1; j <= 1; j++)

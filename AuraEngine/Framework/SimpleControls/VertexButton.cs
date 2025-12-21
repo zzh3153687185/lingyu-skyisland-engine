@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework.Input;
 using AuraEngine.Framework.Objects;
+using AuraEngine.Framework.Render;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -104,10 +105,10 @@ public class VertexButton<CData, SData> : AuraControl<CData, SData>,
         base.Draw(args);
         var spb = GameStates.Global.SpriteBatch;
 
-        VertexPositionColorTexture[] _vertices = new VertexPositionColorTexture[this._bounds.Length];
+        Vp3ct[] _vertices = new Vp3ct[this._bounds.Length];
         for (int i = 0; i < this._bounds.Length; i++)
         {
-            _vertices[i] = new VertexPositionColorTexture(new vec3(this._bounds[i].X, this._bounds[i].Y, 0), this.BackgroundColor, vec2.Zero);
+            _vertices[i] = new Vp3ct(new vec3(this._bounds[i].X, this._bounds[i].Y, 0), this.BackgroundColor, vec2.Zero);
         }
         spb.DrawVertex(Textures.PixUnit, 0.0f, _vertices);
         for (int i = 0; i < this._bounds.Length; i++)

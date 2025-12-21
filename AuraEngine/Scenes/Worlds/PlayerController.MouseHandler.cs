@@ -51,6 +51,11 @@ public partial class WorldScene
                     }
                     this._handItem = view.HandSlot?.Stored ?? ItemRegistery.None; 
                 }
+
+                if(this._controller.ControlCollection.MouseOnTarget != null)
+                {
+                    this._mouseState = MouseState.OnUI;
+                }
             }
 
             private void TriggerLeftClick()
@@ -62,7 +67,7 @@ public partial class WorldScene
                 if (this._mouseState != MouseState.OnWorld) 
                     return;
 
-                vec2i clkLoc = this.WorldPosition.ToPoint();
+                vec2i clkLoc = (vec2i)this.WorldPosition;
                 ItemRegistery item = _handItem;
                 var idt = this.SceneData.SyncInteractManager.IdTable;
                 ItemConfig? config = idt.TryGetItem(item.ItemId)?.ItemConfig;
@@ -81,10 +86,12 @@ public partial class WorldScene
 
             public override void Update(IFrameEventArgs args)
             {
+                if (this.SceneData.PlayState.EnabledController != this._controller) return;
+
                 vec2 loc = MouseSystem.RawPosition;
                 vec2 uv = loc - vec2.One * 0.5f * GameStates.Global.Window.Size;
                 Matrix mat = this.SceneData.Camera.ViewTransform;
-                vec2 g = (uv * Matrix.Invert(mat)).Translation.XY;
+                vec2 g = uv * Matrix.Invert(mat);
                 this.WorldPosition = g;
 
                 this.CalcMouseState();

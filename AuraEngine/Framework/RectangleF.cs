@@ -22,7 +22,7 @@ namespace AuraEngine.Framework
         /// Get the 4 vertexs of this rectangle.
         /// </summary>
         /// <returns>[0]: top left, [1]: top right, [2]: bottom right, [3]: bottom left</returns>
-        public Vector2[] GetVertexs()
+        public vec2[] GetVertexs()
         {
             return [new(this.Left, this.Top), new(this.Right, this.Top), new(this.Right, this.Bottom), new(this.Left, this.Bottom)];
         }
@@ -45,30 +45,30 @@ namespace AuraEngine.Framework
             }
         }
 
-        public RectangleF(Vector2 pos, Vector2 size) : this(pos.X, pos.Y, size.X, size.Y) { }
+        public RectangleF(vec2 pos, vec2 size) : this(pos.X, pos.Y, size.X, size.Y) { }
         public RectangleF(Rectangle rec) : this(rec.X, rec.Y, rec.Width, rec.Height) { }
 
-        public void Offset(Vector2 vect) { this.X += vect.X; this.Y += vect.Y; }
+        public void Offset(vec2 vect) { this.X += vect.X; this.Y += vect.Y; }
 
-        public readonly Vector2 GetCentre()
+        public readonly vec2 GetCentre()
         {
-            return new Vector2(this.X + this.Width / 2, this.Y + this.Height / 2);
+            return new vec2(this.X + this.Width / 2, this.Y + this.Height / 2);
         }
 
-        public void SetCentre(Vector2 Centre)
+        public void SetCentre(vec2 Centre)
         {
-            Vector2 delta = Centre - this.GetCentre();
+            vec2 delta = Centre - this.GetCentre();
             this.Offset(delta);
         }
         public void SetCentre(float X, float Y)
         {
-            Vector2 delta = new Vector2(X, Y) - this.GetCentre();
+            vec2 delta = new vec2(X, Y) - this.GetCentre();
             this.Offset(delta);
         }
 
         public readonly bool Intersects(RectangleF collideRectAno)
         {
-            Vector2 C1 = this.GetCentre(), C2 = collideRectAno.GetCentre();
+            vec2 C1 = this.GetCentre(), C2 = collideRectAno.GetCentre();
             float X_Max = this.Width / 2 + collideRectAno.Width / 2;
             float Y_Max = this.Height / 2 + collideRectAno.Height / 2;
             return Math.Abs((C1 - C2).X) <= X_Max && Math.Abs((C1 - C2).Y) <= Y_Max;
@@ -79,55 +79,55 @@ namespace AuraEngine.Framework
             return new Rectangle((int)this.X, (int)this.Y, (int)this.Width, (int)this.Height);
         }
 
-        public Vector2 BottomLeft
+        public vec2 BottomLeft
         {
             readonly get
             {
-                return new Vector2(this.X, this.Y + this.Size.Y);
+                return new vec2(this.X, this.Y + this.Size.Y);
             }
             set
             {
                 this.X = value.X; this.Y = value.Y - this.Size.Y;
             }
         }
-        public Vector2 BottomRight
+        public vec2 BottomRight
         {
             readonly get
             {
-                return new Vector2(this.X + this.Size.X, this.Y + this.Size.Y);
+                return new vec2(this.X + this.Size.X, this.Y + this.Size.Y);
             }
             set
             {
                 this.X = value.X - this.Size.X; this.Y = value.Y - this.Size.Y;
             }
         }
-        public Vector2 TopLeft
+        public vec2 TopLeft
         {
             readonly get
             {
-                return new Vector2(this.X, this.Y);
+                return new vec2(this.X, this.Y);
             }
             set
             {
                 this.X = value.X; this.Y = value.Y;
             }
         }
-        public Vector2 TopRight
+        public vec2 TopRight
         {
             readonly get
             {
-                return new Vector2(this.X + this.Size.X, this.Y);
+                return new vec2(this.X + this.Size.X, this.Y);
             }
             set
             {
                 this.X = value.X - this.Size.X; this.Y = value.Y;
             }
         } 
-        public Vector2 Size
+        public vec2 Size
         {
             readonly get
             {
-                return new Vector2(this.Width, this.Height);
+                return new vec2(this.Width, this.Height);
             }
             set
             {
@@ -135,7 +135,7 @@ namespace AuraEngine.Framework
                 this.Height = value.Y;
             }
         }
-        public Vector2 Centre
+        public vec2 Centre
         {
             readonly get => this.GetCentre();
             set => this.SetCentre(value);
@@ -151,22 +151,22 @@ namespace AuraEngine.Framework
 
         public readonly RectangleF Bounds => this;
 
-        public readonly Vector2 LeftCentre => new(this.X, this.Y + this.Height / 2f);
-        public readonly Vector2 BottomCentre => new(this.X + this.Width / 2f, this.Y + this.Height);
-        public readonly Vector2 TopCentre => new(this.X + this.Width / 2f, this.Y);
-        public readonly Vector2 RightCentre => new(this.X + this.Width, this.Y + this.Height / 2f);
+        public readonly vec2 LeftCentre => new(this.X, this.Y + this.Height / 2f);
+        public readonly vec2 BottomCentre => new(this.X + this.Width / 2f, this.Y + this.Height);
+        public readonly vec2 TopCentre => new(this.X + this.Width / 2f, this.Y);
+        public readonly vec2 RightCentre => new(this.X + this.Width, this.Y + this.Height / 2f);
 
-        public static RectangleF operator +(RectangleF left, Vector2 right)
+        public static RectangleF operator +(RectangleF left, vec2 right)
         {
             left.Offset(right);
             return left;
         }
-        public static RectangleF operator -(RectangleF left, Vector2 right)
+        public static RectangleF operator -(RectangleF left, vec2 right)
         {
             left.Offset(-right);
             return left;
         }
-        public static RectangleF operator +(Vector2 left, RectangleF right)
+        public static RectangleF operator +(vec2 left, RectangleF right)
         {
             right.Offset(left);
             return right;
@@ -174,14 +174,14 @@ namespace AuraEngine.Framework
          
         public static RectangleF operator *(RectangleF left, float right)
         {
-            Vector2 vect = left.GetCentre();
+            vec2 vect = left.GetCentre();
             return new RectangleF(vect.X - left.Width * right / 2, vect.Y - left.Height * right / 2, left.Width * right, left.Height * right);
         }
         public readonly bool Collide(RectangleF rect)
         {
             return this.X < rect.Right && this.Right > rect.Left && this.Top < rect.Bottom && this.Bottom > rect.Top;
         } 
-        public readonly bool Contains(Vector2 pos)
+        public readonly bool Contains(vec2 pos)
         {
             return pos.X >= this.X && pos.Y >= this.Y && pos.X <= this.X + this.Width && pos.Y <= this.Y + this.Height;
         } 

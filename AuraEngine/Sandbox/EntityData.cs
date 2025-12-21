@@ -1,4 +1,5 @@
 ﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Physics;
 using Microsoft.Xna.Framework.Graphics;
 using System.Text.Json.Serialization;
 
@@ -17,4 +18,7 @@ public abstract class EntityData : IEntityData
 
     [JsonIgnore]
     public rect UICoordSource { get; set; }
+
+    [JsonIgnore]
+    public Collider2D? Collider { get; set; }
 }

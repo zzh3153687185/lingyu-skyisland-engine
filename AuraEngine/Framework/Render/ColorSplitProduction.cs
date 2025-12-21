@@ -29,21 +29,21 @@ namespace AuraEngine.Framework.Render
             rect left = mid - OffsetUV * result.Size;
             rect right = mid + OffsetUV * result.Size;
             vec3 colorMid = vec3.One - (ColorLeft + ColorRight);
-            VertexPositionColorTexture[] vertexs = [
-                new(new(left.TopLeft, 0.0f), ColorLeft.ToColor(), new vec2(0f, 0f)),
-                new(new(left.BottomLeft, 0.0f), ColorLeft.ToColor(), new vec2(0f, 1f)),
-                new(new(left.TopRight, 0.0f), ColorLeft.ToColor(), new vec2(1f, 0f)),
-                new(new(left.BottomRight, 0.0f), ColorLeft.ToColor(), new vec2(1f, 1f)),
+            Vp3ct[] vertexs = [
+                new(new(left.TopLeft, 0.0f), (col)ColorLeft, new vec2(0f, 0f)),
+                new(new(left.BottomLeft, 0.0f), (col)ColorLeft, new vec2(0f, 1f)),
+                new(new(left.TopRight, 0.0f), (col)ColorLeft, new vec2(1f, 0f)),
+                new(new(left.BottomRight, 0.0f), (col)ColorLeft, new vec2(1f, 1f)),
 
-                new(new(mid.TopLeft, 0.0f), colorMid.ToColor(), new vec2(0f, 0f)),
-                new(new(mid.BottomLeft, 0.0f), colorMid.ToColor(), new vec2(0f, 1f)),
-                new(new(mid.TopRight, 0.0f), colorMid.ToColor(), new vec2(1f, 0f)),
-                new(new(mid.BottomRight, 0.0f), colorMid.ToColor(), new vec2(1f, 1f)),
+                new(new(mid.TopLeft, 0.0f), (col)colorMid, new vec2(0f, 0f)),
+                new(new(mid.BottomLeft, 0.0f), (col)colorMid, new vec2(0f, 1f)),
+                new(new(mid.TopRight, 0.0f), (col)colorMid, new vec2(1f, 0f)),
+                new(new(mid.BottomRight, 0.0f), (col)colorMid, new vec2(1f, 1f)),
 
-                new(new(right.TopLeft, 0.0f), ColorRight.ToColor(), new vec2(0f, 0f)),
-                new(new(right.BottomLeft, 0.0f), ColorRight.ToColor(), new vec2(0f, 1f)),
-                new(new(right.TopRight, 0.0f), ColorRight.ToColor(), new vec2(1f, 0f)),
-                new(new(right.BottomRight, 0.0f), ColorRight.ToColor(), new vec2(1f, 1f))
+                new(new(right.TopLeft, 0.0f), (col)ColorRight, new vec2(0f, 0f)),
+                new(new(right.BottomLeft, 0.0f), (col)ColorRight, new vec2(0f, 1f)),
+                new(new(right.TopRight, 0.0f), (col)ColorRight, new vec2(1f, 0f)),
+                new(new(right.BottomRight, 0.0f), (col)ColorRight, new vec2(1f, 1f))
             ];
             spriteBatch.DrawVertex(source, 0.0f, [0, 1, 2, 1, 2, 3, 4, 5, 6, 5, 6, 7, 8, 9, 10, 9, 10, 11], null, vertexs);
             spriteBatch.End();

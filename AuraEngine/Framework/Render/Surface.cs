@@ -116,9 +116,7 @@ namespace AuraEngine.Framework.Render
         {
             ValidateBound();
             Matrix m = Matrix.Invert(Size.Transform);
-            Matrix t = Matrix.CreateTranslation(u * _width, v * _height, 0);
-            Matrix g = t * m;
-            return g.Translation.XY;
+            return new vec2(u * _width, v * _height) * m; 
         } 
     }
 }

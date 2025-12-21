@@ -129,7 +129,7 @@ public partial class WorldScene
                     bool flag = false;
                     rect visibleArea = args.VisibleAreaF;
                     bool willDraw = visibleArea.Intersects(new(
-                        this._groupArea.TopLeft.ToVector2(),
+                        this._groupArea.TopLeft,
                         this._groupArea.Size + vec2.One
                     ));
 
@@ -243,7 +243,7 @@ public partial class WorldScene
             public void AcceptMomentum(MomentumDistribution momentum)
             { 
                 float groupSize = (1 << BlockChunk.CHUNK_SIZE_BIT) >> BlockChunk.RENDER_SPLIT_SIZE_BIT;
-                vec2i groupLoc = (momentum.Centre / groupSize).ToPoint();
+                vec2i groupLoc = (vec2i)(momentum.Centre / groupSize);
                 for(int dx = -1; dx <= 1; dx++)
                     for(int dy = -1; dy <= 1; dy++)
                     {

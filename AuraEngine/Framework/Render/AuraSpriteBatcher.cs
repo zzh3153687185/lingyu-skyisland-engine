@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using AuraEngine.Utilities;
 using System.Reflection;
 
 namespace AuraEngine.Framework.Render

@@ -66,7 +66,7 @@ public partial class WorldScene
             float topF = float.MaxValue, bottomF = float.MinValue, leftF = float.MaxValue, rightF = float.MinValue;
             for (int i = 0; i < 4; i++)
             {
-                vertices[i] = (dirs[i] * reach * invTransform).Translation.XY;
+                vertices[i] = dirs[i] * reach * invTransform;
                 top = Math.Min(top, (int)vertices[i].Y - 1);
                 bottom = Math.Max(bottom, (int)vertices[i].Y + 2);
                 left = Math.Min(left, (int)vertices[i].X - 1);

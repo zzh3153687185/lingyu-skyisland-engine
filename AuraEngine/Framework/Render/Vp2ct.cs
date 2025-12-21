@@ -6,7 +6,7 @@ using System.Text;
 
 namespace AuraEngine.Framework.Render;
 
-[StructLayout(LayoutKind.Sequential)]
+[StructLayout(LayoutKind.Sequential, Pack = 4)]
 public readonly struct Vp2ct(vec2 position, col color, vec2 texCoord) : IVertexType
 {
     VertexDeclaration IVertexType.VertexDeclaration => _vertexDeclaration;

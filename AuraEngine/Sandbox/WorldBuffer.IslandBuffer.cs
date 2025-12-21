@@ -19,7 +19,7 @@ public partial class WorldBuffer
             private readonly int _sectors;
             private readonly float _r0;
 
-            private readonly Dictionary<(int k, int s), List<vec2>> _buckets = [];
+            private readonly Dictionary<(int k, int s), List<vec2i>> _buckets = [];
 
             public PolarGridNNf(float alpha = 1.6f, int sectors = 32, float r0 = 1e-2f)
             {
@@ -32,14 +32,14 @@ public partial class WorldBuffer
                 this._r0 = r0;
             }
 
-            public void Insert(vec2 p)
+            public void Insert(vec2i p)
             {
                 var (k, s) = this.CellIndex(p);
                 if (!this._buckets.TryGetValue((k, s), out var list))
                     this._buckets[(k, s)] = list = new(4);
                 list.Add(p);
             }
-            public bool Remove(vec2 p)
+            public bool Remove(vec2i p)
             {
                 var (k, s) = this.CellIndex(p);
                 if (!this._buckets.TryGetValue((k, s), out var list))
@@ -47,12 +47,12 @@ public partial class WorldBuffer
                 return list.Remove(p);
             }
 
-            public (vec2 point, float dist) Nearest(vec2 q)
+            public (vec2i point, float dist) Nearest(vec2 q)
             {
                 var rq = Hypot(q.X, q.Y);
                 var (kq, sq) = this.CellIndex(q);
 
-                vec2 bestPt = default;
+                vec2i bestPt = default;
                 float best = float.PositiveInfinity;
 
                 for (int ring = 0; ; ring++)
@@ -131,7 +131,7 @@ public partial class WorldBuffer
             private (int k, int s) CellIndex(vec2 p)
             {
                 var r = Hypot(p.X, p.Y);
-                var theta = MathF.Atan2(p.Y, p.X);
+                var theta = p.DirectionRad;
                 var k = (int)MathF.Floor(MathF.Log(MathF.Max(r, 1e-30f) / this._r0, this._alpha));
                 var s = (int)MathF.Floor((theta + MathF.PI) / (2 * MathF.PI) * this._sectors);
                 return (k, this.ModS(s));
@@ -182,17 +182,17 @@ public partial class WorldBuffer
 
         private void InsertNew(IslandInstance island)
         {
-            int s = island.IslandChunkCoord.X, t = island.IslandChunkCoord.Y;
-            this._islands[new vec2i(s, t)] = island;
-            this.SavedData.IslandIds.Add(new vec2i(s, t), island.Template.GetId(this._world.WorldTable));
-            this._grid.Insert(new vec2(s, t));
+            vec2i coord = island.IslandChunkCoord;
+            this._islands[coord] = island;
+            this.SavedData.IslandIds.Add(coord, island.Template.GetId(this._world.WorldTable));
+            this._grid.Insert(coord);
         }
         private void Evict(IslandInstance island)
         {
             island.Unload();
-            int s = island.IslandChunkCoord.X, t = island.IslandChunkCoord.Y;
-            this._islands.Remove(new vec2i(s, t));
-            this._grid.Remove(new vec2(s, t));
+            vec2i coord = island.IslandChunkCoord;
+            this._islands.Remove(coord);
+            this._grid.Remove(coord);
         }
 
         private static readonly string SaveDirectory = "Metadata";
@@ -231,7 +231,7 @@ public partial class WorldBuffer
 
         private void BuildDS()
         {
-            this.SavedData.IslandIds.Foreach(s => this._grid.Insert(s.Key.ToVector2()));
+            this.SavedData.IslandIds.Foreach(s => this._grid.Insert(s.Key));
         }
 
         private IslandTemplate SelectTemplateFor(vec2i loc, SeedType rng)
@@ -286,7 +286,7 @@ public partial class WorldBuffer
             }
             this.EnsureIslandExists(world, s, t, rng);
 
-            vec2i loc = this._grid.Nearest(new vec2(s, t)).point.ToPoint();
+            vec2i loc = (vec2i)this._grid.Nearest(new vec2(s, t)).point;
             var island = this.GetIsland(world, loc);
 
             return island.Generate(s, t);

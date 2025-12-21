@@ -78,7 +78,7 @@ public class InputBox : TextEntity
         if (!this._onFocus) return;
         this.CursorPlace = this.Bound.BottomLeft + this.MeasureWidth(this.CursorIndex2) * vec2.UnitX;
         var imm = (this.SceneData as IImmData)?.IMM;
-        imm?.MoveInputMethod(this.CursorPlace.ToPoint());
+        imm?.MoveInputMethod((vec2i)this.CursorPlace);
         base.Update(args);
         string g = (imm ?? InputMethodManager.Instance).Read();
         if (g.Contains('\b')) this.DeleteText(g.Length);

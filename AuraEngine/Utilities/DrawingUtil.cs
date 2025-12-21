@@ -46,10 +46,10 @@ namespace AuraEngine.Utilities
             vec2 p1 = v1 + del, p2 = v2 + del;
             vec2 p3 = v1 - del, p4 = v2 - del;
             GameStates.Global.SpriteBatch.DrawVertex(texture, depth,
-                new VertexPositionColorTexture(new(p1, depth), cl1, new(0, 0)),
-                new VertexPositionColorTexture(new(p2, depth), cl2, new(0, 1)),
-                new VertexPositionColorTexture(new(p4, depth), cl2, new(1, 1)),
-                new VertexPositionColorTexture(new(p3, depth), cl1, new(1, 0))
+                new Vp3ct(new(p1, depth), cl1, new(0, 0)),
+                new Vp3ct(new(p2, depth), cl2, new(0, 1)),
+                new Vp3ct(new(p4, depth), cl2, new(1, 1)),
+                new Vp3ct(new(p3, depth), cl1, new(1, 0))
                 );
         }
         public static void DrawLine(vec2 P1, vec2 P2, float width, col cl, float depth, Texture2D texture)
@@ -72,10 +72,10 @@ namespace AuraEngine.Utilities
             vec2 p1 = v1 + del, p2 = v2 + del;
             vec2 p3 = v1 - del, p4 = v2 - del;
             GameStates.Global.SpriteBatch.DrawVertex(texture, depth,
-                new VertexPositionColorTexture(new(p1, depth), cl, new(0, 0)),
-                new VertexPositionColorTexture(new(p2, depth), cl, new(0, 1)),
-                new VertexPositionColorTexture(new(p4, depth), cl, new(1, 1)),
-                new VertexPositionColorTexture(new(p3, depth), cl, new(1, 0))
+                new Vp3ct(new(p1, depth), cl, new(0, 0)),
+                new Vp3ct(new(p2, depth), cl, new(0, 1)),
+                new Vp3ct(new(p4, depth), cl, new(1, 1)),
+                new Vp3ct(new(p3, depth), cl, new(1, 0))
                 );
         }
 
@@ -106,6 +106,22 @@ namespace AuraEngine.Utilities
             _fullscreenEffect.ApplyEffect();
             device.Textures[0] = back;
             device.DrawUserPrimitives(PrimitiveType.TriangleStrip, vertices, 0, 2);
+        }
+
+        extension(EffectParameter parameter)
+        {
+            public void SetValue(vec2 v)
+            {
+                parameter.SetValue(new Microsoft.Xna.Framework.Vector2(v.X, v.Y));
+            } 
+            public void SetValue(vec3 v)
+            {
+                parameter.SetValue(new Microsoft.Xna.Framework.Vector3(v.X, v.Y, v.Z));
+            }
+            public void SetValue(vec4 v)
+            {
+                parameter.SetValue(new Microsoft.Xna.Framework.Vector4(v.X, v.Y, v.Z, v.W));
+            }
         }
 
         extension(RenderTarget2D tar)

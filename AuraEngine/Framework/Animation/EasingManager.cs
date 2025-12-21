@@ -14,13 +14,13 @@ public class EasingManager : IEasingManager, IGameObject
     {
         return new EasingBuilder<float>(this, EasingUtil.DefaultEasings(duration, start, end, type));
     } 
-    public EasingBuilder<vec2e> Create(float duration, vec2 start, vec2 end, EasingType type = EasingType.Linear)
+    public EasingBuilder<vec2> Create(float duration, vec2 start, vec2 end, EasingType type = EasingType.Linear)
     {
-        return new EasingBuilder<vec2e>(this, EasingUtil.DefaultEasings<vec2e>(duration, start, end, type));
+        return new EasingBuilder<vec2>(this, EasingUtil.DefaultEasings<vec2>(duration, start, end, type));
     } 
-    public EasingBuilder<vec3e> Create(float duration, vec3 start, vec3 end, EasingType type = EasingType.Linear)
+    public EasingBuilder<vec3> Create(float duration, vec3 start, vec3 end, EasingType type = EasingType.Linear)
     {
-        return new EasingBuilder<vec3e>(this, EasingUtil.DefaultEasings<vec3e>(duration, start, end, type));
+        return new EasingBuilder<vec3>(this, EasingUtil.DefaultEasings<vec3>(duration, start, end, type));
     }
 
     public static void Test()

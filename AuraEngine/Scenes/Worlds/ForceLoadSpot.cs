@@ -26,14 +26,14 @@ public partial class WorldScene
         public override void Update(IFrameEventArgs args)
         {
             var chunkManager = this.SceneData.SyncInteractManager.ChunkBuffer;
-            vec2i locst = (this._target.Data.Location / BlockChunk.CHUNK_SIZE).ToPoint();
+            vec2i locst = (vec2i)(this._target.Data.Location / BlockChunk.CHUNK_SIZE);
             for (int i = -1; i <= 1; i++)
             {
                 for (int j = -1; j <= 1; j++)
                 {
                     vec2 checkLoc = this._target.Data.Location;
-                    if (i != 0) checkLoc.X = (i * 0.5f + locst.X + 0.5f) * BlockChunk.CHUNK_SIZE;
-                    if (j != 0) checkLoc.Y = (j * 0.5f + locst.Y + 0.5f) * BlockChunk.CHUNK_SIZE;
+                    if (i != 0) checkLoc = new((i * 0.5f + locst.X + 0.5f) * BlockChunk.CHUNK_SIZE, checkLoc.Y);
+                    if (j != 0) checkLoc = new(checkLoc.X, (j * 0.5f + locst.Y + 0.5f) * BlockChunk.CHUNK_SIZE);
                     bool isIn = (checkLoc - this._target.Data.Location).LengthSquared() <= this.ViewRange * this.ViewRange;
                     if (!isIn) continue;
 

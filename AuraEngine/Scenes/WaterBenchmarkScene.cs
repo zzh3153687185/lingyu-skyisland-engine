@@ -187,7 +187,7 @@ public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
         mouse *= u;
         if (MouseSystem.IsLeftClick())
         {
-            vec2i idx = (mouse / new vec2(WaterBlock.TILE_COUNT, WaterBlock.TILE_COUNT)).ToPoint();
+            vec2i idx = (vec2i)(mouse / new vec2(WaterBlock.TILE_COUNT, WaterBlock.TILE_COUNT));
 
             for (int dx = -1; dx <= 1; dx++)
                 for (int dy = -1; dy <= 1; dy++)

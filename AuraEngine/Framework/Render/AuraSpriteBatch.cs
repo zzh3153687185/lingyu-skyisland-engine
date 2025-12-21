@@ -157,9 +157,9 @@ namespace AuraEngine.Framework.Render
                 new vec2(0, origin.Height) - anchor, // BL
                 origin.Size - anchor                    // BR
             ];
-            if ((effects & SpriteEffects.FlipVertically) != 0) scale.Y *= -1;
+            if ((effects & SpriteEffects.FlipVertically) != 0) scale *= -vec2.UnitY;
 
-            if ((effects & SpriteEffects.FlipHorizontally) != 0) scale.X *= -1;
+            if ((effects & SpriteEffects.FlipHorizontally) != 0) scale *= -vec2.UnitX;
             if (scale != vec2.One)
             {
                 for (int i = 0; i < 4; i++) pos[i] *= scale;
@@ -168,18 +168,11 @@ namespace AuraEngine.Framework.Render
             {
                 for (int i = 0; i < 4; i++)
                 {
-                    pos[i] = MathUtil.RotateRadian(pos[i], rotation);
+                    pos[i] = MathUtil.RotateRad(pos[i], rotation);
                 }
             }
-            VertexPositionColorTexture vTL, vTR, vBL, vBR;
-            vTL.Position = new(pos[0] + realAnchor, 0);
-            vTR.Position = new(pos[1] + realAnchor, 0);
-            vBL.Position = new(pos[2] + realAnchor, 0);
-            vBR.Position = new(pos[3] + realAnchor, 0);
-            vTL.Color = color;
-            vTR.Color = color;
-            vBL.Color = color;
-            vBR.Color = color;
+            Vp3ct vTL, vTR, vBL, vBR;
+            vec2 tTL, tTR, tBL, tBR; 
 
             if (source.HasValue)
             {
@@ -190,18 +183,24 @@ namespace AuraEngine.Framework.Render
                 float t = area.Y / full.Height;
                 float b = (area.Y + area.Height) / full.Height;
 
-                vTL.TextureCoordinate = new(l, t);
-                vTR.TextureCoordinate = new(r, t);
-                vBL.TextureCoordinate = new(l, b);
-                vBR.TextureCoordinate = new(r, b);
+                tTL = new(l, t);
+                tTR = new(r, t);
+                tBL = new(l, b);
+                tBR = new(r, b);
             }
             else
             {
-                vTL.TextureCoordinate = vec2.Zero;
-                vTR.TextureCoordinate = vec2.UnitX;
-                vBL.TextureCoordinate = vec2.UnitY;
-                vBR.TextureCoordinate = vec2.One;
+                tTL = vec2.Zero;
+                tTR = vec2.UnitX;
+                tBL = vec2.UnitY;
+                tBR = vec2.One;
             }
+
+            vTL = new(new(pos[0] + realAnchor, 0), color, tTL);
+            vTR = new(new(pos[1] + realAnchor, 0), color, tTR);
+            vBL = new(new(pos[2] + realAnchor, 0), color, tBL);
+            vBR = new(new(pos[3] + realAnchor, 0), color, tBR);
+
             this._batcher.Insert(new RectangleItem(vTL, vTR, vBL, vBR, texture, sortKey, specificShader));
             this.FlushIfNeeded();
         }
@@ -264,7 +263,7 @@ namespace AuraEngine.Framework.Render
         /// <param name="texture">the texture sprite</param>
         /// <param name="vertices">The vertexs given. Make them in clockwise order! </param>
         /// <param name="depth">The depth to sort</param>
-        public void DrawVertex(Texture2D texture, float depth, params VertexPositionColorTexture[] vertices)
+        public void DrawVertex(Texture2D texture, float depth, params Vp3ct[] vertices)
         {
             this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), vertices, null));
         }
@@ -274,7 +273,7 @@ namespace AuraEngine.Framework.Render
         /// <param name="texture">the texture sprite</param>
         /// <param name="vertices">The vertexs given. Make them in clockwise order! </param>
         /// <param name="depth">The depth to sort</param>
-        public void DrawVertex(Texture2D texture, float depth, int[] indices, IShader? specificShader = null, params VertexPositionColorTexture[] vertices)
+        public void DrawVertex(Texture2D texture, float depth, int[] indices, IShader? specificShader = null, params Vp3ct[] vertices)
         {
             this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), indices, vertices, specificShader ?? this._effect));
         }
@@ -286,7 +285,7 @@ namespace AuraEngine.Framework.Render
         /// <param name="depth">The depth to sort</param>
         public void DrawVertex(Texture2D texture, float depth, int[] indices ,col color, IShader? specificShader = null, params Vp2t[] vertices)
         {
-            VertexPositionColorTexture[] v = new VertexPositionColorTexture[vertices.Length];
+            Vp3ct[] v = new Vp3ct[vertices.Length];
             for (int i = 0; i < v.Length; i++) v[i] = new(new(vertices[i].Position, 0.0f), color, vertices[i].TexCoord);
             this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), indices, v, specificShader ?? this._effect));
         }
@@ -296,9 +295,9 @@ namespace AuraEngine.Framework.Render
         /// <param name="texture">the texture sprite</param>
         /// <param name="vertices">The vertexs given. Make them in clockwise order! </param>
         /// <param name="depth">The depth to sort</param>
-        public void DrawVertex(Texture2D texture, float depth, IShader? specificShader = null, params VertexPositionColor[] vertices)
+        public void DrawVertex(Texture2D texture, float depth, IShader? specificShader = null, params Vp3c[] vertices)
         {
-            VertexPositionColorTexture[] vpctVertexs = new VertexPositionColorTexture[vertices.Length];
+            Vp3ct[] vpctVertexs = new Vp3ct[vertices.Length];
             float t = 99999f, b = -99999f, l = 99999f, r = -99999f;
             for (int i = 0; i < vertices.Length; i++)
             {
@@ -323,9 +322,9 @@ namespace AuraEngine.Framework.Render
         /// <param name="texture">the texture sprite</param>
         /// <param name="vertexs">The vertexs given. Make them in clockwise order! </param>
         /// <param name="depth">The depth to sort</param>
-        public void DrawVertex(Texture2D texture, float depth, int[] indices, IShader? specificShader = null, params VertexPositionColor[] vertexs)
+        public void DrawVertex(Texture2D texture, float depth, int[] indices, IShader? specificShader = null, params Vp3c[] vertexs)
         {
-            VertexPositionColorTexture[] vpctVertexs = new VertexPositionColorTexture[vertexs.Length];
+            Vp3ct[] vpctVertexs = new Vp3ct[vertexs.Length];
             float t = 99999f, b = -99999f, l = 99999f, r = -99999f;
             for (int i = 0; i < vertexs.Length; i++)
             {
@@ -358,8 +357,7 @@ namespace AuraEngine.Framework.Render
                     switch (c)
                     {
                         case '\n':
-                            zero.X = 0f;
-                            zero.Y += spriteFont.LineSpacing;
+                            zero = new vec2(0.0f, zero.Y + spriteFont.LineSpacing);
                             flag = true;
                             continue;
                         case '\r':
@@ -369,33 +367,30 @@ namespace AuraEngine.Framework.Render
                     SpriteFont.Glyph* ptr2 = ptr + font.GetGlyphIndexOrDefault(c);
                     if (flag)
                     {
-                        zero.X = Math.Max(ptr2->LeftSideBearing, 0f);
+                        zero = new(Math.Max(ptr2->LeftSideBearing, 0f), zero.Y);
                         flag = false;
                     }
                     else
                     {
-                        zero.X += spriteFont.Spacing + ptr2->LeftSideBearing;
+                        zero += vec2.UnitX * (spriteFont.Spacing + ptr2->LeftSideBearing);
                     }
 
                     vec2 vector = zero;
-                    vector.X += ptr2->Cropping.X;
-                    vector.Y += ptr2->Cropping.Y;
+                    vector += ptr2->Cropping.Size;
                     vector += position;
-                    vec2 _texCoordTL, _texCoordBR;
-                    _texCoordTL.X = (float)ptr2->BoundsInTexture.X;
-                    _texCoordTL.Y = (float)ptr2->BoundsInTexture.Y;
-                    _texCoordBR.X = (float)(ptr2->BoundsInTexture.X + ptr2->BoundsInTexture.Width);
-                    _texCoordBR.Y = (float)(ptr2->BoundsInTexture.Y + ptr2->BoundsInTexture.Height);
+                    vec2 _texCoordTL, _texCoordBR; _texCoordTL = new(ptr2->BoundsInTexture.X, ptr2->BoundsInTexture.Y);
+                    _texCoordBR = new(
+                        ptr2->BoundsInTexture.X + ptr2->BoundsInTexture.Width,
+                        ptr2->BoundsInTexture.Y + ptr2->BoundsInTexture.Height
+                    );
                     vec2 _uvTL, _uvBR;
-                    _uvTL.X = _texCoordTL.X / spriteFont.Texture.Width;
-                    _uvTL.Y = _texCoordTL.Y / spriteFont.Texture.Height;
-                    _uvBR.X = _texCoordBR.X / spriteFont.Texture.Width;
-                    _uvBR.Y = _texCoordBR.Y / spriteFont.Texture.Height;
+                    _uvTL = _texCoordTL / spriteFont.Texture.Size;
+                    _uvBR = _texCoordBR / spriteFont.Texture.Size; 
                     SpriteBatchItem spriteBatchItem;
                     spriteBatchItem = new RectangleItem(vector.X, vector.Y, (float)ptr2->BoundsInTexture.Width, (float)ptr2->BoundsInTexture.Height, color, _uvTL, _uvBR, 0.0f, spriteFont.Texture, sortKey, specificShader ?? this._effect);
 
                     this._batcher.Insert(spriteBatchItem);
-                    zero.X += ptr2->Width + ptr2->RightSideBearing;
+                    zero += vec2.UnitX * (ptr2->Width + ptr2->RightSideBearing);
                 }
             }
 
@@ -420,16 +415,16 @@ namespace AuraEngine.Framework.Render
                 vec2 size = spriteFont.MeasureString(text);
                 if (flag2)
                 {
-                    origin.X *= -1f;
-                    zero.X = 0f - size.X;
-                    scale.X *= -1f;
+                    origin *= -vec2.UnitX;
+                    zero = new(0f - size.X, zero.Y);
+                    scale *= -vec2.UnitX;
                 }
 
                 if (flag)
                 {
-                    origin.Y *= -1f;
-                    zero.Y = (float)spriteFont.LineSpacing - size.Y;
-                    scale.Y *= -1f;
+                    origin *= -vec2.UnitY;
+                    zero = new(zero.X, (float)spriteFont.LineSpacing - size.Y);
+                    scale *= -vec2.UnitY;
                 }
             }
 
@@ -464,8 +459,7 @@ namespace AuraEngine.Framework.Render
                     switch (c)
                     {
                         case '\n':
-                            zero2.X = 0f;
-                            zero2.Y += spriteFont.LineSpacing;
+                            zero2 = new(0, zero2.Y + spriteFont.LineSpacing);
                             flag3 = true;
                             continue;
                         case '\r':
@@ -475,41 +469,40 @@ namespace AuraEngine.Framework.Render
                     SpriteFont.Glyph* ptr2 = ptr + font.GetGlyphIndexOrDefault(c);
                     if (flag3)
                     {
-                        zero2.X = Math.Max(ptr2->LeftSideBearing, 0f);
+                        zero2 = new(Math.Max(ptr2->LeftSideBearing, 0f), zero2.Y);
                         flag3 = false;
                     }
                     else
                     {
-                        zero2.X += spriteFont.Spacing + ptr2->LeftSideBearing;
+                        zero2 += vec2.UnitX * (spriteFont.Spacing + ptr2->LeftSideBearing);
                     }
 
                     vec2 position2 = zero2;
                     if (flag2)
                     {
-                        position2.X += ptr2->BoundsInTexture.Width;
+                        position2 += vec2.UnitX * ptr2->BoundsInTexture.Width;
                     }
 
-                    position2.X += ptr2->Cropping.X;
+                    position2 += vec2.UnitX * ptr2->Cropping.X;
                     if (flag)
                     {
-                        position2.Y += ptr2->BoundsInTexture.Height - spriteFont.LineSpacing;
+                        position2 += vec2.UnitY * (ptr2->BoundsInTexture.Height - spriteFont.LineSpacing);
                     }
                     // My adjust of position X:
-                    position2.X += (ptr2->Cropping.Width - ptr2->BoundsInTexture.Width) / 2f;
+                    position2 += vec2.UnitX * ((ptr2->Cropping.Width - ptr2->BoundsInTexture.Width) / 2f);
 
-                    position2.Y += ptr2->Cropping.Y;
-                    vec2.Transform(ref position2, ref matrix, out position2);
+                    position2 += vec2.UnitY * ptr2->Cropping.Y;
+                    position2 = position2 * matrix;
 
                     vec2 _texCoordTL, _texCoordBR;
-                    _texCoordTL.X = (float)ptr2->BoundsInTexture.X;
-                    _texCoordTL.Y = (float)ptr2->BoundsInTexture.Y;
-                    _texCoordBR.X = (float)(ptr2->BoundsInTexture.X + ptr2->BoundsInTexture.Width);
-                    _texCoordBR.Y = (float)(ptr2->BoundsInTexture.Y + ptr2->BoundsInTexture.Height);
-                    vec2 _uvTL, _uvBR;
-                    _uvTL.X = _texCoordTL.X / spriteFont.Texture.Width;
-                    _uvTL.Y = _texCoordTL.Y / spriteFont.Texture.Height;
-                    _uvBR.X = _texCoordBR.X / spriteFont.Texture.Width;
-                    _uvBR.Y = _texCoordBR.Y / spriteFont.Texture.Height;
+                    _texCoordTL = new(ptr2->BoundsInTexture.X, ptr2->BoundsInTexture.Y);
+                    _texCoordBR = new(
+                        ptr2->BoundsInTexture.X + ptr2->BoundsInTexture.Width, 
+                        ptr2->BoundsInTexture.Y + ptr2->BoundsInTexture.Height
+                    );
+                    vec2 _uvTL, _uvBR; 
+                    _uvTL = _texCoordTL / spriteFont.Texture.Size; 
+                    _uvBR = _texCoordBR / spriteFont.Texture.Size;
                     SpriteBatchItem spriteBatchItem;
                     if (rotation == 0f)
                     {
@@ -520,7 +513,7 @@ namespace AuraEngine.Framework.Render
                         spriteBatchItem = new RectangleItem(position2.X, position2.Y, 0f, 0f, (float)ptr2->BoundsInTexture.Width * scale.X, (float)ptr2->BoundsInTexture.Height * scale.Y, num2, num, color, _uvTL, _uvBR, layerDepth, spriteFont.Texture, sortKey, specificShader ?? this._effect);
                     }
                     this._batcher.Insert(spriteBatchItem);
-                    zero2.X += ptr2->Width + ptr2->RightSideBearing;
+                    zero2 += vec2.UnitX * (ptr2->Width + ptr2->RightSideBearing);
                 }
             }
 

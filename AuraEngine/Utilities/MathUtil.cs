@@ -36,23 +36,24 @@ namespace AuraEngine.Utilities
             }
         }
         extension(vec2 vec)
-        {
-            public vec2 XX => new vec2(vec.X, vec.X);
-            public vec2 YY => new vec2(vec.Y, vec.Y);
-
-            public float Direction
+        { 
+            public float DirectionDeg
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 get => Atan2(vec.Y, vec.X) / MathF.PI * 180;
+            }
+
+            public float DirectionRad
+            {
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                get => Atan2(vec.Y, vec.X);
             }
             public vec2 RHandNormal
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 get
                 {
-                    vec2 ans = new(-vec.Y, vec.X);
-                    ans.Normalize();
-                    return ans;
+                    return vec2.Normalize(new(-vec.Y, vec.X));  
                 }
             } 
 
@@ -99,16 +100,7 @@ namespace AuraEngine.Utilities
             {
                 return new vec2(left.X - right.X, left.Y - right.Y);
             } 
-        }
-        extension(vec3 vec)
-        {
-            public vec2 XY => new vec2(vec.X, vec.Y);
-            public vec2 YZ => new vec2(vec.Y, vec.Z);
-            public vec2 XZ => new vec2(vec.X, vec.Z);
-            public vec2 XX => new vec2(vec.X, vec.X);
-            public vec2 YY => new vec2(vec.Y, vec.Y);
-            public vec2 ZZ => new vec2(vec.Z, vec.Z);
-        }
+        } 
 
         internal static Random rander = new();
         public const float PI = 3.141592f;
@@ -192,13 +184,13 @@ namespace AuraEngine.Utilities
             return new(origin.X * matrix.M11 + origin.Y * matrix.M21 + matrix.M41, origin.X * matrix.M12 + origin.Y * matrix.M22 + matrix.M42);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static vec2 Rotate(vec2 origin, float rot_deg)
+        public static vec2 RotateDeg(vec2 origin, float rot_deg)
         {
-            float len = origin.Length(); float angle = origin.Direction;
+            float len = origin.Length(); float angle = origin.DirectionDeg;
             return Polar(len, angle + rot_deg);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static vec2 RotateRadian(vec2 origin, float rad)
+        public static vec2 RotateRad(vec2 origin, float rad)
         {
             float len = origin.Length(); float angle = Atan2(origin.Y, origin.X);
             return new vec2(MathF.Cos(angle + rad) * len, Sin(angle + rad) * len);

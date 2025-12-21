@@ -63,7 +63,7 @@ public partial class WorldScene
             if (index >= this._blockCapacity || index < 0)
                 throw new ArgumentOutOfRangeException(nameof(index), "Invalid index to write the texture");
 
-            if (source.Size.ToPoint() != this.BlockTextureSize)
+            if ((vec2i)source.Size != this.BlockTextureSize)
                 throw new ArgumentException(nameof(source), "Source area must be match the block size");
 
             int s = index % this._lineCapacity, t = index / this._lineCapacity;

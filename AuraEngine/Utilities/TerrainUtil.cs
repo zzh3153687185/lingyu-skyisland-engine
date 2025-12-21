@@ -49,7 +49,7 @@ public static class TerrainUtil
     public static vec2i Distort(SeedType chunkSeed, vec2i position, DistortSettings? settings = null)
     {
         if (!settings.HasValue) settings = new(0.01f);
-        vec2 pos = position.ToVector2();
+        vec2 pos = position;
         // use distort transform in settings to relocate position
         float freq = settings.Value.Frequency;
         float amp = settings.Value.Amplitude;

@@ -1,4 +1,6 @@
-﻿namespace AuraEngine.Framework.Render;
+﻿using AuraEngine.Utilities;
+
+namespace AuraEngine.Framework.Render;
 
 public class ColorTransformShader : MGShader
 {

@@ -191,8 +191,8 @@ public sealed partial class CreateWorldScene
         public override void Start()
         {
             var surf = this.SceneData.SurfaceManager.Default;
-            this.SceneData.EasingManager.Create(60f, col.Black.ToVector3(), new(0.25f, 0.15f, 0.125f), EasingType.EaseOutQuad)
-                .Run(s => surf.BackgroundColor = new col(s));
+            this.SceneData.EasingManager.Create(60f, vec3.Zero, new(0.25f, 0.15f, 0.125f), EasingType.EaseOutQuad)
+                .Run(s => surf.BackgroundColor = (col)s);
 
             this._title = new()
             {
