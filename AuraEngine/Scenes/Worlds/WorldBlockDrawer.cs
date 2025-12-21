@@ -48,10 +48,11 @@ public partial class WorldScene
         }
 
         private recti _visCache;
+        private rect _visCacheF;
         private bool _visDirty = true;
         private readonly vec2[] _visibleVertices = new vec2[4];
         private readonly vec2[] _vertexDirections = [new(-1, -1), new(1, -1), new(1, 1), new(1, -1)];
-          
+
         public recti VisibleArea()
         {
             if (!this._visDirty) return this._visCache;
@@ -62,6 +63,7 @@ public partial class WorldScene
             vec2 reach = this.Surface.XY(0.5f, 0.5f);
             Matrix invTransform = Matrix.Invert(this.SceneData.Camera.ViewTransform);
             int top = int.MaxValue, bottom = int.MinValue, left = int.MaxValue, right = int.MinValue;
+            float topF = float.MaxValue, bottomF = float.MinValue, leftF = float.MaxValue, rightF = float.MinValue;
             for (int i = 0; i < 4; i++)
             {
                 vertices[i] = (dirs[i] * reach * invTransform).Translation.XY;
@@ -69,9 +71,20 @@ public partial class WorldScene
                 bottom = Math.Max(bottom, (int)vertices[i].Y + 2);
                 left = Math.Min(left, (int)vertices[i].X - 1);
                 right = Math.Max(right, (int)vertices[i].X + 2);
+                topF = MathF.Min(topF, vertices[i].Y - 1);
+                bottomF = MathF.Max(bottomF, vertices[i].Y + 2);
+                leftF = MathF.Min(leftF, vertices[i].X - 1);
+                rightF = MathF.Max(rightF, vertices[i].X + 2);
             }
             this._visDirty = false;
+            this._visCacheF = new(leftF, topF, rightF - leftF, bottomF - topF);
             return this._visCache = new(left, top, right - left, bottom - top);
+        }
+        public rect VisibleAreaF()
+        {
+            if (!this._visDirty)
+                this.VisibleArea();
+            return this._visCacheF;
         }
 
         public override void Draw(IFrameEventArgs args)

@@ -159,14 +159,14 @@ public class GroupStepOverlayVertex : IRenderGroupStep
 
     private IWorldSceneData? _data;
     private BlockChunk? _chunk;
-    private recti _drawArea;
+    private recti _drawAreaLocal;
     public void Initialize(IWorldSceneData data, BlockChunk chunk, vec2i groupLocalCoord)
     {
         this._data = data;
         this._chunk = chunk;
         this._glResources = this.Generate(
             data, chunk,
-            this._drawArea = IRenderGroupStep.ToDrawArea(groupLocalCoord)
+            this._drawAreaLocal = IRenderGroupStep.ToDrawArea(groupLocalCoord)
         );
     }
 
@@ -178,7 +178,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             return;
         }
         if (this._data == null || this._chunk == null) return;
-        this._glResources = this.Generate(this._data, this._chunk, this._drawArea);
+        this._glResources = this.Generate(this._data, this._chunk, this._drawAreaLocal);
     }
 
     float _momentumStep = 0.0f;
@@ -212,11 +212,11 @@ public class GroupStepOverlayVertex : IRenderGroupStep
 
         for (int y = -r; y <= r; y++)
         {
-            int ry = cy + y - _drawArea.Top;
+            int ry = cy + y - _drawAreaLocal.Top;
             if (ry < 0 || ry >= groupSize) continue;
             for (int x = -r; x <= r; x++)
             {
-                int rx = cx + x - _drawArea.Left;
+                int rx = cx + x - _drawAreaLocal.Left;
                 if (rx < 0 || rx >= groupSize) continue;
                 this._momentums[rx | (ry << BlockChunk.GROUP_SIZE_BIT)] += 
                     momentum.EstimateSample(new rect(new vec2(cx + x, cy + y), vec2.One));

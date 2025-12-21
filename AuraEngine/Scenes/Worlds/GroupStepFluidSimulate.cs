@@ -15,12 +15,14 @@ namespace AuraEngine.Scenes.Worlds;
 
 [RenderGroupStep(
     Layer = GroupDrawStepLayer.GroundEffect,
-    MaximumBlockCapacity = 1024,
+    MaximumBlockCapacity = MAXIMUM_BLOCK_CAPACITY,
     Priority = 0f,
     ManagerType = typeof(GroupStepFluidSimulateManager)
 )]
 public class GroupStepFluidSimulate : IRenderGroupStep
 {
+    private const int MAXIMUM_BLOCK_CAPACITY = 2048;
+
     public bool Disposed { get; private set; }
 
     public void Dispose()
@@ -61,11 +63,13 @@ public class GroupStepFluidSimulate : IRenderGroupStep
         _waterShader.AtlasTexel = vec2.One / surfAtlas.RenderTarget!.Size;
         _waterShader.TileCount = new(g, g);
         _waterShader.TileUVSize = surfAtlas.BlockTextureSize.ToVector2() / surfAtlas.RenderTarget!.Size;
+        _waterShader.Intensity = _intensity;
         vec2 halfTexelOffset = new vec2(0.5f, 0.5f) / surfAtlas.RenderTarget!.Size;
 
         foreach (var smallGroup in _smallGroups.Values)
         {
             if (smallGroup.Disposed) continue;
+            smallGroup.HeartBeat();
             int indiceOffset = 0;
             int vertexOffset = 0;
             vec2i loc0 = smallGroup.BlockWorldCoord;
@@ -73,7 +77,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
                 for (int dy = 0; dy < g; dy++)
                 {
                     vec2i loc = loc0 + new vec2i(dx, dy);
-                    IDType id = _chunk[loc].Terrain;
+                    IDType id = _chunk[loc - _chunk.ChunkCoord * BlockChunk.CHUNK_SIZE].Terrain;
                     BlockTemplate? blk = idt.TryGetBlock(id);
                     if (blk == null || !blk.Config.IsFluid) continue;
                     IDType atlasLoc = atlasMng.TryGetIndex(id);
@@ -112,8 +116,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
         }
 
     }
-
-    private bool _initializedResources = false;
+     
     private IWorldSceneData? _worldSceneData;
     private recti _drawArea;
     private BlockChunk? _chunk;
@@ -121,7 +124,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
     public void Initialize(IWorldSceneData sceneData, BlockChunk chunk, vec2i groupLocalCoord)
     {
         this._worldSceneData = sceneData;
-        recti drawArea = IRenderGroupStep.ToDrawArea(groupLocalCoord);
+        recti drawArea = IRenderGroupStep.ToDrawArea(groupLocalCoord + chunk.ChunkCoord * BlockChunk.RENDER_SPLIT_SIZE);
         this._drawArea = drawArea;
         this._chunk = chunk;
         this._waterShader = sceneData.ShaderManager.Create<MaterialWaterShader>();
@@ -130,7 +133,8 @@ public class GroupStepFluidSimulate : IRenderGroupStep
     private MaterialWaterShader? _waterShader;
 
     private readonly Dictionary<vec2i, GroupStepFluidSimulateManager.IWaterSmallGroup> _smallGroups = [];
-     
+    private float _intensity; 
+
     public void Update(IRenderGroupArgs args)
     {
         if (this._worldSceneData == null || this._chunk == null) return;
@@ -138,8 +142,10 @@ public class GroupStepFluidSimulate : IRenderGroupStep
         int g = GroupStepFluidSimulateManager.TILE_COUNT;
         object mng = this._worldSceneData!.BlockDrawer.GetStepManager<GroupStepFluidSimulate>();
         if (mng is not GroupStepFluidSimulateManager fluidMng) return;
-        vec2i atlas = this._worldSceneData.SurfaceManager.BlockAtlas.BlockTextureSize;
 
+        _intensity = MathUtil.SmoothStep(MAXIMUM_BLOCK_CAPACITY, MAXIMUM_BLOCK_CAPACITY * 0.25f, args.VisibleAreaF.Width * args.VisibleAreaF.Height);
+        _intensity *= _intensity;
+        vec2i atlas = this._worldSceneData.SurfaceManager.BlockAtlas.BlockTextureSize;
         recti intersection = this._drawArea.GetIntersection(args.VisibleArea);
         if(intersection.Width < 0 || intersection.Height < 0) return;
 
@@ -155,7 +161,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
                 for (int dx = 0; dx < g; dx++)
                     for (int dy = 0; dy < g; dy++)
                     {
-                        vec2i loc = new vec2i(x, y) * g + new vec2i(dx, dy);
+                        vec2i loc = new vec2i(x, y) * g + new vec2i(dx, dy) - _chunk.ChunkCoord * BlockChunk.CHUNK_SIZE;
                         var blk = idt.TryGetBlock(this._chunk[loc].Terrain);
                         if (blk == null) continue;
                         bool cur = blk.Config.IsFluid;

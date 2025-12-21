@@ -56,6 +56,6 @@ public class MaterialWaterShader : MGShader
     public vec2 TileCount { get; set; } = new vec2(4.0f, 4.0f);
     public float ExpectedHeight { get; set; } = 0.2f;
     protected vec2 WaterInfoTexel => new(1.0f / WaterInfo.Width, 1.0f / WaterInfo.Height);
-    public float DistortIntensity { get; set; } = 2.0f;
+    public float DistortIntensity { get; set; } = 4.0f;
     public float Intensity { get; set; } = 1.0f;
 }

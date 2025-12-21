@@ -19,6 +19,7 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
         Texture2D WaterParticle { get; }
 
         void Dispose();
+        void HeartBeat();
         void Interact(vec2 worldPos, float intensity, float radius);
     }
     private class WaterSmallGroup : IDisposable, IWaterSmallGroup
@@ -37,7 +38,7 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
         private static readonly Lazy<ComputeShader> _interactor = new(() =>
         {
             return new(Shaders.MatWaterInteract);
-        });
+        }); 
 
         private const float WORLD_HEIGHT = 0.2f;
         private vec2i _blockWorldCoord; 
@@ -74,12 +75,11 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
         private readonly int _tileLength;
         public float Gravity { get; set; } = 0.981f;
         public float TexelSize { get; set; }
-        public Texture2D WaterParticle {
-            get
-            {
-                this.SurviveTime = 0.0f;
-                return _particleFront;
-            }
+        public Texture2D WaterParticle => _particleFront; 
+
+        public void HeartBeat()
+        {
+            this.SurviveTime = 0.0f;
         }
 
         private static readonly string[] _dirUniforms = [

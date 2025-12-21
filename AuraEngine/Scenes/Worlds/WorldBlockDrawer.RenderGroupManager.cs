@@ -85,12 +85,14 @@ public partial class WorldScene
                 private readonly GroupRenderStepManager[] _renderStepManagers;
                 private readonly int _stepCount;
                 BlockChunk _chk;
-                vec2i _groupLocalCoord; 
+                vec2i _groupLocalCoord;
+                vec2i _groupWorldCoord;
                 recti _groupArea; 
 
                 public BlockGroupDrawer(BlockChunk chk, vec2i groupLocalCoord, GroupRenderStepManager[] renderStepManagers)
                 {  
                     _groupLocalCoord = groupLocalCoord;
+                    _groupWorldCoord = groupLocalCoord + chk.ChunkCoord * BlockChunk.RENDER_SPLIT_SIZE;
                     _chk = chk;
                     int groupSize = (1 << BlockChunk.CHUNK_SIZE_BIT) >> BlockChunk.RENDER_SPLIT_SIZE_BIT;
                     this._renderStepManagers = renderStepManagers;
@@ -125,11 +127,19 @@ public partial class WorldScene
                 public void Update(IRenderGroupArgs args)
                 { 
                     bool flag = false;
-                    recti visibleArea = args.VisibleArea;   
-                    bool willDraw = visibleArea.Intersects(this._groupArea); 
+                    rect visibleArea = args.VisibleAreaF;
+                    bool willDraw = visibleArea.Intersects(new(
+                        this._groupArea.TopLeft.ToVector2(),
+                        this._groupArea.Size + vec2.One
+                    ));
+
+                    if(this._groupWorldCoord == new vec2i(-1, 1))
+                    {
+                        ;
+                    }
                     for (int i = 0; i < _stepCount; i++)
                     {
-                        bool sizeEligible = visibleArea.Width * visibleArea.Height <= _renderStepManagers[i].StepAttribute.MaximumBlockCapacity;
+                        bool sizeEligible = MathF.Min(visibleArea.Width * visibleArea.Height, 1e9f) <= _renderStepManagers[i].StepAttribute.MaximumBlockCapacity;
                         this._activated[i] = sizeEligible;
                         if (_renderSteps[i] == null)
                         {
@@ -182,6 +192,7 @@ public partial class WorldScene
                 public float SceneTime { get; set; }
                 public float TimeElapsed { get; set; }
                 public recti VisibleArea { get; set; } = recti.Infinity;
+                public rect VisibleAreaF { get; set; } = rect.Infinity;
             }
              
             RenderGroupArgs _updateArg = new(), _initArg = new();
@@ -204,9 +215,11 @@ public partial class WorldScene
                 }
                 
                 recti area = this._wbd.VisibleArea();
+                rect areaF = this._wbd.VisibleAreaF();
                 _updateArg.SceneTime = args.SceneTime;
                 _updateArg.TimeElapsed = args.TimeElapsed;
                 _updateArg.VisibleArea = area;
+                _updateArg.VisibleAreaF = areaF;
 
                 _toRemove.Clear();
 

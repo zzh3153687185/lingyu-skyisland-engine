@@ -126,6 +126,13 @@ namespace AuraEngine.Utilities
             return (seed >> low) & ((1UL << (high - low + 1)) - 1);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float SmoothStep(float l, float r, float x)
+        {
+            x = Clamp(0.0f, (x - l) / (r - l), 1.0f);
+            return x * x * (3 - 2 * x);
+        }
+
         public static bool InTriangle(vec2 v1, vec2 v2, vec2 v3, vec2 target)
         {
             vec2 l1 = v2 - v1, l2 = v3 - v2, l3 = v1 - v3;

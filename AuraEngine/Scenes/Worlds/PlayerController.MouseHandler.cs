@@ -73,8 +73,8 @@ public partial class WorldScene
                 if(behave == BlockLeftClickBehave.None)
                 {
                     this.SceneData.BlockDrawer.AcceptMomentum(
-                  //      new DownwardMomentum(this.WorldPosition, config?.Mass ?? 0.5f, 0.3f)
-                        new DownwardMomentum(this.WorldPosition, 2.1f, 0.3f)
+                        new DownwardMomentum(this.WorldPosition, config?.Mass ?? 0.5f, 0.3f)
+                  //      new DownwardMomentum(this.WorldPosition, 2.1f, 0.3f)
                     );
                 }
             }

@@ -156,14 +156,14 @@ public class GroupStepTerrainVertex : IRenderGroupStep
 
     private IWorldSceneData? _data;
     private BlockChunk? _chunk;
-    private recti _drawArea;
+    private recti _drawAreaLocal;
     public void Initialize(IWorldSceneData data, BlockChunk chunk, vec2i groupLocalCoord)
     {
         this._data = data;
         this._chunk = chunk;
         this._glResources = this.Generate(
             data, chunk,
-            this._drawArea = IRenderGroupStep.ToDrawArea(groupLocalCoord)
+            this._drawAreaLocal = IRenderGroupStep.ToDrawArea(groupLocalCoord)
         );
     }
 
@@ -171,7 +171,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
     {
         if (this._glResources != null) return;
         if (this._data == null || this._chunk == null) return;
-        this._glResources = this.Generate(this._data, this._chunk, this._drawArea);
+        this._glResources = this.Generate(this._data, this._chunk, this._drawAreaLocal);
     }
 
     public void BlockChange(vec2i loc, BlockTemplate newBlock)

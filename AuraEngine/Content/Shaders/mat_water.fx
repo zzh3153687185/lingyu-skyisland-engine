@@ -66,11 +66,22 @@ float iExpectedHeight;
 float iDistortIntensity;
 float iIntensity;
 
+float4 tex2DSafe(sampler2D s, float2 loc)
+{
+    if (loc.x < 0 || loc.x > 1 || loc.y < 0 || loc.y > 1)
+        return float4(1.0, 1.0, 1.0, 1.0);
+    return tex2D(s, loc); 
+}
+
 float4 MainPS(VertexShaderOutput input) : COLOR
 {
     float3 e = float3(-1., 0., 1.); 
     float2 infoLoc = (input.WorldPosition % iTileCount) / iTileCount;
-    float2 dat = tex2D(WaterInfoTextureSampler, infoLoc).ra; 
+    if (infoLoc.x < 0.0)
+        infoLoc.x += 1.0;
+    if (infoLoc.y < 0.0)
+        infoLoc.y += 1.0;
+    float2 dat = tex2D(WaterInfoTextureSampler, infoLoc).ra;
     if (dat.y > 0.5)
         return tex2D(WaterTextureSampler, input.TexCoord);
         
@@ -80,10 +91,10 @@ float4 MainPS(VertexShaderOutput input) : COLOR
   //      lerp(e.xx, e.zz, 
   //          smoothstep(e.xx, e.zz, tex2D(WaterInfoTextureSampler, infoLoc).gb)
   //      ) * iDistortIntensity;
-    float2 hl = tex2D(WaterInfoTextureSampler, infoLoc + e.xy * iWaterInfoTexel).ra,
-           hr = tex2D(WaterInfoTextureSampler, infoLoc + e.zy * iWaterInfoTexel).ra,
-           ht = tex2D(WaterInfoTextureSampler, infoLoc + e.yx * iWaterInfoTexel).ra,
-           hb = tex2D(WaterInfoTextureSampler, infoLoc + e.yz * iWaterInfoTexel).ra;
+    float2 hl = tex2DSafe(WaterInfoTextureSampler, infoLoc + e.xy * iWaterInfoTexel).ra,
+           hr = tex2DSafe(WaterInfoTextureSampler, infoLoc + e.zy * iWaterInfoTexel).ra,
+           ht = tex2DSafe(WaterInfoTextureSampler, infoLoc + e.yx * iWaterInfoTexel).ra,
+           hb = tex2DSafe(WaterInfoTextureSampler, infoLoc + e.yz * iWaterInfoTexel).ra;
     if (hl.y > 0.5) hl.x = 2 * h - hr.x;
     if (hr.y > 0.5) hr.x = 2 * h - hl.x;
     if (ht.y > 0.5) ht.x = 2 * h - hb.x;
@@ -99,7 +110,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     sampleLoc += (atlasId - atlasId2) * iTileUVSize;
 
     return tex2D(WaterTextureSampler, sampleLoc) * 1.00001 +
-        specular * float4(1.0, 1.0, 1.0, 1.0) +
+        specular * float4(1.0, 1.0, 1.0, 1.0) * iIntensity +
         (h - iExpectedHeight) * iIntensity * float4(1.0, 1.0, 1.0, 1.0) * 1.0 +
         float4(tex2D(WaterInfoTextureSampler, infoLoc).rgb * 0.5 + 0.5, 1.0) * 0.0;
 
