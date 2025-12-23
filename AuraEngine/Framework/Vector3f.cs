@@ -122,6 +122,15 @@ public readonly struct Vector3f : IEquatable<Vector3f>,
     }
 
     /// <summary>
+    /// Implicit conversion to monogame Vector3
+    /// </summary>
+    /// <param name="value">The Vector3f to convert.</param>
+    public static implicit operator Microsoft.Xna.Framework.Vector3(Vector3f value)
+    {
+        return new Microsoft.Xna.Framework.Vector3(value.X, value.Y, value.Z);
+    }
+
+    /// <summary>
     /// Inverts values in the specified Vector3f.
     /// </summary>
     /// <param name="value">Source Vector3f.</param>

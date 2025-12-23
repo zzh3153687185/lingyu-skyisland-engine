@@ -89,7 +89,7 @@ namespace AuraEngine.Framework.Objects
         {
             if (IsDestroyed) return;
             IsDestroyed = true;
-            Destroy?.Invoke(this, new DestroyEventArgs(args.SceneTime));
+            Destroy?.Invoke(this, new DestroyEventArgs(args.SceneTime, args.TimeElapsed));
             _subObjects?.ForEach(x => x.InstanceDestroy(args));
             _subObjects?.Clear();
             _subObjects = null;
@@ -97,9 +97,10 @@ namespace AuraEngine.Framework.Objects
 
         public abstract void Update(IFrameEventArgs args);
 
-        private class DestroyEventArgs(float sceneTime) : IDestroyEventArgs
+        private class DestroyEventArgs(float sceneTime, float elapsedTime) : IDestroyEventArgs
         {
             public float SceneTime { get; set; } = sceneTime;
+            public float TimeElapsed { get; set; } = elapsedTime;
         }
     }
 }

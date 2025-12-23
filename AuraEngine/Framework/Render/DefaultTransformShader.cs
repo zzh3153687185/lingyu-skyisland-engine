@@ -31,6 +31,16 @@ public class DefaultTransformShader : MGShader
         return new(Shaders.EffEmptyVP4T);
     }
 
+    public static DefaultTransformShader NewVP3CT()
+    {
+        return new(Shaders.EffEmptyVP3CT);
+    }
+
+    public static DefaultTransformShader NewVP3T()
+    {
+        return new(Shaders.EffEmptyVP3T);
+    }
+
     public override void ApplyParameters()
     {
         base.ApplyParameters();

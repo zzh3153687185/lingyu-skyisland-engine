@@ -35,6 +35,9 @@
 #begin Shaders/eff_bound.fx
 /copy:Shaders/eff_bound.fx
 
+#begin Shaders/eff_brim_highlight.fx
+/copy:Shaders/eff_brim_highlight.fx
+
 #begin Shaders/eff_col_transform.fx
 /copy:Shaders/eff_col_transform.fx
 
@@ -43,6 +46,12 @@
 
 #begin Shaders/eff_empty_vp2t.fx
 /copy:Shaders/eff_empty_vp2t.fx
+
+#begin Shaders/eff_empty_vp3ct.fx
+/copy:Shaders/eff_empty_vp3ct.fx
+
+#begin Shaders/eff_empty_vp3t.fx
+/copy:Shaders/eff_empty_vp3t.fx
 
 #begin Shaders/eff_empty_vp4ct.fx
 /copy:Shaders/eff_empty_vp4ct.fx
@@ -175,6 +184,30 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Textures/blk_water.png
+
+#begin Textures/over_grass0.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Textures/over_grass0.png
+
+#begin Textures/over_grass1.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Textures/over_grass1.png
 
 #begin Textures/spr_loading_day.png
 /importer:TextureImporter

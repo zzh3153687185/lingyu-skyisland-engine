@@ -28,6 +28,8 @@ public class GroupStepFluidSimulate : IRenderGroupStep
     public void Dispose()
     {
         if (this.Disposed) return;
+        GC.SuppressFinalize(this);
+        _smallGroups.Foreach(s => s.Value.Dispose());
         this.Disposed = true;
     }
 
@@ -55,10 +57,10 @@ public class GroupStepFluidSimulate : IRenderGroupStep
 
         _waterShader.AtlasOffset = vec2.Zero;
         int width = surfWorld.RenderTarget!.Width, height = surfWorld.RenderTarget.Height;
-        _waterShader.WorldViewProjection = surfWorld.Transform * Matrix.CreateOrthographicOffCenter(
+        _waterShader.WorldViewProjection = Matrix.CreateTranslation(0.0f, 0.0f, GroupDrawStepLayer.GroundEffect.Depth) * surfWorld.ViewTransform * Matrix.CreateOrthographicOffCenter(
             0, width,     // left, right
             height, 0,    // bottom, top 
-            0, 1          // near, far
+            0, 1         // near, far
         );
         _waterShader.AtlasTexel = vec2.One / surfAtlas.RenderTarget!.Size;
         _waterShader.TileCount = new(g, g);

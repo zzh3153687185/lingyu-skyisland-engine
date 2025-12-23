@@ -12,7 +12,7 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    private partial class WorldBlockDrawer : GameEntity<WorldSceneData>, IVisibleAreaProvider, IWorldBlockDrawer
+    private partial class WorldBlockDrawer : GameEntity<IWorldSceneData>, IVisibleAreaProvider, IWorldBlockDrawer
     {
         public IAtlasManager BlockAtlasManager => this._blockAtlasManager;
 

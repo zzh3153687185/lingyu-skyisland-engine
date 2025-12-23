@@ -13,19 +13,12 @@ public partial class WorldScene
 {
     private partial class PlayerController
     {
-        private class MouseHandler(IPlayerController controller) : GameEntity<IWorldSceneData>
+        private class MouseHandler(IPlayerController controller) : GameEntity<IWorldSceneData>, IWorldMouseHandler
         {
-            private enum MouseState
-            {
-                OnWorld = 0,
-                OnEntity = 1,
-                OnUI = 2,
-                CatchingItem = 3
-            }
-
             private readonly IPlayerController _controller = controller;
             private ItemRegistery _handItem = ItemRegistery.None;
-            private MouseState _mouseState = MouseState.OnWorld;
+            private WorldMouseState _mouseState = WorldMouseState.OnWorld;
+            public WorldMouseState MouseState => _mouseState;
 
             public vec2 WorldPosition { get; private set; }
 
@@ -35,7 +28,7 @@ public partial class WorldScene
 
             private void CalcMouseState()
             {
-                this._mouseState = MouseState.OnWorld;
+                this._mouseState = WorldMouseState.OnWorld;
 
                 if (this._controller.InventoryView is PlayerInventoryView view)
                 {
@@ -45,41 +38,41 @@ public partial class WorldScene
                         if (item != ItemRegistery.None)
                         {
                             this._handItem = item;
-                            this._mouseState = MouseState.CatchingItem;
+                            this._mouseState = WorldMouseState.CatchingItem;
                             return;
                         }
                     }
-                    this._handItem = view.HandSlot?.Stored ?? ItemRegistery.None; 
+                    this._handItem = view.HandSlot?.Stored ?? ItemRegistery.None;
                 }
 
-                if(this._controller.ControlCollection.MouseOnTarget != null)
+                if (this._controller.ControlCollection.MouseOnTarget != null)
                 {
-                    this._mouseState = MouseState.OnUI;
+                    this._mouseState = WorldMouseState.OnUI;
                 }
             }
 
             private void TriggerLeftClick()
             {
-                if(this._mouseState == MouseState.OnEntity)
+                if (this._mouseState == WorldMouseState.OnEntity)
                 {
                     throw new NotImplementedException();
                 }
-                if (this._mouseState != MouseState.OnWorld) 
+                if (this._mouseState != WorldMouseState.OnWorld)
                     return;
 
                 vec2i clkLoc = (vec2i)this.WorldPosition;
                 ItemRegistery item = _handItem;
                 var idt = this.SceneData.SyncInteractManager.IdTable;
                 ItemConfig? config = idt.TryGetItem(item.ItemId)?.ItemConfig;
-                BlockLeftClickBehave behave = 
-                    config?.BlockLeftClick ?? 
+                BlockLeftClickBehave behave =
+                    config?.BlockLeftClick ??
                     BlockLeftClickBehave.None;
 
-                if(behave == BlockLeftClickBehave.None)
+                if (behave == BlockLeftClickBehave.None)
                 {
                     this.SceneData.BlockDrawer.AcceptMomentum(
                         new DownwardMomentum(this.WorldPosition, config?.Mass ?? 0.5f, 0.3f)
-                  //      new DownwardMomentum(this.WorldPosition, 2.1f, 0.3f)
+                    //      new DownwardMomentum(this.WorldPosition, 2.1f, 0.3f)
                     );
                 }
             }

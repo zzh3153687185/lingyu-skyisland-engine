@@ -4,16 +4,14 @@ using AuraEngine.Sandbox;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Diagnostics;
-using System.Security.Cryptography.X509Certificates;
 
 namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene : Scene<IWorldSceneData>
 {
-    private WorldSceneData _data;
     public WorldScene(World world)
     {
-        this.Data = this._data = new WorldSceneData(world);
+        this.Data = new WorldSceneData(world);
         this.Data.EasingManager.Create(30f, 0.0f, 1.0f).Run(x =>
         {
             GameStates.Global.GameSettings.MasterAlpha = x;
@@ -28,6 +26,11 @@ public partial class WorldScene : Scene<IWorldSceneData>
     }
     private FrameEventArgs _offlineArgs = new();
 
+    public override void Leave()
+    {
+        base.Leave();
+    }
+
     public override RenderTarget2D Draw(GameTime args)
     {
         if (!this._drawTimer.IsRunning) this._drawTimer.Start();
@@ -36,9 +39,10 @@ public partial class WorldScene : Scene<IWorldSceneData>
         this._offlineArgs.SceneTime = this.SceneTime;
         this._drawTimer.Restart();
 
-        this._data.OfflineRenderQueue.StartFrame();
+        var rque = this.Data.OfflineRenderQueue as OfflineRenderQueue;
+        rque?.StartFrame();
         RenderTarget2D result = base.Draw(args);
-        this._data.OfflineRenderQueue.LeaveFrame(_offlineArgs);
+        rque?.LeaveFrame(this._offlineArgs);
         return result;
     }
 }

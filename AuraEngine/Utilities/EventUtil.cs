@@ -49,13 +49,13 @@ public static class EventUtil
         return ret;
     }
 
-    private record DestroyEventArgs(float SceneTime) : IDestroyEventArgs;
+    private record DestroyEventArgs(float SceneTime, float TimeElapsed) : IDestroyEventArgs;
 
     public static IGameObject RunAfterDestroyed(this IGameObject obj, GameEventHandler<IDestroyEventArgs> action)
     {
         if (obj.IsDestroyed)
         {
-            action?.Invoke(obj, new DestroyEventArgs(0f));
+            action?.Invoke(obj, new DestroyEventArgs(0f, 0.0f));
             return obj;
         }
         EmptyObject ret = new();

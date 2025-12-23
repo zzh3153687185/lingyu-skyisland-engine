@@ -554,11 +554,22 @@ public readonly struct Vector2f : IEquatable<Vector2f>,
         return new Vector2f(position.X * matrix.M11 + position.Y * matrix.M21 + matrix.M41, position.X * matrix.M12 + position.Y * matrix.M22 + matrix.M42);
     }
 
+    public static Vector2i32 Floor(Vector2f position)
+    {
+        return new Vector2i32((int)MathF.Floor(position.X), (int)MathF.Floor(position.Y));
+    }
+
     public static Vector2f operator *(Vector2f left, Matrix matrix)
     {
         return Vector2f.Transform(left, matrix);
     }
 
-    public readonly vec2 XX => new(this.X, this.X);
-    public readonly vec2 YY => new(this.Y, this.Y);
+    public readonly Vector2f XX => new(this.X, this.X);
+    public readonly Vector2f YX => new(this.Y, this.X);
+    public readonly Vector2f YY => new(this.Y, this.Y);
+
+    public readonly Vector3f YYY => new(this.Y, this.Y, this.Y);
+    public readonly Vector3f XYY => new(this.X, this.Y, this.Y);
+    public readonly Vector3f XXY => new(this.X, this.X, this.Y);
+    public readonly Vector3f XXX => new(this.X, this.X, this.X);
 }

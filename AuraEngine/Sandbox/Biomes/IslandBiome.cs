@@ -29,7 +29,7 @@ public abstract class IslandBiome
     /// </summary>
     /// <param name="map"></param>
     /// <exception cref="NotImplementedException"></exception>
-    public virtual void Prepare(ReadOnlySpan<CellData> map)
+    public virtual void Prepare(IdTables tables, ReadOnlySpan<CellData> map)
     { 
     }
 } 

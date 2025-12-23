@@ -51,6 +51,12 @@ namespace AuraEngine.Framework.Objects
         public sealed override void Initialize(ISceneData data)
         {
             base.Initialize(data);
+            this.Destroy += this.ComponentManager_Destroy;
+        }
+
+        private void ComponentManager_Destroy(IGameObject obj, IDestroyEventArgs args)
+        {
+            this._rootObjects.ForEach(s => s.InstanceDestroy(args));
         }
 
         private readonly List<IGameObject> _extractedObjects = [];

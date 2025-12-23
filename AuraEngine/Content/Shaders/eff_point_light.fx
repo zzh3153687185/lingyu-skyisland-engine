@@ -14,6 +14,7 @@ sampler2D SpriteTextureSampler = sampler_state
 	Texture = <SpriteTexture>;
 };
 
+// Custom uniform variables
 uniform float iOutIntensity;
 uniform float iIntensity;
 uniform float2 iRadius;

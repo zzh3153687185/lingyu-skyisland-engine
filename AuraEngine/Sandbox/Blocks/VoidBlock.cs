@@ -6,3 +6,9 @@ public sealed class VoidBlock : BlockTemplate
     {
     }
 }
+public sealed class BarrierOverlay : BlockTemplate
+{ 
+    public BarrierOverlay() : base(null, null)
+    {
+    }
+}

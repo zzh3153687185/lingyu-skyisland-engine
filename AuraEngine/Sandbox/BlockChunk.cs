@@ -178,6 +178,10 @@ public class BlockChunk
         FileBuffer.WorldDirectory, this._world.Settings.DirectoryName,
         CHUNK_DIRECTORY, $"_{this._s}_{this._t}.{CHUNK_EXTENSION}");
 
+    private string FullPath => System.IO.Path.Combine(
+        FileBuffer.ProfileDirectory, this.Path
+    );
+
     public BlockChunk(World world, vec2i st)
     {
         this._idt = world.WorldTable;

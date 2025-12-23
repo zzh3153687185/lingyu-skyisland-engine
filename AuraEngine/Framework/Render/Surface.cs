@@ -23,7 +23,7 @@ namespace AuraEngine.Framework.Render
 
         public BlendState Blend { get; set; } = BlendState.Opaque;
         public SpriteSortMode RenderOrder { get; set; } = SpriteSortMode.Deferred;
-        public Matrix Transform { get => _transform ?? Matrix.Identity; set => _transform = value; }
+        public Matrix ViewTransform { get => _transform ?? Matrix.Identity; set => _transform = value; }
         private Matrix? _transform = null;
         public col BackgroundColor { get; set; } = col.Transparent;
         public SamplerState Sampler { get; set; } = SamplerState.PointClamp;
@@ -83,7 +83,7 @@ namespace AuraEngine.Framework.Render
             GameStates.Global.SpriteBatch.Begin(
                 this.RenderOrder, this.Blend, this.Sampler,
                 DepthStencilState.None, RasterizerState.CullNone,
-                null, this.Transform * Size.Transform
+                null, this.ViewTransform * Size.Transform
             );
         }
 

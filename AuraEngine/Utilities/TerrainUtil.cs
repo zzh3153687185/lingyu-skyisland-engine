@@ -66,6 +66,15 @@ public static class TerrainUtil
         }
         return new((int)MathF.Round(nx), (int)MathF.Round(ny));
     }
+
+    /// <summary>
+    /// Generates a 2D Perlin noise value for the specified position.
+    /// </summary>
+    /// <remarks>Perlin noise is commonly used for procedural texture generation, terrain modeling, and other
+    /// applications requiring smooth, natural-looking randomness. The returned value is normalized to the [0, 1] range
+    /// for convenience.</remarks>
+    /// <param name="pos">The 2D position at which to evaluate the Perlin noise function.</param>
+    /// <returns>A float value in the range [0, 1] representing the Perlin noise at the given position.</returns>
     public static float PerlinNoise2D(vec2 pos)
     {
         int x0 = (int)MathF.Floor(pos.X);
@@ -214,7 +223,7 @@ public static class TerrainUtil
             {
                 do
                 {
-                    j = MathUtil.GetRandom(0, Math.Min(locations.Length - 1, inLandCnt * 2 + 2), seed);
+                    j = MathUtil.GetRandom(seed, 0, Math.Min(locations.Length - 1, inLandCnt * 2 + 2));
                     unchecked { seed = (seed * 131 + 143) % 998244353; }
                 } while (vis[j]);
                 inLandCnt++;
@@ -223,7 +232,7 @@ public static class TerrainUtil
             {
                 do
                 {
-                    j = MathUtil.GetRandom(Math.Max(0, locations.Length - edgeCnt * 2 - 2), locations.Length - 1, seed);
+                    j = MathUtil.GetRandom(seed, Math.Max(0, locations.Length - edgeCnt * 2 - 2), locations.Length - 1);
                     unchecked { seed = (seed * 131 + 157) % 998244353; }
                 } while (vis[j]);
                 edgeCnt++;

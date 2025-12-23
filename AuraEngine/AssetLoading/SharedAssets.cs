@@ -290,6 +290,9 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "ui_main_back")]
             public static Texture2D[] MainUIBackground { get; internal set; } = null!;
 
+            [Asset(true, "over_grass")]
+            public static Texture2D[] OverlayGrass { get; internal set; } = null!;
+
             [Asset(true, "blk_set1")]
             public static Texture2D BlockSet1 { get; internal set; } = null!;
 
@@ -315,7 +318,7 @@ namespace AuraEngine.AssetLoading
         /// <summary>
         /// Shaders used in the engine.  <br/>
         /// IShader are static shaders with no uniform parameters. <br/>
-        /// Effects should be referenced by dynamic shader types to set parameters.  <br/>
+        /// Effects should be referenced by dynamic shader types to set parameters. iTime and iResolution will be set automatically.  <br/>
         /// </summary>
         [Asset(false, "Shaders")]
         public static class Shaders
@@ -337,6 +340,12 @@ namespace AuraEngine.AssetLoading
 
             [Asset(false, "eff_empty_vp4t.fx")]
             public static Effect EffEmptyVP4T { get; private set; } = null!;
+
+            [Asset(false, "eff_empty_vp3ct.fx")]
+            public static Effect EffEmptyVP3CT { get; private set; } = null!;
+
+            [Asset(false, "eff_empty_vp3t.fx")]
+            public static Effect EffEmptyVP3T { get; private set; } = null!;
 
             [Asset(false, "eff_transparent.fx")]
             public static IShader EffTransparent { get; private set; } = null!;
@@ -364,6 +373,9 @@ namespace AuraEngine.AssetLoading
 
             [Asset(true, "eff_kawase_blur.fx")]
             public static Effect EffKawaseBlur { get; private set; } = null!;
+
+            [Asset(true, "eff_brim_highlight.fx")]
+            public static Effect EffBrimHighlight { get; private set; } = null!;
 
             [Asset(true, "anim_divine.fx")]
             public static Effect AnimDivine { get; private set; } = null!;

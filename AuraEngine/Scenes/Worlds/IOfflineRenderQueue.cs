@@ -4,6 +4,6 @@ public partial class WorldScene
 {
     public interface IOfflineRenderQueue
     {
-        void InsertTask(OfflineRenderTask task);
+        void InsertTask(OfflineRenderTask task); 
     }
 }

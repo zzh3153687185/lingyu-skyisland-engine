@@ -37,7 +37,7 @@ public class LakeBiome : IslandBiome
 
     public override void Initialize()
     {
-        this._radius = MathUtil.GetRandom(14, 24, this.Seed);
+        this._radius = MathUtil.GetRandom(this.Seed, 14, 24);
         base.Initialize();
     }
 }

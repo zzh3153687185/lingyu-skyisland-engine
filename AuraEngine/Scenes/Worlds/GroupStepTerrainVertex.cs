@@ -5,6 +5,7 @@ using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 using System.Reflection.Metadata.Ecma335;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -19,7 +20,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
 {
     private class TerrainVertexGroup
     {
-        private static DefaultTransformShader _effect = null!;
+        private static DefaultTransformShader _effectVp2t = null!;
         private readonly DynamicVertexBuffer _dynamicVertexBuffer;
         private readonly IndexBuffer _indexBuffer;
         private readonly bool _isAir;
@@ -35,7 +36,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
             );
             this._dynamicVertexBuffer.SetData(vertices);
             this._indexBuffer.SetData(indices);
-            _effect ??= DefaultTransformShader.NewVP2T();
+            _effectVp2t ??= DefaultTransformShader.NewVP2T();
             this._isAir = isAir;
         }
         public void ApplyAndDraw(Matrix view, vec2i renderTargetSize, Texture2D texture, SamplerState state)
@@ -45,17 +46,17 @@ public class GroupStepTerrainVertex : IRenderGroupStep
             var device = GameStates.Global.Device;
             device.SetVertexBuffer(this._dynamicVertexBuffer);
             device.Indices = this._indexBuffer;
-            _effect.Projection = Matrix.CreateOrthographicOffCenter(
+            _effectVp2t.Projection = Matrix.CreateOrthographicOffCenter(
                 0, width,     // left, right
                 height, 0,    // bottom, top 
                 0, 1          // near, far
             );
-            _effect.View = view;
-            _effect.World = Matrix.Identity;
+            _effectVp2t.View = view;
+            _effectVp2t.World = Matrix.CreateTranslation(0.0f, 0.0f, GroupDrawStepLayer.Ground.Depth);
             device.SamplerStates[0] = state;
 
-            _effect.ApplyParameters();
-            _effect.ApplyEffect();
+            _effectVp2t.ApplyParameters();
+            _effectVp2t.ApplyEffect();
             device.Textures[0] = texture;
             device.DrawIndexedPrimitives(
                 PrimitiveType.TriangleList,
@@ -128,6 +129,8 @@ public class GroupStepTerrainVertex : IRenderGroupStep
     public void Dispose()
     {
         if (this.Disposed) return;
+        GC.SuppressFinalize(this);
+        _glResources?.Dispose();
         this.Disposed = true;
     }
 
@@ -149,7 +152,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
         var world = this._data.SurfaceManager.World;
         var size = world.Size;
         this._glResources.ApplyAndDraw(
-            world.Transform, new(size.Width, size.Height), atlasTex,
+            world.ViewTransform, new(size.Width, size.Height), atlasTex,
             camScale > 32f ? SamplerState.PointClamp : _scaledSampler
         );
     }

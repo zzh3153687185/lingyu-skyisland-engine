@@ -42,7 +42,7 @@ public partial class WorldScene
                 return
                     Matrix.CreateTranslation(-this.Centre.X, -this.Centre.Y, 0.0f) *
                     Matrix.CreateRotationZ(-this.Rotation) *
-                    Matrix.CreateScale(this.Scale, this.Scale, 1.0f); 
+                    Matrix.CreateScale(this.Scale, this.Scale, -1.0f); 
                 //     Matrix.CreateTranslation(surf.Size.Width * 0.5f, surf.Size.Height * 0.5f, 0.0f);
             }
         }

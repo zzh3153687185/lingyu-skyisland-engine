@@ -13,12 +13,14 @@ sampler2D SpriteTextureSampler = sampler_state
     Texture = <SpriteTexture>;
 };
 
-// Uniform variables  
+// Fixed uniform variables
+float iTime;
+float2 iResolution;
+
+// Custom uniform variables  
 float iIntensity;
 float iRadius;
 float2 iCentreUV;
-float iTime;
-float2 iResolution;
 
 struct VertexShaderOutput
 {

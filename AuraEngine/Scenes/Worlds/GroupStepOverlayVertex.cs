@@ -17,6 +17,8 @@ namespace AuraEngine.Scenes.Worlds;
     )]
 public class GroupStepOverlayVertex : IRenderGroupStep
 {
+    private const int FAR_PLANE_LOC = 32768;
+
     private class OverlayVertexGroup
     {
         private static DefaultTransformShader _effect = null!;
@@ -24,21 +26,21 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         private readonly IndexBuffer _indexBuffer;
         private readonly bool _isAir;
 
-        public OverlayVertexGroup(Vp2t[] vertices, int[] indices, bool isAir)
+        public OverlayVertexGroup(Vp3t[] vertices, int[] indices, bool isAir)
         {
             var device = GameStates.Global.Device;
             this._dynamicVertexBuffer = new(
-                device, Vp2t.VertexDeclaration, vertices.Length, BufferUsage.WriteOnly
+                device, Vp3t.VertexDeclaration, vertices.Length, BufferUsage.WriteOnly
             );
             this._indexBuffer = new(
                 device, IndexElementSize.ThirtyTwoBits, indices.Length, BufferUsage.None
             );
             this._dynamicVertexBuffer.SetData(vertices);
             this._indexBuffer.SetData(indices);
-            _effect ??= DefaultTransformShader.NewVP2T();
+            _effect ??= DefaultTransformShader.NewVP3T();
             this._isAir = isAir;
         }
-        public void ApplyAndDraw(Matrix view, vec2i renderTargetSize, Texture2D texture, SamplerState state)
+        public void ApplyAndDraw(Matrix world, Matrix view, vec2i renderTargetSize, Texture2D texture, SamplerState state)
         {
             if (this._isAir) return;
             int width = renderTargetSize.X, height = renderTargetSize.Y;
@@ -48,10 +50,10 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             _effect.Projection = Matrix.CreateOrthographicOffCenter(
                 0, width,     // left, right
                 height, 0,    // bottom, top 
-                0, 1          // near, far
+                0, FAR_PLANE_LOC     // near, far
             );
             _effect.View = view;
-            _effect.World = Matrix.Identity;
+            _effect.World = world;
             device.SamplerStates[0] = state;
 
             _effect.ApplyParameters();
@@ -87,7 +89,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
 
         bool airDrawBlock = true;
 
-        Vp2t[] vertices = new Vp2t[len * 4];
+        Vp3t[] vertices = new Vp3t[len * 4];
         int[] indices = new int[len * 6];
         int idxV = 0, idxI = 0;
         int dx = s * BlockChunk.CHUNK_SIZE, dy = t * BlockChunk.CHUNK_SIZE;
@@ -103,11 +105,19 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                 int blkTexId = atlas.TryGetIndex(blkId);
                 if (blkTexId == 0) blkTexId = atlas.Insert(blkId);
                 rect blkTexUV = surf.Read(blkTexId);
+                var config = blk.Config;
+                vec3 offset = vec3.Zero;
+                if(config.WorldOffsetRange > 0.0f)
+                {
+                    vec2i loc = new(x + dx, y + dy);
+                    offset = new vec3(config.GetOffset(loc), 0.0f);
+                }
 
-                vertices[idxV + 0] = new(new(x + dx, y + dy), blkTexUV.TopLeft + halfTexelSize * vec2.Quadrant1);
-                vertices[idxV + 1] = new(new(x + dx + 1, y + dy), blkTexUV.TopRight + halfTexelSize * vec2.Quadrant2);
-                vertices[idxV + 2] = new(new(x + dx + 1, y + 1 + dy), blkTexUV.BottomRight + halfTexelSize * vec2.Quadrant3);
-                vertices[idxV + 3] = new(new(x + dx, y + 1 + dy), blkTexUV.BottomLeft + halfTexelSize * vec2.Quadrant4);
+                int z = y;
+                vertices[idxV + 0] = new(new vec3(x, y, z) + offset, blkTexUV.TopLeft + halfTexelSize * vec2.Quadrant1);
+                vertices[idxV + 1] = new(new vec3(x + 1, y, z) + offset, blkTexUV.TopRight + halfTexelSize * vec2.Quadrant2);
+                vertices[idxV + 2] = new(new vec3(x + 1, y + 1, z) + offset, blkTexUV.BottomRight + halfTexelSize * vec2.Quadrant3);
+                vertices[idxV + 3] = new(new vec3(x, y + 1, z) + offset, blkTexUV.BottomLeft + halfTexelSize * vec2.Quadrant4);
                 indices[idxI + 0] = idxV + 0;
                 indices[idxI + 1] = idxV + 1;
                 indices[idxI + 2] = idxV + 2;
@@ -126,11 +136,13 @@ public class GroupStepOverlayVertex : IRenderGroupStep
     private vec3[] _momentums = new vec3
         [(1 << (2 * BlockChunk.CHUNK_SIZE_BIT)) >> (2 * BlockChunk.RENDER_SPLIT_SIZE_BIT)];
 
-    public bool Disposed { get; private set; }
+    public bool Disposed { get; private set; } = false;
 
     public void Dispose()
     {
         if (this.Disposed) return;
+        GC.SuppressFinalize(this);
+        _glResources?.Dispose();
         this.Disposed = true;
     }
 
@@ -149,10 +161,16 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         var atlasTex = atlas.RenderTarget;
         if (atlasTex == null) return;
         float camScale = this._data.Camera.Scale;
-        var world = this._data.SurfaceManager.World;
-        var size = world.Size;
+        float camY = this._data.Camera.Centre.Y;
+        var worldSurf = this._data.SurfaceManager.World;
+
+        var size = worldSurf.Size;
+        var chk = this._chunk!;
+        vec2 offset = chk.ChunkCoord * BlockChunk.CHUNK_SIZE;
+        Matrix worldTransform = Matrix.CreateTranslation(offset.XYY + vec3.UnitZ * (FAR_PLANE_LOC * GroupDrawStepLayer.Overlay.Depth));
         this._glResources.ApplyAndDraw(
-            world.Transform, new(size.Width, size.Height), atlasTex,
+            worldTransform,
+            worldSurf.ViewTransform, new(size.Width, size.Height), atlasTex,
             camScale > 32f ? SamplerState.PointClamp : _scaledSampler
         );
     }
@@ -174,10 +192,15 @@ public class GroupStepOverlayVertex : IRenderGroupStep
     {
         if (this._glResources != null)
         {
+            if (this._dirty)
+            {
+                this._glResources?.Dispose();
+                this._glResources = this.Generate(this._data!, this._chunk!, this._drawAreaLocal);
+            }
             UpdateMomentum(args);
             return;
         }
-        if (this._data == null || this._chunk == null) return;
+        if (this._data is null || this._chunk is null) return;
         this._glResources = this.Generate(this._data, this._chunk, this._drawAreaLocal);
     }
 
@@ -199,9 +222,12 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         // TO DO: implement momentum animation
     }
 
+    private bool _dirty = false;
+
     public void BlockChange(vec2i loc, BlockTemplate newBlock)
     {
         if (newBlock.Config.IsTerrain) return;
+        _dirty = true;
     }
 
     public void AcceptMomentum(MomentumDistribution momentum)

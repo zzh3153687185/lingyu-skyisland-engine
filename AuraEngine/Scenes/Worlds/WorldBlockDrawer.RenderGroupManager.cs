@@ -24,6 +24,7 @@ public partial class WorldScene
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
+                this.Destroy += this.RenderGroupManager_Destroy;
                 // find all types that implement IRenderGroupStep and has attribute RenderGroupStepAttribute
                 List<Type>[] stepsInLayer = new List<Type>[32];
                 for (int i = 0; i < stepsInLayer.Length; i++) stepsInLayer[i] = [];
@@ -79,6 +80,11 @@ public partial class WorldScene
                 }
             }
 
+            private void RenderGroupManager_Destroy(IGameObject obj, IDestroyEventArgs args)
+            {
+                this._drawerMap.Foreach(s => s.Value.Dispose());
+            }
+
             private class BlockGroupDrawer : IBlockGroupDrawer
             {
                 private readonly bool[] _activated;
@@ -110,6 +116,12 @@ public partial class WorldScene
 
                 public void Dispose()
                 {
+                    if (this.Disposed) return;
+                    GC.SuppressFinalize(this);
+                    foreach (var step in this._renderSteps)
+                    {
+                        step?.Dispose();
+                    }
                     this.Disposed = true;
                 }
 
@@ -132,11 +144,7 @@ public partial class WorldScene
                         this._groupArea.TopLeft,
                         this._groupArea.Size + vec2.One
                     ));
-
-                    if(this._groupWorldCoord == new vec2i(-1, 1))
-                    {
-                        ;
-                    }
+                     
                     for (int i = 0; i < _stepCount; i++)
                     {
                         bool sizeEligible = MathF.Min(visibleArea.Width * visibleArea.Height, 1e9f) <= _renderStepManagers[i].StepAttribute.MaximumBlockCapacity;

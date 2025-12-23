@@ -33,7 +33,7 @@ namespace AuraEngine.Framework.Input
             delta /= MathF.Min(resolution.Y / surfSize.Y, resolution.X / surfSize.X);
 
             vec2 result = xyCentre + delta;
-            return result * Matrix.Invert(surface.Transform);
+            return result * Matrix.Invert(surface.ViewTransform);
         }
 
         internal static void Update(GameTime _)

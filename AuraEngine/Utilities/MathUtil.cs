@@ -330,7 +330,7 @@ namespace AuraEngine.Utilities
         /// <param name="y"></param>
         /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int GetRandom(int x, int y, SeedType seed)
+        public static int GetRandom(SeedType seed, int x, int y)
         {
             int range = (y - x + 1);
             ulong hash = (ulong)(x * 73856093 ^ y * 19349663 ^ (long)seed);
@@ -342,6 +342,22 @@ namespace AuraEngine.Utilities
             hash ^= hash >> 33;
 
             return (int)(hash & 0x7FFFFFFF) % range + x;
+        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float GetRandom(SeedType seed, float x, float y)
+        { 
+            ulong hash = 
+                Unsafe.As<float, uint>(ref x) * 73856093ul ^ 
+                Unsafe.As<float, uint>(ref y) * 19349663ul ^ 
+                seed;
+
+            hash ^= hash >> 33;
+            hash *= 0xff51afd7ed558ccdL;
+            hash ^= hash >> 33;
+            hash *= 0xc4ceb9fe1a85ec53L;
+            hash ^= hash >> 33;
+
+            return Lerp(x, y, hash * 1.0f / ulong.MaxValue);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float GetRandom(float x, float y)
@@ -357,6 +373,16 @@ namespace AuraEngine.Utilities
         public static T RandIn<T>(params T[] inputs)
         {
             return inputs[GetRandom(0, inputs.Length - 1)];
+        }
+        /// <summary>
+        /// Return random value in provided parameters
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="inputs"></param>
+        /// <returns></returns>
+        public static T RandIn<T>(SeedType seed, params T[] inputs)
+        {
+            return inputs[GetRandom(seed, 0, inputs.Length - 1)];
         }
         public static void Shuffle<T>(this T[] array, SeedType seed)
         {

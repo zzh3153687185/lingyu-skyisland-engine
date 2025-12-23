@@ -52,11 +52,11 @@ namespace AuraEngine.Utilities
                 new Vp3ct(new(p3, depth), cl1, new(1, 0))
                 );
         }
-        public static void DrawLine(vec2 P1, vec2 P2, float width, col cl, float depth, Texture2D texture)
+        public static void DrawLine(vec2 P1, vec2 P2, float width, col cl, float depth, Texture2D texture, float distAdjust = 2.0f)
         {
             vec2 Centre = (P1 + P2) / 2;
             float angle = Direction(P1, P2);
-            float dist = GetDistance(P1, P2) + 2;
+            float dist = GetDistance(P1, P2) + distAdjust;
             DrawLine(Centre, angle, dist, width, cl, depth, texture);
         }
         extension(GameWindow window)

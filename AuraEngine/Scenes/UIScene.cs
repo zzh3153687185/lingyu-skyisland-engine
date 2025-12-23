@@ -323,6 +323,7 @@ namespace AuraEngine.Scenes
             this.Data = new UISceneData(this) { BackgroundMusic = sceneData.BackgroundMusic ?? throw new ResourceFaultException() };
             this.Data.EasingManager.Create(20f, 0f, 1f, EasingType.Linear).
                 Run(s => GameStates.Global.GameSettings.MasterAlpha = s);
+            this.Data.EasingManager.RunAfter(10, GC.Collect);
         }
 
         public override void Leave()

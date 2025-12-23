@@ -109,7 +109,7 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
         });
         Parallel.ForEach(biomes, biome =>
         {
-            biome.Prepare(map.AsSpan());
+            biome.Prepare(tables, map.AsSpan());
         });
 
         Parallel.For(0, BlockChunk.CHUNK_SIZE, dy =>

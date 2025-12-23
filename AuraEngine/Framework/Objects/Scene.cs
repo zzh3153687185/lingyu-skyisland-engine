@@ -57,6 +57,8 @@ namespace AuraEngine.Framework.Objects
                 ?? throw new InvalidOperationException("Default surface render target is null. Make sure the logic of component manager and surface manager is correct.");
             return ret;
         }
-        public virtual void Leave() { }
+        public virtual void Leave() {
+            this.Data.ComponentManager.InstanceDestroy(_args);
+        }
     }
 }

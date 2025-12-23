@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Text;
 using System.Runtime.CompilerServices;
 using System.Diagnostics;
-  
+using Microsoft.Xna.Framework;
+
 namespace AuraEngine.Framework;
 
 /// <summary>
@@ -185,6 +186,28 @@ public readonly struct Vector2i32 : IEquatable<Vector2i32>
     public static Vector2i32 operator *(int scaleFactor, Vector2i32 value)
     {
         return new Vector2i32(value.X * scaleFactor, value.Y * scaleFactor);
+    }
+
+    /// <summary>
+    /// Multiplies the components of vector by a scalar.
+    /// </summary>
+    /// <param name="scaleFactor">Scalar value.</param>
+    /// <param name="value">Source vector.</param>
+    /// <returns>Result of the vector multiplication with a scalar.</returns>
+    public static Vector2f operator *(float scaleFactor, Vector2i32 value)
+    {
+        return new Vector2f(value.X * scaleFactor, value.Y * scaleFactor);
+    }
+
+    /// <summary>
+    /// Multiplies the components of vector by a scalar.
+    /// </summary>
+    /// <param name="scaleFactor">Scalar value.</param>
+    /// <param name="value">Source vector.</param>
+    /// <returns>Result of the vector multiplication with a scalar.</returns>
+    public static Vector2f operator *(Vector2i32 value, float scaleFactor)
+    {
+        return new Vector2f(value.X * scaleFactor, value.Y * scaleFactor);
     }
 
     /// <summary>

@@ -30,7 +30,7 @@ namespace AuraEngine.Framework.Render
         /// <summary>
         /// The transform matrix applied to the surface. 
         /// </summary>
-        Matrix Transform { get; set; }
+        Matrix ViewTransform { get; set; }
         col BackgroundColor { get; set; }
 
         /// <summary>
