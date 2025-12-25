@@ -9,7 +9,7 @@ namespace AuraEngine.Sandbox;
 
 public partial class WorldBuffer
 {
-    public partial class ChunkBuffer
+    public partial class ChunkBuffer : IBlockChunkBuffer
     {
         private const int CHUNK_COUNT_THRESHOLD = 1000;
 
@@ -116,6 +116,10 @@ public partial class WorldBuffer
                 }
                 return result;
             }
+        }
+        IReadonlyBlockChunk? IBlockChunkBuffer.GetChunkAt(vec2i st)
+        {
+            return this.GetChunkAt(st);
         }
 
         private void RegisterGenerate(vec2i st)

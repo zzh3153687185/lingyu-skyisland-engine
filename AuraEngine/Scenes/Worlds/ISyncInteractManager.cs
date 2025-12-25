@@ -9,7 +9,7 @@ public partial class WorldScene
     {
         bool TimeFlow { get; }
         SyncServiceState ServiceState { get; }
-        IBlockChunkInteracter ChunkBuffer { get; }
+        IBlockChunkBuffer ChunkBuffer { get; }
         IIdTable IdTable { get; }
         IClientInitiativeInteractManager InitiativeInteracter { get; }
         IEntityInteracter EntityBuffer { get; }

@@ -38,7 +38,7 @@ public partial class WorldScene
         public SyncServiceState ServiceState { get; set; }
 
         public IContainerInteracter ContainerBuffer => this._containerInteracter;
-        public IBlockChunkInteracter ChunkBuffer => this._blockChunkInteracter;
+        public IBlockChunkBuffer ChunkBuffer => this._blockChunkInteracter;
         public IIdTable IdTable => this._blockTableInteracter;
         public IClientInitiativeInteractManager InitiativeInteracter => this._initiativeInteractManager;
         public IEntityInteracter EntityBuffer => this._entityInteracter;

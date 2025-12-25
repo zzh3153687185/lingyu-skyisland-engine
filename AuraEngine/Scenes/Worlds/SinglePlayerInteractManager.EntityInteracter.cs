@@ -22,6 +22,11 @@ public partial class WorldScene
             {
                 _world.DataBuffers.Entities.UIUpdate(args);
             }
+
+            public override void Initialize(ISceneData data)
+            {
+                base.Initialize(data);
+            } 
         }
     }
 }

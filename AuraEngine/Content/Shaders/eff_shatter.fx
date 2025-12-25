@@ -17,14 +17,17 @@ sampler2D SpriteTextureSampler = sampler_state
 float iTime;
 float2 iResolution;
 
+// Custom uniform variables
+float2 iCoordTL;
+float2 iCoordBR;
+float2 iPieces;
+
 struct VertexShaderOutput
 {
     float4 Position : SV_POSITION;
     float4 Color : COLOR0;
     float2 TextureCoordinates : TEXCOORD0;
-};
-
-#define PIECES 30.0
+}; 
 
 float hash(float2 p)
 {
@@ -55,19 +58,25 @@ float3 fade(float2 blkId)
     return max(iTime - st, 0.0) * i;
 }
 
-float4 MainPS(VertexShaderOutput input) : COLOR
+float4 safeSample(sampler2D src, float2 uv)
 {
-    float scale = max(iResolution.x, iResolution.y) / PIECES;
-    float2 fragCoord = input.TextureCoordinates * iResolution.xy;
-    float2 xy = fragCoord / scale;
-    float2 uv = fragCoord / iResolution.xy;
-    float2 texel = 1.0 / iResolution.xy;
-    float2 blkTexel = PIECES * texel;
+    if (uv.x < iCoordTL.x || uv.y < iCoordTL.y)
+        return 0.0.xxxx;
+    if (uv.x >= iCoordBR.x || uv.y >= iCoordBR.y)
+        return 0.0.xxxx;
+    return tex2D(src, uv);
+}
+
+float4 MainPS(VertexShaderOutput input) : COLOR
+{ 
+    float2 fragCoord = (input.TextureCoordinates - iCoordTL) / (iCoordBR - iCoordTL);
+    float2 xy = fragCoord * iPieces;  
+    float2 blkTexel = (iCoordBR - iCoordTL) / iPieces;
     
     float2 id = floor(xy);
     float z = 0.0;
     float4 col = float4(0.0, 0.0, 0.0, 0.0);
-    float2 idOffset = -0.5 * (iResolution.xy / scale);
+    float2 idOffset = -0.5 * iPieces;
      
     [unroll]
     for (float dx = -2.0; dx <= 2.0; dx += 1.0)
@@ -88,7 +97,11 @@ float4 MainPS(VertexShaderOutput input) : COLOR
             {
                 select = 0.0;
             }
-            float4 g = tex2D(SpriteTextureSampler, (tar + loc) * blkTexel);
+            float4 g = safeSample(SpriteTextureSampler, lerp(iCoordTL, iCoordBR, (tar + loc) * blkTexel));
+            if (g.w < 0.01)
+            {
+                select = 0.0;
+            }
             g = g - float4(fade(tar) * 4.0, 0.0);
             col = lerp(col, g, select);
             z = lerp(z, curZ, select);

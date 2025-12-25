@@ -6,7 +6,7 @@ public partial class WorldScene
 {
     private partial class SinglePlayerInteractManager
     {
-        private class BlockChunkInteracter(World world) : IBlockChunkInteracter
+        private class BlockChunkInteracter(World world) : IBlockChunkBuffer
         {
             private readonly World _world = world;
 

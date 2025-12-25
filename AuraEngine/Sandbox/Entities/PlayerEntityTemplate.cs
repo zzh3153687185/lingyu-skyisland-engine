@@ -24,7 +24,7 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
 
         public bool DigAt(vec2i loc)
         {
-            return false;
+            return true;
         }
 
         public float CalcDigIntensity()

@@ -5,12 +5,13 @@ namespace AuraEngine.Sandbox;
 
 public readonly struct BlockConfig
 {
-    public int Width { get; init; }
-    public int Height { get; init; }
+    public uint Width { get; init; }
+    public uint Height { get; init; }
     public bool IsTerrain { get; init; }
     public bool IsFluid { get; init; }
     public bool IsMachine { get; init; }
-    public int BreakLevel { get; init; } 
+    public uint BreakLevel { get; init; }
+    public uint Hardness { get; init; }
     public float WorldOffsetRange { get; init; }  
 
     public BlockConfig()
@@ -19,6 +20,7 @@ public readonly struct BlockConfig
         this.IsFluid = false;
         this.BreakLevel = int.MaxValue;
         this.Width = 1; this.Height = 1;
+        this.Hardness = 1;
         this.WorldOffsetRange = 0.0f;
     }
 

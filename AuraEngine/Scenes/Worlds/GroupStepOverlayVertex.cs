@@ -52,15 +52,30 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             _effectVP3t.Discard = true;
         }
 
+        int[] _zeroTmp = [];
+        private int[] GenZeroBuffer(int count)
+        {
+            if(count > _zeroTmp.Length)
+            {
+                _zeroTmp = new int[count * 2];
+            }
+            return _zeroTmp;
+        }
+
         public void Update(Vp3t[] vertices, int[] indices, int objectCount)
         {
+            int oldCount = this._objectCount;
+
             _objectCount = objectCount;
 
             if (objectCount == 0)
                 return;
 
+            bool needWriteZero = oldCount < objectCount;
+
             if (objectCount > _capacity)
             {
+                needWriteZero = false;
                 int newCapacity = Math.Min(objectCount * 2, BLOCK_COUNT_MAXIMUM);
 
                 this._dynamicVertexBuffer.Dispose();
@@ -84,6 +99,11 @@ public class GroupStepOverlayVertex : IRenderGroupStep
 
             this._dynamicVertexBuffer.SetData(vertices, 0, objectCount * 4);
             this._indexBuffer.SetData(indices, 0, objectCount * 6);
+            if (needWriteZero)
+            {
+                int zeroLength = oldCount - objectCount;
+                this._indexBuffer.SetData(objectCount * 6 * sizeof(int), GenZeroBuffer(zeroLength), 0, zeroLength);
+            }
         }
 
         public void ApplyAndDraw(Matrix world, Matrix view, vec2i renderTargetSize, Texture2D texture, SamplerState state)
@@ -243,8 +263,10 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         {
             if (this._dirty)
             {
-                this._glResources?.Dispose();
-                this._glResources = this.Generate(this._data!, this._chunk!, this._drawAreaLocal);
+                var newResources = this.Generate(this._data!, this._chunk!, this._drawAreaLocal);
+                if (_glResources != newResources) _glResources?.Dispose();
+                _glResources = newResources;
+                _dirty = false;
             }
             UpdateMomentum(args);
             return;

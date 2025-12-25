@@ -11,7 +11,7 @@ using System.Threading;
 
 namespace AuraEngine.Sandbox;
 
-public class IdTables
+public class IdTables : IIdTable
 {
     public class TypeMetadata
     {

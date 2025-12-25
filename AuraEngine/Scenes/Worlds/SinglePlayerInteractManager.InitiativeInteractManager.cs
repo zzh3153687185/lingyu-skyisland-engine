@@ -1,15 +1,13 @@
-﻿using AuraEngine.Sandbox;
+﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Objects;
+using AuraEngine.Sandbox;
 using AuraEngine.Sandbox.Blocks;
 using AuraEngine.Sandbox.Entities;
 using AuraEngine.Sandbox.Slots;
 using System;
+using System.Threading;
 
 namespace AuraEngine.Scenes.Worlds;
-
-internal class BlockBreakingManager
-{
-
-}
 
 public partial class WorldScene
 {
@@ -17,29 +15,46 @@ public partial class WorldScene
     {
         private class InitiativeInteractManager(World world) : IClientInitiativeInteractManager
         {
-            World _world = world;
-            BlockBreakingManager _breakMng = new();
-              
-            public void Dig(IWorldEntity<IDigAnimator> digger, vec2i loc)
-            { 
-                digger.Data.DigAt(loc);
-                var tables = _world.WorldTables;
-                float intensity = digger.Data.CalcDigIntensity();
+            private readonly World _world = world;
+            private readonly BlockBreakingManager _breakMng = new();
 
+            public void Dig(IWorldEntity<IDigAnimator> digger, vec2i worldLoc)
+            {
+                if (!digger.Data.DigAt(worldLoc))
+                    return;
+                var tables = this._world.WorldTables;
+                float intensity = digger.Data.CalcDigIntensity();
+                bool digFinished = this._breakMng.Dig(tables, this._world.DataBuffers.Chunk, digger, intensity, worldLoc);
+                if (digFinished)
+                {
+                    BreakBlock(digger, worldLoc);
+                }
             }
 
-            public void BreakBlock(IWorldEntity breaker, vec2i loc)
+            private class BlockBreakArgs : IGameEventArgs, IBlockBreakArgs
             {
-                var chunk = _world.DataBuffers.Chunk.GetChunkAt(vec2.Floor(loc * 1.0f / BlockChunk.CHUNK_SIZE)) 
+                public float SceneTime { get; set; }
+                public IDType OldBlockId { get; set; }
+            }
+            private BlockBreakArgs _blockBreakArgs = new();
+            public event Action<IBlockBreakArgs>? AfterBlockBreak;
+
+            public void BreakBlock(IWorldEntity breaker, vec2i worldCoord)
+            {
+                var chunk = this._world.DataBuffers.Chunk.GetChunkAt(vec2.Floor(worldCoord * 1.0f / BlockChunk.CHUNK_SIZE))
                     ?? throw new InvalidOperationException("You cannot break a block on the chunk which is not loaded");
-                BlockTemplate tpl = _world.WorldTables.GetBlock(VoidOverlay.ID);
-                chunk.SetBlock(loc - chunk.ChunkCoord * BlockChunk.CHUNK_SIZE, tpl);
+                BlockTemplate tpl = this._world.WorldTables.GetBlock(VoidOverlay.ID);
+                _blockBreakArgs.SceneTime = (float)_world.GlobalData.WorldStandardTime;
+                vec2i localCoord = worldCoord - chunk.ChunkCoord * BlockChunk.CHUNK_SIZE;
+                _blockBreakArgs.OldBlockId = chunk[localCoord].Overlay;
+                chunk.SetBlock(localCoord, tpl);
+                this.AfterBlockBreak?.Invoke(_blockBreakArgs);
             }
 
             public void SaveWorld()
             {
-                _world.Files.SaveAll();
-            }
+                this._world.Files.SaveAll();
+            } 
         }
     }
 }

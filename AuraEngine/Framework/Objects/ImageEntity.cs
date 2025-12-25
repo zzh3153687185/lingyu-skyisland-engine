@@ -4,10 +4,10 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace AuraEngine.Framework.Objects
 {
-    public class ImageEntity(Texture2D texture) : ImageEntity<ISceneData>(texture) { }
-    public class ImageEntity<T>(Texture2D texture) : GameEntity<T> where T : class, ISceneData
+    public class ImageEntity(Texture2D? texture) : ImageEntity<ISceneData>(texture) { }
+    public class ImageEntity<T>(Texture2D? texture) : GameEntity<T> where T : class, ISceneData
     {
-        public Texture2D Texture { get; set; } = texture;
+        public Texture2D? Texture { get; set; } = texture;
         private vec2? _anchor = null;
         public rect? Source { private get; set; } = null; 
         public vec2 Centre { get; set; } = vec2.Zero;
@@ -20,7 +20,7 @@ namespace AuraEngine.Framework.Objects
             private get => this._anchor ?? (
                 Source != null ? 
                     Source.Value.Size / 2f : 
-                    this.Texture.Size / 2f
+                    (this.Texture?.Size / 2f ?? vec2.Zero)
             );
             set => this._anchor = value;
         }
@@ -30,7 +30,7 @@ namespace AuraEngine.Framework.Objects
 
         public sealed override void Draw(IFrameEventArgs args)
         {
-            if (!this.Visible) return;
+            if (!this.Visible || this.Texture == null) return;
             var spb = GameStates.Global.SpriteBatch; 
             spb.Draw(
                 this.Texture,

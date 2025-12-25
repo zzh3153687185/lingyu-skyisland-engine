@@ -67,10 +67,10 @@ public partial class WorldScene
         private void UpdateUI(IFrameEventArgs args)
         {
             var surf = this.SceneData.SurfaceManager.WorldUI;
-            var player = this._playerInventoryView!;
+            var playerInventory = this._playerInventoryView!;
             int count = PlayerEntityTemplate.PlayerInventory.REAL_SLOT_COUNT;
-            vec2 size1 = player.SlotSize * new vec2(count, 1) + new vec2(9, 0) * (count - 1);
-            player.Area = new(
+            vec2 size1 = playerInventory.SlotSize * new vec2(count, 1) + new vec2(9, 0) * (count - 1);
+            playerInventory.Area = new(
                 new vec2(surf.Size.Width * 0.5f, surf.Size.Height - 15f) - size1 * new vec2(0.5f, 1.0f),
                 size1
             );

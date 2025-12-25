@@ -83,7 +83,7 @@ public partial class WorldScene
                     //      new DownwardMomentum(this.WorldPosition, 2.1f, 0.3f)
                     );
                     var player = this.SceneData.PlayerController.Entity;
-                    this.SceneData.SyncInteractManager.InitiativeInteracter.Dig(player, vec2.Floor(this.LocalCoord));
+                    this.SceneData.SyncInteractManager.InitiativeInteracter.Dig(player, vec2.Floor(this.WorldPosition));
                 }
             }
 
