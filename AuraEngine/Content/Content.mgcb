@@ -71,6 +71,9 @@
 #begin Shaders/eff_seismic.fx
 /copy:Shaders/eff_seismic.fx
 
+#begin Shaders/eff_shatter.fx
+/copy:Shaders/eff_shatter.fx
+
 #begin Shaders/eff_step_sample.fx
 /copy:Shaders/eff_step_sample.fx
 

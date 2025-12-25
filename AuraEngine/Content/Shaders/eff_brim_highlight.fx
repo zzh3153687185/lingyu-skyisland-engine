@@ -16,7 +16,11 @@ sampler2D SpriteTextureSampler = sampler_state
 // Uniform variables
 float iTime;
 float2 iResolution;
-float4 iHighlightColor; // Custom highlight color (RGBA)
+float2 iTexelSize;
+float3 iSolidAddition;
+float4 iHighlightColor; 
+float2 iCoordTL;
+float2 iCoordBR;
 
 struct VertexShaderOutput
 {
@@ -28,6 +32,10 @@ struct VertexShaderOutput
 // Helper function to sample texture with correct coordinates
 float4 SampleTexture(float2 uv)
 {
+    if (uv.x < iCoordTL.x || uv.y < iCoordTL.y)
+        return 0.0.xxxx;
+    if (uv.x >= iCoordBR.x || uv.y >= iCoordBR.y)
+        return 0.0.xxxx;
     return tex2D(SpriteTextureSampler, uv);
 }
 
@@ -45,19 +53,19 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     
     // Get current pixel color and alpha
     float4 currentColor = SampleTexture(fragCoord);
-    float currentAlpha = currentColor.a;
+    float currentAlpha = currentColor.a; 
     
     // If current pixel is already solid (alpha > 0.5), just return it
     if (currentAlpha > 0.5)
     {
-        return currentColor;
+        return currentColor + float4(iSolidAddition, 0.0);
     }
     
     // Calculate one pixel size in UV space
-    float2 pixelSize = 1.0 / iResolution;
+    float2 pixelSize = iTexelSize;
     
     // Check 5x5 grid around current pixel (radius 2 pixels)
-    bool hasNearbySolidPixel = false;
+    float nearbyPixDist = 1e10;
     
     // Check all pixels in 5x5 grid centered on current pixel
     [unroll]
@@ -72,25 +80,15 @@ float4 MainPS(VertexShaderOutput input) : COLOR
                 
             // Calculate neighbor UV coordinate
             float2 neighborUV = fragCoord + float2(dx, dy) * pixelSize;
-            
-            // Ensure we don't sample outside texture bounds
-            if (neighborUV.x >= 0.0 && neighborUV.x <= 1.0 &&
-                neighborUV.y >= 0.0 && neighborUV.y <= 1.0 && 
-                HasSolidAlpha(neighborUV))
+             
+            if (HasSolidAlpha(neighborUV))
             { 
-                hasNearbySolidPixel = true;
+                nearbyPixDist = min(nearbyPixDist, dx * dx + dy * dy);
             }
         }
     }
     
-    // If we found a nearby solid pixel
-    if (hasNearbySolidPixel)
-    { 
-        return iHighlightColor; 
-    }
-    
-    // Otherwise return original color
-    return currentColor;
+    return iHighlightColor / max(1.0, sqrt(nearbyPixDist));
 }
 
 technique SpriteDrawing

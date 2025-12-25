@@ -5,7 +5,7 @@ using System.Text;
 
 namespace AuraEngine.Sandbox;
 
-public interface IWorldEntity<T> : IWorldEntity where T : IEntityData
+public interface IWorldEntity<out T> : IWorldEntity where T : IEntityData
 {
     new T Data { get; }
 }

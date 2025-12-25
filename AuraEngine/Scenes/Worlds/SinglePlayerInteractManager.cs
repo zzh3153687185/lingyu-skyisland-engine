@@ -39,8 +39,8 @@ public partial class WorldScene
 
         public IContainerInteracter ContainerBuffer => this._containerInteracter;
         public IBlockChunkInteracter ChunkBuffer => this._blockChunkInteracter;
-        public IIdTableInteracter IdTable => this._blockTableInteracter;
-        public IInitiativeInteractManager InitiativeInteracter => this._initiativeInteractManager;
+        public IIdTable IdTable => this._blockTableInteracter;
+        public IClientInitiativeInteractManager InitiativeInteracter => this._initiativeInteractManager;
         public IEntityInteracter EntityBuffer => this._entityInteracter;
 
         public override void Update(IFrameEventArgs args)

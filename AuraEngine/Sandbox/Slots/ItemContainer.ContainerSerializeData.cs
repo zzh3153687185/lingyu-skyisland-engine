@@ -132,7 +132,7 @@ public abstract partial class ItemContainer
     public virtual void Delete(object sender, IDeleteEventArgs args)
     {
         if (this._world == null) return;
-        var idt = this._world.WorldTable;
+        var idt = this._world.WorldTables;
         List<int> toRecursiveDelete = [];
         foreach (IItemSlot slot in this.Slots)
         {
@@ -158,7 +158,7 @@ public abstract partial class ItemContainer
             {
                 foreach (var cid in toRecursiveDelete)
                 {
-                    var tar = this._world.GeneratingBuffers.Container.TryAccess<ItemContainer>(cid);
+                    var tar = this._world.DataBuffers.Container.TryAccess<ItemContainer>(cid);
                     if (tar == null)
                     {
                         tar = new DeleteAccessingItemContainer();

@@ -22,7 +22,7 @@ public abstract class AuraEffectTemplate : ISandboxTemplate
     {
         return new AuraEffect()
         {
-            TemplateId = GetId(world.WorldTable),
+            TemplateId = GetId(world.WorldTables),
             RemainingTicks = durationTicks
         };
     }

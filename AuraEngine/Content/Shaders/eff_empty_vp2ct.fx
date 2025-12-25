@@ -43,7 +43,16 @@ VertexShaderOutput MainVS(in VertexShaderInput input)
 
 float4 MainPS(VertexShaderOutput input) : COLOR
 {
-    return input.Color * tex2D(SpriteTextureSampler, input.TexCoord);
+    float4 pix = tex2D(SpriteTextureSampler, input.TexCoord);
+    return input.Color * pix;
+}
+
+float4 MainPSDiscard(VertexShaderOutput input) : COLOR
+{
+    float4 pix = tex2D(SpriteTextureSampler, input.TexCoord);
+    if (pix.a < 0.01)
+        discard;
+    return input.Color * pix;
 }
 
 technique BasicColorDrawing
@@ -53,4 +62,13 @@ technique BasicColorDrawing
 		VertexShader = compile VS_SHADERMODEL MainVS();
 		PixelShader = compile PS_SHADERMODEL MainPS();
 	}
+};
+
+technique DiscardColorDrawing
+{
+	pass P0
+	{
+		VertexShader = compile VS_SHADERMODEL MainVS();
+        PixelShader = compile PS_SHADERMODEL MainPSDiscard();
+    }
 };

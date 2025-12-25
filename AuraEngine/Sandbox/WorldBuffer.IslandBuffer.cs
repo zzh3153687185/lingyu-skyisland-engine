@@ -184,7 +184,7 @@ public partial class WorldBuffer
         {
             vec2i coord = island.IslandChunkCoord;
             this._islands[coord] = island;
-            this.SavedData.IslandIds.Add(coord, island.Template.GetId(this._world.WorldTable));
+            this.SavedData.IslandIds.Add(coord, island.Template.GetId(this._world.WorldTables));
             this._grid.Insert(coord);
         }
         private void Evict(IslandInstance island)
@@ -238,7 +238,7 @@ public partial class WorldBuffer
         {
             IslandTemplate template;
             if (this.SavedData.IslandIds.TryGetValue(loc, out IDType templateId))
-                template = this._world.WorldTable.GetIsland(templateId);
+                template = this._world.WorldTables.GetIsland(templateId);
             else
                 unchecked
                 {
@@ -268,7 +268,7 @@ public partial class WorldBuffer
             if (this._islands.TryGetValue(loc, out var ret)) return ret;
             if (this.SavedData.IslandIds.TryGetValue(loc, out var id))
             {
-                var template = this._world.WorldTable.GetIsland(id);
+                var template = this._world.WorldTables.GetIsland(id);
                 ret = new IslandInstance(this._world, template, loc);
                 this._islands[loc] = ret;
                 return ret;

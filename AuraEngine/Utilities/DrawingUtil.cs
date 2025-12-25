@@ -79,7 +79,7 @@ namespace AuraEngine.Utilities
                 );
         }
 
-        private static DefaultTransformShader? _fullscreenEffect;
+        private static MatrixTransformShader? _fullscreenEffect;
         internal static void ClearAndFillWith(RenderTarget2D back)
         {
             int width = back.Width, height = back.Height;
@@ -89,7 +89,7 @@ namespace AuraEngine.Utilities
                 throw new ArgumentException(nameof(back), "The source target used for clear buffer must be in same size with dst target");
 
             var device = GameStates.Global.Device;
-            _fullscreenEffect ??= DefaultTransformShader.NewVP2T();
+            _fullscreenEffect ??= MatrixTransformShader.NewVP2T();
 
             Vp2t[] vertices =
             [

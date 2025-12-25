@@ -50,7 +50,7 @@ public partial class WorldScene
             }
 
             private readonly ushort[] _atlaIds = new ushort[IDType.MaxValue];
-            private IIdTableInteracter _idt = null!; 
+            private IIdTable _idt = null!; 
 
             /// <summary>
             /// Get the index of the block in the atlas, or 0 if the block is not in the atlas.
@@ -78,7 +78,7 @@ public partial class WorldScene
                     // This block exist in the atlas.
                     return old;
                 }
-                IIdTableInteracter idt = this._idt;
+                IIdTable idt = this._idt;
                 var blk = idt.TryGetBlock(blkId) 
                     ?? throw new InvalidOperationException("Block not found in the ID table: " + blkId);
                 // TO DO: this algorithm to evict old block is not good.

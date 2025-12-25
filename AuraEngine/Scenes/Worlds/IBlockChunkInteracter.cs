@@ -6,6 +6,6 @@ public partial class WorldScene
 {
     public interface IBlockChunkInteracter
     {
-        BlockChunk? GetChunkAt(vec2i st); 
+        IReadonlyBlockChunk? GetChunkAt(vec2i st); 
     }
 }

@@ -4,7 +4,7 @@ public partial class WorldScene
 {
     public enum WorldMouseState
     {
-        OnWorld = 0,
+        OnBlock = 0,
         OnEntity = 1,
         OnUI = 2,
         CatchingItem = 3

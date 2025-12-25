@@ -121,9 +121,9 @@ public class GroupStepFluidSimulate : IRenderGroupStep
      
     private IWorldSceneData? _worldSceneData;
     private recti _drawArea;
-    private BlockChunk? _chunk;
+    private IReadonlyBlockChunk? _chunk;
 
-    public void Initialize(IWorldSceneData sceneData, BlockChunk chunk, vec2i groupLocalCoord)
+    public void Initialize(IWorldSceneData sceneData, IReadonlyBlockChunk chunk, vec2i groupLocalCoord)
     {
         this._worldSceneData = sceneData;
         recti drawArea = IRenderGroupStep.ToDrawArea(groupLocalCoord + chunk.ChunkCoord * BlockChunk.RENDER_SPLIT_SIZE);

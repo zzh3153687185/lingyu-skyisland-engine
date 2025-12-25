@@ -4,7 +4,8 @@ namespace AuraEngine.Sandbox;
 
 public readonly struct ItemConfig
 {
-    public float Mass { get; init; } 
+    public float Mass { get; init; }
+    public int BreakingLevel { get; init; } 
 
     public ItemState State { get; init; }
     public EquipmentType EquipmentType { get; init; }

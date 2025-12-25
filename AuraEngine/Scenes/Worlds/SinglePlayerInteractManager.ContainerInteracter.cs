@@ -9,7 +9,7 @@ public partial class WorldScene
     {
         private class ContainerInteracter(World world) : IContainerInteracter
         {
-            WorldBuffer.ContainerBuffer _cbuf = world.GeneratingBuffers.Container;
+            WorldBuffer.ContainerBuffer _cbuf = world.DataBuffers.Container;
 
             T IContainerInteracter.Access<T>(int inventoryId)
             {

@@ -15,12 +15,12 @@ public partial class WorldScene
 
             public IWorldEntity<IPlayerEntityData> GetPlayer(PlayerIdentityToken token)
             {
-                return _world.GeneratingBuffers.Entities.GetPlayer(token);
+                return _world.DataBuffers.Entities.GetPlayer(token);
             }
 
             public override void Update(IFrameEventArgs args)
             {
-                _world.GeneratingBuffers.Entities.UIUpdate(args);
+                _world.DataBuffers.Entities.UIUpdate(args);
             }
         }
     }

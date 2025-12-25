@@ -29,13 +29,13 @@ public partial class WorldScene
                 this._lineCapacity * blockTextureSize.X,
                 ((this._blockCapacity + this._lineCapacity - 1) / this._lineCapacity) * blockTextureSize.Y
             );
-            DefaultTransformShader copyEffect = DefaultTransformShader.NewVP2T();
+            MatrixTransformShader copyEffect = MatrixTransformShader.NewVP2T();
             copyEffect.Projection = Matrix.CreateOrthographicOffCenter(
                 0, this.Size.Width, this.Size.Height, 0, 0, 1);
             this._effect = copyEffect;
             this.BlockTextureSize = blockTextureSize;
         }
-        private readonly DefaultTransformShader _effect;
+        private readonly MatrixTransformShader _effect;
 
         protected RenderTarget2D GenerateTarget(int width, int height)
         {

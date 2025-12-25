@@ -33,7 +33,7 @@ public abstract partial class ItemContainer
             this._initialized = true;
             return;
         }
-        this.BeforeInitialize(world.WorldTable);
+        this.BeforeInitialize(world.WorldTables);
         this._world = world;
         this._initialized = true;
         this.Id = id;

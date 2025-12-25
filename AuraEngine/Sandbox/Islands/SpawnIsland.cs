@@ -49,7 +49,7 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
 
     public override IIslandData CreateIslandData(World world, SeedType seed)
     {
-        return new SpawnIslandData(seed, this.GetId(world.WorldTable));
+        return new SpawnIslandData(seed, this.GetId(world.WorldTables));
     }
 
     public override CellData[] Generate(IdTables tables, IIslandData data, int s, int t)
@@ -62,7 +62,7 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
 
         var biomes = data.Biomes;
         IDType shift = IDType.MaxValue >> 1;
-        IDType air = new VoidBlock().GetId(tables);
+        IDType air = new VoidTerrain().GetId(tables);
 
         Parallel.For(0, BlockChunk.CHUNK_SIZE, dy =>
         {

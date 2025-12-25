@@ -36,7 +36,7 @@ public sealed class SlotTest
         World world = new World(new WorldSettings("test") { Seeds = new() { ChunkSeed = 0 } });
         SolidItemContainer container = new(100, 256);
         container.InitializeLocal(world, 0);
-        var idt = world.WorldTable;
+        var idt = world.WorldTables;
         ItemA itemA = new ItemA();
         container.Insert(0, new(itemA.GetId(idt), 10, itemA.DefaultTag));
         container.Insert(0, new(itemA.GetId(idt), 20, itemA.DefaultTag));

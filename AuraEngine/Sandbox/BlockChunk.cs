@@ -13,7 +13,7 @@ namespace AuraEngine.Sandbox;
 /// A chunk with coordinate (s, t) will keep the blocks with x in range [128*s, 128*(s+1)) and y in range [128*t, 128*(t+1)). <br/>
 /// To make chunk load faster, we do not use json deserailize. We just store the id of blocks in every place.
 /// </summary>
-public class BlockChunk
+public class BlockChunk : IReadonlyBlockChunk
 {
     private readonly int _s, _t;
     private readonly IdTables _idt;
@@ -83,6 +83,15 @@ public class BlockChunk
             this._rwLock.ExitReadLock();
             return result;
         }
+    }
+
+    /// <summary>
+    /// This is a O(1) but expensive operation. <br/>
+    /// You should call this before checking if the block is the same. 
+    /// </summary>
+    public void SetBlock(vec2i localCoord, BlockTemplate block)
+    {
+        SetBlock(localCoord.X, localCoord.Y, block);
     }
 
     /// <summary>
@@ -184,7 +193,7 @@ public class BlockChunk
 
     public BlockChunk(World world, vec2i st)
     {
-        this._idt = world.WorldTable;
+        this._idt = world.WorldTables;
         this._world = world;
         this._s = st.X; this._t = st.Y;
         string path = this.Path;
@@ -196,7 +205,7 @@ public class BlockChunk
         if (!this._profile.LoadSuccessful)
         {
             // ungenerated chunk. 
-            this._cells = world.GeneratingBuffers.Island.Generate(world, st.X, st.Y);
+            this._cells = world.DataBuffers.Island.Generate(world, st.X, st.Y);
             this._profile.Save(this.BlockIdSerialized, writeFile: false);
             this._dirty = true;
         }
@@ -226,7 +235,7 @@ public class BlockChunk
         }
     }
 
-    internal void AttachDrawer(int locS, int locT, IBlockGroupDrawer drawer)
+    public void AttachDrawer(int locS, int locT, IBlockGroupDrawer drawer)
     {
         var old = this._drawers[locS, locT];
         old?.Dispose();

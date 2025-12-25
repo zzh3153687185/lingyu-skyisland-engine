@@ -42,7 +42,7 @@ public class GroupRenderStepManager : GameObject<IWorldSceneData>, IComparable<G
     Dictionary<IRenderGroupStep, float> _unuseTimes = [];
     List<IRenderGroupStep> _toEvicts = new(4);
 
-    public IRenderGroupStep Create(BlockChunk chunk, vec2i groupLocalCoord)
+    public IRenderGroupStep Create(IReadonlyBlockChunk chunk, vec2i groupLocalCoord)
     {
         IRenderGroupStep step = (IRenderGroupStep)Activator.CreateInstance(this._stepType)!;
         step.Initialize(this.SceneData, chunk, groupLocalCoord);

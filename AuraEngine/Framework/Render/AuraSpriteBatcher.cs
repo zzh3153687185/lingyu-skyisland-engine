@@ -63,13 +63,11 @@ namespace AuraEngine.Framework.Render
                     graphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, item.Vertexs, 0, item.Vertexs.Length, item.Indices, 0, item.PrimitiveCount, VertexPositionColorTexture.VertexDeclaration);
                     return;
                 }
-                effect.ApplyParameters();
-                this._lastShader = effect;
-
+                
                 if (effect is MGShader mgEff)
                 {
                     var paramResolution = mgEff.InnerEffect.Parameters["iResolution"];
-                    if (paramResolution != null)
+                    if (paramResolution is not null)
                     {
                         float t = float.MaxValue, b = float.MinValue, l = float.MaxValue, r = float.MinValue;
                         foreach (var vertex in item.Vertexs)
@@ -83,11 +81,14 @@ namespace AuraEngine.Framework.Render
                     }
                 }
 
+                effect.ApplyParameters();
+                this._lastShader = effect;
+
                 this._lastShader.ApplyEffect();
 
                 graphicsDevice.Textures[0] = item.Texture;
                 effect.ApplyTextures(1);
-                graphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, item.Vertexs, 0, item.Vertexs.Length, item.Indices, 0, item.PrimitiveCount, VertexPositionColorTexture.VertexDeclaration);
+                graphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, item.Vertexs, 0, item.Vertexs.Length, item.Indices, 0, item.PrimitiveCount, Vp3ct.VertexDeclaration);
             }
         }
     }

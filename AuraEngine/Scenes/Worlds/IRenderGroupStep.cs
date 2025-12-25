@@ -21,7 +21,7 @@ public interface IRenderGroupStep : IDisposable
     /// </summary>
     public bool Disposed { get; }
 
-    public void Initialize(IWorldSceneData sceneData, BlockChunk chunk, vec2i groupLocalCoord);
+    public void Initialize(IWorldSceneData sceneData, IReadonlyBlockChunk chunk, vec2i groupLocalCoord);
 
     public void Update(IRenderGroupArgs args);
 

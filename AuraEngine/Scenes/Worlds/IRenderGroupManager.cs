@@ -6,6 +6,6 @@ public partial class WorldScene
 {
     private interface IRenderGroupManager
     {
-        IBlockGroupDrawer Create(BlockChunk chk, vec2i groupLocalCoord);
+        IBlockGroupDrawer Create(IReadonlyBlockChunk chk, vec2i groupLocalCoord);
     }
 }

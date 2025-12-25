@@ -7,11 +7,11 @@ public class World
     public FileBuffer Files { get; private init; } = new FileBuffer();
 
     public WorldSettings Settings { get; private init; }
-    public IdTables WorldTable { get; private init; }
+    public IdTables WorldTables { get; private init; }
     public TickEventRegistery GameTicks { get; private init; }
 
     public WorldGlobalData GlobalData { get; private init; }
-    public WorldBuffer GeneratingBuffers { get; private init; }
+    public WorldBuffer DataBuffers { get; private init; }
 
     /// <summary>
     /// Load a new world instance with the specified directory. This method blocks current thread in loading.
@@ -22,9 +22,9 @@ public class World
         this.GameTicks = new TickEventRegistery(this);
         this.Settings = WorldSettings.LoadFromFile(directory);
         this.GlobalData = WorldGlobalData.LoadFromFile(this);
-        this.GeneratingBuffers = new WorldBuffer(this);
-        this.WorldTable = new IdTables(this);
-        this.WorldTable.Initialize();
+        this.DataBuffers = new WorldBuffer(this);
+        this.WorldTables = new IdTables(this);
+        this.WorldTables.Initialize();
         this.GameTicks.Start();
     }
 
@@ -39,9 +39,9 @@ public class World
         this.Settings.Save();
         GlobalProfile.Instance?.LastPlayedWorld = settings.DirectoryName;
         GlobalProfile.SaveInstance();
-        this.GeneratingBuffers = new WorldBuffer(this);
-        this.WorldTable = new IdTables(this);
-        this.WorldTable.Initialize();
+        this.DataBuffers = new WorldBuffer(this);
+        this.WorldTables = new IdTables(this);
+        this.WorldTables.Initialize();
         this.GlobalData = new WorldGlobalData(this);
         this.GlobalData.Save();
         this.GameTicks.Start();

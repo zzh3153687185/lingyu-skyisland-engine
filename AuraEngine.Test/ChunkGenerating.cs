@@ -41,7 +41,7 @@ public class ChunkGenerating
         for (int i = -1; i <= 1; i++) 
             for (int j = -1; j <= 1; j++)
             {
-                CellData[] grid = world.GeneratingBuffers.Island.Generate(world, i, j);
+                CellData[] grid = world.DataBuffers.Island.Generate(world, i, j);
 
                 using var writer = new StreamWriter($"chunk_{i}_{j}.txt");
                 for (int t = 0; t < grid.GetLength(1); t++)

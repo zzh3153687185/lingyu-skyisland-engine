@@ -111,7 +111,7 @@ public partial class WorldBuffer
 
         public IWorldEntity<TData> Create<TData>(IDType templateId, vec2 location = default, float rotation = 0.0f) where TData : IEntityData, new()
         {
-            return this.Create<TData>(this._world.WorldTable.GetEntity(templateId), location, rotation);
+            return this.Create<TData>(this._world.WorldTables.GetEntity(templateId), location, rotation);
         }
 
         public IWorldEntity<TData> Load<TData>(Guid entityId) where TData : IEntityData

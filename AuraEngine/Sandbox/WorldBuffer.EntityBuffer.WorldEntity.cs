@@ -39,7 +39,7 @@ public partial class WorldBuffer
                 this.Data = data;
                 this._world = world;
                 this._profile = world.Files.Load(this.Path);
-                this.Template = world.WorldTable.GetEntity(data.TemplateId);
+                this.Template = world.WorldTables.GetEntity(data.TemplateId);
                 this._profile.BeforeSave += () => FlushToProfile(false);
             } 
             public WorldEntity(World world, IDType templateId, Guid entityId)
@@ -47,13 +47,13 @@ public partial class WorldBuffer
                 this.Id = entityId;
                 this._world = world;
                 var type =
-                    this._world.WorldTable.GetEntity(templateId).EntityDataType;
+                    this._world.WorldTables.GetEntity(templateId).EntityDataType;
                 this._profile = world.Files.Load(this.Path);
                 this._profile.BeforeSave += () => FlushToProfile(false);
                 if (this._profile.TryDeseralize(type, out object? d) && d is T data)
                 {
                     this.Data = data;
-                    this.Template = world.WorldTable.GetEntity(this.Data.TemplateId);
+                    this.Template = world.WorldTables.GetEntity(this.Data.TemplateId);
                 }
                 else
                 {
@@ -82,7 +82,7 @@ public partial class WorldBuffer
             public void Delete()
             {
                 if (Disposed) return;
-                _world.WorldTable.GetEntity(this.Data.TemplateId).Delete(this);
+                _world.WorldTables.GetEntity(this.Data.TemplateId).Delete(this);
                 this._profile.Delete();
                 this.Disposed = true;
             }

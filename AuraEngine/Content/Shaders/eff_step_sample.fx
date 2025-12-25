@@ -50,8 +50,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     }
     resColor /= amount;
     
-    /*
-    // 注释掉的GLSL代码对应的HLSL版本
+    /* 
     float4 original = col_local(xy);
     float3 over = float3(pow(original.x, 0.5), pow(original.y, 0.5), pow(original.z, 0.5));
     resColor = lerp(original.xyz, over, resColor * 2.0);

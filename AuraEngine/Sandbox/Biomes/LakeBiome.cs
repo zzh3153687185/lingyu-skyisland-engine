@@ -29,7 +29,8 @@ public class LakeBiome : IslandBiome
 
         return new()
         {
-            Terrain = terrain
+            Terrain = terrain,
+            Overlay = VoidOverlay.ID
         };
     }
 

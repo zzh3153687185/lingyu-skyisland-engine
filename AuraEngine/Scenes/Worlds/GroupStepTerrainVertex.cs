@@ -2,6 +2,7 @@
 using AuraEngine.Framework.Physics;
 using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
+using AuraEngine.Sandbox.Blocks;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -20,7 +21,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
 {
     private class TerrainVertexGroup
     {
-        private static DefaultTransformShader _effectVp2t = null!;
+        private static MatrixTransformShader _effectVp2t = null!;
         private readonly DynamicVertexBuffer _dynamicVertexBuffer;
         private readonly IndexBuffer _indexBuffer;
         private readonly bool _isAir;
@@ -36,7 +37,8 @@ public class GroupStepTerrainVertex : IRenderGroupStep
             );
             this._dynamicVertexBuffer.SetData(vertices);
             this._indexBuffer.SetData(indices);
-            _effectVp2t ??= DefaultTransformShader.NewVP2T();
+            _effectVp2t ??= MatrixTransformShader.NewVP2T();
+            _effectVp2t.Discard = true;
             this._isAir = isAir;
         }
         public void ApplyAndDraw(Matrix view, vec2i renderTargetSize, Texture2D texture, SamplerState state)
@@ -72,7 +74,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
         }
     }
 
-    private TerrainVertexGroup? Generate(IWorldSceneData data, BlockChunk chk, recti drawArea)
+    private TerrainVertexGroup? Generate(IWorldSceneData data, IReadonlyBlockChunk chk, recti drawArea)
     {
         var surf = data.SurfaceManager.BlockAtlas;
         if (surf.RenderTarget == null) return null;
@@ -97,7 +99,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
             for (int y = drawArea.Top; y <= drawArea.Bottom; y++)
             {
                 IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Terrain;
-                if (blkId == BlockTemplate.AIR_ID) continue;
+                if (blkId == VoidTerrain.ID) continue;
                 var blk = idt.TryGetBlock(blkId);
                 if (blk == null) return null;
                 airDrawBlock = false;
@@ -158,9 +160,9 @@ public class GroupStepTerrainVertex : IRenderGroupStep
     }
 
     private IWorldSceneData? _data;
-    private BlockChunk? _chunk;
+    private IReadonlyBlockChunk? _chunk;
     private recti _drawAreaLocal;
-    public void Initialize(IWorldSceneData data, BlockChunk chunk, vec2i groupLocalCoord)
+    public void Initialize(IWorldSceneData data, IReadonlyBlockChunk chunk, vec2i groupLocalCoord)
     {
         this._data = data;
         this._chunk = chunk;

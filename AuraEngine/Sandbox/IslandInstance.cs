@@ -48,7 +48,7 @@ public class IslandInstance
 
     public CellData[] Generate(int s, int t)
     {
-        return this._template.Generate(this._world.WorldTable, this._data, s - this._s, t - this._t);
+        return this._template.Generate(this._world.WorldTables, this._data, s - this._s, t - this._t);
     }
 
     public void Unload()

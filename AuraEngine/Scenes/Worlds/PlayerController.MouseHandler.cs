@@ -17,10 +17,12 @@ public partial class WorldScene
         {
             private readonly IPlayerController _controller = controller;
             private ItemRegistery _handItem = ItemRegistery.None;
-            private WorldMouseState _mouseState = WorldMouseState.OnWorld;
-            public WorldMouseState MouseState => _mouseState;
+            private WorldMouseState _mouseState = WorldMouseState.OnBlock;
+            public WorldMouseState MouseState => this._mouseState;
 
             public vec2 WorldPosition { get; private set; }
+            public vec2i ChunkCoord { get; set; }
+            public vec2i LocalCoord { get; set; }
 
             public override void Draw(IFrameEventArgs args)
             {
@@ -28,7 +30,7 @@ public partial class WorldScene
 
             private void CalcMouseState()
             {
-                this._mouseState = WorldMouseState.OnWorld;
+                this._mouseState = WorldMouseState.OnBlock;
 
                 if (this._controller.InventoryView is PlayerInventoryView view)
                 {
@@ -57,23 +59,31 @@ public partial class WorldScene
                 {
                     throw new NotImplementedException();
                 }
-                if (this._mouseState != WorldMouseState.OnWorld)
+                if (this._mouseState != WorldMouseState.OnBlock)
                     return;
-
-                vec2i clkLoc = (vec2i)this.WorldPosition;
-                ItemRegistery item = _handItem;
+                 
+                ItemRegistery item = this._handItem;
                 var idt = this.SceneData.SyncInteractManager.IdTable;
-                ItemConfig? config = idt.TryGetItem(item.ItemId)?.ItemConfig;
+                ItemConfig? itemConfig = idt.TryGetItem(item.ItemId)?.ItemConfig;
                 BlockLeftClickBehave behave =
-                    config?.BlockLeftClick ??
+                    itemConfig?.BlockLeftClick ??
                     BlockLeftClickBehave.None;
 
                 if (behave == BlockLeftClickBehave.None)
                 {
                     this.SceneData.BlockDrawer.AcceptMomentum(
-                        new DownwardMomentum(this.WorldPosition, config?.Mass ?? 0.5f, 0.3f)
+                        new DownwardMomentum(this.WorldPosition, itemConfig?.Mass ?? 0.5f, 0.3f)
                     //      new DownwardMomentum(this.WorldPosition, 2.1f, 0.3f)
                     );
+                }
+                else if(behave == BlockLeftClickBehave.Dig)
+                {
+                    this.SceneData.BlockDrawer.AcceptMomentum(
+                        new DownwardMomentum(this.WorldPosition, itemConfig?.Mass ?? 0.5f, 0.3f)
+                    //      new DownwardMomentum(this.WorldPosition, 2.1f, 0.3f)
+                    );
+                    var player = this.SceneData.PlayerController.Entity;
+                    this.SceneData.SyncInteractManager.InitiativeInteracter.Dig(player, vec2.Floor(this.LocalCoord));
                 }
             }
 
@@ -81,18 +91,47 @@ public partial class WorldScene
             {
                 if (this.SceneData.PlayState.EnabledController != this._controller) return;
 
-                vec2 loc = MouseSystem.RawPosition;
-                vec2 uv = loc - vec2.One * 0.5f * GameStates.Global.Window.Size;
-                Matrix mat = this.SceneData.Camera.ViewTransform;
-                vec2 g = uv * Matrix.Invert(mat);
-                this.WorldPosition = g;
+                this.CalcMouseLocation();
 
                 this.CalcMouseState();
+
+                if (this._mouseState == WorldMouseState.OnBlock)
+                {
+                    this.LeftClickValidity = this.ValidateBlockLeftInteract();
+                }
 
                 if (MouseSystem.IsLeftClick())
                 {
                     this.TriggerLeftClick();
                 }
+            }
+
+            public InteractValidityState LeftClickValidity { get; private set; }
+
+            private InteractValidityState ValidateBlockLeftInteract()
+            {
+                IReadonlyBlockChunk? chk = this.SceneData.SyncInteractManager.ChunkBuffer.GetChunkAt(this.ChunkCoord);
+                if (chk == null) return InteractValidityState.Unknown;
+
+                ItemRegistery hand = this._handItem;
+                ItemTemplate? item = this.SceneData.SyncInteractManager.IdTable.TryGetItem(hand.ItemId);
+                if (item == null) return InteractValidityState.Unknown; 
+
+                CellData blk = chk[this.LocalCoord]; 
+                return item.LeftInteractState(this.SceneData.SyncInteractManager.IdTable, blk);
+            }
+
+            private void CalcMouseLocation()
+            {
+                vec2 loc = MouseSystem.RawPosition;
+                vec2 uv = loc - vec2.One * 0.5f * GameStates.Global.Window.Size;
+                Matrix mat = this.SceneData.Camera.ViewTransform;
+                vec2 g = uv * Matrix.Invert(mat);
+                this.WorldPosition = g;
+                vec2i chkCoord = vec2.Floor(this.WorldPosition / BlockChunk.CHUNK_SIZE);
+                vec2i localCoord = vec2.Floor(this.WorldPosition) - chkCoord * BlockChunk.CHUNK_SIZE;
+                this.ChunkCoord = chkCoord;
+                this.LocalCoord = localCoord;
             }
         }
     }

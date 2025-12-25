@@ -22,7 +22,7 @@ public class GrasslandBiome : IslandBiome
             Overlay = GetRandom(seed ^ 0xABCDEF0987654321UL, 0.0f, 1.0f) < intensity * intensity ? RandIn(seed ^ 0x12345678ABCDEF09UL, 
                 _grass0.GetId(tables),
                 _grass1.GetId(tables)
-            ) : BlockTemplate.AIR_ID
+            ) : VoidOverlay.ID
         }; 
     } 
 }

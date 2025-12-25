@@ -13,7 +13,7 @@ public partial class WorldScene
         private class AtlasDrawer : GameEntity<IWorldSceneData>
         {
             private readonly IAtlasManager _atlasManager; 
-            private IIdTableInteracter _blockTableInteracter = null!;
+            private IIdTable _blockTableInteracter = null!;
 
             public AtlasDrawer(IAtlasManager ins)
             {

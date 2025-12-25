@@ -2,6 +2,7 @@
 using AuraEngine.Framework.Physics;
 using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
+using AuraEngine.Sandbox.Blocks;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -18,54 +19,100 @@ namespace AuraEngine.Scenes.Worlds;
 public class GroupStepOverlayVertex : IRenderGroupStep
 {
     private const int FAR_PLANE_LOC = 32768;
-
+    private const int BLOCK_COUNT_MAXIMUM = BlockChunk.GROUP_SIZE * BlockChunk.GROUP_SIZE;
     private class OverlayVertexGroup
     {
-        private static DefaultTransformShader _effect = null!;
-        private readonly DynamicVertexBuffer _dynamicVertexBuffer;
-        private readonly IndexBuffer _indexBuffer;
-        private readonly bool _isAir;
+        private static MatrixTransformShader _effectVP3t = null!;
+        private DynamicVertexBuffer _dynamicVertexBuffer;
+        private IndexBuffer _indexBuffer;
+        private int _objectCount;
+        private int _capacity; 　
 
-        public OverlayVertexGroup(Vp3t[] vertices, int[] indices, bool isAir)
+        public OverlayVertexGroup(Vp3t[] vertices, int[] indices, int objectCount)
         {
+            _objectCount = objectCount;
             var device = GameStates.Global.Device;
+            　
+            _capacity = Math.Min(objectCount * 2, BLOCK_COUNT_MAXIMUM);
+
             this._dynamicVertexBuffer = new(
-                device, Vp3t.VertexDeclaration, vertices.Length, BufferUsage.WriteOnly
+                device, Vp3t.VertexDeclaration, _capacity * 4, BufferUsage.WriteOnly
             );
             this._indexBuffer = new(
-                device, IndexElementSize.ThirtyTwoBits, indices.Length, BufferUsage.None
+                device, IndexElementSize.ThirtyTwoBits, _capacity * 6, BufferUsage.WriteOnly
             );
-            this._dynamicVertexBuffer.SetData(vertices);
-            this._indexBuffer.SetData(indices);
-            _effect ??= DefaultTransformShader.NewVP3T();
-            this._isAir = isAir;
+            　
+            if (objectCount > 0)
+            {
+                this._dynamicVertexBuffer.SetData(vertices, 0, objectCount * 4);
+                this._indexBuffer.SetData(indices, 0, objectCount * 6);
+            }
+
+            _effectVP3t ??= MatrixTransformShader.NewVP3T();
+            _effectVP3t.Discard = true;
         }
+
+        public void Update(Vp3t[] vertices, int[] indices, int objectCount)
+        {
+            _objectCount = objectCount;
+
+            if (objectCount == 0)
+                return;
+
+            if (objectCount > _capacity)
+            {
+                int newCapacity = Math.Min(objectCount * 2, BLOCK_COUNT_MAXIMUM);
+
+                this._dynamicVertexBuffer.Dispose();
+                this._indexBuffer.Dispose();
+
+                var device = GameStates.Global.Device;
+                this._dynamicVertexBuffer = new DynamicVertexBuffer(
+                    device, Vp3t.VertexDeclaration, newCapacity * 4, BufferUsage.WriteOnly
+                );
+                this._indexBuffer = new IndexBuffer(
+                    device, IndexElementSize.ThirtyTwoBits, newCapacity * 6, BufferUsage.WriteOnly
+                );
+
+                _capacity = newCapacity;
+            }
+
+            if (vertices.Length < objectCount * 4)
+                throw new ArgumentException("Vertices array not matches the object count");
+            if (indices.Length < objectCount * 6)
+                throw new ArgumentException("Indices array not matches the object count");
+
+            this._dynamicVertexBuffer.SetData(vertices, 0, objectCount * 4);
+            this._indexBuffer.SetData(indices, 0, objectCount * 6);
+        }
+
         public void ApplyAndDraw(Matrix world, Matrix view, vec2i renderTargetSize, Texture2D texture, SamplerState state)
         {
-            if (this._isAir) return;
+            if (this._objectCount == 0) return;
             int width = renderTargetSize.X, height = renderTargetSize.Y;
             var device = GameStates.Global.Device;
             device.SetVertexBuffer(this._dynamicVertexBuffer);
             device.Indices = this._indexBuffer;
-            _effect.Projection = Matrix.CreateOrthographicOffCenter(
+            _effectVP3t.Projection = Matrix.CreateOrthographicOffCenter(
                 0, width,     // left, right
                 height, 0,    // bottom, top 
                 0, FAR_PLANE_LOC     // near, far
             );
-            _effect.View = view;
-            _effect.World = world;
+            _effectVP3t.View = view;
+            _effectVP3t.World = world;
             device.SamplerStates[0] = state;
 
-            _effect.ApplyParameters();
-            _effect.ApplyEffect();
+            _effectVP3t.ApplyParameters();
+            _effectVP3t.ApplyEffect();
             device.Textures[0] = texture;
             device.DrawIndexedPrimitives(
                 PrimitiveType.TriangleList,
                 0,                          // baseVertex
                 0,                          // startIndex
-                this._indexBuffer.IndexCount / 3  // primitiveCount
+                this._objectCount * 2       // primitiveCount 
             );
         }
+
         public void Dispose()
         {
             this._dynamicVertexBuffer.Dispose();
@@ -73,7 +120,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         }
     }
 
-    private OverlayVertexGroup? Generate(IWorldSceneData data, BlockChunk chk, recti drawArea)
+    private OverlayVertexGroup? Generate(IWorldSceneData data, IReadonlyBlockChunk chk, recti drawArea)
     {
         var surf = data.SurfaceManager.BlockAtlas;
         if (surf.RenderTarget == null) return null;
@@ -87,8 +134,6 @@ public class GroupStepOverlayVertex : IRenderGroupStep
 
         int len = (drawArea.Width + 1) * (drawArea.Height + 1) * 4;
 
-        bool airDrawBlock = true;
-
         Vp3t[] vertices = new Vp3t[len * 4];
         int[] indices = new int[len * 6];
         int idxV = 0, idxI = 0;
@@ -98,10 +143,9 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             for (int y = drawArea.Top; y <= drawArea.Bottom; y++)
             {
                 IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Overlay;
-                if (blkId == BlockTemplate.AIR_ID) continue;
+                if (blkId == VoidOverlay.ID) continue;
                 var blk = idt.TryGetBlock(blkId);
                 if (blk == null) return null;
-                airDrawBlock = false;
                 int blkTexId = atlas.TryGetIndex(blkId);
                 if (blkTexId == 0) blkTexId = atlas.Insert(blkId);
                 rect blkTexUV = surf.Read(blkTexId);
@@ -128,7 +172,12 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                 idxI += 6;
             }
         }
-        OverlayVertexGroup ans = new(vertices, indices, airDrawBlock);
+        if(_glResources != null)
+        {
+            _glResources.Update(vertices, indices, idxV / 4);
+            return _glResources;
+        }
+        OverlayVertexGroup ans = new(vertices, indices, idxV / 4);
         return ans;
     }
 
@@ -176,9 +225,9 @@ public class GroupStepOverlayVertex : IRenderGroupStep
     }
 
     private IWorldSceneData? _data;
-    private BlockChunk? _chunk;
+    private IReadonlyBlockChunk? _chunk;
     private recti _drawAreaLocal;
-    public void Initialize(IWorldSceneData data, BlockChunk chunk, vec2i groupLocalCoord)
+    public void Initialize(IWorldSceneData data, IReadonlyBlockChunk chunk, vec2i groupLocalCoord)
     {
         this._data = data;
         this._chunk = chunk;

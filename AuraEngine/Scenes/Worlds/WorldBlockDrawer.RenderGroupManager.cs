@@ -90,12 +90,12 @@ public partial class WorldScene
                 private readonly bool[] _activated;
                 private readonly GroupRenderStepManager[] _renderStepManagers;
                 private readonly int _stepCount;
-                BlockChunk _chk;
+                IReadonlyBlockChunk _chk;
                 vec2i _groupLocalCoord;
                 vec2i _groupWorldCoord;
                 recti _groupArea; 
 
-                public BlockGroupDrawer(BlockChunk chk, vec2i groupLocalCoord, GroupRenderStepManager[] renderStepManagers)
+                public BlockGroupDrawer(IReadonlyBlockChunk chk, vec2i groupLocalCoord, GroupRenderStepManager[] renderStepManagers)
                 {  
                     _groupLocalCoord = groupLocalCoord;
                     _groupWorldCoord = groupLocalCoord + chk.ChunkCoord * BlockChunk.RENDER_SPLIT_SIZE;
@@ -205,7 +205,7 @@ public partial class WorldScene
              
             RenderGroupArgs _updateArg = new(), _initArg = new();
 
-            public IBlockGroupDrawer Create(BlockChunk chk, vec2i groupLocalCoord)
+            public IBlockGroupDrawer Create(IReadonlyBlockChunk chk, vec2i groupLocalCoord)
             {
                 BlockGroupDrawer drawer = new(chk, groupLocalCoord, this._renderStepManagers);
                 vec2i groupWorldCoord = groupLocalCoord + chk.ChunkCoord * BlockChunk.RENDER_SPLIT_SIZE;

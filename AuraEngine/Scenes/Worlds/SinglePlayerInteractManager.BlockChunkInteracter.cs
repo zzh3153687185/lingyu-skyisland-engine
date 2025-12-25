@@ -10,9 +10,9 @@ public partial class WorldScene
         {
             private readonly World _world = world;
 
-            public BlockChunk? GetChunkAt(vec2i st)
+            public IReadonlyBlockChunk? GetChunkAt(vec2i st)
             {
-                return this._world.GeneratingBuffers.Chunk.GetChunkAt(st);
+                return this._world.DataBuffers.Chunk.GetChunkAt(st);
             }
         }
     }

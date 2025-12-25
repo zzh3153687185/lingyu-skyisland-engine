@@ -329,22 +329,22 @@ namespace AuraEngine.AssetLoading
             [Asset(false, "anim_initbg.fx")]
             public static Effect AnimInitBack { get; private set; } = null!;
 
-            [Asset(false, "eff_empty_vp2ct.fx")]
+            [Asset(true, "eff_empty_vp2ct.fx")]
             public static Effect EffEmptyVP2CT { get; private set; } = null!;
 
-            [Asset(false, "eff_empty_vp2t.fx")]
+            [Asset(true, "eff_empty_vp2t.fx")]
             public static Effect EffEmptyV2PT { get; private set; } = null!;
 
-            [Asset(false, "eff_empty_vp4ct.fx")]
+            [Asset(true, "eff_empty_vp4ct.fx")]
             public static Effect EffEmptyVP4CT { get; private set; } = null!;
 
-            [Asset(false, "eff_empty_vp4t.fx")]
+            [Asset(true, "eff_empty_vp4t.fx")]
             public static Effect EffEmptyVP4T { get; private set; } = null!;
 
-            [Asset(false, "eff_empty_vp3ct.fx")]
+            [Asset(true, "eff_empty_vp3ct.fx")]
             public static Effect EffEmptyVP3CT { get; private set; } = null!;
 
-            [Asset(false, "eff_empty_vp3t.fx")]
+            [Asset(true, "eff_empty_vp3t.fx")]
             public static Effect EffEmptyVP3T { get; private set; } = null!;
 
             [Asset(false, "eff_transparent.fx")]
@@ -376,6 +376,9 @@ namespace AuraEngine.AssetLoading
 
             [Asset(true, "eff_brim_highlight.fx")]
             public static Effect EffBrimHighlight { get; private set; } = null!;
+
+            [Asset(true, "eff_shatter.fx")]
+            public static Effect EffShatter { get; private set; } = null!;
 
             [Asset(true, "anim_divine.fx")]
             public static Effect AnimDivine { get; private set; } = null!;

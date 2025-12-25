@@ -153,8 +153,17 @@ public class ContainerView : AuraControl<object, IWorldSceneData>
             this._outBoundVertices[i] = new(this._outBound[i], vec2.Zero);
         }
         spb.DrawVertex(Textures.PixUnit, this.Depth + 0.012f, _indices, OutBoundColor, vertices: this._outBoundVertices);
+         
+        for (int i = this.TopLineIndex; i < this._slots.Length; i++)
+        {
+            var slot = this._slots[i]; 
+            slot.Depth = this.Depth + 0.02f;
+            slot.Draw(args);
+        }
+    }
+    protected virtual void AlignSlots()
+    {
         int x = 0, y = 0;
-
         vec2 offset =
             (this.Area.Size - this.SlotSize) /
             new vec2(Math.Max(1, this.LineCapacity - 1), Math.Max(1, this.LineCount - 1));
@@ -162,8 +171,6 @@ public class ContainerView : AuraControl<object, IWorldSceneData>
         {
             var slot = this._slots[i];
             slot.Area = new rect(this.Area.TopLeft + offset * new vec2(x, y), this.SlotSize);
-            slot.Depth = this.Depth + 0.02f;
-            slot.Draw(args);
             x++;
             if (x == this.LineCapacity)
             {
@@ -176,5 +183,6 @@ public class ContainerView : AuraControl<object, IWorldSceneData>
     public override void Update(IFrameEventArgs args)
     {
         foreach (var slot in this._slots) slot.Update(args);
+        AlignSlots();
     }
 }

@@ -9,8 +9,6 @@ namespace AuraEngine.Sandbox;
 [WorldTemplate]
 public abstract class BlockTemplate : ISandboxTemplate
 {
-    public const IDType AIR_ID = 0; 
-
     public BlockConfig Config { get; private init; }  
 
     /// <summary>

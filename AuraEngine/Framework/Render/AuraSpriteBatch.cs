@@ -99,7 +99,9 @@ namespace AuraEngine.Framework.Render
             this._depthStencilState = depthStencilState ?? DepthStencilState.None;
             this._rasterizerState = rasterizerState ?? RasterizerState.CullNone;
             this._effect = effect;
-            this._spriteEffect.TransformMatrix = transform;
+            Matrix tmp = transform ?? Matrix.Identity;
+            tmp.M33 = 1.0f;
+            this._spriteEffect.TransformMatrix = tmp;
 
             if (sortMode == SpriteSortMode.Immediate)
             {

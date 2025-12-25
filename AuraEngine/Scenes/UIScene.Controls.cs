@@ -153,6 +153,7 @@ namespace AuraEngine.Scenes
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 360),
                 });
+                // After left click select world, 
                 _selectWorld.LeftClick += (obj, args) =>
                 {
                     InteractHelper.SelectWorld(SceneData);

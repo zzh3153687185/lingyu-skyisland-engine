@@ -99,12 +99,14 @@ public class IdTables
         this._world = world;
         this.TableMetadatasProfile.BeforeSave = this.Flush;
         this.Initialize(); 
-        RegisterID0();
+        RegisterDefaultIDs();
     }
 
-    private void RegisterID0()
+    private void RegisterDefaultIDs()
     {
-        this.Register(new VoidBlock());
+        this.Register(new VoidTerrain());
+        this.Register(new VoidOverlay());
+        this.Register(new BarrierOverlay());
         this.Register(new VoidItem());
     }
 

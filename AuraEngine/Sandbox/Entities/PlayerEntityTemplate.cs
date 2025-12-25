@@ -8,17 +8,28 @@ namespace AuraEngine.Sandbox.Entities;
 
 public class PlayerEntityTemplate : InitiativeEntityTemplate
 {
-    private class PlayerEntityData : InitiativeEntityData, IPlayerEntityData
+    private class PlayerEntityData : InitiativeEntityData, IPlayerEntityData, IInventoryEntityData
     {
         public int InventoryId { get; set; }
         public int EquipmentId { get; set; }
+        public int HandSlotId { get; set; }
 
         public PlayerEntityData() { }
 
         public PlayerEntityData(World world)
         {
-            this.InventoryId = world.GeneratingBuffers.Container.Create<PlayerInventory>();
-            this.EquipmentId = world.GeneratingBuffers.Container.Create<PlayerEquipments>();
+            this.InventoryId = world.DataBuffers.Container.Create<PlayerInventory>();
+            this.EquipmentId = world.DataBuffers.Container.Create<PlayerEquipments>();
+        }
+
+        public bool DigAt(vec2i loc)
+        {
+            return false;
+        }
+
+        public float CalcDigIntensity()
+        {
+            return 1.0f;
         }
     }
 
@@ -29,7 +40,7 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
 
     public override EntityData CreateEntityData(World world)
     {
-        world.WorldTable.Register(this);
+        world.WorldTables.Register(this);
         return new PlayerEntityData(world) { EffectCollection = new()};
     }
 

@@ -152,6 +152,15 @@ public readonly struct Vector4f : IEquatable<Vector4f>,
     }
 
     /// <summary>
+    /// Implicit conversion from Vector4f to Vector4d.
+    /// </summary>
+    /// <param name="value">The Vector4f to convert.</param>
+    public static implicit operator Vector4f(col value)
+    {
+        return new Vector4f(value.R / 255f, value.G / 255f, value.B / 255f, value.A / 255f);
+    }
+
+    /// <summary>
     /// Inverts values in the specified Vector4f.
     /// </summary>
     /// <param name="value">Source Vector4f.</param>
