@@ -342,9 +342,72 @@ namespace AuraEngine.AssetLoading {
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
+        internal static string UIBack {
+            get {
+                return ResourceManager.GetString("UIBack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIWorldsTitle {
+            get {
+                return ResourceManager.GetString("UIWorldsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
         internal static string UIWorldsList {
             get {
                 return ResourceManager.GetString("UIWorldsList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIWorldsEmpty {
+            get {
+                return ResourceManager.GetString("UIWorldsEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIWorldsDelete {
+            get {
+                return ResourceManager.GetString("UIWorldsDelete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIWorldsLoad {
+            get {
+                return ResourceManager.GetString("UIWorldsLoad", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIWorldsPrevPage {
+            get {
+                return ResourceManager.GetString("UIWorldsPrevPage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIWorldsNextPage {
+            get {
+                return ResourceManager.GetString("UIWorldsNextPage", resourceCulture);
             }
         }
         

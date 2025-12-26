@@ -186,8 +186,29 @@
   <data name="UISettings" xml:space="preserve">
     <value>Game Settings</value>
   </data>
+  <data name="UIBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="UIWorldsTitle" xml:space="preserve">
+    <value>Save List</value>
+  </data>
   <data name="UIWorldsList" xml:space="preserve">
     <value>Select World</value>
+  </data>
+  <data name="UIWorldsEmpty" xml:space="preserve">
+    <value>No worlds found</value>
+  </data>
+  <data name="UIWorldsDelete" xml:space="preserve">
+    <value>Delete Save</value>
+  </data>
+  <data name="UIWorldsLoad" xml:space="preserve">
+    <value>Load Save</value>
+  </data>
+  <data name="UIWorldsPrevPage" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="UIWorldsNextPage" xml:space="preserve">
+    <value>Next</value>
   </data>
   <data name="WorldDifficultyBalanced" xml:space="preserve">
     <value>Balanced</value>
