@@ -35,6 +35,7 @@ public partial class WorldScene
             {
                 public float SceneTime { get; set; }
                 public IDType OldBlockId { get; set; }
+                public vec2i WorldCoord { get; set; }
             }
             private BlockBreakArgs _blockBreakArgs = new();
             public event Action<IBlockBreakArgs>? AfterBlockBreak;
@@ -45,6 +46,7 @@ public partial class WorldScene
                     ?? throw new InvalidOperationException("You cannot break a block on the chunk which is not loaded");
                 BlockTemplate tpl = this._world.WorldTables.GetBlock(VoidOverlay.ID);
                 _blockBreakArgs.SceneTime = (float)_world.GlobalData.WorldStandardTime;
+                _blockBreakArgs.WorldCoord = worldCoord;
                 vec2i localCoord = worldCoord - chunk.ChunkCoord * BlockChunk.CHUNK_SIZE;
                 _blockBreakArgs.OldBlockId = chunk[localCoord].Overlay;
                 chunk.SetBlock(localCoord, tpl);

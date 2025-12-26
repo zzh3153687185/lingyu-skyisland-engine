@@ -6,13 +6,15 @@ namespace AuraEngine.Scenes.Worlds;
 
 public interface IWorldSceneData : ISceneData
 { 
-    WorldScene.IPlayerController PlayerController { get; }
-    WorldScene.Camera Camera { get; }
-    WorldScene.IWorldBlockDrawer BlockDrawer { get; }
+    IPlayerController PlayerController { get; }
+    IEscapeMenuController EscapeMenuController { get; }
+    
+    Camera Camera { get; }
+    IWorldBlockDrawer BlockDrawer { get; }
     IOfflineRenderQueue OfflineRenderQueue { get; }
     IPlayStateManager PlayState { get; }
-    IEscapeMenuController EscapeMenuController { get; }
     ISurfaceMixer SurfaceMixer { get; } 
     new IWorldSurfaceManager SurfaceManager { get; }
     ISyncInteractManager SyncInteractManager { get; } 
+    IAnimation Animation { get; }
 }

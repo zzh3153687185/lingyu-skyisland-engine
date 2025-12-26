@@ -42,29 +42,21 @@ float3 offset(float2 blkId)
     float rad = atan2(dir.y, dir.x);
     rad += (hash(blkId) * 2.0 - 1.0) * 0.45;
     float st = hash(blkId + float2(0.443, 0.332)) * 0.5;
-    float v = sqrt(length(dir)) * (0.4 + 0.6 * hash(blkId + float2(0.102, 0.203)));
+    float v = 0.25 * pow(length(dir), 0.667) * (0.4 + 0.6 * hash(blkId + float2(0.102, 0.203)));
     float dep = hash(blkId + float2(0.332, 0.443));
     return float3(float2(cos(rad), sin(rad)) * v * max(0.0, iTime - st), dep);
 }
 
-float3 fade(float2 blkId)
+float4 fade(float2 blkId)
 {
     float st = hash(blkId + float2(0.123, 0.456)) * 0.5;
-    float3 i = float3(
+    float4 i = float4(
         hash(blkId + float2(0.998, 0.244)) * 0.5 + 0.5,
-        hash(blkId + float2(0.353, 0.131)) * 0.5 + 0.5,
-        hash(blkId + float2(0.137, 0.666)) * 0.5 + 0.5
-    ) * float3(0.5, 0.3, 0.2);
+        0.0,
+        0.0,
+        1.0
+    ) * float4(0.2, 0.0, 0.0, 0.3);
     return max(iTime - st, 0.0) * i;
-}
-
-float4 safeSample(sampler2D src, float2 uv)
-{
-    if (uv.x < iCoordTL.x || uv.y < iCoordTL.y)
-        return 0.0.xxxx;
-    if (uv.x >= iCoordBR.x || uv.y >= iCoordBR.y)
-        return 0.0.xxxx;
-    return tex2D(src, uv);
 }
 
 float4 MainPS(VertexShaderOutput input) : COLOR
@@ -74,41 +66,45 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     float2 blkTexel = (iCoordBR - iCoordTL) / iPieces;
     
     float2 id = floor(xy);
-    float z = 0.0;
+    float z = iTime * 1.6 - hash(xy + float2(0.233, 0.666));
     float4 col = float4(0.0, 0.0, 0.0, 0.0);
     float2 idOffset = -0.5 * iPieces;
-     
+    float2 tar, loc;
+    float3 tl;
+    float select, curZ;
+    
+    float2 addGB =
+    float2(
+        hash(xy + float2(0.353, 0.131)) * 0.5 + 0.5,
+        hash(xy + float2(0.137, 0.666)) * 0.5 + 0.5
+    ) * float2(0.15, 0.6) * max(iTime - hash(xy - float2(1.111, 2.222)), 0.0);
+    
     [unroll]
     for (float dx = -2.0; dx <= 2.0; dx += 1.0)
     {
         [unroll]
         for (float dy = -2.0; dy <= 2.0; dy += 1.0)
         {
-            float2 tar = id + float2(dx, dy);
-            float3 tl = float3(tar, 0.0) + offset(tar + idOffset);
-            float2 loc = xy - tl.xy;
-            float select = 1.0;
-            if (loc.x < 0.0 || loc.x >= 1.0 || loc.y < 0.0 || loc.y >= 1.0)
-            {
-                select = 0.0;
-            }
-            float curZ = tl.z;
+            tar = id + float2(dx, dy);
+            tl = float3(tar, 0.0) + offset(tar + idOffset);
+            loc = xy - tl.xy;
+            select = step(0.0, loc.x) * step(loc.x, 1.0)
+                   * step(0.0, loc.y) * step(loc.y, 1.0);
+            curZ = tl.z;
             if (curZ < z)
             {
                 select = 0.0;
             }
-            float4 g = safeSample(SpriteTextureSampler, lerp(iCoordTL, iCoordBR, (tar + loc) * blkTexel));
-            if (g.w < 0.01)
-            {
-                select = 0.0;
-            }
-            g = g - float4(fade(tar) * 4.0, 0.0);
+            float2 uv = iCoordTL + (tar + loc) * blkTexel;
+            float4 g = tex2D(SpriteTextureSampler, uv);
+            g = g - float4(fade(tar) * 4.0);
+            select *= step(iCoordTL.x, uv.x) * step(iCoordTL.y, uv.y) * step(uv.x, iCoordBR.x) * step(uv.y, iCoordBR.y);
             col = lerp(col, g, select);
             z = lerp(z, curZ, select);
         }
     }
 
-    return col;
+    return float4(col) + float4(0., addGB * col.w, 0.);
 }
 
 technique SpriteDrawing

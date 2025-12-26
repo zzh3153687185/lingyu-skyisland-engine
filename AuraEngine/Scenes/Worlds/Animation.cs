@@ -7,9 +7,8 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 {
-    public partial class Animation : GameObject<IWorldSceneData>
+    public partial class Animation : GameObject<IWorldSceneData>, IAnimation
     {
-
         public override void Initialize(ISceneData data)
         {
             base.Initialize(data);

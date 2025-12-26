@@ -38,18 +38,9 @@ public partial class WorldBuffer
                 if (!this._profile.LoadSuccessful || !this._profile.TryDeseralize(out this._data!))
                 {
                     this._dirty = true;
-                    this._data = new() { ReloadAfterEvictMap = [], RecycledMap = [] };
+                    this._data = new() { ReloadAfterEvictMap = [], RecycledMap = [], TypeNames = [], TypeMap = [] };
                 }
-                for (int i = 0; i < this._data.AllocatedCount; i++)
-                {
-                    this._containerEntries.Add(new()
-                    {
-                        ReloadAfterEvictCount = this._data.ReloadAfterEvictMap[i],
-                        Recycled = this._data.RecycledMap[i]
-                    });
-                    if (_containerEntries[i].Recycled)
-                        _recycledQueue.Enqueue(i);
-                }
+                this.LoadData();
             }
             finally
             {
@@ -57,8 +48,31 @@ public partial class WorldBuffer
             }
         }
 
+        private void LoadData()
+        {
+            Type[] types = new Type[this._data.TypeMap.Length];
+            for (int i = 0; i < types.Length; i++)
+            {
+                string typeName = this._data.TypeNames[i];
+                types[i] = Type.GetType(typeName)
+                    ?? throw new ModuleMissingException($"Cannot found type {typeName}. Did you removed mods you have already used in this world?");
+            }
+            for (int i = 0; i < this._data.AllocatedCount; i++)
+            {
+                this._containerEntries.Add(new()
+                {
+                    ReloadAfterEvictCount = this._data.ReloadAfterEvictMap[i],
+                    Recycled = this._data.RecycledMap[i],
+                    ContainerType = types[this._data.TypeMap[i]]
+                });
+                if (_containerEntries[i].Recycled)
+                    _recycledQueue.Enqueue(i);
+            }
+        }
+
         public void Dispose()
         {
+            GC.SuppressFinalize(this);
             _rwLock?.Dispose();
 
             foreach (var entry in _containerEntries)
@@ -146,6 +160,8 @@ public partial class WorldBuffer
             public int AllocatedCount { get; set; } = 0;
             public required int[] ReloadAfterEvictMap { get; set; }
             public required bool[] RecycledMap { get; set; }
+            public required string[] TypeNames { get; set; }
+            public required int[] TypeMap { get; set; }
         }
 
         private class ContainerEntry
@@ -154,6 +170,7 @@ public partial class WorldBuffer
             public int UnusedTime { get; set; } = 0;
             public int ReloadAfterEvictCount { get; set; } = 0;
             public bool Recycled { get; set; } = false;
+            public required Type ContainerType { get; set; }
         }
 
         private readonly List<ContainerEntry> _containerEntries = [];
@@ -171,6 +188,7 @@ public partial class WorldBuffer
             if (!this._dirty) return;
             this._dirty = false;
 
+            Dictionary<Type, int> types = [];
             try
             {
                 _rwLock.EnterReadLock(); 
@@ -181,6 +199,18 @@ public partial class WorldBuffer
                 {
                     this._data.ReloadAfterEvictMap[i] = this._containerEntries[i].ReloadAfterEvictCount;
                     this._data.RecycledMap[i] = this._containerEntries[i].Recycled;
+                    Type type = this._containerEntries[i].ContainerType;
+                    if(!types.TryGetValue(type, out int id))
+                    {
+                        id = types.Count;
+                        types.Add(type, id);
+                    }
+                    this._data.TypeMap[i] = id;
+                }
+                this._data.TypeNames = new string[types.Count];
+                foreach (var (type, i) in types)
+                {
+                    this._data.TypeNames[i] = type.AssemblyQualifiedName!;
                 }
                 this._profile.Save(this._data, writeFile);
             }
@@ -205,7 +235,7 @@ public partial class WorldBuffer
 
                     T container = new();
                     container.InitializeLocal(_world, c);
-                    this._containerEntries.Add(new ContainerEntry { Container = container });
+                    this._containerEntries.Add(new ContainerEntry { Container = container, ContainerType = container.GetType() });
                 }
                 else
                 {
@@ -215,7 +245,7 @@ public partial class WorldBuffer
                     T container = new();
                     container.InitializeLocal(_world, c);
 
-                    this._containerEntries[c] = new ContainerEntry { Container = container };
+                    this._containerEntries[c] = new ContainerEntry { Container = container, ContainerType = container.GetType() };
                 }
                 this._dirty = true;
             }
@@ -265,10 +295,10 @@ public partial class WorldBuffer
                     throw new ArgumentException($"Container at id {id} has been recycled.", nameof(id));
 
                 ItemContainer? c = this._containerEntries[id].Container;
-                if (c != null && c is not T)
+                if (c is not null && c is not T)
                     throw new InvalidOperationException($"Container at id {id} is not {typeof(T).Name}.");
 
-                if (c != null && c is T resultRead)
+                if (c is not null && c is T resultRead)
                 {
                     this._containerEntries[id].UnusedTime = 0;
                     return resultRead;
@@ -285,7 +315,9 @@ public partial class WorldBuffer
                         return resultDoubleCheck;
                     }
 
-                    T result = new();
+                    Type target = this._containerEntries[id].ContainerType;
+                    T? result = Activator.CreateInstance(target) as T ?? 
+                        throw new InvalidOperationException($"At file id {id} data type is {target.Name}, which cannot implicit cast to {typeof(T).Name}");
                     result.InitializeLocal(_world, id);
                     this._containerEntries[id].Container = result;
                     this._containerEntries[id].UnusedTime = 0;

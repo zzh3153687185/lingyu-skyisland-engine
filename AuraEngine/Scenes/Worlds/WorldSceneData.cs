@@ -21,12 +21,14 @@ public partial class WorldScene
         IEscapeMenuController IWorldSceneData.EscapeMenuController => this.EscapeMenuController;
         #endregion
 
+        public Animation Animation { get; private init; } = new();
         public Camera Camera { get; private init; } = new();
         public SurfaceMixer SurfaceMixer { get; private init; }
         public WorldBlockDrawer BlockDrawer { get; private init; }
         public OfflineRenderQueue OfflineRenderQueue { get; private init; }
         public ISyncInteractManager SyncInteractManager { get; private init; }
 
+        IAnimation IWorldSceneData.Animation => this.Animation;
         IWorldBlockDrawer IWorldSceneData.BlockDrawer => this.BlockDrawer;
         ISurfaceMixer IWorldSceneData.SurfaceMixer => this.SurfaceMixer;
         IWorldSurfaceManager IWorldSceneData.SurfaceManager => this.SurfaceManager;

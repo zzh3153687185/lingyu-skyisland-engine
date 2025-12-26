@@ -1,5 +1,6 @@
 ﻿
 using AuraEngine.Sandbox;
+using System;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -13,6 +14,8 @@ public partial class WorldScene
     /// </summary>
     public interface IClientInitiativeInteractManager
     {
+        event Action<IBlockBreakArgs>? AfterBlockBreak;
+
         void Dig(IWorldEntity<IDigAnimator> digger, vec2i loc);
 
         void BreakBlock(IWorldEntity breaker, vec2i loc);
