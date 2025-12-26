@@ -88,11 +88,19 @@ public sealed partial class UIScene
 
         internal static void SelectWorld(UISceneData sceneData)
         {
-            //    ExternalToolUtil.OpenFolder(System.IO.Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory));
-            // TO DO: implement a custom world selector
-            // play change scene effect, fade out music.
-            // You can create another effect which moves the glass up. If this is difficult skip this operation.
-            // After effect ends, create the world selector scene.
+            sceneData.IntoWorldEffect.ApplyEffect();
+            MusicFadeOut(sceneData);
+
+            Sounds.UIMenuTextClick.Play();
+            sceneData.IntoWorldEffect.RunAfter(50, () =>
+            {
+                Sounds.UIMenuIntoWorld.Play();
+            });
+
+            sceneData.IntoWorldEffect.RunAfter(250, () =>
+            {
+                GameStates.ChangeScene(new WorldSelectScene());
+            });
         }
     }
 }
