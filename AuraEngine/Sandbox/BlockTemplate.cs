@@ -30,7 +30,7 @@ public abstract class BlockTemplate : ISandboxTemplate
     public BlockTemplate(Texture2D? texture, rect? sourceRect, BlockConfig? config = null)
     {
         this.Texture = texture;
-        this.SourceRect = sourceRect ?? BlockTextureUV.Default;
+        this.SourceRect = sourceRect ?? BlockSpriteFormat.PixelExtend.SourceRect;
         this.Config = config ?? new BlockConfig();
         AfterReload += this.OnWorldReload;
     }

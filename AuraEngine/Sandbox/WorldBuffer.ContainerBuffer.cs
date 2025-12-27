@@ -194,6 +194,7 @@ public partial class WorldBuffer
                 _rwLock.EnterReadLock(); 
                 this._data.AllocatedCount = this._containerEntries.Count;
                 this._data.RecycledMap = new bool[this._data.AllocatedCount];
+                this._data.TypeMap = new int[this._data.AllocatedCount];
                 this._data.ReloadAfterEvictMap = new int[this._data.AllocatedCount];
                 for (int i = 0; i < this._data.AllocatedCount; i++)
                 {

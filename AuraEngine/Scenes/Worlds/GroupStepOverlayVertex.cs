@@ -247,8 +247,9 @@ public class GroupStepOverlayVertex : IRenderGroupStep
     private IWorldSceneData? _data;
     private IReadonlyBlockChunk? _chunk;
     private recti _drawAreaLocal;
-    public void Initialize(IWorldSceneData data, IReadonlyBlockChunk chunk, vec2i groupLocalCoord)
+    public void Initialize(IWorldSceneData data, IReadonlyBlockChunk[] chunk3x3Grid, vec2i groupLocalCoord)
     {
+        IReadonlyBlockChunk chunk = chunk3x3Grid[4];
         this._data = data;
         this._chunk = chunk;
         this._glResources = this.Generate(

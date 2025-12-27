@@ -12,8 +12,8 @@ public class TickEventRegistery
 {
     public TickEventRegistery(World world)
     {
-        _oneFireEntry = new(this);
-        for(int i = 0; i < 3; i++) this._eventEntries[i] = new(this);
+        this._oneFireEntry = new(this);
+        for (int i = 0; i < 3; i++) this._eventEntries[i] = new(this);
         this._scheduledEntry = new(this);
 
         this._world = world;
@@ -23,8 +23,8 @@ public class TickEventRegistery
 
     public void Start()
     {
-        if (_started) throw new InvalidOperationException("You cannot start game tick multiple times.");
-        _started = true;
+        if (this._started) throw new InvalidOperationException("You cannot start game tick multiple times.");
+        this._started = true;
 
         ThreadStart th = new(this.UpdateLoop);
         Thread thread = new(th)
@@ -36,7 +36,7 @@ public class TickEventRegistery
     }
 
     private readonly World _world;
-    private float _totalFrames = 0.0f;
+    private volatile float _totalFrames = 0.0f;
 
     private class WorldEventArgs(TickEventRegistery reg) : IFrameEventArgs, IWorldEventArgs
     {
@@ -54,23 +54,44 @@ public class TickEventRegistery
     }
     private class OneFireEventEntry(TickEventRegistery reg)
     {
-        private List<Action<IWorldEventArgs>> _allEvents = new(4);
+        private readonly List<Action<IWorldEventArgs>> _allEvents = new(4), _allEvents2 = new(2);
         private float _lastTotalFrames;
         private readonly WorldEventArgs _args = new(reg);
 
+        private readonly object _lock1 = new(), _lock2 = new();
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void Add(Action<IWorldEventArgs> e)
+        {
+            if (Monitor.TryEnter(this._lock1))
+            {
+                this._allEvents.Add(e);
+                Monitor.Exit(_lock1);
+            }
+            else
+            {
+                lock (this._lock2)
+                {
+                    this._allEvents2.Add(e);
+                }
+            }
+        }
         public void Update()
         {
             float curTime = reg._totalFrames;
             float elapsed = curTime - this._lastTotalFrames;
             this._lastTotalFrames = curTime;
             this._args.TimeElapsed = elapsed;
-            this._allEvents.Foreach(s => s.Invoke(this._args));
-            this._allEvents.Clear();
-        }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Add(Action<IWorldEventArgs> e)
-        {
-            _allEvents.Add(e);
+            lock (this._lock1)
+            {
+                this._allEvents.Foreach(s => s.Invoke(this._args));
+                this._allEvents.Clear();
+            }
+            lock (this._lock2)
+            {
+                this._allEvents2.Foreach(s => s.Invoke(this._args));
+                this._allEvents2.Clear();
+            }
         }
     }
     private class ScheduledEntry(TickEventRegistery reg)
@@ -81,34 +102,58 @@ public class TickEventRegistery
             public float CycleTimeFr { get; init; }
             public float Countdown { get; set; }
         }
-        List<ScheduledAction> _allEvents = [];
+        private readonly List<ScheduledAction> _allEvents = new(8), _pendingEvents = new(2);
         private float _lastTotalFrames;
         private readonly ScheduledEventArgs _args = new(reg);
+
+        private readonly object _lock1 = new(), _lock2 = new();
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Add(float timeFrame, Action<IScheduledEventArgs> action)
         {
-            _allEvents.Add(new() { Action = action, CycleTimeFr = timeFrame, Countdown = timeFrame});
+            ScheduledAction cur = new() { Action = action, CycleTimeFr = timeFrame, Countdown = timeFrame };
+            if (Monitor.TryEnter(this._lock1))
+            {
+                this._allEvents.Add(cur);
+                Monitor.Exit(_lock1);
+            }
+            else
+            {
+                lock (this._lock2)
+                {
+                    this._pendingEvents.Add(cur);
+                }
+            }
         }
         public void Update()
         {
             float curTime = reg._totalFrames;
-            float elapsed = curTime - _lastTotalFrames;
+            float elapsed = curTime - this._lastTotalFrames;
             this._lastTotalFrames = curTime;
-            foreach (var elem in _allEvents)
+            lock (this._lock1)
             {
-                elem.Countdown -= elapsed;
-                if(elem.Countdown <= 0)
+                foreach (var elem in this._allEvents)
                 {
-                    elem.Countdown += elem.CycleTimeFr;
-                    elem.Action.Invoke(_args);
+                    elem.Countdown -= elapsed;
+                    if (elem.Countdown <= 0)
+                    {
+                        elem.Countdown += elem.CycleTimeFr;
+                        elem.Action.Invoke(this._args);
+                    }
+                }
+                lock (this._lock2)
+                {
+                    this._allEvents.AddRange(this._pendingEvents);
+                    this._pendingEvents.Clear();
                 }
             }
         }
     }
     private class EventEntry(TickEventRegistery reg)
     {
-        private HashSet<Action<IWorldEventArgs>> _allEvents = [];
+        private readonly HashSet<Action<IWorldEventArgs>> _allEvents = new(8), _pendingAddEvents = new(2), _pendingRemoveEvents = new(2);
+        private readonly object _lock1 = new(), _lock2 = new(), _lock3 = new();
+
         private float _lastTotalFrames;
         private readonly WorldEventArgs _args = new(reg);
 
@@ -118,17 +163,52 @@ public class TickEventRegistery
             float elapsed = curTime - this._lastTotalFrames;
             this._lastTotalFrames = curTime;
             this._args.TimeElapsed = elapsed;
-            this._allEvents.Foreach(s => s.Invoke(this._args));
+            lock (_lock1)
+            {
+                this._allEvents.Foreach(s => s.Invoke(this._args));
+                lock (_lock2)
+                {
+                    foreach(var elem in _pendingAddEvents) _allEvents.Add(elem);
+                    _pendingAddEvents.Clear();
+                }
+                lock (_lock3)
+                {
+                    foreach(var elem in _pendingRemoveEvents) _allEvents.Remove(elem);
+                    _pendingRemoveEvents.Clear();
+                }
+            }
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Add(Action<IWorldEventArgs> e)
         {
-            _allEvents.Add(e);
+            if (Monitor.TryEnter(_lock1))
+            {
+                this._allEvents.Add(e);
+                Monitor.Exit(_lock1);
+            }
+            else
+            {
+                lock (_lock2)
+                {
+                    this._pendingAddEvents.Add(e);
+                }
+            }
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Remove(Action<IWorldEventArgs> e)
         {
-            _allEvents.Remove(e);
+            if (Monitor.TryEnter(_lock1))
+            {
+                this._allEvents.Remove(e);
+                Monitor.Exit(_lock1);
+            }
+            else
+            {
+                lock (_lock3)
+                {
+                    this._pendingRemoveEvents.Add(e);
+                }
+            }
         }
     }
 
@@ -169,12 +249,17 @@ public class TickEventRegistery
             this._totalFrames = stopwatch.ElapsedMilliseconds / 16f;
             this._oneFireEntry.Update();
 
-            this._totalFrames = stopwatch.ElapsedMilliseconds / 16f;
-            this._scheduledEntry.Update();
+            if (!runBehind)
+            {
+                this._totalFrames = stopwatch.ElapsedMilliseconds / 16f;
+                this._scheduledEntry.Update();
+            }
 
-            this._totalFrames = stopwatch.ElapsedMilliseconds / 16f;
-            if (!runBehind || flag) 
+            if (!runBehind || flag)
+            {
+                this._totalFrames = stopwatch.ElapsedMilliseconds / 16f;
                 this._eventEntries[0].Update();
+            }
 
             this._totalFrames = stopwatch.ElapsedMilliseconds / 16f;
             if (flag)
@@ -182,8 +267,6 @@ public class TickEventRegistery
             else
                 this._eventEntries[2].Update();
             flag = !flag;
-
-            this.UpdateSchedule();
 
             float curMs = stopwatch.ElapsedMilliseconds;
             float sleepTimeMs = nextUpdateMs - curMs;
@@ -193,24 +276,19 @@ public class TickEventRegistery
             }
             else
             {
-                // We're running behind; skip sleeping and next every frame update to catch up.
+                // We're running behind; skip sleeping and part of next frame update to catch up.
                 runBehind = true;
             }
         }
     }
 
-    public void UpdateSchedule()
-    {
-
-    }
-
     public void RegisterOnce(Action<IWorldEventArgs> args)
     {
-        _oneFireEntry.Add(args);
+        this._oneFireEntry.Add(args);
     }
 
     public void RegisterScheduled(float timeFr, Action<IScheduledEventArgs> action)
     {
-        _scheduledEntry.Add(timeFr, action);
+        this._scheduledEntry.Add(timeFr, action);
     }
 }

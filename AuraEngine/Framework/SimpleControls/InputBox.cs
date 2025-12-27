@@ -7,7 +7,7 @@ using System;
 
 namespace AuraEngine.Framework.SimpleControls;
 
-public class InputBox : TextEntity
+public class InputBox : AuraControl<object, ISceneData>
 {
     protected vec2 CursorPlace { get; private set; }
     public int CursorIndex1 { get; private set; } = 0;
@@ -17,14 +17,18 @@ public class InputBox : TextEntity
     public col MouseOnBoundColor = new col(0.5f, 0.5f, 0.5f);
     public col FocusOnBoundColor = new col(0.7f, 0.6f, 0.4f);
 
+    public override bool MouseHover => this._mouseHover;
+
+    private bool _mouseHover;
+
     public override void Initialize(ISceneData data)
     {
         base.Initialize(data);
         this.Anchor = vec2.Zero;
     } 
 
-    private float _mouseOn = 0.0f;
-    private float _focusOn = 0.0f;
+    private float _mouseOnDegree = 0.0f;
+    private float _focusOnDegree = 0.0f;
     private float _time = 0.0f;
 
     public bool IsFocused => this._onFocus;
@@ -66,6 +70,7 @@ public class InputBox : TextEntity
         this._time += args.TimeElapsed;
         this.Depth = 0.05f;
         bool mouseOn = this.Bound.Contains(this.Surface.GetMouseXY());
+        this._mouseHover = mouseOn;
         if (mouseOn) this.CalcPreviewPos();
         if (MouseSystem.IsLeftClick())
         {
@@ -73,8 +78,8 @@ public class InputBox : TextEntity
             if (this._onFocus) { this._time = 0.0f; this.CursorIndex1 = this.CursorIndex2 = this._previewCursorIndex; }
             else this.CursorIndex1 = this.CursorIndex2 = 0;
         }
-        this._mouseOn = Lerp(this._mouseOn, mouseOn ? 1 : 0, args.TimeElapsed * 0.2f);
-        this._focusOn = Lerp(this._focusOn, this._onFocus ? 1 : 0, args.TimeElapsed * 0.2f);
+        this._mouseOnDegree = Lerp(this._mouseOnDegree, mouseOn ? 1 : 0, args.TimeElapsed * 0.2f);
+        this._focusOnDegree = Lerp(this._focusOnDegree, this._onFocus ? 1 : 0, args.TimeElapsed * 0.2f);
         if (!this._onFocus) return;
         this.CursorPlace = this.Bound.BottomLeft + this.MeasureWidth(this.CursorIndex2) * vec2.UnitX;
         var imm = (this.SceneData as IImmData)?.IMM;
@@ -154,7 +159,7 @@ public class InputBox : TextEntity
             SpriteEffects.None, 0.0f
         );
         // bound
-        col boundCol = col.Lerp(col.Lerp(this.DefaultBoundColor, this.MouseOnBoundColor, this._mouseOn), this.FocusOnBoundColor, this._focusOn);
+        col boundCol = col.Lerp(col.Lerp(this.DefaultBoundColor, this.MouseOnBoundColor, this._mouseOnDegree), this.FocusOnBoundColor, this._focusOnDegree);
         var vertexs = this.Bound.GetVertexs();
         for (int i = 0; i < 4; i++)
         {
@@ -184,9 +189,9 @@ public class InputBox : TextEntity
             );
         }
         // cursor preview
-        if (this._mouseOn > 0.25f)
+        if (this._mouseOnDegree > 0.25f)
         {
-            float _coli = this._mouseOn * (1 - this._focusOn);
+            float _coli = this._mouseOnDegree * (1 - this._focusOnDegree);
             vec2 posp = this.Centre + this.MeasureWidth(this._previewCursorIndex) * vec2.UnitX;
             DrawingUtil.DrawLine(
                 posp + new vec2(0, 5f), posp + new vec2(3, 2),

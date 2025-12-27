@@ -91,12 +91,15 @@ public partial class WorldScene
                 private readonly GroupRenderStepManager[] _renderStepManagers;
                 private readonly int _stepCount;
                 IReadonlyBlockChunk _chk;
+                IReadonlyBlockChunk[] _chk3x3Grid;
                 vec2i _groupLocalCoord;
                 vec2i _groupWorldCoord;
                 recti _groupArea; 
 
-                public BlockGroupDrawer(IReadonlyBlockChunk chk, vec2i groupLocalCoord, GroupRenderStepManager[] renderStepManagers)
+                public BlockGroupDrawer(IReadonlyBlockChunk[] chk3x3Grid, vec2i groupLocalCoord, GroupRenderStepManager[] renderStepManagers)
                 {  
+                    var chk = chk3x3Grid[4];
+                    _chk3x3Grid = chk3x3Grid;
                     _groupLocalCoord = groupLocalCoord;
                     _groupWorldCoord = groupLocalCoord + chk.ChunkCoord * BlockChunk.RENDER_SPLIT_SIZE;
                     _chk = chk;
@@ -155,7 +158,7 @@ public partial class WorldScene
                             if (willDraw && sizeEligible)
                             {
                                 flag = true;
-                                _renderSteps[i] = _renderStepManagers[i].Create(this._chk, this._groupLocalCoord);
+                                _renderSteps[i] = _renderStepManagers[i].Create(this._chk3x3Grid, this._groupLocalCoord);
                             }
                         }
                         else
@@ -205,9 +208,10 @@ public partial class WorldScene
              
             RenderGroupArgs _updateArg = new(), _initArg = new();
 
-            public IBlockGroupDrawer Create(IReadonlyBlockChunk chk, vec2i groupLocalCoord)
+            public IBlockGroupDrawer Create(IReadonlyBlockChunk[] chk3x3Grid, vec2i groupLocalCoord)
             {
-                BlockGroupDrawer drawer = new(chk, groupLocalCoord, this._renderStepManagers);
+                var chk = chk3x3Grid[4];
+                BlockGroupDrawer drawer = new(chk3x3Grid, groupLocalCoord, this._renderStepManagers);
                 vec2i groupWorldCoord = groupLocalCoord + chk.ChunkCoord * BlockChunk.RENDER_SPLIT_SIZE;
                 _drawerMap[groupWorldCoord] = drawer;
                 drawer.Update(_initArg);

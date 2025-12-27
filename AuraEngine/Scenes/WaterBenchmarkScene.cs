@@ -256,7 +256,7 @@ public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
             0, 15f,
             15f * h / w, 0,
             -1, 1);
-        rect area = BlockTextureUV.Default;
+        rect area = BlockSpriteFormat.PixelExtend.SourceRect;
         area = new rect(area.TopLeft + vec2.One * 0.5f, area.Size - vec2.One);
         shader.TileCount = vec2.One * WaterBlock.TILE_COUNT;
         shader.AtlasOffset = area.TopLeft / Textures.BlockWater.Size;

@@ -33,9 +33,10 @@ public class IdTables : IIdTable
             };
         }
 
-        private readonly object[] _objs = new object[IDType.MaxValue];
+        private readonly ISandboxTemplate[] _objs = new ISandboxTemplate[IDType.MaxValue];
 
         private readonly Dictionary<Type, IDType> _types = [];
+        private Dictionary<string, IDType> _namespaceIndex = [];
 
         private IDType _used = 0;
 
@@ -49,20 +50,25 @@ public class IdTables : IIdTable
             foreach (var type in data)
             {
                 this._types.Add(type, this._used);
-                this._objs[this._used] = Activator.CreateInstance(type)!;
+                ISandboxTemplate cur = (ISandboxTemplate)Activator.CreateInstance(type)!;
+                this._objs[this._used] = cur;
+                this._namespaceIndex.Add(cur.NamespaceIdentifier, this._used);
                 this._used++;
             }
         }
 
-        public (IDType type, bool updated) Register(object obj)
+        public (IDType type, bool updated) Register(ISandboxTemplate obj)
         {
             if (this._used >= IDType.MaxValue) throw new InvalidOperationException("No more IDs available in this table.");
             if (this._types.TryGetValue(obj.GetType(), out IDType id))
             {
+                if (this._objs[id].NamespaceIdentifier != obj.NamespaceIdentifier)
+                    throw new InvalidImplementationException("A template instance must have const namespace identifier");
                 this._objs[id] = obj;
                 return (id, false);
             }
             this._types.Add(obj.GetType(), this._used);
+            this._namespaceIndex.Add(obj.NamespaceIdentifier, this._used);
             this._objs[this._used] = obj;
             return (this._used++, true);
         }

@@ -128,18 +128,6 @@
 /processorParam:TextureFormat=Color
 /build:Textures/blk_dune.png
 
-#begin Textures/blk_grass.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=False
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Textures/blk_grass.png
-
 #begin Textures/blk_sand.png
 /importer:TextureImporter
 /processor:TextureProcessor

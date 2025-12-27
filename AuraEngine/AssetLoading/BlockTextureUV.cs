@@ -1,10 +1,29 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace AuraEngine.AssetLoading;
 
 public static class BlockTextureUV
 {
-    public static rect Default { get; } = new rect(4, 4, 32, 32);
+    extension(BlockSpriteFormat format)
+    {
+        public rect SourceRect
+        {
+            get
+            {
+                return format switch
+                {
+                    BlockSpriteFormat.SingleBlock => _singleBlock,
+                    BlockSpriteFormat.PixelExtend => _pixelExtend,
+                    BlockSpriteFormat.NineCellGrid => _nineCellGrid,
+                    BlockSpriteFormat.NineCellArray => _nineCellArray,
+                    BlockSpriteFormat.IndependentArray => _singleBlock,
+                    _ => throw new NotImplementedException($"SourceRect not implemented for BlockSpriteFormat {format}.")
+                };
+            }
+        }
+    }
+    private static readonly rect _pixelExtend = new(4, 4, 32, 32);
+    private static readonly rect _nineCellGrid = new(32, 32, 32, 32);
+    private static readonly rect _nineCellArray = new(0, 0, 32, 32);
+    private static readonly rect _singleBlock = new(0, 0, 32, 32);
 }

@@ -21,7 +21,15 @@ public interface IRenderGroupStep : IDisposable
     /// </summary>
     public bool Disposed { get; }
 
-    public void Initialize(IWorldSceneData sceneData, IReadonlyBlockChunk chunk, vec2i groupLocalCoord);
+    /// <summary>
+    /// Initializes the object with the specified world scene data, a 3x3 grid of block chunks, and the local group
+    /// coordinates.
+    /// </summary>
+    /// <param name="sceneData">The world scene data to use for initialization. Cannot be null.</param>
+    /// <param name="chunk3x3Grid">An array containing the 3x3 grid of block chunks surrounding the target area. The array must contain exactly 9
+    /// elements, corresponding to the neighboring chunks in a 3x3 layout.</param>
+    /// <param name="groupLocalCoord">The group coordinates of the chunk3x3Grid[4]'s render group grid.</param>
+    public void Initialize(IWorldSceneData sceneData, IReadonlyBlockChunk[] chunk3x3Grid, vec2i groupLocalCoord);
 
     public void Update(IRenderGroupArgs args);
 

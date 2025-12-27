@@ -123,8 +123,9 @@ public class GroupStepFluidSimulate : IRenderGroupStep
     private recti _drawArea;
     private IReadonlyBlockChunk? _chunk;
 
-    public void Initialize(IWorldSceneData sceneData, IReadonlyBlockChunk chunk, vec2i groupLocalCoord)
+    public void Initialize(IWorldSceneData sceneData, IReadonlyBlockChunk[] chunk3x3Grid, vec2i groupLocalCoord)
     {
+        IReadonlyBlockChunk chunk = chunk3x3Grid[4];
         this._worldSceneData = sceneData;
         recti drawArea = IRenderGroupStep.ToDrawArea(groupLocalCoord + chunk.ChunkCoord * BlockChunk.RENDER_SPLIT_SIZE);
         this._drawArea = drawArea;
@@ -151,8 +152,8 @@ public class GroupStepFluidSimulate : IRenderGroupStep
         recti intersection = this._drawArea.GetIntersection(args.VisibleArea);
         if(intersection.Width < 0 || intersection.Height < 0) return;
 
-        for (int x = intersection.Left / g; x <= intersection.Right / g; x++)
-            for (int y = intersection.Top / g; y <= intersection.Bottom / g; y++)
+        for (int x = (int)MathF.Floor(intersection.Left * 1.0f / g); x <= intersection.Right / g; x++)
+            for (int y = (int)MathF.Floor(intersection.Top * 1.0f / g); y <= intersection.Bottom / g; y++)
             {
                 if (_smallGroups.TryGetValue(new(x, y), out var v))
                 {

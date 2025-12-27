@@ -264,10 +264,10 @@ public sealed partial class CreateWorldScene
             this.AddInstance(this._difficultyPanel);
 
             this._createButton = new([
-                surf.XY(0.2f, 0.89f),
-                surf.XY(0.2f, 0.97f),
-                surf.XY(0.49f, 0.97f),
-                surf.XY(0.5f, 0.89f)
+                surf.XY(0.25f, 0.89f),
+                surf.XY(0.25f, 0.97f),
+                surf.XY(0.54f, 0.97f),
+                surf.XY(0.55f, 0.89f)
             ])
             {
                 Surface = surf,
@@ -278,10 +278,10 @@ public sealed partial class CreateWorldScene
             this.AddInstance(this._createButton);
 
             this._returnButton = new([
-                surf.XY(0.8f, 0.89f),
-                surf.XY(0.8f, 0.97f),
-                surf.XY(0.5f, 0.97f),
-                surf.XY(0.51f, 0.89f)
+                surf.XY(0.75f, 0.89f),
+                surf.XY(0.75f, 0.97f),
+                surf.XY(0.55f, 0.97f),
+                surf.XY(0.56f, 0.89f)
             ])
             {
                 Surface = surf,

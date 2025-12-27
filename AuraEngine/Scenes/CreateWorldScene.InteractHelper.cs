@@ -52,10 +52,16 @@ public partial class CreateWorldScene
         {
             var em = sender.SceneData.EasingManager;
             World? world = null!;
-            Task g = Task.Run(() => {
+            Task g = Task.Run(() => 
+            {
                 var srcConfig = ((ICreateWorldSceneData)sender.SceneData).CreateConfig;
-                string directoryName = srcConfig.WorldName.Replace(' ', '_');
-                // check is srcConfig.WorldName can be use as file name. if not, use time span as directoryName
+                
+                string inputName = srcConfig.WorldName;
+                if (inputName.IsNullOrEmpty()) inputName = "world_";
+                // check is srcConfig.WorldName + time span can be use as file name. if not, use world + time span as directoryName
+                string directoryName = 
+                    inputName.Replace(' ', '_').Replace(Path.PathSeparator, '_') + 
+                    DateTime.Now.ToString("yyyyMMdd_HHmmss");
                 try
                 {
                     Directory.CreateDirectory(Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, directoryName));

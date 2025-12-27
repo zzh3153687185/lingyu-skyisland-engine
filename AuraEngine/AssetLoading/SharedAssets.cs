@@ -131,7 +131,7 @@ namespace AuraEngine.AssetLoading
                     continue;
                 if (prop.GetValue(prop.DeclaringType) != null && !forceReload)
                     continue; // already loaded
-                string fullPath = Path.GetFileNameWithoutExtension(Path.Combine(paths));
+                string fullPath = Path.Combine(paths);
                 try
                 {
                     prop.SetValue(prop.DeclaringType, LoadProperty(loader, target, prop.PropertyType, fullPath));
@@ -251,6 +251,12 @@ namespace AuraEngine.AssetLoading
                 // Use ContentManager to load the asset in the default way.
                 return loader.Load<object>(path);
             }
+            else if (objectType.IsAssignableTo(typeof(ILoadableResources)))
+            {
+                var obj = Activator.CreateInstance(objectType) as ILoadableResources;
+                obj!.Load(loader, path);
+                return obj;
+            }
             throw new NotImplementedException();
         }
 
@@ -291,13 +297,13 @@ namespace AuraEngine.AssetLoading
             public static Texture2D[] MainUIBackground { get; internal set; } = null!;
 
             [Asset(true, "over_grass")]
-            public static Texture2D[] OverlayGrass { get; internal set; } = null!;
+            public static BlockSprite OverlayGrass { get; internal set; } = null!;
 
             [Asset(true, "blk_set1")]
             public static Texture2D BlockSet1 { get; internal set; } = null!;
 
             [Asset(true, "blk_grass")]
-            public static Texture2D BlockGrass { get; internal set; } = null!;
+            public static BlockSprite BlockGrass { get; internal set; } = null!;
 
             [Asset(true, "blk_dune")]
             public static Texture2D BlockDune { get; internal set; } = null!;

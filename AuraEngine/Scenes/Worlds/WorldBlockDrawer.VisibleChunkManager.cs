@@ -20,6 +20,7 @@ public partial class WorldScene
             private readonly IVisibleAreaProvider _visibleAreaProvider = visibleAreaProvider; 
             
             private float _time = 0.0f;
+            IReadonlyBlockChunk[] _chunks3x3Grid = new IReadonlyBlockChunk[9];
 
             public override void Update(IFrameEventArgs args)
             {
@@ -39,14 +40,32 @@ public partial class WorldScene
                 for (int s = sleft; s <= sright; s++)
                     for (int t = ttop; t <= tbottom; t++)
                     {
-                        var chk = chks.GetChunkAt(new(s, t));
-                        if (chk == null) continue;
+                        bool suc = true;
+                        int idx = 0;
+                        for(int dx = -1; dx <= 1; dx++)
+                        {
+                            for (int dy = -1; dy <= 1; dy++)
+                            { 
+                                var cur = chks.GetChunkAt(new(s + dx, t + dy));
+                                if(cur is null)
+                                {
+                                    suc = false;
+                                    break;
+                                }
+                                _chunks3x3Grid[idx] = cur;
+                                idx++;
+                            }
+                            if (!suc) break;
+                        }
+                        if (!suc) continue;
+
+                        var chk = _chunks3x3Grid[4];
 
                         for (int locS = 0; locS < BlockChunk.RENDER_SPLIT_SIZE; locS++)
                             for (int locT = 0; locT < BlockChunk.RENDER_SPLIT_SIZE; locT++)
                             {
                                 if (chk.ExistDrawer(locS, locT)) continue;
-                                var renderGroup = this._renderGroupManager.Create(chk, new(locS, locT));
+                                var renderGroup = this._renderGroupManager.Create([.._chunks3x3Grid], new(locS, locT));
                                 chk.AttachDrawer(locS, locT, renderGroup);
                             }
                     }
