@@ -12,11 +12,18 @@ public static class BlockTextureUV
             {
                 return format switch
                 {
-                    BlockSpriteFormat.SingleBlock => _singleBlock,
-                    BlockSpriteFormat.PixelExtend => _pixelExtend,
-                    BlockSpriteFormat.NineCellGrid => _nineCellGrid,
-                    BlockSpriteFormat.NineCellArray => _nineCellArray,
-                    BlockSpriteFormat.IndependentArray => _singleBlock,
+                    BlockSpriteFormat.SingleBlock or BlockSpriteFormat.IndependentArray
+                        => _singleBlock,
+
+                    BlockSpriteFormat.PixelExtend
+                        => _pixelExtend,
+
+                    BlockSpriteFormat.NineCellGrid
+                        => _nineCellGrid,
+
+                    BlockSpriteFormat.NineCellArray or BlockSpriteFormat.NineCellArrayExtend
+                        => _nineCellArray, 
+                     
                     _ => throw new NotImplementedException($"SourceRect not implemented for BlockSpriteFormat {format}.")
                 };
             }

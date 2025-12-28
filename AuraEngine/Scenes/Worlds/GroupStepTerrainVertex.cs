@@ -7,7 +7,6 @@ using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.Reflection.Metadata.Ecma335;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -41,11 +40,12 @@ public class GroupStepTerrainVertex : IRenderGroupStep
             _effectVp2t.Discard = true;
             this._isAir = isAir;
         }
-        public void ApplyAndDraw(Matrix view, vec2i renderTargetSize, Texture2D texture, SamplerState state)
+        public void ApplyAndDraw(Matrix world, Matrix view, vec2i renderTargetSize, Texture2D texture, SamplerState state)
         {
             if (this._isAir) return;
             int width = renderTargetSize.X, height = renderTargetSize.Y;
             var device = GameStates.Global.Device;
+            device.BlendState = BlendState.Opaque;
             device.SetVertexBuffer(this._dynamicVertexBuffer);
             device.Indices = this._indexBuffer;
             _effectVp2t.Projection = Matrix.CreateOrthographicOffCenter(
@@ -54,7 +54,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
                 0, 1          // near, far
             );
             _effectVp2t.View = view;
-            _effectVp2t.World = Matrix.CreateTranslation(0.0f, 0.0f, GroupDrawStepLayer.Ground.Depth);
+            _effectVp2t.World = world;
             device.SamplerStates[0] = state;
 
             _effectVp2t.ApplyParameters();
@@ -80,11 +80,9 @@ public class GroupStepTerrainVertex : IRenderGroupStep
         if (surf.RenderTarget == null) return null;
         var atlaSurf = data.SurfaceManager.BlockAtlas.RenderTarget;
         if (atlaSurf == null) return null;
-        vec2 halfTexelSize = new vec2(0.05f, 0.05f) / atlaSurf.Size;
-        var chks = data.SyncInteractManager.ChunkBuffer;
+        vec2 halfTexelSize = new vec2(0.05f, 0.05f) / atlaSurf.Size; 
         var idt = data.SyncInteractManager.IdTable;
-        var atlas = data.BlockDrawer.BlockAtlasManager;
-        int s = chk.ChunkCoord.X, t = chk.ChunkCoord.Y;
+        var atlas = data.BlockDrawer.BlockAtlasManager; 
 
         int len = (drawArea.Width + 1) * (drawArea.Height + 1) * 4;
 
@@ -92,8 +90,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
 
         Vp2t[] vertices = new Vp2t[len * 4];
         int[] indices = new int[len * 6];
-        int idxV = 0, idxI = 0;
-        int dx = s * BlockChunk.CHUNK_SIZE, dy = t * BlockChunk.CHUNK_SIZE;
+        int idxV = 0, idxI = 0; 
         for (int x = drawArea.Left; x <= drawArea.Right; x++)
         {
             for (int y = drawArea.Top; y <= drawArea.Bottom; y++)
@@ -107,10 +104,10 @@ public class GroupStepTerrainVertex : IRenderGroupStep
                 if (blkTexId == 0) blkTexId = atlas.Insert(blkId);
                 rect blkTexUV = surf.Read(blkTexId);
 
-                vertices[idxV + 0] = new(new(x + dx, y + dy), blkTexUV.TopLeft + halfTexelSize * vec2.Quadrant1);
-                vertices[idxV + 1] = new(new(x + dx + 1, y + dy), blkTexUV.TopRight + halfTexelSize * vec2.Quadrant2);
-                vertices[idxV + 2] = new(new(x + dx + 1, y + 1 + dy), blkTexUV.BottomRight + halfTexelSize * vec2.Quadrant3);
-                vertices[idxV + 3] = new(new(x + dx, y + 1 + dy), blkTexUV.BottomLeft + halfTexelSize * vec2.Quadrant4);
+                vertices[idxV + 0] = new(new(x, y), blkTexUV.TopLeft + halfTexelSize * vec2.Quadrant1);
+                vertices[idxV + 1] = new(new(x + 1, y), blkTexUV.TopRight + halfTexelSize * vec2.Quadrant2);
+                vertices[idxV + 2] = new(new(x + 1, y + 1), blkTexUV.BottomRight + halfTexelSize * vec2.Quadrant3);
+                vertices[idxV + 3] = new(new(x, y + 1), blkTexUV.BottomLeft + halfTexelSize * vec2.Quadrant4);
                 indices[idxI + 0] = idxV + 0;
                 indices[idxI + 1] = idxV + 1;
                 indices[idxI + 2] = idxV + 2;
@@ -132,7 +129,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
     {
         if (this.Disposed) return;
         GC.SuppressFinalize(this);
-        _glResources?.Dispose();
+        this._glResources?.Dispose();
         this.Disposed = true;
     }
 
@@ -146,14 +143,16 @@ public class GroupStepTerrainVertex : IRenderGroupStep
 
     public void Draw()
     {
-        if (this._glResources == null || this._data == null) return;
+        if (this._glResources is null || this._data is null) return;
         var atlas = this._data.SurfaceManager.BlockAtlas;
         var atlasTex = atlas.RenderTarget;
         if (atlasTex == null) return;
         float camScale = this._data.Camera.Scale;
         var world = this._data.SurfaceManager.World;
         var size = world.Size;
+        var chk = this._chunk!;
         this._glResources.ApplyAndDraw(
+            Matrix.CreateTranslation(new vec3(chk.ChunkCoord * BlockChunk.CHUNK_SIZE, GroupDrawStepLayer.Ground.Depth)),
             world.ViewTransform, new(size.Width, size.Height), atlasTex,
             camScale > 32f ? SamplerState.PointClamp : _scaledSampler
         );

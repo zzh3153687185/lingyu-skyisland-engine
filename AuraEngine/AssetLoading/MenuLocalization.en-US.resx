@@ -157,7 +157,10 @@
     <value>The Five Phase cycles</value>
   </data>
   <data name="LoadingTips2" xml:space="preserve">
-    <value>Aetherium is the element Zero of the immortal realm.</value>
+    <value>Aetherium is the element Zero of the world.</value>
+  </data>
+  <data name="LoadingTips3" xml:space="preserve">
+    <value>Left click to paddle... just for fun!</value>
   </data>
   <data name="LoadingTitle0" xml:space="preserve">
     <value>Heaven Awaits...</value>

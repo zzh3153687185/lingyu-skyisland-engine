@@ -35,7 +35,7 @@ public partial class WorldScene
                     if (this._atlaIds[i] != 0) this._dirties.Add(this._atlaIds[i]);
             }
 
-            private BlockTemplate?[] _blocks;
+            private BlockTemplate?[] _blocks = null!;
             private ushort _blockPointer = 1;
             private readonly List<IDType> _dirties = new(32);
 

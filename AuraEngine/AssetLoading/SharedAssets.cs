@@ -269,11 +269,14 @@ namespace AuraEngine.AssetLoading
             {
                 PixUnit = new Texture2D(GameStates.Global.Device, 1, 1);
                 PixUnit.SetData([col.White]);
+                BlackUnit = new Texture2D(GameStates.Global.Device, 1, 1);
+                BlackUnit.SetData([col.Black]);
             }
 
-            // This one is special. It does not load from content.
-            // We init it by new Texture and fill with a single white pixel.
+            // These two is special. They does not load from content.
+            // We init it by new Texture and fill with a single white pixel and a single black pixel.
             public static Texture2D PixUnit { get; internal set; } = null!;
+            public static Texture2D BlackUnit { get; internal set; } = null!;
 
             [Asset(false, "spr_loading_day")]
             public static Texture2D LoadingDay { get; internal set; } = null!;
@@ -335,11 +338,14 @@ namespace AuraEngine.AssetLoading
             [Asset(false, "anim_initbg.fx")]
             public static Effect AnimInitBack { get; private set; } = null!;
 
+            [Asset(true, "eff_atlas.fx")]
+            public static Effect EffAtlas { get; private set; } = null!;
+
             [Asset(true, "eff_empty_vp2ct.fx")]
             public static Effect EffEmptyVP2CT { get; private set; } = null!;
 
             [Asset(true, "eff_empty_vp2t.fx")]
-            public static Effect EffEmptyV2PT { get; private set; } = null!;
+            public static Effect EffEmptyVP2T { get; private set; } = null!;
 
             [Asset(true, "eff_empty_vp4ct.fx")]
             public static Effect EffEmptyVP4CT { get; private set; } = null!;

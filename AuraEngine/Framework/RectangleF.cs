@@ -184,6 +184,11 @@ namespace AuraEngine.Framework
         public readonly bool Contains(vec2 pos)
         {
             return pos.X >= this.X && pos.Y >= this.Y && pos.X <= this.X + this.Width && pos.Y <= this.Y + this.Height;
-        } 
+        }
+
+        public readonly vec2 Lerp(vec2 p)
+        {
+            return new vec2(this.X + p.X * this.Width, this.Y + p.Y * this.Height);
+        }
     }
 }

@@ -8,6 +8,7 @@
 #endif
 
 matrix WorldViewProjection;
+float iDiscardThreshold;
 
 Texture2D SpriteTexture;
 
@@ -47,7 +48,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
 float4 MainPSDiscard(VertexShaderOutput input) : COLOR
 {
     float4 pix = tex2D(SpriteTextureSampler, input.TexCoord);
-    if (pix.a < 0.01)
+    if (pix.a < iDiscardThreshold)
         discard;
     return pix;
 }

@@ -42,9 +42,9 @@ public partial class WorldScene
                     {
                         bool suc = true;
                         int idx = 0;
-                        for(int dx = -1; dx <= 1; dx++)
+                        for (int dy = -1; dy <= 1; dy++)
                         {
-                            for (int dy = -1; dy <= 1; dy++)
+                            for (int dx = -1; dx <= 1; dx++)
                             { 
                                 var cur = chks.GetChunkAt(new(s + dx, t + dy));
                                 if(cur is null)

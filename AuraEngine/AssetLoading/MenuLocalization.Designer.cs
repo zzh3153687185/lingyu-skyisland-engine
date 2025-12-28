@@ -261,6 +261,15 @@ namespace AuraEngine.AssetLoading {
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
+        internal static string LoadingTips3 {
+            get {
+                return ResourceManager.GetString("LoadingTips3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
         internal static string LoadingTitle0 {
             get {
                 return ResourceManager.GetString("LoadingTitle0", resourceCulture);
@@ -291,6 +300,15 @@ namespace AuraEngine.AssetLoading {
         internal static string LoadingTitle3 {
             get {
                 return ResourceManager.GetString("LoadingTitle3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIBack {
+            get {
+                return ResourceManager.GetString("UIBack", resourceCulture);
             }
         }
         
@@ -342,27 +360,9 @@ namespace AuraEngine.AssetLoading {
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
-        internal static string UIBack {
+        internal static string UIWorldsDelete {
             get {
-                return ResourceManager.GetString("UIBack", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似  的本地化字符串。
-        /// </summary>
-        internal static string UIWorldsTitle {
-            get {
-                return ResourceManager.GetString("UIWorldsTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似  的本地化字符串。
-        /// </summary>
-        internal static string UIWorldsList {
-            get {
-                return ResourceManager.GetString("UIWorldsList", resourceCulture);
+                return ResourceManager.GetString("UIWorldsDelete", resourceCulture);
             }
         }
         
@@ -378,9 +378,9 @@ namespace AuraEngine.AssetLoading {
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
-        internal static string UIWorldsDelete {
+        internal static string UIWorldsList {
             get {
-                return ResourceManager.GetString("UIWorldsDelete", resourceCulture);
+                return ResourceManager.GetString("UIWorldsList", resourceCulture);
             }
         }
         
@@ -396,6 +396,15 @@ namespace AuraEngine.AssetLoading {
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
+        internal static string UIWorldsNextPage {
+            get {
+                return ResourceManager.GetString("UIWorldsNextPage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
         internal static string UIWorldsPrevPage {
             get {
                 return ResourceManager.GetString("UIWorldsPrevPage", resourceCulture);
@@ -405,9 +414,9 @@ namespace AuraEngine.AssetLoading {
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
-        internal static string UIWorldsNextPage {
+        internal static string UIWorldsTitle {
             get {
-                return ResourceManager.GetString("UIWorldsNextPage", resourceCulture);
+                return ResourceManager.GetString("UIWorldsTitle", resourceCulture);
             }
         }
         

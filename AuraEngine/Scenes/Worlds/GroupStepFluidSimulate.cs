@@ -5,6 +5,7 @@ using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -100,6 +101,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
                 }
 
             var device = GameStates.Global.Device;
+            device.BlendState = BlendState.Opaque;
             _waterShader.WaterInfo = smallGroup.WaterParticle;
             _waterShader.ApplyParameters();
             _waterShader.ApplyEffect();
@@ -107,7 +109,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
             _waterShader.ApplyTextures(1);
 
             device.DrawUserIndexedPrimitives(
-                Microsoft.Xna.Framework.Graphics.PrimitiveType.TriangleList,
+                PrimitiveType.TriangleList,
                 _vertices,
                 0,
                 vertexOffset,

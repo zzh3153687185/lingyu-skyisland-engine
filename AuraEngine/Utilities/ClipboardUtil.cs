@@ -30,7 +30,7 @@ public static class ClipboardUtil
             }
             return string.Empty;
         }
-        catch (Exception ex)
+        catch 
         { 
             return string.Empty;
         }
@@ -39,11 +39,10 @@ public static class ClipboardUtil
     public static bool SetText(string text)
     {
         try
-        {
-            if (text == null) text = string.Empty;
+        { 
             return SDL_SetClipboardText(text) == 0;
         }
-        catch (Exception ex)
+        catch 
         { 
             return false;
         }
@@ -55,7 +54,7 @@ public static class ClipboardUtil
         {
             return SDL_HasClipboardText();
         }
-        catch (Exception ex)
+        catch 
         {
             return false;
         }

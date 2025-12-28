@@ -31,7 +31,7 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
                     new TerrainUtil.BiomesGenerateSettings(
                         includeAllBiomes: true,
                         minimumDistance: 42,
-                        biomeCount: 14
+                        biomeCount: 42
                     )
                 );
                 return this._biomes;
@@ -58,7 +58,7 @@ public class SpawnIsland() : IslandTemplate(typeof(SpawnIslandData), 0)
         CellData[] map = new CellData[BlockChunk.CHUNK_SIZE * BlockChunk.CHUNK_SIZE];
 
         int centreX = BlockChunk.CHUNK_SIZE / 2, centreY = BlockChunk.CHUNK_SIZE / 2;
-        int radius = (int)TerrainUtil.Fluctuate(seed, BlockChunk.CHUNK_SIZE * 0.9f, 0.16f);
+        int radius = (int)TerrainUtil.Fluctuate(seed, BlockChunk.CHUNK_SIZE * 1.8f, 0.16f);
 
         var biomes = data.Biomes;
         IDType shift = IDType.MaxValue >> 1;

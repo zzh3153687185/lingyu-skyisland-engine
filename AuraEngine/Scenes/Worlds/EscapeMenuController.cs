@@ -145,8 +145,6 @@ public partial class WorldScene
             }
         }
 
-        private readonly bool _escaping = false;
-
         private void HandleEscapePressed(IFrameEventArgs args)
         {
             EscapePage peek = this._trace.Peek();

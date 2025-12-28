@@ -18,7 +18,7 @@ public class MatrixTransformShader : IShader
 
     public static MatrixTransformShader NewVP2T()
     {
-        return new(Shaders.EffEmptyV2PT);
+        return new(Shaders.EffEmptyVP2T);
     }
 
     public static MatrixTransformShader NewVP4CT()
@@ -44,6 +44,8 @@ public class MatrixTransformShader : IShader
     public void ApplyParameters()
     {
         this._effect.Parameters["WorldViewProjection"].SetValue(this.World * this.View * this.Projection);
+        if (this.Discard)
+            this._effect.Parameters["iDiscardThreshold"].SetValue(this.DiscardThreshold);
     }
 
     public void ApplyEffect()
@@ -67,6 +69,7 @@ public class MatrixTransformShader : IShader
     public Matrix Projection { get; set; } = Matrix.Identity;
 
     public bool Discard { get; set; } = false;
+    public float DiscardThreshold { get; set; } = 0.01f;
 
     public bool Disposed => this._effect.IsDisposed;
 

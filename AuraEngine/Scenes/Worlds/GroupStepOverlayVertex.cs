@@ -111,6 +111,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             if (this._objectCount == 0) return;
             int width = renderTargetSize.X, height = renderTargetSize.Y;
             var device = GameStates.Global.Device;
+            device.BlendState = BlendState.AlphaBlend;
             device.SetVertexBuffer(this._dynamicVertexBuffer);
             device.Indices = this._indexBuffer;
             _effectVP3t.Projection = Matrix.CreateOrthographicOffCenter(

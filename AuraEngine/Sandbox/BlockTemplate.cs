@@ -8,7 +8,7 @@ namespace AuraEngine.Sandbox;
 
 [WorldTemplate]
 public abstract class BlockTemplate : ISandboxTemplate
-{
+{  
     public BlockConfig Config { get; private init; }  
 
     /// <summary>
@@ -18,6 +18,9 @@ public abstract class BlockTemplate : ISandboxTemplate
 
     [JsonIgnore]
     public Texture2D? Texture { get; protected set; }
+
+    [JsonIgnore]
+    public BlockSprite? Sprite { get; protected set; }
 
     [JsonIgnore]
     public rect SourceRect { get; protected set; }
@@ -34,6 +37,16 @@ public abstract class BlockTemplate : ISandboxTemplate
         this.Config = config ?? new BlockConfig();
         AfterReload += this.OnWorldReload;
     }
+
+    public BlockTemplate(BlockSprite sprite, BlockConfig? config = null) 
+    {
+        this.Texture = sprite.NeutralTile;
+        this.SourceRect = sprite.NeutralSourceRect;
+        this.Sprite = sprite;
+        this.Config = config ?? new BlockConfig();
+        AfterReload += this.OnWorldReload;
+    }
+
     protected virtual void OnWorldReload()
     {
         var ins = (BlockTemplate)Activator.CreateInstance(this.GetType())!;

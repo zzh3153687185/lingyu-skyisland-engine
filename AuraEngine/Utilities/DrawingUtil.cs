@@ -90,6 +90,7 @@ namespace AuraEngine.Utilities
 
             var device = GameStates.Global.Device;
             _fullscreenEffect ??= MatrixTransformShader.NewVP2T();
+            device.Clear(col.Transparent);
 
             Vp2t[] vertices =
             [

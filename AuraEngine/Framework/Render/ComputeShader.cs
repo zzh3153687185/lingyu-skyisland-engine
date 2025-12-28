@@ -157,7 +157,7 @@ public partial class ComputeShader : IDisposable
         GL.MemoryBarrier(MemoryBarrierFlags.AllBarrierBits);
 
         // mark monogame graphic device shader dirty by using a default shader, so that when monogame draws, it will use correct shader 
-        Shaders.EffEmptyV2PT.CurrentTechnique.Passes[0].Apply();
+        Shaders.EffEmptyVP2T.CurrentTechnique.Passes[0].Apply();
 
         var gd = GameStates.Global.Device;
 

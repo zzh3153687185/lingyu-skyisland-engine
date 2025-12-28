@@ -29,8 +29,7 @@ namespace AuraEngine.Framework.Audio
         }
 
         // Private
-
-        private readonly float _originalVolume;
+         
         private DynamicSoundEffectInstance dynamicSound;
         private readonly byte[] _byteArray;
         private int _position;

@@ -159,6 +159,9 @@
   <data name="LoadingTips2" xml:space="preserve">
     <value>灵气是仙界的零号元素</value>
   </data>
+  <data name="LoadingTips3" xml:space="preserve">
+    <value>对水按左键划划水...?</value>
+  </data>
   <data name="LoadingTitle0" xml:space="preserve">
     <value>仙界静候...</value>
   </data>
