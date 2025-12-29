@@ -34,12 +34,12 @@ public partial class WorldScene
                 foreach (IDType blkId in this._atlasManager.FetchDirtyBlockIds())
                 {
                     var template = this._blockTableInteracter.TryGetBlock(blkId);
-                    if (template == null)
+                    if (template is null)
                     {
                         _unsolved.Add(blkId);
                         continue;
                     }
-                    if (template.Texture == null) continue;
+                    if (template.Texture is null) continue;
                     surf.Write(template.Texture, template.SourceRect, this._atlasManager.TryGetIndex(blkId));
                 }
             }

@@ -17,3 +17,4 @@ public readonly struct Vp3t(vec3 position, vec2 texCoord) : IVertexType
     public readonly vec3 Position = position;
     public readonly vec2 TexCoord = texCoord;
 }
+ 

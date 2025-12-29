@@ -168,10 +168,10 @@ public partial class ComputeShader : IDisposable
             vertexShader = fieldVertex?.GetValue(gd),
             pixelShader = fieldPixel?.GetValue(gd);
 
-        if (vertexShader == null || pixelShader == null) return;
+        if (vertexShader is null || pixelShader is null) return;
 
         var activate = gd.GetType().GetMethod("ActivateShaderProgram", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        if (activate == null) throw new NotSupportedException("Monogame API is changed");
+        if (activate is null) throw new NotSupportedException("Monogame API is changed");
 
         var fieldShaderProgram = gd.GetType().GetField("_shaderProgram", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         fieldShaderProgram?.SetValue(gd, null);

@@ -17,9 +17,11 @@ public partial class WorldScene
         private partial class RenderGroupManager(WorldBlockDrawer wbd) : GameObject<IWorldSceneData>, IRenderGroupManager
         {
             private readonly WorldBlockDrawer _wbd = wbd;
-             
+
             private GroupRenderStepManager[] _renderStepManagers = null!;
-            Dictionary<Type, GroupRenderStepManager> _managerComponents = [];
+            private readonly Dictionary<Type, GroupRenderStepManager> _managerComponents = [];
+
+            public int StepCount => _renderStepManagers.Length;
 
             public override void Initialize(ISceneData data)
             {
@@ -54,7 +56,8 @@ public partial class WorldScene
                 totalCount = 0;
                 foreach (var steps in stepsInLayer)
                 {
-                    steps.Sort((x, y) => { 
+                    steps.Sort((x, y) =>
+                    {
                         var xAttribute = x.GetCustomAttribute<RenderGroupStepAttribute>()!;
                         var yAttribute = y.GetCustomAttribute<RenderGroupStepAttribute>()!;
                         return xAttribute.Priority.CompareTo(yAttribute.Priority);
@@ -62,7 +65,7 @@ public partial class WorldScene
                     foreach (var step in steps)
                     {
                         var stepAttribute = step.GetCustomAttribute<RenderGroupStepAttribute>()!;
-                        if (stepAttribute.ManagerType == null)
+                        if (stepAttribute.ManagerType is null)
                             this._renderStepManagers[totalCount] = new GroupRenderStepManager(step);
                         else if (stepAttribute.ManagerType.IsAssignableTo(typeof(GroupRenderStepManager)))
                         {
@@ -89,29 +92,25 @@ public partial class WorldScene
             {
                 private readonly bool[] _activated;
                 private readonly GroupRenderStepManager[] _renderStepManagers;
-                private readonly int _stepCount;
-                IReadonlyBlockChunk _chk;
-                IReadonlyBlockChunk[] _chk3x3Grid;
-                vec2i _groupLocalCoord;
-                vec2i _groupWorldCoord;
-                recti _groupArea; 
+                private readonly int _stepCount; 
+                private readonly IReadonlyBlockChunk[] _chk3x3Grid;
+                private readonly vec2i _groupLocalCoord; 
+                private recti _groupArea;
 
                 public BlockGroupDrawer(IReadonlyBlockChunk[] chk3x3Grid, vec2i groupLocalCoord, GroupRenderStepManager[] renderStepManagers)
-                {  
+                {
                     var chk = chk3x3Grid[4];
-                    _chk3x3Grid = chk3x3Grid;
-                    _groupLocalCoord = groupLocalCoord;
-                    _groupWorldCoord = groupLocalCoord + chk.ChunkCoord * BlockChunk.RENDER_SPLIT_SIZE;
-                    _chk = chk;
+                    this._chk3x3Grid = chk3x3Grid;
+                    this._groupLocalCoord = groupLocalCoord; 
                     int groupSize = (1 << BlockChunk.CHUNK_SIZE_BIT) >> BlockChunk.RENDER_SPLIT_SIZE_BIT;
                     this._renderStepManagers = renderStepManagers;
-                    _groupArea = new(
+                    this._groupArea = new(
                         chk.ChunkCoord * BlockChunk.CHUNK_SIZE + groupLocalCoord * groupSize,
                         new(groupSize - 1, groupSize - 1)
                     );
                     this._renderSteps = new IRenderGroupStep[this._stepCount = renderStepManagers.Length];
                     this._activated = new bool[this._stepCount];
-                } 
+                }
 
                 private readonly IRenderGroupStep?[] _renderSteps;
 
@@ -126,50 +125,39 @@ public partial class WorldScene
                         step?.Dispose();
                     }
                     this.Disposed = true;
-                }
-
-                public void Draw()
-                { 
-                    for(int i = 0; i < _stepCount; i++)
-                    {
-                        if (_renderSteps[i] == null || !_activated[i])
-                            continue;
-                        if (_renderSteps[i]!.Disposed) _renderSteps[i] = null;
-                        else _renderSteps[i]!.Draw();
-                    }
-                }
+                } 
 
                 public void Update(IRenderGroupArgs args)
-                { 
+                {
                     bool flag = false;
                     rect visibleArea = args.VisibleAreaF;
                     bool willDraw = visibleArea.Intersects(new(
                         this._groupArea.TopLeft,
                         this._groupArea.Size + vec2.One
                     ));
-                     
-                    for (int i = 0; i < _stepCount; i++)
+
+                    for (int i = 0; i < this._stepCount; i++)
                     {
-                        bool sizeEligible = MathF.Min(visibleArea.Width * visibleArea.Height, 1e9f) <= _renderStepManagers[i].StepAttribute.MaximumBlockCapacity;
+                        bool sizeEligible = MathF.Min(visibleArea.Width * visibleArea.Height, 1e9f) <= this._renderStepManagers[i].StepAttribute.MaximumBlockCapacity;
                         this._activated[i] = sizeEligible;
-                        if (_renderSteps[i] == null)
+                        if (this._renderSteps[i] is null)
                         {
                             // try create new step
                             if (willDraw && sizeEligible)
                             {
                                 flag = true;
-                                _renderSteps[i] = _renderStepManagers[i].Create(this._chk3x3Grid, this._groupLocalCoord);
+                                this._renderSteps[i] = this._renderStepManagers[i].Create(this._chk3x3Grid, this._groupLocalCoord);
                             }
                         }
                         else
                         {
-                            if (_renderSteps[i]!.Disposed) _renderSteps[i] = null;
+                            if (this._renderSteps[i]!.Disposed) this._renderSteps[i] = null;
                             else
                             {
                                 if (sizeEligible)
                                 {
-                                    _renderStepManagers[i].Heartbeat(_renderSteps[i]!);
-                                    _renderSteps[i]!.Update(args);
+                                    this._renderStepManagers[i].Heartbeat(this._renderSteps[i]!);
+                                    this._renderSteps[i]!.Update(args);
                                 }
                                 flag = true;
                             }
@@ -178,11 +166,11 @@ public partial class WorldScene
                     if (!flag) this.Dispose();
                 }
 
-                public void OnBlockChanged(vec2i loc, BlockTemplate newBlock)
-                { 
-                    for(int i = 0; i < _stepCount; i++)
+                public void OnBlockChanged(vec2i chunkLocal, BlockTemplate newBlock)
+                {
+                    for (int i = 0; i < this._stepCount; i++)
                     {
-                        this._renderSteps[i]?.BlockChange(loc, newBlock);
+                        this._renderSteps[i]?.BlockChange(chunkLocal, newBlock);
                     }
                 }
 
@@ -190,76 +178,87 @@ public partial class WorldScene
                 {
                     foreach (var step in this._renderSteps)
                     {
-                        if (step == null || step.Disposed) continue;
+                        if (step is null || step.Disposed) continue;
                         step.AcceptMomentum(momentum);
                     }
                 }
+
+                public void ExtractStep(IGroupStepCollector collector)
+                {
+                    for (int i = 0; i < this._stepCount; i++)
+                    {
+                        if (this._renderSteps[i] is null || !this._activated[i])
+                            continue;
+                        if (this._renderSteps[i]!.Disposed) this._renderSteps[i] = null;
+                        else collector.Collect(i, this._renderSteps[i]!);
+                    }
+                }
             }
-             
-            Dictionary<vec2i, BlockGroupDrawer> _drawerMap = new(64);
-             
-            class RenderGroupArgs() : IRenderGroupArgs
+
+            private readonly Dictionary<vec2i, BlockGroupDrawer> _drawerMap = new(64);
+
+            private class RenderGroupArgs() : IRenderGroupArgs
             {
                 public float SceneTime { get; set; }
                 public float TimeElapsed { get; set; }
                 public recti VisibleArea { get; set; } = recti.Infinity;
                 public rect VisibleAreaF { get; set; } = rect.Infinity;
             }
-             
-            RenderGroupArgs _updateArg = new(), _initArg = new();
+
+            private readonly RenderGroupArgs _updateArg = new(), _initArg = new();
 
             public IBlockGroupDrawer Create(IReadonlyBlockChunk[] chk3x3Grid, vec2i groupLocalCoord)
             {
                 var chk = chk3x3Grid[4];
                 BlockGroupDrawer drawer = new(chk3x3Grid, groupLocalCoord, this._renderStepManagers);
                 vec2i groupWorldCoord = groupLocalCoord + chk.ChunkCoord * BlockChunk.RENDER_SPLIT_SIZE;
-                _drawerMap[groupWorldCoord] = drawer;
-                drawer.Update(_initArg);
+                this._drawerMap[groupWorldCoord] = drawer;
+                drawer.Update(this._initArg);
                 return drawer;
             }
 
-            List<vec2i> _toRemove = [];
+            private readonly List<vec2i> _toRemove = [];
             public override void Update(IFrameEventArgs args)
             {
                 foreach (var step in this._renderStepManagers)
                 {
                     step.Update(args);
                 }
-                
+
                 recti area = this._wbd.VisibleArea();
                 rect areaF = this._wbd.VisibleAreaF();
-                _updateArg.SceneTime = args.SceneTime;
-                _updateArg.TimeElapsed = args.TimeElapsed;
-                _updateArg.VisibleArea = area;
-                _updateArg.VisibleAreaF = areaF;
+                this._updateArg.SceneTime = args.SceneTime;
+                this._updateArg.TimeElapsed = args.TimeElapsed;
+                this._updateArg.VisibleArea = area;
+                this._updateArg.VisibleAreaF = areaF;
 
-                _toRemove.Clear();
+                this._toRemove.Clear();
 
-                foreach (var pair in _drawerMap)
+                foreach (var pair in this._drawerMap)
                 {
                     var (loc, drawer) = pair;
-                    drawer.Update(_updateArg);
-                    if (drawer.Disposed) _toRemove.Add(loc);
+                    drawer.Update(this._updateArg);
+                    if (drawer.Disposed) this._toRemove.Add(loc);
                 }
-                foreach (var loc in _toRemove)
+                foreach (var loc in this._toRemove)
                 {
-                    _drawerMap.Remove(loc);
+                    this._drawerMap.Remove(loc);
                 }
             }
-            
+
             public GroupRenderStepManager GetStepManager<TStep>()
-            { 
+            {
                 return this._managerComponents[typeof(TStep)];
             }
 
             public void AcceptMomentum(MomentumDistribution momentum)
-            { 
+            {
                 float groupSize = (1 << BlockChunk.CHUNK_SIZE_BIT) >> BlockChunk.RENDER_SPLIT_SIZE_BIT;
                 vec2i groupLoc = (vec2i)(momentum.Centre / groupSize);
-                for(int dx = -1; dx <= 1; dx++)
-                    for(int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                    for (int dy = -1; dy <= 1; dy++)
                     {
-                        if (_drawerMap.TryGetValue(groupLoc + new vec2i(dx, dy), out var group))
+                        if (this._drawerMap.TryGetValue(groupLoc + new vec2i(dx, dy), out var group))
                             group.AcceptMomentum(momentum);
                     }
             }

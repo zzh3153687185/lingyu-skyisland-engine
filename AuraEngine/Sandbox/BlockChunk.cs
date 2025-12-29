@@ -129,34 +129,9 @@ public class BlockChunk : IReadonlyBlockChunk
         
         this._dirty = true;
 
-        this._rwLock.ExitWriteLock();
-
-        this.UpdateDrawer(x, y, block);
+        this._rwLock.ExitWriteLock(); 
     }
-    private readonly object _drawerLock = new object();
-    private readonly IBlockGroupDrawer?[,] _drawers = new IBlockGroupDrawer[RENDER_SPLIT_SIZE, RENDER_SPLIT_SIZE];
-
-    private void UpdateDrawer(int x, int y, BlockTemplate block)
-    {
-        int locS = (x << RENDER_SPLIT_SIZE_BIT) >> CHUNK_SIZE_BIT,
-            locT = (y << RENDER_SPLIT_SIZE_BIT) >> CHUNK_SIZE_BIT;
-
-        lock (this._drawerLock)
-        {
-            var curDrawer = this._drawers[locS, locT];
-            if (curDrawer != null)
-            {
-                if (curDrawer.Disposed)
-                {
-                    this._drawers[locS, locT] = null;
-                }
-                else
-                {
-                    curDrawer.OnBlockChanged(new(locS, locT), block);
-                }
-            }
-        }
-    }
+    
 
     private byte[]? _serializationBuffer;
     private unsafe byte[] BlockIdSerialized
@@ -220,7 +195,7 @@ public class BlockChunk : IReadonlyBlockChunk
 
     public void Load()
     {
-        if (this._profile == null) return;
+        if (this._profile is null) return;
         unsafe
         {
             fixed (byte* src = this._profile.Data)
@@ -235,43 +210,10 @@ public class BlockChunk : IReadonlyBlockChunk
         }
     }
 
-    public void AttachDrawer(int locS, int locT, IBlockGroupDrawer drawer)
-    {
-        var old = this._drawers[locS, locT];
-        old?.Dispose();
-        this._drawers[locS, locT] = drawer;
-    }
-
-    public bool ExistDrawer(int locS, int locT)
-    {
-        var cur = this._drawers[locS, locT];
-        if (cur == null) return false;
-        if (cur.Disposed)
-        {
-            this._drawers[locS, locT] = null;
-            return false;
-        }
-        return true;
-    }
-
-    public void DrawInLocalArea(recti localUV)
-    {
-        int renderBlockSize = BlockChunk.CHUNK_SIZE / BlockChunk.RENDER_SPLIT_SIZE;
-        int l = localUV.Left / renderBlockSize;
-        int r = (localUV.Right + renderBlockSize - 1) / renderBlockSize;
-        int t = localUV.Top / renderBlockSize;
-        int b = (localUV.Bottom + renderBlockSize - 1) / renderBlockSize;
-        for (int locS = l; locS < r; locS++)
-            for (int locT = t; locT < b; locT++)
-            {
-                if (this.ExistDrawer(locS, locT)) this._drawers[locS, locT]!.Draw();
-            }
-    }
-
     private void FlushToProfile(bool writeFile = false)
     {
         if (!this._dirty) return;
-        if (this._profile == null) return;
+        if (this._profile is null) return;
         this._dirty = false;
 
         if (this._profile.LoadSuccessful)
@@ -287,10 +229,6 @@ public class BlockChunk : IReadonlyBlockChunk
     public void Dispose()
     {
         this.FlushToProfile(true);
-        foreach (IBlockGroupDrawer? drawer in this._drawers)
-        {
-            drawer?.Dispose();
-        }
         this._profile?.Dispose();
     }
 }

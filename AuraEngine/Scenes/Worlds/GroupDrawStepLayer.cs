@@ -5,11 +5,12 @@ namespace AuraEngine.Scenes.Worlds;
 [Flags]
 public enum GroupDrawStepLayer
 {
-    Water = 1 << 0,
-    WaterEffect = 1 << 1,
-    Ground = 1 << 2,
-    GroundEffect = 1 << 3,
-    OverlayShadow = 1 << 4,
-    Overlay = 1 << 5,
-    OverlayEffect = 1 << 6,
+    Fluid = 1 << 0,
+    FluidEffect = 1 << 1,
+    FluidShadow = 1 << 2,
+    Ground = 1 << 3,
+    GroundEffect = 1 << 4,
+    SolidShadow = 1 << 5,
+    Overlay = 1 << 6,
+    OverlayEffect = 1 << 7,
 }

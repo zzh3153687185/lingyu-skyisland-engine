@@ -111,11 +111,11 @@ public partial class WorldScene
             private InteractValidityState ValidateBlockLeftInteract()
             {
                 IReadonlyBlockChunk? chk = this.SceneData.SyncInteractManager.ChunkBuffer.GetChunkAt(this.ChunkCoord);
-                if (chk == null) return InteractValidityState.Unknown;
+                if (chk is null) return InteractValidityState.Unknown;
 
                 ItemRegistery hand = this._handItem;
                 ItemTemplate? item = this.SceneData.SyncInteractManager.IdTable.TryGetItem(hand.ItemId);
-                if (item == null) return InteractValidityState.Unknown; 
+                if (item is null) return InteractValidityState.Unknown; 
 
                 CellData blk = chk[this.LocalCoord]; 
                 return item.LeftInteractState(this.SceneData.SyncInteractManager.IdTable, blk);

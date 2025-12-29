@@ -18,11 +18,11 @@ internal class BlockBreakingManager
         vec2i chkLoc = vec2.Floor(worldLoc * 1.0f / BlockChunk.CHUNK_SIZE);
         vec2i localCoord = worldLoc - chkLoc * BlockChunk.CHUNK_SIZE;
         IReadonlyBlockChunk? chunk = buffer.GetChunkAt(chkLoc);
-        if (chunk == null) return false;
+        if (chunk is null) return false;
         IDType blkId = chunk[localCoord].Overlay;
         if (blkId == VoidOverlay.ID) return false;
         BlockTemplate? template = tables.TryGetBlock(blkId);
-        if (template == null) return false;
+        if (template is null) return false;
         BlockConfig config = template.Config;
         float progress = intensity / MathF.Max(0.01f, config.Hardness);
         if (this._map.TryGetValue(source.Id, out var entry))

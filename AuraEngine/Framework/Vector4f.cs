@@ -665,4 +665,6 @@ public readonly struct Vector4f : IEquatable<Vector4f>,
         result = new Vector3f(X * invW, Y * invW, Z * invW);
         return true;
     }
+
+    public readonly Vector3f XYZ => new(X, Y, Z);
 }

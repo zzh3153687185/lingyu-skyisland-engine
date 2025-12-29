@@ -222,7 +222,7 @@ public partial class WorldBuffer
             this._world = world;
             TerrainSavedData? savedData = null;
             this._profile = world.Files.LoadOrCreate(this.Path, () => { return savedData = new(); });
-            if (savedData == null && !this._profile.TryDeseralize(out savedData))
+            if (savedData is null && !this._profile.TryDeseralize(out savedData))
                 throw new ResourceFaultException("Terrain Buffer Profile is broken.");
             this.SavedData = savedData;
             this._profile.BeforeSave += this.Save;

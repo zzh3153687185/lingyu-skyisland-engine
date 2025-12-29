@@ -115,7 +115,7 @@ internal sealed partial class LoadingScene : Scene<ILoadingSceneData>
 
         public override void Draw(IFrameEventArgs args)
         {
-            if (this._back == null) return;
+            if (this._back is null) return;
             var spb = GameStates.Global.SpriteBatch;
             spb.Draw(
                 Textures.PixUnit, new rect(vec2.Zero, this.Surface.XY(1f, 1f)), null,

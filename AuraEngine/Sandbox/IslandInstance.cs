@@ -30,7 +30,7 @@ public class IslandInstance
 
         this._profile = world.Files.LoadOrCreate(path, () => this._data = this._template.CreateIslandData(world, islandSeed));
 
-        if (this._data == null)
+        if (this._data is null)
         {
             if (this._profile.TryDeseralize(template.IslandDataType, out var data))
                 this._data = (IIslandData)data;

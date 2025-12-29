@@ -10,7 +10,7 @@ public static class BeforeInitializeSettings
         get => field; 
         set
         {
-            if (value == null)
+            if (value is null)
             {
                 field = null; return;
             }

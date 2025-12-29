@@ -14,10 +14,12 @@ public partial class WorldScene
         private readonly InitiativeInteractManager _initiativeInteractManager;
         private readonly EntityInteracter _entityInteracter;
         private readonly ContainerInteracter _containerInteracter;
+        private readonly WorldGlobalData.WorldTimeManager _worldTimeManager;
 
         public SinglePlayerInteractManager(World world)
         {
             this._world = world;
+            this._worldTimeManager = world.GlobalData.TimeManager;
             this._containerInteracter = new ContainerInteracter(world);
             this._blockChunkInteracter = new BlockChunkInteracter(world);
             this._blockTableInteracter = new WorldTableInteracter(world);
@@ -42,6 +44,7 @@ public partial class WorldScene
         public IIdTable IdTable => this._blockTableInteracter;
         public IClientInitiativeInteractManager InitiativeInteracter => this._initiativeInteractManager;
         public IEntityInteracter EntityBuffer => this._entityInteracter;
+        public ITimeInteracter TimeInteracter => this._worldTimeManager;
 
         public override void Update(IFrameEventArgs args)
         {

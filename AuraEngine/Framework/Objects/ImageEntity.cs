@@ -30,7 +30,7 @@ namespace AuraEngine.Framework.Objects
 
         public sealed override void Draw(IFrameEventArgs args)
         {
-            if (!this.Visible || this.Texture == null) return;
+            if (!this.Visible || this.Texture is null) return;
             var spb = GameStates.Global.SpriteBatch; 
             spb.Draw(
                 this.Texture,

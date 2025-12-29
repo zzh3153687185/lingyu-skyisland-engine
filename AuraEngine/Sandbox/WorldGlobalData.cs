@@ -15,11 +15,13 @@ public class WorldGlobalData
     {
         this._world = world;
         this.Initialize();
+        this.TimeManager = new(this);
     }
     [Obsolete("For json serialize only")]
     public WorldGlobalData()
     {
         this._world = null!;
+        this.TimeManager = new(this);
     }
 
     private void Initialize()
@@ -27,10 +29,33 @@ public class WorldGlobalData
         this._world.GameTicks.Register(this.WorldTimeUpdate, TickEventRegistery.GameTickGroup.EveryTick);
     }
 
+    public class WorldTimeManager(WorldGlobalData self) : ITimeInteracter
+    {
+        public bool TimeFlow => self.TimeFlow;
+        public double StandardTimeTicks => self.WorldStandardTimeTicks;
+
+        public double NormalizedTimeInDay()
+        {
+            var settings = self._world.Settings;
+            double dayTime = settings.DayLengthTicks;
+            return (this.StandardTimeTicks % dayTime) / dayTime;
+        }
+
+        public vec3 ParallelLightDirection()
+        {
+            return vec3.Normalize(new(1.0f, 1.0f, 1.0f));
+        }
+        public vec4 ParallelLightColor()
+        {
+            return new(vec3.Zero, 0.2f);
+        }
+    }
+    public WorldTimeManager TimeManager { get; set; }
+
     /// <summary>
-    /// The global time of the world. Unit: frames.
+    /// The global time of the world. Unit: ticks.
     /// </summary>
-    public double WorldStandardTime { get; set; }
+    public double WorldStandardTimeTicks { get; set; }
 
     [JsonConverter(typeof(Vector2JsonConverter))]
     public vec2 WorldRespawnPoint { get; set; }
@@ -40,7 +65,7 @@ public class WorldGlobalData
 
     private void WorldTimeUpdate(IWorldEventArgs args)
     {
-        this.WorldStandardTime += args.TimeElapsed;
+        this.WorldStandardTimeTicks += (args.TimeElapsed * 16.0f * 0.001f) / this._world.Settings.GameTicksPerSecond;
     }
 
     private const string DATA_PATH = "world_globals.json";

@@ -197,7 +197,7 @@ public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
                     if (!new recti(vec2i.Zero, new vec2i(ww - 1, hh - 1)).Contains(p))
                         continue;
 
-                    if (_blocks[p.X, p.Y] == null) continue;
+                    if (_blocks[p.X, p.Y] is null) continue;
                     _blocks[p.X, p.Y].Interact(mouse, 2.1f, 0.3f);
                 }
         }
@@ -269,7 +269,7 @@ public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
         for (int x = 0; x < ww; x++)
             for (int y = 0; y < hh; y++)
             {
-                if (this._blocks[x, y] == null) continue;
+                if (this._blocks[x, y] is null) continue;
                 var tar = this._blocks[x, y];
                 shader.WaterInfo = tar.WaterParticle;
                 shader.ApplyParameters();

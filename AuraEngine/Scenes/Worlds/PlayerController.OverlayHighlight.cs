@@ -28,7 +28,7 @@ public partial class WorldScene
                 vec2i chkCoord = vec2.Floor(mouseHandler.WorldPosition / BlockChunk.CHUNK_SIZE);
                 vec2i localCoord = vec2.Floor(mouseHandler.WorldPosition) - chkCoord * BlockChunk.CHUNK_SIZE;
                 IReadonlyBlockChunk? chk = this.SceneData.SyncInteractManager.ChunkBuffer.GetChunkAt(chkCoord);
-                if (chk == null) return;
+                if (chk is null) return;
                 CellData blk = chk[localCoord];
                 var spb = GameStates.Global.SpriteBatch;
                 if (blk.Overlay == VoidOverlay.ID)
@@ -44,14 +44,14 @@ public partial class WorldScene
                 else
                 {
                     var template = this.SceneData.SyncInteractManager.IdTable.TryGetBlock(blk.Overlay);
-                    if (template == null) return;
+                    if (template is null) return;
                     var atlasMng = this.SceneData.BlockDrawer.BlockAtlasManager;
                     IDType atlasIdx = atlasMng.TryGetIndex(blk.Overlay);
                     if (atlasIdx == 0) return;
                     var atlasSurf = this.SceneData.SurfaceManager.BlockAtlas;
                     if (atlasSurf.RenderTarget is not Texture2D texture) return;
                     rect atlasSrc = atlasSurf.Read(atlasIdx);
-                    vec2 offset = template.Config.GetOffset(vec2.Floor(mouseHandler.WorldPosition));
+                    vec2 offset = template.RenderConfig.GetOffset(vec2.Floor(mouseHandler.WorldPosition));
                     _shader.HighlightColor = mouseHandler.LeftClickValidity switch { 
                         InteractValidityState.Valid => new col(0.2f, 1.0f, 0.5f),
                         InteractValidityState.Invalid => col.Red,

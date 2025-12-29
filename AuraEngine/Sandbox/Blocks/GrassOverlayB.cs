@@ -9,8 +9,12 @@ public sealed class GrassOverlayB : OverlayTemplate
         new(vec2.Zero, Textures.OverlayGrass[1].Size),
         new()
         {
-            BreakLevel = 0,
-            WorldOffsetRange = 0.1f
+            BreakLevel = 0, 
+        },
+        new()
+        {
+            WorldOffsetRange = 0.1f,
+            ShadowOffset = -0.15f
         }
     )
     {

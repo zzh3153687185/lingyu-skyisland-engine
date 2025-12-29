@@ -17,8 +17,7 @@ public partial class WorldScene
         public IAtlasManager BlockAtlasManager => this._blockAtlasManager;
 
         private AtlasManager _blockAtlasManager = null!;
-        private AtlasDrawer _blockAtlasDrawer = null!;
-        private VisibleChunkManager _visibleChunkManager = null!;
+        private AtlasDrawer _blockAtlasDrawer = null!; 
         private VisibleChunkDrawer _visibleChunkDrawer = null!;
         private RenderGroupManager _blockRenderGroupManager = null!;
 
@@ -32,17 +31,13 @@ public partial class WorldScene
 
             this._blockRenderGroupManager = new RenderGroupManager(this);
             // then update render groups
-            this.AddInstance(this._blockRenderGroupManager);
-
-            this._visibleChunkManager = new VisibleChunkManager(this, this._blockRenderGroupManager);
-            // then update visible chunks using the render groups
-            this.AddInstance(this._visibleChunkManager);
+            this.AddInstance(this._blockRenderGroupManager); 
 
             this._blockAtlasDrawer = new(this._blockAtlasManager) { Surface = this.SceneData.SurfaceManager.BlockAtlas };
             // in draw stage we first update atlas
             this.AddInstance(this._blockAtlasDrawer);
 
-            this._visibleChunkDrawer = new(this) { Surface = this.SceneData.SurfaceManager.World };
+            this._visibleChunkDrawer = new(this, this._blockRenderGroupManager) { Surface = this.SceneData.SurfaceManager.World };
             // finally draw visible chunks
             this.AddInstance(this._visibleChunkDrawer);
         }

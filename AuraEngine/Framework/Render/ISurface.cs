@@ -54,7 +54,7 @@ namespace AuraEngine.Framework.Render
          
         int IComparable<ISurface>.CompareTo(ISurface? other)
         {
-            if (other == null) return -1;
+            if (other is null) return -1;
             int g = this.Priority.CompareTo(other.Priority);
             if (g == 0) return this.Name.CompareTo(other.Name);
             return g;

@@ -214,7 +214,7 @@ public partial class WorldScene
                     this.Initialize(this.SceneData);
                 }
 
-                this._labelTitle.Text = this.SceneData.SyncInteractManager.TimeFlow ?
+                this._labelTitle.Text = this.SceneData.SyncInteractManager.TimeInteracter.TimeFlow ?
                     MenuLocalization.EscapeMenuTitleTimeFlow : MenuLocalization.EscapeMenuTitleTimePause;
 
                 var surf = this.SceneData.SurfaceManager.EscapeUI;

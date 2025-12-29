@@ -28,7 +28,7 @@ public class EquipmentItemSlot(IdTables idt, int port, int id, EquipmentType typ
     {
         if (this.Stored != ItemRegistery.None) return item;
         ItemTemplate? template = _idt.TryGetItem(item.ItemId);
-        if (template == null || !this.EquipmentType.QExistFlag32(template.ItemConfig.EquipmentType)) return item;
+        if (template is null || !this.EquipmentType.QExistFlag32(template.ItemConfig.EquipmentType)) return item;
         EquipmentChanged?.Invoke(this, new SlotEventArgs(this.Stored, item));
         this.Stored = item;
         return ItemRegistery.None;
@@ -37,7 +37,7 @@ public class EquipmentItemSlot(IdTables idt, int port, int id, EquipmentType typ
     public override ItemRegistery TrySwap(ItemRegistery item)
     {
         ItemTemplate? template = _idt.TryGetItem(item.ItemId);
-        if (template == null || !this.EquipmentType.QExistFlag32(template.ItemConfig.EquipmentType)) return item;
+        if (template is null || !this.EquipmentType.QExistFlag32(template.ItemConfig.EquipmentType)) return item;
         EquipmentChanged?.Invoke(this, new SlotEventArgs(this.Stored, item));
         ItemRegistery ret = this.Stored;
         this.Stored = item;

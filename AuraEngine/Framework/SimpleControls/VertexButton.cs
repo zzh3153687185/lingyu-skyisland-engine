@@ -90,7 +90,7 @@ public class VertexButton<CData, SData> : AuraControl<CData, SData>,
 
     public override void Update(IFrameEventArgs args)
     {
-        if (this._bounds == null) return;
+        if (this._bounds is null) return;
         base.Update(args);
         this._mouseHover = this.InteractEnabled && InPolygon(this._bounds, this.Surface.GetMouseXY());
         if (MouseSystem.IsLeftClick() && this._mouseHover)
@@ -101,7 +101,7 @@ public class VertexButton<CData, SData> : AuraControl<CData, SData>,
 
     public override void Draw(IFrameEventArgs args)
     {
-        if (this._bounds == null) return;
+        if (this._bounds is null) return;
         base.Draw(args);
         var spb = GameStates.Global.SpriteBatch;
 

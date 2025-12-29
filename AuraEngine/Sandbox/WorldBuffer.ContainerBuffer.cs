@@ -98,7 +98,7 @@ public partial class WorldBuffer
                 {
                     var entry = this._containerEntries[i];
 
-                    if (entry.Container == null) 
+                    if (entry.Container is null) 
                         continue;
 
                     if (entry.Container.Deleted)
@@ -131,7 +131,7 @@ public partial class WorldBuffer
                         }
                     }
                     this._evictCandicates[this._evictCycle].RemoveAll(s =>
-                        this._containerEntries[s].Container == null ||
+                        this._containerEntries[s].Container is null ||
                         this._containerEntries[s].ReloadAfterEvictCount >= 10 ||
                         this._containerEntries[s].Recycled
                     );
@@ -382,7 +382,7 @@ public partial class WorldBuffer
                 {
                     TotalCount = _containerEntries.Count,
                     ActiveContainers = _containerEntries.Count(e => e.Container != null),
-                    InactiveContainers = _containerEntries.Count(e => e.Container == null),
+                    InactiveContainers = _containerEntries.Count(e => e.Container is null),
                     LivingPerCycle =
                     [
                         _evictCandicates[0].Count,

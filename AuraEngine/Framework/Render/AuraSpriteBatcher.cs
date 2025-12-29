@@ -34,7 +34,7 @@ namespace AuraEngine.Framework.Render
                     }
                     effect ??= auraSpriteBatch._effect; 
 
-                    if (effect == null) 
+                    if (effect is null) 
                         this.DrawItem(_current[i]);
                     else
                     {

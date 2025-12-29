@@ -22,7 +22,7 @@ public partial class WorldScene
         private void HandleStateChange(IFrameEventArgs args)
         {
             IWorldController? next = this.EnabledController.NextStateController(args);
-            if (next == null) return;
+            if (next is null) return;
             this.SetController(next);
         }
 

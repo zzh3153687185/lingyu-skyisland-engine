@@ -57,7 +57,7 @@ namespace AuraEngine.Framework.Render
             // if client bound is changed, we need to recreate the render target
             int curWidth = Size.Width,
                 curHeight = Size.Height;
-            if (_first == null || this._width != curWidth || this._height != curHeight)
+            if (_first is null || this._width != curWidth || this._height != curHeight)
             {
                 this._width = curWidth;
                 this._height = curHeight;

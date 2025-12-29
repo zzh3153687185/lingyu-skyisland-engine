@@ -144,9 +144,9 @@ public class GroupStepOverlayVertex : IRenderGroupStep
     private OverlayVertexGroup? Generate(IWorldSceneData data, IReadonlyBlockChunk chk, recti drawArea)
     {
         var surf = data.SurfaceManager.BlockAtlas;
-        if (surf.RenderTarget == null) return null;
+        if (surf.RenderTarget is null) return null;
         var atlaSurf = data.SurfaceManager.BlockAtlas.RenderTarget;
-        if (atlaSurf == null) return null;
+        if (atlaSurf is null) return null;
         vec2 halfTexelSize = new vec2(0.05f, 0.05f) / atlaSurf.Size;
         var chks = data.SyncInteractManager.ChunkBuffer;
         var idt = data.SyncInteractManager.IdTable;
@@ -166,11 +166,11 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                 IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Overlay;
                 if (blkId == VoidOverlay.ID) continue;
                 var blk = idt.TryGetBlock(blkId);
-                if (blk == null) return null;
+                if (blk is null) return null;
                 int blkTexId = atlas.TryGetIndex(blkId);
                 if (blkTexId == 0) blkTexId = atlas.Insert(blkId);
                 rect blkTexUV = surf.Read(blkTexId);
-                var config = blk.Config;
+                var config = blk.RenderConfig;
                 vec3 offset = vec3.Zero;
                 if(config.WorldOffsetRange > 0.0f)
                 {
@@ -178,7 +178,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                     offset = new vec3(config.GetOffset(loc), 0.0f);
                 }
 
-                int z = y;
+                int z = -y;
                 vertices[idxV + 0] = new(new vec3(x, y, z) + offset, blkTexUV.TopLeft + halfTexelSize * vec2.Quadrant1);
                 vertices[idxV + 1] = new(new vec3(x + 1, y, z) + offset, blkTexUV.TopRight + halfTexelSize * vec2.Quadrant2);
                 vertices[idxV + 2] = new(new vec3(x + 1, y + 1, z) + offset, blkTexUV.BottomRight + halfTexelSize * vec2.Quadrant3);
@@ -226,10 +226,10 @@ public class GroupStepOverlayVertex : IRenderGroupStep
 
     public void Draw()
     {
-        if (this._glResources == null || this._data == null) return;
+        if (this._glResources is null || this._data is null) return;
         var atlas = this._data.SurfaceManager.BlockAtlas;
         var atlasTex = atlas.RenderTarget;
-        if (atlasTex == null) return;
+        if (atlasTex is null) return;
         float camScale = this._data.Camera.Scale;
         float camY = this._data.Camera.Centre.Y;
         var worldSurf = this._data.SurfaceManager.World;
@@ -237,7 +237,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         var size = worldSurf.Size;
         var chk = this._chunk!;
         vec2 offset = chk.ChunkCoord * BlockChunk.CHUNK_SIZE;
-        Matrix worldTransform = Matrix.CreateTranslation(offset.XYY + vec3.UnitZ * (FAR_PLANE_LOC * GroupDrawStepLayer.Overlay.Depth));
+        Matrix worldTransform = Matrix.CreateTranslation(new vec3(offset, camY - offset.Y) + vec3.UnitZ * (FAR_PLANE_LOC * GroupDrawStepLayer.Overlay.Depth));
         this._glResources.ApplyAndDraw(
             worldTransform,
             worldSurf.ViewTransform, new(size.Width, size.Height), atlasTex,

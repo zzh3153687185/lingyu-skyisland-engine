@@ -114,7 +114,7 @@ namespace AuraEngine.AssetLoading
             {
                 if (prop.GetCustomAttributes(typeof(AssetAttribute), false).FirstOrDefault() is not AssetAttribute assetAttribute)
                     continue;
-                if (prop.SetMethod == null)
+                if (prop.SetMethod is null)
                 {
                     Console.WriteLine($"Property {prop.Name} in {target.Name} is not writable. Skipping asset loading for this property.");
                     continue; // skip properties that are not writable
@@ -167,7 +167,7 @@ namespace AuraEngine.AssetLoading
         ];
         private static void DisplayInfo(Type? declaringType)
         {
-            if (declaringType == null) return;
+            if (declaringType is null) return;
             if (_effectTypes.Contains(declaringType)) AssetLoadingStates.LoadingInfo = MenuLocalization.LoadingShaderTip;
             else if (_soundTypes.Contains(declaringType)) AssetLoadingStates.LoadingInfo = MenuLocalization.LoadingSoundTip;
             else if (_visualTypes.Contains(declaringType)) AssetLoadingStates.LoadingInfo = MenuLocalization.LoadingTextureTip;
@@ -340,6 +340,9 @@ namespace AuraEngine.AssetLoading
 
             [Asset(true, "eff_atlas.fx")]
             public static Effect EffAtlas { get; private set; } = null!;
+
+            [Asset(true, "eff_overlay_shadow.fx")]
+            public static Effect EffOverlayShadow { get; private set; } = null!;
 
             [Asset(true, "eff_empty_vp2ct.fx")]
             public static Effect EffEmptyVP2CT { get; private set; } = null!;

@@ -7,7 +7,7 @@ public partial class WorldScene
 {
     public interface ISyncInteractManager : IGameObject
     {
-        bool TimeFlow { get; }
+        ITimeInteracter TimeInteracter { get; }
         SyncServiceState ServiceState { get; }
         IBlockChunkBuffer ChunkBuffer { get; }
         IIdTable IdTable { get; }

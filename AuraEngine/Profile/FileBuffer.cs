@@ -152,7 +152,7 @@ public class FileBuffer
                     result = t;
                     return true;
                 }
-                if (this._data == null)
+                if (this._data is null)
                     throw new InvalidOperationException("Cannot deserialize data that was not loaded successfully.");
 
                 this._lock.EnterWriteLock();
@@ -160,7 +160,7 @@ public class FileBuffer
                 {
                     string json = Encoding.UTF8.GetString(this._data);
                     T? ret = JsonSerializer.Deserialize<T>(json, options);
-                    if (ret == null)
+                    if (ret is null)
                     {
                         result = default;
                         return false;
@@ -194,7 +194,7 @@ public class FileBuffer
                     result = this.DeserializedData;
                     return true;
                 }
-                if (this._data == null)
+                if (this._data is null)
                     throw new InvalidOperationException("Cannot deserialize data that was not loaded successfully.");
 
                 this._lock.EnterWriteLock();
@@ -202,7 +202,7 @@ public class FileBuffer
                 {
                     string json = Encoding.UTF8.GetString(this._data);
                     object? ret = JsonSerializer.Deserialize(json, type);
-                    if (ret == null)
+                    if (ret is null)
                     {
                         result = default;
                         return false;
@@ -242,7 +242,7 @@ public class FileBuffer
 
         public void Save(byte[] data, bool writeFile = true)
         {
-            if (this._data == null || !this.Data.SequenceEqual(data))
+            if (this._data is null || !this.Data.SequenceEqual(data))
             {
                 this._lock.EnterWriteLock();
                 try

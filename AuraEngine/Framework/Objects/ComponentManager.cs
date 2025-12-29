@@ -118,7 +118,7 @@ namespace AuraEngine.Framework.Objects
         [MemberNotNull(nameof(_drawableArgs))]
         private void UpdateDrawArgs(IFrameEventArgs args, List<IDrawableObject> drawableObjects)
         {
-            if (this._drawableArgs == null)
+            if (this._drawableArgs is null)
             {
                 this._drawableArgs = new DrawableArgs
                 {

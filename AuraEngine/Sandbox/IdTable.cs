@@ -221,7 +221,7 @@ public class IdTables : IIdTable
             if (this._templateTables.ContainsKey(t)) break;
             t = t.BaseType;
         }
-        if (t == null) throw new ArgumentException("Info must be derived from a sandbox template abstract type", nameof(info));
+        if (t is null) throw new ArgumentException("Info must be derived from a sandbox template abstract type", nameof(info));
         lock (this._registerLock)
         {
             var table = this._templateTables[t];

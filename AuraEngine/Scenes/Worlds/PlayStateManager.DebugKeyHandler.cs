@@ -40,7 +40,7 @@ public partial class WorldScene
                 this.SceneData.World.GameTicks.RegisterOnce(_ =>
                 {
                     var tar = this.SceneData.SurfaceManager.BlockAtlas.RenderTarget;
-                    if (tar == null) return;
+                    if (tar is null) return;
                     FileStream fs = new(tar.Name + ".png", FileMode.OpenOrCreate);
                     tar.SaveAsPng(fs, tar.Width, tar.Height);
                     fs.Close();

@@ -16,7 +16,7 @@ public class ItemPropertyTag : IEquatable<ItemPropertyTag>, IEqualityOperators<I
     public bool Equals(ItemPropertyTag? other)
     {
         if (ReferenceEquals(this, other)) return true;
-        if (other == null) return false; 
+        if (other is null) return false; 
         if (this.Modifiers != other.Modifiers) return false;
         if (ContainerId != other.ContainerId) return false;
         return true;

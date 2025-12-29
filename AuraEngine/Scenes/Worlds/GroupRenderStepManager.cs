@@ -35,7 +35,7 @@ public class GroupRenderStepManager : GameObject<IWorldSceneData>, IComparable<G
 
     public int CompareTo(GroupRenderStepManager? other)
     {
-        if (other == null) return -1;
+        if (other is null) return -1;
         return this._stepAttribute.Priority.CompareTo(other._stepAttribute.Priority);
     }
 

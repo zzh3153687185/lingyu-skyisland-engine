@@ -10,6 +10,7 @@ namespace AuraEngine.Sandbox;
 public abstract class BlockTemplate : ISandboxTemplate
 {  
     public BlockConfig Config { get; private init; }  
+    public BlockRenderConfig RenderConfig { get; private init; }  
 
     /// <summary>
     /// The ID of the block. Only set this when loading the world id table.
@@ -30,20 +31,22 @@ public abstract class BlockTemplate : ISandboxTemplate
         protected set => field = value; 
     }
 
-    public BlockTemplate(Texture2D? texture, rect? sourceRect, BlockConfig? config = null)
+    public BlockTemplate(Texture2D? texture, rect? sourceRect, BlockConfig? config = null, BlockRenderConfig? renderConfig = null)
     {
         this.Texture = texture;
         this.SourceRect = sourceRect ?? BlockSpriteFormat.PixelExtend.SourceRect;
         this.Config = config ?? new BlockConfig();
+        this.RenderConfig= renderConfig ?? new BlockRenderConfig();
         AfterReload += this.OnWorldReload;
     }
 
-    public BlockTemplate(BlockSprite sprite, BlockConfig? config = null) 
+    public BlockTemplate(BlockSprite sprite, BlockConfig? config = null, BlockRenderConfig? renderConfig = null) 
     {
         this.Texture = sprite.NeutralTile;
         this.SourceRect = sprite.NeutralSourceRect;
         this.Sprite = sprite;
         this.Config = config ?? new BlockConfig();
+        this.RenderConfig = renderConfig ?? new BlockRenderConfig();
         AfterReload += this.OnWorldReload;
     }
 

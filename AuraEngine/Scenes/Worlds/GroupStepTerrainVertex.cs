@@ -77,9 +77,9 @@ public class GroupStepTerrainVertex : IRenderGroupStep
     private TerrainVertexGroup? Generate(IWorldSceneData data, IReadonlyBlockChunk chk, recti drawArea)
     {
         var surf = data.SurfaceManager.BlockAtlas;
-        if (surf.RenderTarget == null) return null;
+        if (surf.RenderTarget is null) return null;
         var atlaSurf = data.SurfaceManager.BlockAtlas.RenderTarget;
-        if (atlaSurf == null) return null;
+        if (atlaSurf is null) return null;
         vec2 halfTexelSize = new vec2(0.05f, 0.05f) / atlaSurf.Size; 
         var idt = data.SyncInteractManager.IdTable;
         var atlas = data.BlockDrawer.BlockAtlasManager; 
@@ -98,7 +98,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
                 IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Terrain;
                 if (blkId == VoidTerrain.ID) continue;
                 var blk = idt.TryGetBlock(blkId);
-                if (blk == null) return null;
+                if (blk is null) return null;
                 airDrawBlock = false;
                 int blkTexId = atlas.TryGetIndex(blkId);
                 if (blkTexId == 0) blkTexId = atlas.Insert(blkId);
@@ -146,7 +146,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
         if (this._glResources is null || this._data is null) return;
         var atlas = this._data.SurfaceManager.BlockAtlas;
         var atlasTex = atlas.RenderTarget;
-        if (atlasTex == null) return;
+        if (atlasTex is null) return;
         float camScale = this._data.Camera.Scale;
         var world = this._data.SurfaceManager.World;
         var size = world.Size;
@@ -175,7 +175,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
     public void Update(IRenderGroupArgs args)
     {
         if (this._glResources != null) return;
-        if (this._data == null || this._chunk == null) return;
+        if (this._data is null || this._chunk is null) return;
         this._glResources = this.Generate(this._data, this._chunk, this._drawAreaLocal);
     }
 

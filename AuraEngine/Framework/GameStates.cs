@@ -20,6 +20,16 @@ namespace AuraEngine.Framework
         public static ISceneData SceneData => CurrentScene.Data;
 
         /// <summary>
+        /// Indicates if the game is running on a mobile platform.
+        /// </summary>
+        public static bool IsMobile { get; } = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS();
+
+        /// <summary>
+        /// Indicates if the game is running on a desktop platform.
+        /// </summary>
+        public static bool IsDesktop { get; } = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
+
+        /// <summary>
         /// The second step for initializing the engine.<br/>
         /// Calls all static methods with <see cref="Initialize.GameInitializerAttribute"/> in the loaded assemblies.<br/>
         /// The call order is determined by the <see cref="Initialize.GameInitializerAttribute.EstimatedWorkTime"/> specified in the attribute.<br/>

@@ -38,7 +38,7 @@ public partial class WorldScene
             get
             {
                 // var surf = SceneData.TerrainDrawer.Surface as WorldSurface;
-                // if (surf == null) return Matrix.Identity;
+                // if (surf is null) return Matrix.Identity;
                 return
                     Matrix.CreateTranslation(-this.Centre.X, -this.Centre.Y, 0.0f) *
                     Matrix.CreateRotationZ(-this.Rotation) *
@@ -62,7 +62,7 @@ public partial class WorldScene
             }
         }
 
-        private const float MIN_SCALE = 10f;
+        private const float MIN_SCALE = 4f;
         private const float MAX_SCALE = 512f;
 
         public override void Update(IFrameEventArgs args)

@@ -39,7 +39,7 @@ public partial class WorldScene
             {
                 var atlasSurf = SceneData.SurfaceManager.BlockAtlas;
                 var texture = atlasSurf.RenderTarget;
-                if (texture == null) return;
+                if (texture is null) return;
                 var spb = GameStates.Global.SpriteBatch;
                 spb.Draw(
                     texture, new rect(this._worldCoord + _offset, vec2.One), new rect(_srcArea.TopLeft * texture.Size, _srcArea.Size * texture.Size),
@@ -61,7 +61,7 @@ public partial class WorldScene
                 _srcArea = area;
                 BlockTemplate? template = SceneData.SyncInteractManager.IdTable.TryGetBlock(_blkId);
                 if (template is null) return;
-                var config = template.Config;
+                var config = template.RenderConfig;
                 _offset = config.GetOffset(_worldCoord);
             }
         }

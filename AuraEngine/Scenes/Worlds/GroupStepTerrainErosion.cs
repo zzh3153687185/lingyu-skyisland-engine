@@ -1,4 +1,5 @@
-﻿using AuraEngine.Framework;
+﻿using AuraEngine.AssetLoading;
+using AuraEngine.Framework;
 using AuraEngine.Framework.Physics;
 using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
@@ -51,7 +52,7 @@ public class GroupStepTerrainErosion : IRenderGroupStep
                     if (template?.Texture is not null)
                         this._atlas.Add(template.Texture);
                     var sprite = template?.Sprite;
-                    if (sprite == null) continue;
+                    if (sprite is null) continue;
                     if (usedId.Contains(blkId)) continue;
                     usedId.Add(blkId);
                     foreach (var texture in sprite)
@@ -68,6 +69,7 @@ public class GroupStepTerrainErosion : IRenderGroupStep
             this._atlas.Build();
             bool[] neighbors = new bool[8];
             bool[] corners = new bool[4];
+            bool[] extendedCorners = new bool[4];
             vec2[] quadrants = [vec2.Quadrant1, vec2.Quadrant2, vec2.Quadrant3, vec2.Quadrant4];
             vec2i offset = drawAreaLocal.TopLeft;
             vec2 texelOffset = new vec2(0.01f, 0.01f) / this._atlas.AtlasTexture.Size;
@@ -80,7 +82,7 @@ public class GroupStepTerrainErosion : IRenderGroupStep
                     if (blkId == VoidTerrain.ID) continue;
                     var template = idt.TryGetBlock(blkId);
                     var sprite = template?.Sprite;
-                    if (sprite == null) continue;
+                    if (sprite is null) continue;
                     bool exist = false;
                     for (int k = 0; k < 8; k++)
                     {
@@ -89,6 +91,7 @@ public class GroupStepTerrainErosion : IRenderGroupStep
                         exist |= neighbors[k];
                     }
                     if (!exist) continue;
+                    for (int k = 0; k < 4; k++) extendedCorners[k] = false;
                     for (int k = 1; k < 8; k += 2)
                     {
                         int k1 = (k + 7) & 7, k2 = (k + 1) & 7;
@@ -130,11 +133,32 @@ public class GroupStepTerrainErosion : IRenderGroupStep
                         indices.Add((ushort)(baseIndex + 2));
                         indices.Add((ushort)(baseIndex + 3));
                         baseIndex += 4;
-                    } 
+                    }
+                    for (int k = 1; k < 8; k += 2)
+                    {
+                        if (!neighbors[k]) continue;
+                        if (neighbors[(k + 7) & 7] || neighbors[(k + 1) & 7]) continue;
+                        var (texCorner, srcRect) = sprite.GetAt((BlockTextureSemantic)(9 + (k >> 1)));
+                        if (texCorner is null || (texCorner == sprite.NeutralTile && srcRect == sprite.NeutralSourceRect)) continue;
+                        rect part = new(_gridDx[k] * 0.25f + 0.25f, _gridDy[k] * 0.25f + 0.25f, 0.5f, 0.5f);
+                        rect src = this._atlas.GetUV(texCorner, srcRect.Lerp(part));
+                        extendedCorners[k >> 1] = true;
+                        vertices.Add(new(new vec3(offset + part.TopLeft + new vec2(x, y), (-_gridDx[k] - _gridDy[k]) * -2 + 4), src[0] + texelOffset * quadrants[0]));
+                        vertices.Add(new(new vec3(offset + part.TopLeft + new vec2(x + 0.5f, y), (_gridDx[k] - _gridDy[k]) * -2 + 4), src[1] + texelOffset * quadrants[1]));
+                        vertices.Add(new(new vec3(offset + part.TopLeft + new vec2(x + 0.5f, y + 0.5f), (_gridDx[k] + _gridDy[k]) * -2 + 4), src[2] + texelOffset * quadrants[2]));
+                        vertices.Add(new(new vec3(offset + part.TopLeft + new vec2(x, y + 0.5f), (-_gridDx[k] + _gridDy[k]) * -2 + 4), src[3] + texelOffset * quadrants[3]));
+                        indices.Add((ushort)(baseIndex + 0));
+                        indices.Add((ushort)(baseIndex + 1));
+                        indices.Add((ushort)(baseIndex + 2));
+                        indices.Add((ushort)(baseIndex + 0));
+                        indices.Add((ushort)(baseIndex + 2));
+                        indices.Add((ushort)(baseIndex + 3));
+                        baseIndex += 4;
+                    }
                     for (int k = 0; k < 8; k ++)
                     {
                         int srcK;
-                        float dep = 1.0f;
+                        float dep1 = 1.0f, dep2 = 1.0f;
                         if ((k & 1) == 0)
                         {
                             if (!neighbors[k]) continue;
@@ -146,9 +170,15 @@ public class GroupStepTerrainErosion : IRenderGroupStep
                             if (!neighbors[srcK])
                             {
                                 srcK = (k + 1) & 7;
-                                if (!neighbors[srcK]) continue;
+                                if (!neighbors[srcK]){
+                                    if (extendedCorners[k >> 1])
+                                    {
+                                        srcK = k;
+                                    }
+                                    else continue;
+                                }
                             }
-                            dep = 9.0f;
+                            dep1 = 9.0f; dep2 = 5.0f;
                         }
                         IDType blk2 = extendedAreas[x + 1 + this._gridDx[srcK], y + 1 + this._gridDy[srcK]];
                         var template2 = idt.TryGetBlock(blk2);
@@ -169,9 +199,9 @@ public class GroupStepTerrainErosion : IRenderGroupStep
                         vec2 p3 = vec2.One * 0.5f;
                         if ((k & 1) == 1)
                             p3 = new(this._gridDx[k] * 0.5f + 0.5f, this._gridDy[k] * 0.5f + 0.5f);
-                        vertices.Add(new(new vec3(offset + new vec2(x, y) + p1, dep), src.Lerp(p1)));
-                        vertices.Add(new(new vec3(offset + new vec2(x, y) + p2, dep), src.Lerp(p2)));
-                        vertices.Add(new(new vec3(offset + new vec2(x, y) + p3, dep), src.Lerp(p3)));
+                        vertices.Add(new(new vec3(offset + new vec2(x, y) + p1, dep1), src.Lerp(p1)));
+                        vertices.Add(new(new vec3(offset + new vec2(x, y) + p2, dep1), src.Lerp(p2)));
+                        vertices.Add(new(new vec3(offset + new vec2(x, y) + p3, dep2), src.Lerp(p3)));
                         indices.Add((ushort)(baseIndex + 0));
                         indices.Add((ushort)(baseIndex + 1));
                         indices.Add((ushort)(baseIndex + 2));
@@ -241,9 +271,9 @@ public class GroupStepTerrainErosion : IRenderGroupStep
     private ErosionVertexGroup? Generate(IWorldSceneData data, IReadonlyBlockChunk[] chunks, recti drawAreaLocal)
     {
         var surf = data.SurfaceManager.BlockAtlas;
-        if (surf.RenderTarget == null) return null;
+        if (surf.RenderTarget is null) return null;
         var atlaSurf = data.SurfaceManager.BlockAtlas.RenderTarget;
-        if (atlaSurf == null) return null;
+        if (atlaSurf is null) return null;
         vec2 halfTexelSize = new vec2(0.05f, 0.05f) / atlaSurf.Size;
         var chks = data.SyncInteractManager.ChunkBuffer;
         var idt = data.SyncInteractManager.IdTable;
@@ -328,7 +358,7 @@ public class GroupStepTerrainErosion : IRenderGroupStep
             {
                 IDType blkId = extendedAreas[i, j];
                 var blk = idt.TryGetBlock(blkId);
-                if (blk == null) return null;
+                if (blk is null) return null;
             }
 
         ErosionVertexGroup ans = new(idt, extendedAreas, drawAreaLocal);

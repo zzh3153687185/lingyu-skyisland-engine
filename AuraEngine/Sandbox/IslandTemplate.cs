@@ -54,7 +54,7 @@ public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplat
     {
         if (level is < 0 or >= MAX_ISLAND_LEVEL) throw new ArgumentOutOfRangeException(nameof(level), $"Level must be between 0 and {MAX_ISLAND_LEVEL - 1}.");
         var group = _islandGroups[level];
-        return group == null
+        return group is null
             ? throw new InvalidOperationException($"No island templates registered for level {level}.")
             : group.RandomSelect(rng).Duplicate();
     }

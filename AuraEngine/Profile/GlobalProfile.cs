@@ -27,7 +27,7 @@ public class GlobalProfile
                     new FileStream(filePath, FileMode.Open, FileAccess.Read)) ?? null!;
         }
         catch (Exception) { }
-        if(Instance == null)
+        if(Instance is null)
         {
             Instance = new();
             WorldSettings? latest = null;

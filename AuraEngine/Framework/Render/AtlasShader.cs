@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System.Runtime.InteropServices;
 
 namespace AuraEngine.Framework.Render;
 
@@ -31,9 +32,7 @@ public class AtlasShader : IShader
 
     public Matrix World { get; set; } = Matrix.Identity;
     public Matrix View { get; set; } = Matrix.Identity;
-    public Matrix Projection { get; set; } = Matrix.Identity;
-
-    public bool Discard { get; set; } = false; 
+    public Matrix Projection { get; set; } = Matrix.Identity; 
 
     public bool Disposed => this._effect.IsDisposed;
 

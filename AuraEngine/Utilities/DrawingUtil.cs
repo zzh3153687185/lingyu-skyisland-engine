@@ -83,7 +83,7 @@ namespace AuraEngine.Utilities
         internal static void ClearAndFillWith(RenderTarget2D back)
         {
             int width = back.Width, height = back.Height;
-            if (_current == null)
+            if (_current is null)
                 throw new InvalidOperationException("You cannot clear screen with a texture");
             if (_current.Width != width || _current.Height != height)
                 throw new ArgumentException(nameof(back), "The source target used for clear buffer must be in same size with dst target");
@@ -168,10 +168,10 @@ namespace AuraEngine.Utilities
                         if (f != null) break;
                         t = t.BaseType;
                     }
-                    if (f == null)
+                    if (f is null)
                         throw new InvalidOperationException("Cannot find glMipmap field. Monogame version may be different.");
                     object? v = f.GetValue(tex);
-                    return v == null ? -1 : Convert.ToInt32(v);
+                    return v is null ? -1 : Convert.ToInt32(v);
                 }
             }
         }

@@ -96,7 +96,7 @@ namespace AuraEngine.Framework.Render
                 int i = _bufferPointer;
                 // if all buffer is allocated this may cause an infinite loop, but this case is rare, we may handle it in future.
                 if (_bufferAllocated[i]) continue;
-                if (_buffer[i] == null)
+                if (_buffer[i] is null)
                 {
                     _bufferAllocated[i] = true;
                     _bufferUsed[i] = true;

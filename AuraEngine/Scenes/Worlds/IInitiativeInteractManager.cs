@@ -14,7 +14,7 @@ public partial class WorldScene
     /// </summary>
     public interface IClientInitiativeInteractManager
     {
-        event Action<IBlockBreakArgs>? AfterBlockBreak;
+        event Action<IBlockBreakArgs>? AfterOverlayBreak;
 
         void Dig(IWorldEntity<IDigAnimator> digger, vec2i loc);
 

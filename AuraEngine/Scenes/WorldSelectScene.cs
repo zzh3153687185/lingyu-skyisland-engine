@@ -415,7 +415,7 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
 
             public override void Update(IFrameEventArgs args)
             {
-                if (this._settings == null || this._owner._interactionLocked) return;
+                if (this._settings is null || this._owner._interactionLocked) return;
                 vec2 mouseLoc = this.Surface.GetMouseXY();
                 rect r = new(this._position, this._size);
                 if (r.Contains(mouseLoc) && MouseSystem.IsLeftClick())
@@ -426,7 +426,7 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
 
             public override void Draw(IFrameEventArgs args)
             {
-                if (this._settings == null) return;
+                if (this._settings is null) return;
 
                 rect r = new(this._position, this._size);
                 float splitX = r.Left + r.Size.X * 0.6f;

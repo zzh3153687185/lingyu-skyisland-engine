@@ -46,7 +46,7 @@ public abstract partial class ItemContainer
 
     private void LoadSlots()
     {
-        if (this._world == null) return;
+        if (this._world is null) return;
         this._profile = this._world.Files.Load(this.Path);
         if (this._profile.LoadSuccessful)
         {
@@ -62,7 +62,7 @@ public abstract partial class ItemContainer
 
     private void LoadAll()
     {
-        if (this._world == null) return;
+        if (this._world is null) return;
         for (int i = 0; i < this.Slots.Length; i++) this.Slots[i].Stored = new();
         this._profile = this._world.Files.Load(this.Path);
         this._profile.BeforeSave += () =>
@@ -86,10 +86,10 @@ public abstract partial class ItemContainer
                 for (int i = 0; i < Math.Min(data.Slots.Length, this.Slots.Length); i++)
                 {
                     ItemSlotData sdat = data.Slots[i];
-                    if (sdat == null) continue;
+                    if (sdat is null) continue;
                     this.Slots[i].Stored = sdat.Stored ?? ItemRegistery.None;
                     Type? type = types[sdat.DataTypeIndex];
-                    if (type == null) continue;
+                    if (type is null) continue;
                     object? slotData = sdat.SlotData != null ? JsonSerializer.Deserialize(sdat.SlotData, type) : null;
                     this.Slots[i].SlotData = slotData ?? Activator.CreateInstance(type)!;
                 }
@@ -99,7 +99,7 @@ public abstract partial class ItemContainer
 
     public void FlushToProfile(bool writeFile)
     {
-        if (!this._dirty || this.Deleted || this._profile == null) return;
+        if (!this._dirty || this.Deleted || this._profile is null) return;
         this._dirty = false;
         ItemSlotData[] data = new ItemSlotData[this.Slots.Length];
         Dictionary<Type, int> types = [];
@@ -131,7 +131,7 @@ public abstract partial class ItemContainer
 
     public virtual void Delete(object sender, IDeleteEventArgs args)
     {
-        if (this._world == null) return;
+        if (this._world is null) return;
         var idt = this._world.WorldTables;
         List<int> toRecursiveDelete = [];
         foreach (IItemSlot slot in this.Slots)
@@ -159,7 +159,7 @@ public abstract partial class ItemContainer
                 foreach (var cid in toRecursiveDelete)
                 {
                     var tar = this._world.DataBuffers.Container.TryAccess<ItemContainer>(cid);
-                    if (tar == null)
+                    if (tar is null)
                     {
                         tar = new DeleteAccessingItemContainer();
                         tar.InitializeLocal(this._world, cid);

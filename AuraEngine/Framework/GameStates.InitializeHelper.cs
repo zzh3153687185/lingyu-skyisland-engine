@@ -63,7 +63,7 @@ namespace AuraEngine.Framework
                         foreach (MethodInfo method in methods)
                         {
                             var attr = method.GetCustomAttribute<GameInitializerAttribute>();
-                            if (attr == null) continue;
+                            if (attr is null) continue;
                             if (method.IsStatic && method.ReturnType == typeof(void))
                             {
                                 initializeMethods.Add((method, attr.EstimatedWorkTime));

@@ -20,28 +20,19 @@ namespace AuraEngine
         // Resources for drawing.
         private readonly GraphicsDeviceManager _graphicsDeviceManager;
 
-        /// <summary>
-        /// Indicates if the game is running on a mobile platform.
-        /// </summary>
-        public static readonly bool IsMobile = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS();
-
-        /// <summary>
-        /// Indicates if the game is running on a desktop platform.
-        /// </summary>
-        public static readonly bool IsDesktop = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
-
         MonogameSettings _settings = new();
          
         public AuraEngineGame()
         {
             this._graphicsDeviceManager = new GraphicsDeviceManager(this);
             _graphicsDeviceManager.GraphicsProfile = GraphicsProfile.Reach;
+          //  _graphicsDeviceManager.SynchronizeWithVerticalRetrace = false;
             this.Window.AllowUserResizing = true;
             this.IsMouseVisible = true;
 
             // Share GraphicsDeviceManager as a service.
             this.Services.AddService(typeof(GraphicsDeviceManager), this._graphicsDeviceManager);
-            this.TargetElapsedTime = new(0, 0, 0, 0, 7);
+            this.TargetElapsedTime = new(0, 0, 0, 0, 6, 998);
             this.Content.RootDirectory = "Content"; 
 
             // Configure screen orientations.

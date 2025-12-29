@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace AuraEngine.Framework
 {
-    public struct RectangleF(float X, float Y, float Width, float Height)  
+    public readonly struct RectangleF(float X, float Y, float Width, float Height)
     {
         public override string ToString()
         {
@@ -13,16 +13,16 @@ namespace AuraEngine.Framework
 
         public static readonly RectangleF Infinity = new(-99999f, -99999f, float.MaxValue, float.MaxValue);
 
-        public float Width { get; set; } = Width;
-        public float Height { get; set; } = Height;
-        public float X { get; set; } = X;
-        public float Y { get; set; } = Y;
+        public readonly float Width { get; } = Width;
+        public readonly float Height { get; } = Height;
+        public readonly float X { get; } = X;
+        public readonly float Y { get; } = Y;
 
         /// <summary>
         /// Get the 4 vertexs of this rectangle.
         /// </summary>
         /// <returns>[0]: top left, [1]: top right, [2]: bottom right, [3]: bottom left</returns>
-        public vec2[] GetVertexs()
+        public readonly vec2[] GetVertexs()
         {
             return [new(this.Left, this.Top), new(this.Right, this.Top), new(this.Right, this.Bottom), new(this.Left, this.Bottom)];
         }
@@ -32,12 +32,12 @@ namespace AuraEngine.Framework
         /// </summary>
         /// <param name="index"></param>
         /// <returns>[0]: top left, [1]: top right, [2]: bottom right, [3]: bottom left</returns>
-        public vec2 this[int index]
+        public readonly vec2 this[int index]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
-            { 
-                index ^= (index >> 1) & 1; 
+            {
+                index ^= (index >> 1) & 1;
                 return new vec2(
                     (index & 0b1) == 0 ? this.Left : this.Right,
                     (index & 0b10) == 0 ? this.Top : this.Bottom
@@ -48,22 +48,9 @@ namespace AuraEngine.Framework
         public RectangleF(vec2 pos, vec2 size) : this(pos.X, pos.Y, size.X, size.Y) { }
         public RectangleF(Rectangle rec) : this(rec.X, rec.Y, rec.Width, rec.Height) { }
 
-        public void Offset(vec2 vect) { this.X += vect.X; this.Y += vect.Y; }
-
         public readonly vec2 GetCentre()
         {
             return new vec2(this.X + this.Width / 2, this.Y + this.Height / 2);
-        }
-
-        public void SetCentre(vec2 Centre)
-        {
-            vec2 delta = Centre - this.GetCentre();
-            this.Offset(delta);
-        }
-        public void SetCentre(float X, float Y)
-        {
-            vec2 delta = new vec2(X, Y) - this.GetCentre();
-            this.Offset(delta);
         }
 
         public readonly bool Intersects(RectangleF collideRectAno)
@@ -79,67 +66,17 @@ namespace AuraEngine.Framework
             return new Rectangle((int)this.X, (int)this.Y, (int)this.Width, (int)this.Height);
         }
 
-        public vec2 BottomLeft
-        {
-            readonly get
-            {
-                return new vec2(this.X, this.Y + this.Size.Y);
-            }
-            set
-            {
-                this.X = value.X; this.Y = value.Y - this.Size.Y;
-            }
-        }
-        public vec2 BottomRight
-        {
-            readonly get
-            {
-                return new vec2(this.X + this.Size.X, this.Y + this.Size.Y);
-            }
-            set
-            {
-                this.X = value.X - this.Size.X; this.Y = value.Y - this.Size.Y;
-            }
-        }
-        public vec2 TopLeft
-        {
-            readonly get
-            {
-                return new vec2(this.X, this.Y);
-            }
-            set
-            {
-                this.X = value.X; this.Y = value.Y;
-            }
-        }
-        public vec2 TopRight
-        {
-            readonly get
-            {
-                return new vec2(this.X + this.Size.X, this.Y);
-            }
-            set
-            {
-                this.X = value.X - this.Size.X; this.Y = value.Y;
-            }
-        } 
-        public vec2 Size
-        {
-            readonly get
-            {
-                return new vec2(this.Width, this.Height);
-            }
-            set
-            {
-                this.Width = value.X;
-                this.Height = value.Y;
-            }
-        }
-        public vec2 Centre
-        {
-            readonly get => this.GetCentre();
-            set => this.SetCentre(value);
-        }
+        public readonly vec2 BottomLeft => new(this.X, this.Y + this.Size.Y);
+
+        public readonly vec2 BottomRight => new(this.X + this.Size.X, this.Y + this.Size.Y);
+
+        public readonly vec2 TopLeft => new(this.X, this.Y);
+
+        public readonly vec2 TopRight => new(this.X + this.Size.X, this.Y);
+
+        public readonly vec2 Size => new(this.Width, this.Height);
+
+        public readonly vec2 Centre => this.GetCentre();
 
         public static implicit operator Rectangle(RectangleF rect) => rect.ToRectangle();
         public static implicit operator RectangleF(Rectangle rect) => new(rect);
@@ -147,7 +84,7 @@ namespace AuraEngine.Framework
         public readonly float Top => this.Y;
         public readonly float Bottom => this.Y + this.Height;
         public readonly float Right => this.X + this.Width;
-        public readonly float Left => this.X; 
+        public readonly float Left => this.X;
 
         public readonly RectangleF Bounds => this;
 
@@ -158,29 +95,21 @@ namespace AuraEngine.Framework
 
         public static RectangleF operator +(RectangleF left, vec2 right)
         {
-            left.Offset(right);
-            return left;
+            return new(left.TopLeft + right, left.Size);
         }
         public static RectangleF operator -(RectangleF left, vec2 right)
         {
-            left.Offset(-right);
-            return left;
+            return new(left.TopLeft - right, left.Size);
         }
         public static RectangleF operator +(vec2 left, RectangleF right)
         {
-            right.Offset(left);
-            return right;
+            return new(right.TopLeft + left, right.Size);
         }
-         
-        public static RectangleF operator *(RectangleF left, float right)
-        {
-            vec2 vect = left.GetCentre();
-            return new RectangleF(vect.X - left.Width * right / 2, vect.Y - left.Height * right / 2, left.Width * right, left.Height * right);
-        }
+
         public readonly bool Collide(RectangleF rect)
         {
             return this.X < rect.Right && this.Right > rect.Left && this.Top < rect.Bottom && this.Bottom > rect.Top;
-        } 
+        }
         public readonly bool Contains(vec2 pos)
         {
             return pos.X >= this.X && pos.Y >= this.Y && pos.X <= this.X + this.Width && pos.Y <= this.Y + this.Height;
@@ -189,6 +118,45 @@ namespace AuraEngine.Framework
         public readonly vec2 Lerp(vec2 p)
         {
             return new vec2(this.X + p.X * this.Width, this.Y + p.Y * this.Height);
+        }
+
+        public readonly rect Lerp(rect p)
+        {
+            return new rect(
+                this.X + p.X * this.Width, this.Y + p.Y * this.Height,
+                this.Width * p.Width, this.Height * p.Height
+            );
+        }
+
+        public readonly bool Equals(RectangleF rect)
+        {
+            float dx = this.X - rect.X, dy = this.Y - rect.Y, dw = this.Width - rect.Width, dh = this.Height - rect.Height;
+            float eps = 1e-6f;
+            return MathF.Abs(dx) < eps && MathF.Abs(dy) < eps && MathF.Abs(dw) < eps && MathF.Abs(dh) < eps;
+        }
+
+        public static bool operator ==(RectangleF left, RectangleF right)
+        {
+            return left.Equals(right);
+        }
+
+        public static bool operator !=(RectangleF left, RectangleF right)
+        {
+            return !left.Equals(right);
+        }
+
+        public override readonly bool Equals(object? obj)
+        {
+            if (obj is RectangleF rect)
+            {
+                return this.Equals(rect);
+            }
+            return false;
+        }
+
+        public override readonly int GetHashCode()
+        {
+            return this.X.GetHashCode() ^ this.Y.GetHashCode() ^ this.Width.GetHashCode() ^ this.Height.GetHashCode();
         }
     }
 }

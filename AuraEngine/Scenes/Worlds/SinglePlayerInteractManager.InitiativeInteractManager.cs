@@ -38,19 +38,19 @@ public partial class WorldScene
                 public vec2i WorldCoord { get; set; }
             }
             private BlockBreakArgs _blockBreakArgs = new();
-            public event Action<IBlockBreakArgs>? AfterBlockBreak;
+            public event Action<IBlockBreakArgs>? AfterOverlayBreak;
 
             public void BreakBlock(IWorldEntity breaker, vec2i worldCoord)
             {
                 var chunk = this._world.DataBuffers.Chunk.GetChunkAt(vec2.Floor(worldCoord * 1.0f / BlockChunk.CHUNK_SIZE))
                     ?? throw new InvalidOperationException("You cannot break a block on the chunk which is not loaded");
                 BlockTemplate tpl = this._world.WorldTables.GetBlock(VoidOverlay.ID);
-                _blockBreakArgs.SceneTime = (float)_world.GlobalData.WorldStandardTime;
+                _blockBreakArgs.SceneTime = (float)_world.GlobalData.WorldStandardTimeTicks;
                 _blockBreakArgs.WorldCoord = worldCoord;
                 vec2i localCoord = worldCoord - chunk.ChunkCoord * BlockChunk.CHUNK_SIZE;
                 _blockBreakArgs.OldBlockId = chunk[localCoord].Overlay;
                 chunk.SetBlock(localCoord, tpl);
-                this.AfterBlockBreak?.Invoke(_blockBreakArgs);
+                this.AfterOverlayBreak?.Invoke(_blockBreakArgs);
             }
 
             public void SaveWorld()

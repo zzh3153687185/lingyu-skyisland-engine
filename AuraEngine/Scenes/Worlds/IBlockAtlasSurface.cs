@@ -10,6 +10,7 @@ public partial class WorldScene
     {
         vec2i BlockTextureSize { get; }
         int BlockCapacity { get; }
+        SurfaceSize Size { get; }
 
         rect Read(int index);
     }

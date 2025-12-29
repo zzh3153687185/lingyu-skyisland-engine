@@ -35,7 +35,7 @@ namespace AuraEngine.Framework.Render
             this._beginCalled = false;
             this._batcher = new(graphicsDevice, this);
 
-            if (NearestSample == null)
+            if (NearestSample is null)
             {
                 SamplerState state = new()
                 {

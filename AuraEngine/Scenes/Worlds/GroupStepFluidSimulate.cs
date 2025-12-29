@@ -38,7 +38,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
     int[] _indices = new int[4];
     public void Draw()
     {
-        if (this._worldSceneData == null || _chunk == null || _waterShader == null || _smallGroups.Count == 0) return;
+        if (this._worldSceneData is null || _chunk is null || _waterShader is null || _smallGroups.Count == 0) return;
         int smallGroupCount = _smallGroups.Count;
         int g = GroupStepFluidSimulateManager.TILE_COUNT;
         var atlasMng = _worldSceneData.BlockDrawer.BlockAtlasManager;
@@ -82,7 +82,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
                     vec2i loc = loc0 + new vec2i(dx, dy);
                     IDType id = _chunk[loc - _chunk.ChunkCoord * BlockChunk.CHUNK_SIZE].Terrain;
                     BlockTemplate? blk = idt.TryGetBlock(id);
-                    if (blk == null || !blk.Config.IsFluid) continue;
+                    if (blk is null || !blk.Config.IsFluid) continue;
                     IDType atlasLoc = atlasMng.TryGetIndex(id);
                     if (atlasLoc == 0) continue;
                     rect uv = surfAtlas.Read(atlasLoc);
@@ -142,7 +142,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
 
     public void Update(IRenderGroupArgs args)
     {
-        if (this._worldSceneData == null || this._chunk == null) return;
+        if (this._worldSceneData is null || this._chunk is null) return;
         var idt = this._worldSceneData.SyncInteractManager.IdTable;
         int g = GroupStepFluidSimulateManager.TILE_COUNT;
         object mng = this._worldSceneData!.BlockDrawer.GetStepManager<GroupStepFluidSimulate>();
@@ -168,7 +168,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
                     {
                         vec2i loc = new vec2i(x, y) * g + new vec2i(dx, dy) - _chunk.ChunkCoord * BlockChunk.CHUNK_SIZE;
                         var blk = idt.TryGetBlock(this._chunk[loc].Terrain);
-                        if (blk == null) continue;
+                        if (blk is null) continue;
                         bool cur = blk.Config.IsFluid;
                         flag |= cur;
                         this._isWater[dx, dy] = cur;
@@ -200,7 +200,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
             {
                 vec2i p = smallGroupId + new vec2i(i, j);
                 this._smallGroups.TryGetValue(p, out var water);
-                if (water == null) continue;
+                if (water is null) continue;
                 water.Interact(momentum.Centre, centreIntensity.Length(), momentum.Range);
             }
         }

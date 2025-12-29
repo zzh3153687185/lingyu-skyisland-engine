@@ -18,6 +18,7 @@ public sealed class WorldSettings
     public WorldSeed Seeds { get; init; } = new WorldSeed();
     public string DisplayName { get; init; } = string.Empty;
     private string _directoryName = null!;
+    public double DayLengthTicks { get; set; } = 24000.0;
     public float GameTicksPerSecond { get; set; } = 20.0f;
     public TimeSpan LastSave { get; set; } = TimeSpan.Zero;
     public DateTime CreateAt { get; private init; } = DateTime.Now;

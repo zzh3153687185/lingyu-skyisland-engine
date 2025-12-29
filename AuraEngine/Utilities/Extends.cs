@@ -20,7 +20,7 @@ namespace AuraEngine.Utilities
         public static T? TryCreateInstance<T>() where T : class
         {
             Type type = typeof(T);
-            if (type == null)
+            if (type is null)
             {
                 throw new ArgumentNullException(nameof(type));
             }
@@ -140,7 +140,7 @@ namespace AuraEngine.Utilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsBackspace([NotNullWhen(true)] this string? value)
         {
-            if (value == null) return false;
+            if (value is null) return false;
             if (value.Length == 0) return false;
             for (int i = 0; i < value.Length; i++) if (value[i] != '\b') return false;
             return true;

@@ -31,7 +31,7 @@ public partial class WorldBuffer
             foreach(var kvp in _loadedChunks)
             {
                 if (IsForceLoad(kvp.Key)) continue;
-                if (kvp.Value == null) continue;
+                if (kvp.Value is null) continue;
                 tar = kvp.Value;
             }
             Remove(tar);

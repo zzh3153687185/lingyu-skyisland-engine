@@ -60,7 +60,7 @@ public partial class WorldScene
         public override void Draw(IFrameEventArgs args)
         {
             var data = Entity.Data;
-            if (data.UITexture == null) return;
+            if (data.UITexture is null) return;
             var spb = GameStates.Global.SpriteBatch;
         }
 

@@ -15,7 +15,7 @@ public class MaterialWaterShader : MGShader
     public override void ApplyParameters()
     {
         base.ApplyParameters();
-        if (WaterInfo == null) throw new InvalidOperationException("You must bind the water info buffer");
+        if (WaterInfo is null) throw new InvalidOperationException("You must bind the water info buffer");
         var device = GameStates.Global.Device;
 
         // write matrix

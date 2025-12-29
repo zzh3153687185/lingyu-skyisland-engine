@@ -12,7 +12,7 @@ public partial class WorldScene
         public override void Initialize(ISceneData data)
         {
             base.Initialize(data);
-            this.SceneData.SyncInteractManager.InitiativeInteracter.AfterBlockBreak += this.InitiativeInteracter_AfterBlockBreak;
+            this.SceneData.SyncInteractManager.InitiativeInteracter.AfterOverlayBreak += this.InitiativeInteracter_AfterBlockBreak;
         }
 
         private void InitiativeInteracter_AfterBlockBreak(IBlockBreakArgs args)

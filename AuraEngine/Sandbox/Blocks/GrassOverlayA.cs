@@ -10,7 +10,11 @@ public sealed class GrassOverlayA : OverlayTemplate
         new()
         {
             BreakLevel = 0,
-            WorldOffsetRange = 0.1f
+        },
+        new()
+        { 
+            WorldOffsetRange = 0.1f,
+            ShadowOffset = -0.15f
         }
     )
     {
