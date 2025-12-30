@@ -27,6 +27,7 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
             this.Default.Size = SurfaceSize.AspectRatio(800, 480);
             this.Default.Blend = BlendState.AlphaBlend;
             this.Default.Sampler = SamplerState.AnisotropicClamp;
+            this.Default.BackgroundColor = new col(0.4f, 0.65f, 0.45f);
         }
     }
 
@@ -37,19 +38,21 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
 
     public sealed class Controls : GameObject<WorldSelectSceneData>
     {
-        private const int PageCount = 12;
-        private const int ItemsPerPage = 6;
-        private const float RowHeight = 34f;
-        private const float RowGap = 6f;
+        private const int ItemsPerPage = 5;
+        private const float RowHeight = 36f;
+        private const float SelectedRowHeight = 48f;
+        private const float RowGap = 8f;
 
         private TextEntity<WorldSelectSceneData> _title = null!;
         private SimpleLabel _emptyLabel = null!;
-        private LightTextButton<WorldSelectSceneData> _back = null!;
-        private LightTextButton<WorldSelectSceneData> _delete = null!;
-        private LightTextButton<WorldSelectSceneData> _load = null!;
-        private LightTextButton<WorldSelectSceneData> _prevPage = null!;
-        private LightTextButton<WorldSelectSceneData> _nextPage = null!;
-        private readonly List<LightTextButton<WorldSelectSceneData>> _pageTabs = [];
+        private SimpleLabel _pageIndicator = null!;
+        private VertexButton<EmptyControlData, WorldSelectSceneData> _back = null!;
+        private VertexButton<EmptyControlData, WorldSelectSceneData> _delete = null!;
+        private VertexButton<EmptyControlData, WorldSelectSceneData> _load = null!;
+        private VertexButton<EmptyControlData, WorldSelectSceneData> _prevPage = null!;
+        private VertexButton<EmptyControlData, WorldSelectSceneData> _nextPage = null!;
+        private VertexButton<EmptyControlData, WorldSelectSceneData> _firstPage = null!;
+        private VertexButton<EmptyControlData, WorldSelectSceneData> _lastPage = null!;
         private readonly List<SaveEntryRow> _rows = [];
 
         private readonly List<WorldSettings> _worlds = [];
@@ -66,8 +69,9 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
             this.AddInstance(this._title = new TextEntity<WorldSelectSceneData>(MenuLocalization.UIWorldsTitle)
             {
                 Surface = surf,
-                Centre = new vec2(400, 80),
+                Centre = new vec2(400, 60),
                 Scale = 1.25f,
+                Color = col.White,
                 ShadowColor = new col(0.1f, 0.1f, 0.1f, 1f),
                 ShadowOffset = vec2.One * 2f
             });
@@ -77,52 +81,150 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
                 Surface = surf,
                 Centre = new vec2(400, 230),
                 Scale = 0.9f,
-                Color = col.Silver
+                Color = col.White
             });
 
-            this.AddInstance(this._back = new LightTextButton<WorldSelectSceneData>(MenuLocalization.UIBack)
+            this.AddInstance(this._pageIndicator = new SimpleLabel("1/1")
             {
                 Surface = surf,
-                Centre = new vec2(110, 80),
-                Scale = 0.95f
+                Centre = new vec2(400, 100),
+                Scale = 0.85f,
+                Color = col.White
             });
-            this._back.LeftClick += this.BackToMenu;
 
-            this.AddInstance(this._delete = new LightTextButton<WorldSelectSceneData>(MenuLocalization.UIWorldsDelete)
+            this.AddInstance(this._delete = new VertexButton<EmptyControlData, WorldSelectSceneData>([
+                surf.XY(0.05f, 0.87f),
+                surf.XY(0.05f, 0.95f),
+                surf.XY(0.30f, 0.95f),
+                surf.XY(0.31f, 0.87f)
+            ])
             {
                 Surface = surf,
-                Centre = new vec2(260, 420),
-                Scale = 0.95f
+                Text = MenuLocalization.UIWorldsDelete,
+                Scale = 0.8f,
+                Color = col.White,
+                BackgroundColor = col.Black,
+                DefaultBoundColor = new col(0.6f, 0.5f, 0.2f),
+                MouseOnBoundColor = new col(1.0f, 0.8f, 0.3f),
+                ClickedBoundColor = new col(1.0f, 1.0f, 0.5f)
             });
             this._delete.LeftClick += this.DeleteSelected;
 
-            this.AddInstance(this._load = new LightTextButton<WorldSelectSceneData>(MenuLocalization.UIWorldsLoad)
+            this.AddInstance(this._load = new VertexButton<EmptyControlData, WorldSelectSceneData>([
+                surf.XY(0.32f, 0.83f),
+                surf.XY(0.31f, 0.95f),
+                surf.XY(0.69f, 0.95f),
+                surf.XY(0.68f, 0.83f)
+            ])
             {
                 Surface = surf,
-                Centre = new vec2(540, 420),
-                Scale = 0.95f
+                Text = MenuLocalization.UIWorldsLoad,
+                Scale = 1.1f,
+                Color = col.White,
+                BackgroundColor = col.Black,
+                DefaultBoundColor = new col(0.6f, 0.5f, 0.2f),
+                MouseOnBoundColor = new col(1.0f, 0.8f, 0.3f),
+                ClickedBoundColor = new col(1.0f, 1.0f, 0.5f)
             });
             this._load.LeftClick += this.LoadSelected;
 
-            this.AddInstance(this._prevPage = new LightTextButton<WorldSelectSceneData>(MenuLocalization.UIWorldsPrevPage)
+            this.AddInstance(this._back = new VertexButton<EmptyControlData, WorldSelectSceneData>([
+                surf.XY(0.69f, 0.87f),
+                surf.XY(0.70f, 0.95f),
+                surf.XY(0.95f, 0.95f),
+                surf.XY(0.95f, 0.87f)
+            ])
             {
                 Surface = surf,
-                Centre = new vec2(120, 370),
-                Scale = 0.85f
+                Text = MenuLocalization.UIBack,
+                Scale = 0.8f,
+                Color = col.White,
+                BackgroundColor = col.Black,
+                DefaultBoundColor = new col(0.6f, 0.5f, 0.2f),
+                MouseOnBoundColor = new col(1.0f, 0.8f, 0.3f),
+                ClickedBoundColor = new col(1.0f, 1.0f, 0.5f)
+            });
+            this._back.LeftClick += this.BackToMenu;
+
+            this.AddInstance(this._firstPage = new VertexButton<EmptyControlData, WorldSelectSceneData>([
+                surf.XY(0.05f, 0.19f),
+                surf.XY(0.05f, 0.27f),
+                surf.XY(0.15f, 0.27f),
+                surf.XY(0.15f, 0.19f)
+            ])
+            {
+                Surface = surf,
+                Text = MenuLocalization.UIWorldsFirstPage,
+                Scale = 0.75f,
+                Color = col.White,
+                BackgroundColor = col.Black,
+                DefaultBoundColor = new col(0.6f, 0.5f, 0.2f),
+                MouseOnBoundColor = new col(1.0f, 0.8f, 0.3f),
+                ClickedBoundColor = new col(1.0f, 1.0f, 0.5f)
+            });
+            this._firstPage.LeftClick += (_, _) => this.SetPage(0);
+
+            this.AddInstance(this._prevPage = new VertexButton<EmptyControlData, WorldSelectSceneData>([
+                surf.XY(0.17f, 0.19f),
+                surf.XY(0.17f, 0.27f),
+                surf.XY(0.27f, 0.27f),
+                surf.XY(0.27f, 0.19f)
+            ])
+            {
+                Surface = surf,
+                Text = MenuLocalization.UIWorldsPrevPage,
+                Scale = 0.75f,
+                Color = col.White,
+                BackgroundColor = col.Black,
+                DefaultBoundColor = new col(0.6f, 0.5f, 0.2f),
+                MouseOnBoundColor = new col(1.0f, 0.8f, 0.3f),
+                ClickedBoundColor = new col(1.0f, 1.0f, 0.5f)
             });
             this._prevPage.LeftClick += (_, _) => this.ChangePage(-1);
 
-            this.AddInstance(this._nextPage = new LightTextButton<WorldSelectSceneData>(MenuLocalization.UIWorldsNextPage)
+            this.AddInstance(this._nextPage = new VertexButton<EmptyControlData, WorldSelectSceneData>([
+                surf.XY(0.73f, 0.19f),
+                surf.XY(0.73f, 0.27f),
+                surf.XY(0.83f, 0.27f),
+                surf.XY(0.83f, 0.19f)
+            ])
             {
                 Surface = surf,
-                Centre = new vec2(680, 370),
-                Scale = 0.85f
+                Text = MenuLocalization.UIWorldsNextPage,
+                Scale = 0.75f,
+                Color = col.White,
+                BackgroundColor = col.Black,
+                DefaultBoundColor = new col(0.6f, 0.5f, 0.2f),
+                MouseOnBoundColor = new col(1.0f, 0.8f, 0.3f),
+                ClickedBoundColor = new col(1.0f, 1.0f, 0.5f)
             });
             this._nextPage.LeftClick += (_, _) => this.ChangePage(1);
 
-            float listLeft = 80f;
-            float listTop = 130f;
-            float listWidth = 640f;
+            this.AddInstance(this._lastPage = new VertexButton<EmptyControlData, WorldSelectSceneData>([
+                surf.XY(0.85f, 0.19f),
+                surf.XY(0.85f, 0.27f),
+                surf.XY(0.95f, 0.27f),
+                surf.XY(0.95f, 0.19f)
+            ])
+            {
+                Surface = surf,
+                Text = MenuLocalization.UIWorldsLastPage,
+                Scale = 0.75f,
+                Color = col.White,
+                BackgroundColor = col.Black,
+                DefaultBoundColor = new col(0.6f, 0.5f, 0.2f),
+                MouseOnBoundColor = new col(1.0f, 0.8f, 0.3f),
+                ClickedBoundColor = new col(1.0f, 1.0f, 0.5f)
+            });
+            this._lastPage.LeftClick += (_, _) =>
+            {
+                int totalPages = Math.Max(1, (int)Math.Ceiling(this._worlds.Count / (float)ItemsPerPage));
+                this.SetPage(totalPages - 1);
+            };
+
+            float listLeft = 40f;
+            float listTop = 150f;
+            float listWidth = 720f;
             vec2 rowSize = new(listWidth, RowHeight);
             for (int i = 0; i < ItemsPerPage; i++)
             {
@@ -133,22 +235,6 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
                 };
                 this._rows.Add(row);
                 this.AddInstance(row);
-            }
-
-            float tabSpacing = 28f;
-            float tabStartX = 400f - tabSpacing * (PageCount - 1) / 2f;
-            for (int i = 0; i < PageCount; i++)
-            {
-                var tab = new LightTextButton<WorldSelectSceneData>((i + 1).ToString())
-                {
-                    Surface = surf,
-                    Centre = new vec2(tabStartX + i * tabSpacing, 370),
-                    Scale = 0.75f
-                };
-                int index = i;
-                tab.LeftClick += (_, _) => this.SetPage(index);
-                this._pageTabs.Add(tab);
-                this.AddInstance(tab);
             }
 
             this.ReloadWorlds();
@@ -162,13 +248,35 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
                 this.RefreshRows();
             }
 
-            for (int i = 0; i < _pageTabs.Count; i++)
+            // Update page indicator
+            int totalPages = Math.Max(1, (int)Math.Ceiling(this._worlds.Count / (float)ItemsPerPage));
+            this._pageIndicator.Text = $"{this._pageIndex + 1}/{totalPages}";
+            this._pageIndicator.Visible = this._worlds.Count > 0;
+
+            // Update button text colors based on hover
+            col normalColor = col.White;
+            col hoverColor = new col(1.0f, 0.9f, 0.3f);
+
+            this._delete.Color = this._delete.MouseHover ? hoverColor : normalColor;
+            this._load.Color = this._load.MouseHover ? hoverColor : normalColor;
+            this._back.Color = this._back.MouseHover ? hoverColor : normalColor;
+            this._firstPage.Color = this._firstPage.MouseHover ? hoverColor : normalColor;
+            this._prevPage.Color = this._prevPage.MouseHover ? hoverColor : normalColor;
+            this._nextPage.Color = this._nextPage.MouseHover ? hoverColor : normalColor;
+            this._lastPage.Color = this._lastPage.MouseHover ? hoverColor : normalColor;
+
+            // Update row positions dynamically based on selection
+            int startIndex = this._pageIndex * ItemsPerPage;
+            float currentY = 150f;
+
+            for (int i = 0; i < this._rows.Count; i++)
             {
-                var tab = _pageTabs[i];
-                bool isCurrent = i == _pageIndex;
-                tab.MouseOffTextColor = isCurrent ? col.Gold : col.Silver;
-                tab.MouseOnTextColor = col.White;
-                tab.Scale = isCurrent ? 0.85f : 0.75f;
+                int worldIndex = startIndex + i;
+                bool isSelected = worldIndex == this._selectedIndex && worldIndex >= 0;
+                float rowHeight = isSelected ? SelectedRowHeight : RowHeight;
+
+                this._rows[i].UpdatePositionAndSize(new vec2(40f, currentY), new vec2(720f, rowHeight));
+                currentY += rowHeight + RowGap;
             }
         }
 
@@ -177,7 +285,7 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
             this._worlds.Clear();
             this._worlds.AddRange(LoadWorlds());
             int maxPageIndex = Math.Max(0, (int)Math.Ceiling(this._worlds.Count / (float)ItemsPerPage) - 1);
-            this._pageIndex = Math.Min(this._pageIndex, Math.Min(maxPageIndex, PageCount - 1));
+            this._pageIndex = Math.Min(this._pageIndex, maxPageIndex);
             this._dirtyRows = true;
         }
 
@@ -215,16 +323,18 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
         private void ChangePage(int delta)
         {
             if (this._interactionLocked) return;
+            int totalPages = Math.Max(1, (int)Math.Ceiling(this._worlds.Count / (float)ItemsPerPage));
             this._pageIndex += delta;
-            if (this._pageIndex < 0) this._pageIndex = PageCount - 1;
-            if (this._pageIndex >= PageCount) this._pageIndex = 0;
+            if (this._pageIndex < 0) this._pageIndex = totalPages - 1;
+            if (this._pageIndex >= totalPages) this._pageIndex = 0;
             this._dirtyRows = true;
         }
 
         private void SetPage(int index)
         {
             if (this._interactionLocked) return;
-            if (index < 0 || index >= PageCount) return;
+            int totalPages = Math.Max(1, (int)Math.Ceiling(this._worlds.Count / (float)ItemsPerPage));
+            if (index < 0 || index >= totalPages) return;
             if (this._pageIndex == index) return;
             this._pageIndex = index;
             this._dirtyRows = true;
@@ -278,7 +388,8 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
             this._load.InteractEnabled = false;
             this._prevPage.InteractEnabled = false;
             this._nextPage.InteractEnabled = false;
-            foreach (var tab in this._pageTabs) tab.InteractEnabled = false;
+            this._firstPage.InteractEnabled = false;
+            this._lastPage.InteractEnabled = false;
 
             WorldSettings settings = this._worlds[this._selectedIndex];
             Sounds.UIMenuTextClick.Play();
@@ -327,7 +438,8 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
             this._load.InteractEnabled = false;
             this._prevPage.InteractEnabled = false;
             this._nextPage.InteractEnabled = false;
-            foreach (var tab in this._pageTabs) tab.InteractEnabled = false;
+            this._firstPage.InteractEnabled = false;
+            this._lastPage.InteractEnabled = false;
 
             DynamicSong ins = null!;
             var em = sender.SceneData.EasingManager;
@@ -395,8 +507,8 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
         private sealed class SaveEntryRow : GameEntity<WorldSelectSceneData>
         {
             private readonly Controls _owner;
-            private readonly vec2 _position;
-            private readonly vec2 _size;
+            private vec2 _position;
+            private vec2 _size;
             private int _worldIndex = -1;
             private WorldSettings? _settings;
 
@@ -411,6 +523,12 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
             {
                 this._worldIndex = worldIndex;
                 this._settings = settings;
+            }
+
+            public void UpdatePositionAndSize(vec2 position, vec2 size)
+            {
+                this._position = position;
+                this._size = size;
             }
 
             public override void Update(IFrameEventArgs args)
@@ -432,6 +550,12 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
                 float splitX = r.Left + r.Size.X * 0.6f;
                 float borderWidth = this._owner._selectedIndex == this._worldIndex ? 3f : 1f;
                 col borderColor = this._owner._selectedIndex == this._worldIndex ? col.Gold : col.White;
+                col backgroundColor = this._owner._selectedIndex == this._worldIndex
+                    ? new col(0.5f, 0.35f, 0.2f)
+                    : new col(0.4f, 0.28f, 0.15f);
+
+                var spb = GameStates.Global.SpriteBatch;
+                spb.Draw(Textures.PixUnit, r, backgroundColor);
 
                 DrawingUtil.DrawLine(new vec2(r.Left, r.Top), new vec2(r.Right, r.Top), borderWidth, borderColor, 0.3f, Textures.PixUnit);
                 DrawingUtil.DrawLine(new vec2(r.Left, r.Bottom), new vec2(r.Right, r.Bottom), borderWidth, borderColor, 0.3f, Textures.PixUnit);
@@ -444,9 +568,9 @@ public sealed class WorldSelectScene : Scene<WorldSelectScene.WorldSelectSceneDa
                     : this._settings.DisplayName;
                 string time = FormatLastSave(this._settings.LastSave);
 
-                var spb = GameStates.Global.SpriteBatch;
                 var font = Fonts.Unifont;
-                float scale = 0.85f;
+                bool isSelected = this._owner._selectedIndex == this._worldIndex;
+                float scale = isSelected ? 1.0f : 0.85f;
 
                 vec2 nameCenter = new vec2((r.Left + splitX) / 2f, r.Centre.Y);
                 vec2 nameSize = font.MeasureString(name) * scale;

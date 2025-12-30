@@ -401,7 +401,34 @@ namespace AuraEngine.AssetLoading {
                 return ResourceManager.GetString("UIWorldsNextPage", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIWorldsFirstPage {
+            get {
+                return ResourceManager.GetString("UIWorldsFirstPage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIWorldsLastPage {
+            get {
+                return ResourceManager.GetString("UIWorldsLastPage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIWorldsPageFormat {
+            get {
+                return ResourceManager.GetString("UIWorldsPageFormat", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
