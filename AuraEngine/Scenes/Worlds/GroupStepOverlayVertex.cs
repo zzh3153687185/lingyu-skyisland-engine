@@ -11,10 +11,10 @@ using System;
 namespace AuraEngine.Scenes.Worlds;
 
 [RenderGroupStep(
-    Layer = GroupDrawStepLayer.Overlay,
+    Layer = GroupRenderStepLayer.Overlay,
     MaximumBlockCapacity = int.MaxValue,
     Priority = 0f,
-    MaxConcurrentGroupCount = 100
+    MaxConcurrentGroupCount = 1600
     )]
 public class GroupStepOverlayVertex : IRenderGroupStep
 {
@@ -237,7 +237,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         var size = worldSurf.Size;
         var chk = this._chunk!;
         vec2 offset = chk.ChunkCoord * BlockChunk.CHUNK_SIZE;
-        Matrix worldTransform = Matrix.CreateTranslation(new vec3(offset, camY - offset.Y) + vec3.UnitZ * (FAR_PLANE_LOC * GroupDrawStepLayer.Overlay.Depth));
+        Matrix worldTransform = Matrix.CreateTranslation(new vec3(offset, camY - offset.Y) + vec3.UnitZ * (FAR_PLANE_LOC * GroupRenderStepLayer.Overlay.Depth));
         this._glResources.ApplyAndDraw(
             worldTransform,
             worldSurf.ViewTransform, new(size.Width, size.Height), atlasTex,

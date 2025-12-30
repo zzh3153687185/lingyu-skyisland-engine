@@ -1,6 +1,7 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
+using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
@@ -10,7 +11,7 @@ namespace AuraEngine.Scenes.Worlds;
 
 public partial class WorldScene
 { 
-    public class WorldSurface : Surface
+    public class WorldSurface : Surface, IWorldSurface
     {
         public RenderTarget2D? ColorTarget => this.RawBuffer;
         public RenderTarget2D? ShadowMapTarget { get; private set; } 
@@ -63,7 +64,14 @@ public partial class WorldScene
             var device = GameStates.Global.Device;
             device.DepthStencilState = DepthStencilState.Default;
             this.PrepareMap();
+            this.LightMapTarget.UseRenderTarget();
+            DrawingUtil.Clear(new col(0.5f, 0.5f, 0.5f, 1.0f));
             base.BeginDraw(args);
+        }
+        public override void EndDraw()
+        {
+            this.RawBuffer.UseRenderTarget();
+            base.EndDraw();
         }
     } 
 }

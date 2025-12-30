@@ -11,10 +11,10 @@ using System;
 namespace AuraEngine.Scenes.Worlds;
 
 [RenderGroupStep(
-    Layer = GroupDrawStepLayer.Ground,
+    Layer = GroupRenderStepLayer.Ground,
     MaximumBlockCapacity = int.MaxValue,
     Priority = 0f,
-    MaxConcurrentGroupCount = 100
+    MaxConcurrentGroupCount = 1600
     )]
 public class GroupStepTerrainVertex : IRenderGroupStep
 {
@@ -22,27 +22,30 @@ public class GroupStepTerrainVertex : IRenderGroupStep
     {
         private static MatrixTransformShader _effectVp2t = null!;
         private readonly DynamicVertexBuffer _dynamicVertexBuffer;
-        private readonly IndexBuffer _indexBuffer;
-        private readonly bool _isAir;
+        private readonly IndexBuffer _indexBuffer; 
+        int _blockCount = 0;
 
-        public TerrainVertexGroup(Vp2t[] vertices, int[] indices, bool isAir)
+        public TerrainVertexGroup(Vp2t[] vertices, int[] indices, int blockCount)
         {
             var device = GameStates.Global.Device;
             this._dynamicVertexBuffer = new(
-                device, Vp2t.VertexDeclaration, vertices.Length, BufferUsage.WriteOnly
+                device, Vp2t.VertexDeclaration, blockCount * 4, BufferUsage.WriteOnly
             );
             this._indexBuffer = new(
-                device, IndexElementSize.ThirtyTwoBits, indices.Length, BufferUsage.None
+                device, IndexElementSize.ThirtyTwoBits, blockCount * 6, BufferUsage.None
             );
-            this._dynamicVertexBuffer.SetData(vertices);
-            this._indexBuffer.SetData(indices);
+            if (blockCount != 0)
+            {
+                this._dynamicVertexBuffer.SetData(vertices, 0, blockCount * 4);
+                this._indexBuffer.SetData(indices, 0, blockCount * 6);
+            }
             _effectVp2t ??= MatrixTransformShader.NewVP2T();
             _effectVp2t.Discard = true;
-            this._isAir = isAir;
+            this._blockCount = blockCount;
         }
         public void ApplyAndDraw(Matrix world, Matrix view, vec2i renderTargetSize, Texture2D texture, SamplerState state)
         {
-            if (this._isAir) return;
+            if (this._blockCount == 0) return;
             int width = renderTargetSize.X, height = renderTargetSize.Y;
             var device = GameStates.Global.Device;
             device.BlendState = BlendState.Opaque;
@@ -85,9 +88,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
         var atlas = data.BlockDrawer.BlockAtlasManager; 
 
         int len = (drawArea.Width + 1) * (drawArea.Height + 1) * 4;
-
-        bool airDrawBlock = true;
-
+         
         Vp2t[] vertices = new Vp2t[len * 4];
         int[] indices = new int[len * 6];
         int idxV = 0, idxI = 0; 
@@ -99,7 +100,8 @@ public class GroupStepTerrainVertex : IRenderGroupStep
                 if (blkId == VoidTerrain.ID) continue;
                 var blk = idt.TryGetBlock(blkId);
                 if (blk is null) return null;
-                airDrawBlock = false;
+                var config = blk.Config;
+                if (config.IsFluid) continue;
                 int blkTexId = atlas.TryGetIndex(blkId);
                 if (blkTexId == 0) blkTexId = atlas.Insert(blkId);
                 rect blkTexUV = surf.Read(blkTexId);
@@ -118,7 +120,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
                 idxI += 6;
             }
         }
-        TerrainVertexGroup ans = new(vertices, indices, airDrawBlock);
+        TerrainVertexGroup ans = new(vertices, indices, idxV / 4);
         return ans;
     }
 
@@ -152,7 +154,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
         var size = world.Size;
         var chk = this._chunk!;
         this._glResources.ApplyAndDraw(
-            Matrix.CreateTranslation(new vec3(chk.ChunkCoord * BlockChunk.CHUNK_SIZE, GroupDrawStepLayer.Ground.Depth)),
+            Matrix.CreateTranslation(new vec3(chk.ChunkCoord * BlockChunk.CHUNK_SIZE, GroupRenderStepLayer.Ground.Depth)),
             world.ViewTransform, new(size.Width, size.Height), atlasTex,
             camScale > 32f ? SamplerState.PointClamp : _scaledSampler
         );

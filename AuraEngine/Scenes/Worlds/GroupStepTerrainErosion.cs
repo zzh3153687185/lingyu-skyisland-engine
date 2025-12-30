@@ -14,7 +14,7 @@ using System.Globalization;
 namespace AuraEngine.Scenes.Worlds;
 
 [RenderGroupStep(
-    Layer = GroupDrawStepLayer.GroundEffect,
+    Layer = GroupRenderStepLayer.GroundEffect,
     MaximumBlockCapacity = 16384,
     Priority = 0f,
     MaxConcurrentGroupCount = 100
@@ -394,7 +394,7 @@ public class GroupStepTerrainErosion : IRenderGroupStep
         var size = worldSurf.Size;
         var chk = this._chunks![4];
         vec2 offset = chk.ChunkCoord * BlockChunk.CHUNK_SIZE;
-        Matrix worldTransform = Matrix.CreateTranslation(new vec3(offset, FAR_PLANE_LOC * GroupDrawStepLayer.GroundEffect.Depth));
+        Matrix worldTransform = Matrix.CreateTranslation(new vec3(offset, FAR_PLANE_LOC * GroupRenderStepLayer.GroundEffect.Depth));
         this._glResources.ApplyAndDraw(
             worldTransform,
             worldSurf.ViewTransform, new(size.Width, size.Height),

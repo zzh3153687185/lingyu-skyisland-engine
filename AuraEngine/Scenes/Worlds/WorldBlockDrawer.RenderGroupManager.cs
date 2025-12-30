@@ -46,9 +46,14 @@ public partial class WorldScene
                     if (!flag2) continue;
                     for (int k = 0; k < stepsInLayer.Length; k++)
                     {
-                        if (!stepAttribute!.Layer.QHasFlag32((GroupDrawStepLayer)(1 << k)))
+                        if (!stepAttribute!.Layer.QHasFlag32((GroupRenderStepLayer)(1 << k)))
                             continue;
-                        stepsInLayer[k].Add(type);
+                        stepsInLayer[k + 1].Add(type);
+                        totalCount++;
+                    }
+                    if(stepAttribute!.Layer == GroupRenderStepLayer.Preprocess)
+                    {
+                        stepsInLayer[0].Add(type);
                         totalCount++;
                     }
                 }
@@ -250,6 +255,8 @@ public partial class WorldScene
             {
                 return this._managerComponents[typeof(TStep)];
             }
+
+            public bool BeginStep(int stepId) => this._renderStepManagers[stepId].BeginDraw();
 
             public void AcceptMomentum(MomentumDistribution momentum)
             {

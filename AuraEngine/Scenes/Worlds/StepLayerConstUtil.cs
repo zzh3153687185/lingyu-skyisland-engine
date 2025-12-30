@@ -5,8 +5,8 @@ namespace AuraEngine.Scenes.Worlds;
 
 public static class StepLayerConstUtil
 {
-    extension(GroupDrawStepLayer layer)
-    {
+    extension(GroupRenderStepLayer layer)
+    { 
         public float Depth
         {
             get

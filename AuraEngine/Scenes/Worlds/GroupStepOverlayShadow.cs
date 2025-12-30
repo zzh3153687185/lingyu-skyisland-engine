@@ -11,8 +11,9 @@ using System;
 namespace AuraEngine.Scenes.Worlds;
 
 [RenderGroupStep(
-    Layer = GroupDrawStepLayer.SolidShadow,
+    Layer = GroupRenderStepLayer.Preprocess,
     MaximumBlockCapacity = 16384,
+    ManagerType = typeof(GroupStepOverlayShadowManager),
     Priority = 0f,
     MaxConcurrentGroupCount = 100
     )]
@@ -61,9 +62,7 @@ public class GroupStepOverlayShadow : IRenderGroupStep
         }
 
         public void Update(Vp4t3[] vertices, int[] indices, int objectCount)
-        {
-            int oldCount = this._objectCount;
-
+        { 
             _objectCount = objectCount;
 
             if (objectCount == 0)
@@ -104,7 +103,7 @@ public class GroupStepOverlayShadow : IRenderGroupStep
             ColorDestinationBlend = Blend.InverseSourceAlpha
         };
 
-        public void ApplyAndDraw(Matrix world, Matrix view, WorldScene.IBlockAtlasSurface atlasSurf, Surface worldSurf, SamplerState state)
+        public void ApplyAndDraw(Matrix world, Matrix view, WorldScene.IBlockAtlasSurface atlasSurf, WorldScene.IWorldSurface worldSurf, SamplerState state)
         {
             if (this._objectCount == 0) return;
 
@@ -266,7 +265,7 @@ public class GroupStepOverlayShadow : IRenderGroupStep
         var size = worldSurf.Size;
         var chk = this._chunk!;
         vec2 offset = chk.ChunkCoord * BlockChunk.CHUNK_SIZE;
-        Matrix worldTransform = Matrix.CreateTranslation(new vec3(offset, camY - offset.Y) + vec3.UnitZ * (FAR_PLANE_LOC * GroupDrawStepLayer.SolidShadow.Depth));
+        Matrix worldTransform = Matrix.CreateTranslation(new vec3(offset, camY - offset.Y) + vec3.UnitZ * (FAR_PLANE_LOC * GroupRenderStepLayer.SolidShadow.Depth));
         this._glResources.ApplyAndDraw(
             worldTransform,
             worldSurf.ViewTransform, atlas, worldSurf,

@@ -1,6 +1,7 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Sandbox;
+using AuraEngine.Utilities;
 using Microsoft.VisualBasic;
 using System;
 using System.Collections.Generic;
@@ -48,6 +49,17 @@ public class GroupRenderStepManager : GameObject<IWorldSceneData>, IComparable<G
         step.Initialize(this.SceneData, chunk3x3Grid, groupLocalCoord);
         _unuseTimes.Add(step, 0.0f);
         return step;
+    }
+
+    public virtual bool BeginDraw()
+    {
+        if (_stepAttribute.Layer != GroupRenderStepLayer.Preprocess) {
+            var target = this.SceneData.SurfaceManager.World.ColorTarget;
+            if (target is null) return false;
+            target.UseRenderTarget();
+            return true;
+        }
+        return false;
     }
 
     public override void Update(IFrameEventArgs args)

@@ -15,7 +15,7 @@ using static AuraEngine.AssetLoading.SharedAssets;
 namespace AuraEngine.Scenes.Worlds;
 
 [RenderGroupStep(
-    Layer = GroupDrawStepLayer.GroundEffect,
+    Layer = GroupRenderStepLayer.FluidEffect,
     MaximumBlockCapacity = MAXIMUM_BLOCK_CAPACITY,
     Priority = 0f,
     ManagerType = typeof(GroupStepFluidSimulateManager)
@@ -35,40 +35,53 @@ public class GroupStepFluidSimulate : IRenderGroupStep
     }
 
     Vp2t[] _vertices = new Vp2t[4];
+    Vp2[] _verticesShadow = new Vp2[4];
     int[] _indices = new int[4];
     public void Draw()
     {
-        if (this._worldSceneData is null || _chunk is null || _waterShader is null || _smallGroups.Count == 0) return;
-        int smallGroupCount = _smallGroups.Count;
+        if (this._worldSceneData is null || _chunk is null || 
+            _waterShader is null || _fluidShadowShader is null || 
+            _smallGroups.Count == 0) 
+            return;
+        #region VARIABLES
         int g = GroupStepFluidSimulateManager.TILE_COUNT;
         var atlasMng = _worldSceneData.BlockDrawer.BlockAtlasManager;
         var idt = _worldSceneData.SyncInteractManager.IdTable;
         var surfWorld = _worldSceneData.SurfaceManager.World;
+        var shadowMap = surfWorld.ShadowMapTarget;
         var surfAtlas = _worldSceneData.SurfaceManager.BlockAtlas;
+        vec2 halfTexelOffset = new vec2(0.5f, 0.5f) / surfAtlas.RenderTarget!.Size;
         int vertexCountEachGroup = g * g * 4; 
         if(_vertices.Length != vertexCountEachGroup)
         {
             _vertices = new Vp2t[vertexCountEachGroup];
+            _verticesShadow = new Vp2[vertexCountEachGroup];
         }
         int indiceCountEachGroup = g * g * 6; 
         if (_indices.Length != indiceCountEachGroup)
         {
             _indices = new int[indiceCountEachGroup];
         }
+        #endregion
 
+        #region SET UP WATER SHADER
         _waterShader.AtlasOffset = vec2.Zero;
         int width = surfWorld.RenderTarget!.Width, height = surfWorld.RenderTarget.Height;
-        _waterShader.WorldViewProjection = Matrix.CreateTranslation(0.0f, 0.0f, GroupDrawStepLayer.GroundEffect.Depth) * surfWorld.ViewTransform * Matrix.CreateOrthographicOffCenter(
-            0, width,     // left, right
-            height, 0,    // bottom, top 
-            0, 1         // near, far
-        );
+        _waterShader.WorldViewProjection =
+            Matrix.CreateTranslation(0.0f, 0.0f, GroupRenderStepLayer.FluidEffect.Depth) * 
+            surfWorld.ViewTransform * 
+            Matrix.CreateOrthographicOffCenter(
+                0, width,     // left, right
+                height, 0,    // bottom, top 
+                0, 1         // near, far
+            );
         _waterShader.AtlasTexel = vec2.One / surfAtlas.RenderTarget!.Size;
         _waterShader.TileCount = new(g, g);
         _waterShader.TileUVSize = surfAtlas.BlockTextureSize / surfAtlas.RenderTarget!.Size;
         _waterShader.Intensity = _intensity;
-        vec2 halfTexelOffset = new vec2(0.5f, 0.5f) / surfAtlas.RenderTarget!.Size;
+        #endregion
 
+        #region DRAW WATER MATERIAL
         foreach (var smallGroup in _smallGroups.Values)
         {
             if (smallGroup.Disposed) continue;
@@ -84,6 +97,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
                     BlockTemplate? blk = idt.TryGetBlock(id);
                     if (blk is null || !blk.Config.IsFluid) continue;
                     IDType atlasLoc = atlasMng.TryGetIndex(id);
+                    if (atlasLoc == 0) atlasLoc = atlasMng.Insert(id);
                     if (atlasLoc == 0) continue;
                     rect uv = surfAtlas.Read(atlasLoc);
                     _vertices[vertexOffset + 0] = new(loc + vec2.Zero, uv[0] + vec2.Quadrant1 * halfTexelOffset);
@@ -99,6 +113,8 @@ public class GroupStepFluidSimulate : IRenderGroupStep
                     vertexOffset += 4;
                     indiceOffset += 6;
                 }
+
+            if (indiceOffset == 0) continue;
 
             var device = GameStates.Global.Device;
             device.BlendState = BlendState.Opaque;
@@ -118,9 +134,76 @@ public class GroupStepFluidSimulate : IRenderGroupStep
                 indiceOffset / 3
             );
         }
+        #endregion
 
+        if (shadowMap is null) return;
+
+        #region SET UP FLUID SHADOW SHADER
+        _fluidShadowShader.TileCount = new(g, g);
+        _fluidShadowShader.Intensity = _intensity;
+        _fluidShadowShader.DistortIntensity = 8.0f;
+        _fluidShadowShader.ShadowMapTexel = vec2.One / shadowMap.Size;
+        _fluidShadowShader.WorldViewProjection =
+            Matrix.CreateTranslation(0.0f, 0.0f, GroupRenderStepLayer.FluidShadow.Depth) *
+            surfWorld.ViewTransform *
+            Matrix.CreateOrthographicOffCenter(
+                0, width,     // left, right
+                height, 0,    // bottom, top 
+                0, 1         // near, far
+            );
+        #endregion
+
+        #region DRAW FLUID SHADOW
+        foreach (var smallGroup in _smallGroups.Values)
+        {
+            if (smallGroup.Disposed) continue; 
+            int indiceOffset = 0;
+            int vertexOffset = 0;
+            vec2i loc0 = smallGroup.BlockWorldCoord;
+            for (int dx = 0; dx < g; dx++)
+                for (int dy = 0; dy < g; dy++)
+                {
+                    vec2i loc = loc0 + new vec2i(dx, dy);
+                    IDType id = _chunk[loc - _chunk.ChunkCoord * BlockChunk.CHUNK_SIZE].Terrain;
+                    BlockTemplate? blk = idt.TryGetBlock(id);
+                    if (blk is null || !blk.Config.IsFluid) continue;
+                    _verticesShadow[vertexOffset + 0] = new(loc + vec2.Zero);
+                    _verticesShadow[vertexOffset + 1] = new(loc + vec2.UnitX);
+                    _verticesShadow[vertexOffset + 2] = new(loc + vec2.One);
+                    _verticesShadow[vertexOffset + 3] = new(loc + vec2.UnitY);
+                    _indices[indiceOffset + 0] = vertexOffset;
+                    _indices[indiceOffset + 1] = vertexOffset + 1;
+                    _indices[indiceOffset + 2] = vertexOffset + 2;
+                    _indices[indiceOffset + 3] = vertexOffset;
+                    _indices[indiceOffset + 4] = vertexOffset + 2;
+                    _indices[indiceOffset + 5] = vertexOffset + 3;
+                    vertexOffset += 4;
+                    indiceOffset += 6;
+                }
+
+            if (indiceOffset == 0) continue;
+
+            var device = GameStates.Global.Device;
+            device.BlendState = BlendState.AlphaBlend;
+            _fluidShadowShader.FluidInfo = smallGroup.WaterParticle;
+            _fluidShadowShader.ApplyParameters();
+            _fluidShadowShader.ApplyEffect();
+            device.Textures[0] = shadowMap;
+            _fluidShadowShader.ApplyTextures(1);
+
+            device.DrawUserIndexedPrimitives(
+                PrimitiveType.TriangleList,
+                _verticesShadow,
+                0,
+                vertexOffset,
+                _indices,
+                0,
+                indiceOffset / 3
+            );
+        }
+        #endregion
     }
-     
+
     private IWorldSceneData? _worldSceneData;
     private recti _drawArea;
     private IReadonlyBlockChunk? _chunk;
@@ -132,10 +215,12 @@ public class GroupStepFluidSimulate : IRenderGroupStep
         recti drawArea = IRenderGroupStep.ToDrawArea(groupLocalCoord + chunk.ChunkCoord * BlockChunk.RENDER_SPLIT_SIZE);
         this._drawArea = drawArea;
         this._chunk = chunk;
-        this._waterShader = sceneData.ShaderManager.Create<MaterialWaterShader>();
+        _waterShader ??= new MaterialWaterShader();
+        _fluidShadowShader ??= new FluidShadowShader();
     }
 
-    private MaterialWaterShader? _waterShader;
+    private static MaterialWaterShader? _waterShader;
+    private static FluidShadowShader? _fluidShadowShader;
 
     private readonly Dictionary<vec2i, GroupStepFluidSimulateManager.IWaterSmallGroup> _smallGroups = [];
     private float _intensity; 
@@ -148,7 +233,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
         object mng = this._worldSceneData!.BlockDrawer.GetStepManager<GroupStepFluidSimulate>();
         if (mng is not GroupStepFluidSimulateManager fluidMng) return;
 
-        _intensity = MathUtil.SmoothStep(MAXIMUM_BLOCK_CAPACITY, MAXIMUM_BLOCK_CAPACITY * 0.25f, args.VisibleAreaF.Width * args.VisibleAreaF.Height);
+        _intensity = SmoothStep(MAXIMUM_BLOCK_CAPACITY, MAXIMUM_BLOCK_CAPACITY * 0.25f, args.VisibleAreaF.Width * args.VisibleAreaF.Height);
         _intensity *= _intensity;
         vec2i atlas = this._worldSceneData.SurfaceManager.BlockAtlas.BlockTextureSize;
         recti intersection = this._drawArea.GetIntersection(args.VisibleArea);

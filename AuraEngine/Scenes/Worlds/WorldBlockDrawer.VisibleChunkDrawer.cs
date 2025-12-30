@@ -71,7 +71,7 @@ public partial class WorldScene
             {
                 base.Initialize(data);
                 this.SceneData.SyncInteractManager.InitiativeInteracter.AfterOverlayBreak += this.InitiativeInteracter_AfterOverlayBreak;
-                this._collector.Initialize(_renderGroupManager.StepCount);
+                this._collector.Initialize(_renderGroupManager);
             }
 
             private BlockTemplate _voidOverlay = new VoidOverlay();
@@ -83,14 +83,16 @@ public partial class WorldScene
                 _drawers[chk].UpdateDrawer(local, _voidOverlay);
             }
 
-            private class GroupStepCollector : IGroupStepCollector
+            private class GroupStepCollector() : IGroupStepCollector
             {
                 int _stepCount;
-                public void Initialize(int stepCount)
+                IRenderGroupManager _mng = null!;
+                public void Initialize(IRenderGroupManager mng)
                 {
-                    _stepCount = stepCount;
-                    _groupSteps = new List<IRenderGroupStep>[stepCount];
-                    for (int i = 0; i < stepCount; i++)
+                    _mng = mng;
+                    _stepCount = mng.StepCount;
+                    _groupSteps = new List<IRenderGroupStep>[_stepCount];
+                    for (int i = 0; i < _stepCount; i++)
                         _groupSteps[i] = new(32);
                 }
                 List<IRenderGroupStep>[] _groupSteps = null!;
@@ -106,10 +108,13 @@ public partial class WorldScene
                 public void EndAndDraw()
                 {
                     for (int i = 0; i < _stepCount; i++)
+                    {
+                        if (!_mng.BeginStep(i)) continue;
                         foreach (var step in _groupSteps[i])
                         {
                             step.Draw();
                         }
+                    }
                 }
             }
 

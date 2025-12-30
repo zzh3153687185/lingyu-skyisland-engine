@@ -9,6 +9,6 @@ public partial class WorldScene
         IBlockAtlasSurface BlockAtlas { get; }
         Surface WorldUI { get; }
         Surface EscapeUI { get; }
-        Surface World { get; }
+        IWorldSurface World { get; }
     }
 }

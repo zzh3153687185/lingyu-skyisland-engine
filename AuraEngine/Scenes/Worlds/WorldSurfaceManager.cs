@@ -15,7 +15,7 @@ public partial class WorldScene
         IBlockAtlasSurface IWorldSurfaceManager.BlockAtlas => this.BlockAtlas;
         Surface IWorldSurfaceManager.WorldUI => this.WorldUI;
         Surface IWorldSurfaceManager.EscapeUI => this.EscapeUI;
-        Surface IWorldSurfaceManager.World => this.World;
+        IWorldSurface IWorldSurfaceManager.World => this.World;
 
         public void Initialize(IWorldSceneData data)
         {

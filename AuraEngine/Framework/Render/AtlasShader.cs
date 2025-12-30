@@ -9,7 +9,7 @@ public class AtlasShader : IShader
     private readonly Effect _effect;
     public AtlasShader()
     {
-        this._effect = Shaders.EffAtlas;
+        this._effect = Shaders.EffAtlasVP2T;
     } 
 
     public void ApplyParameters()
@@ -37,4 +37,4 @@ public class AtlasShader : IShader
     public bool Disposed => this._effect.IsDisposed;
 
     public EffectParameter? this[string name] => this._effect.Parameters[name];
-}
+} 

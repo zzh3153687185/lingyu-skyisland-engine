@@ -3,7 +3,7 @@ using AuraEngine.Utilities;
 
 namespace AuraEngine.Framework.Render;
 
-public class OverlayShadowShader() : MGShader(Shaders.EffOverlayShadow)
+public class OverlayShadowShader() : MGShader(Shaders.EffOverlayShadowVP4T3)
 {  
     public override void ApplyParameters()
     {

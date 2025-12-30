@@ -3,8 +3,9 @@
 namespace AuraEngine.Scenes.Worlds;
 
 [Flags]
-public enum GroupDrawStepLayer
+public enum GroupRenderStepLayer
 {
+    Preprocess = 0,
     Fluid = 1 << 0,
     FluidEffect = 1 << 1,
     FluidShadow = 1 << 2,

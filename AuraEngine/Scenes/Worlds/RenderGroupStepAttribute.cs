@@ -9,7 +9,7 @@ public sealed class RenderGroupStepAttribute : Attribute
     /// <summary>
     /// Gets the drawing layer associated with this group draw step.
     /// </summary>
-    public GroupDrawStepLayer Layer { get; init; }
+    public GroupRenderStepLayer Layer { get; init; }
 
     /// <summary>
     /// Gets the maximum block number in visible area. <br/>

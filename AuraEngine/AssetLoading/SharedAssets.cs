@@ -338,11 +338,14 @@ namespace AuraEngine.AssetLoading
             [Asset(false, "anim_initbg.fx")]
             public static Effect AnimInitBack { get; private set; } = null!;
 
-            [Asset(true, "eff_atlas.fx")]
-            public static Effect EffAtlas { get; private set; } = null!;
+            [Asset(true, "eff_atlas_vp2t.fx")]
+            public static Effect EffAtlasVP2T { get; private set; } = null!;
 
-            [Asset(true, "eff_overlay_shadow.fx")]
-            public static Effect EffOverlayShadow { get; private set; } = null!;
+            [Asset(true, "eff_solid_shadow_vp2.fx")]
+            public static Effect EffSolidShadowVP2 { get; private set; } = null!;
+
+            [Asset(true, "eff_overlay_shadow_vp4t3.fx")]
+            public static Effect EffOverlayShadowVP4T3 { get; private set; } = null!;
 
             [Asset(true, "eff_empty_vp2ct.fx")]
             public static Effect EffEmptyVP2CT { get; private set; } = null!;
@@ -367,6 +370,9 @@ namespace AuraEngine.AssetLoading
 
             [Asset(true, "eff_bound.fx")]
             public static Effect EffBound { get; private set; } = null!;
+
+            [Asset(true, "eff_fluid_shadow_vp2.fx")]
+            public static Effect EffFluidShadowVP2 { get; private set; } = null!;
 
             [Asset(true, "eff_point_light.fx")]
             public static Effect EffPointLight { get; private set; } = null!;
