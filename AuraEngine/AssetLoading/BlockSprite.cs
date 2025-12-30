@@ -48,7 +48,7 @@ public sealed class BlockSprite : ILoadableResources, IReadOnlyList<Texture2D>
     public Texture2D this[int index] => this._textures[index];
 
     public void Load(ContentManager content, string relativePath)
-    {
+      {
         Texture2D[] textures = FindPossibleResources(content, ref relativePath);
         this.ResolveFormat(textures);
     }
@@ -60,26 +60,35 @@ public sealed class BlockSprite : ILoadableResources, IReadOnlyList<Texture2D>
         relativePath = relativePath.TrimEnd(extension);
 
         int sizeA = 0, sizeB = 0;
+        int stA = 0, stB = 0;
 
-        if (File.Exists(
+        if (sizeA == 0 && File.Exists(
             Path.Combine(content.RootDirectory, relativePath + ".xnb")
-        )) sizeA++;
-        if (File.Exists(
+        )) { sizeA++; stA = 1; }
+        if (sizeB == 0 && File.Exists(
             Path.Combine(content.RootDirectory, relativePath + extension)
-        )) sizeB++;
+        )) { sizeB++; stB = 1; }
 
         while (File.Exists(
             Path.Combine(content.RootDirectory, relativePath + sizeA.ToString() + ".xnb")
-        )) sizeA++;
+        ))
+            sizeA++;
+            
         while (File.Exists(
             Path.Combine(content.RootDirectory, relativePath + sizeB.ToString() + extension)
-        )) sizeB++;
+        ))
+            sizeB++;
+        
         if (sizeA == 0 && sizeB == 0)
             throw new ContentLoadException($"Cannot find any resource at path {relativePath} with supported formats.");
         if (sizeA > sizeB)
         {
             textures = new Texture2D[sizeA];
-            for (int i = 0; i < sizeA; i++)
+            for (int i = 0; i < stA; i++)
+            {
+                textures[i] = content.Load<Texture2D>(relativePath);
+            }
+            for (int i = stA; i < sizeA; i++)
             {
                 textures[i] = content.Load<Texture2D>(relativePath + i.ToString());
             }
@@ -87,12 +96,15 @@ public sealed class BlockSprite : ILoadableResources, IReadOnlyList<Texture2D>
         else
         {
             textures = new Texture2D[sizeB];
-            for (int i = 0; i < sizeB; i++)
+            for (int i = 0; i < stB; i++)
             {
-                textures[i] = Texture2D.FromStream(
-                    GameStates.Global.Device,
-                    File.OpenRead(Path.Combine(content.RootDirectory, relativePath + i.ToString() + extension))
-                );
+                using var fs = File.OpenRead(Path.Combine(content.RootDirectory, relativePath + extension));
+                textures[i] = Texture2D.FromStream(GameStates.Global.Device, fs);
+            }
+            for (int i = stB; i < sizeB; i++)
+            {
+                using var fs = File.OpenRead(Path.Combine(content.RootDirectory, relativePath + i.ToString() + extension));
+                textures[i] = Texture2D.FromStream(GameStates.Global.Device, fs);
             }
         }
 

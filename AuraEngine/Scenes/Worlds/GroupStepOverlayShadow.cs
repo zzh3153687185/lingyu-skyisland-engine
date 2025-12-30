@@ -55,7 +55,7 @@ public class GroupStepOverlayShadow : IRenderGroupStep
         public void SetDrawingParameter(IWorldSceneData data)
         {
             var lightDir = data.SyncInteractManager.TimeInteracter.ParallelLightDirection();
-            var lightCol = data.SyncInteractManager.TimeInteracter.ParallelLightColor();
+            var lightCol = data.SyncInteractManager.TimeInteracter.ParallelShadowColor();
             _effectOverlayShadow.LightDirection = lightDir;
             _effectOverlayShadow.ShadowColor = lightCol.XYZ;
             _effectOverlayShadow.Intensity = lightCol.W;
@@ -193,19 +193,19 @@ public class GroupStepOverlayShadow : IRenderGroupStep
 
                 int z = -y;
                 vertices[idxV + 0] = new(
-                    new vec4(new vec3(x, y, z) + offset, y + 1.0f + shadowOffset), 
+                    new vec4(new vec3(x, y, z) + offset, y + 1.0f + shadowOffset + offset.Y), 
                     new(blkTexUV.TopLeft + halfTexelSize * vec2.Quadrant1, shadowOffset + 1.0f)
                 );
                 vertices[idxV + 1] = new(
-                    new vec4(new vec3(x + 1, y, z) + offset, y + 1.0f + shadowOffset), 
+                    new vec4(new vec3(x + 1, y, z) + offset, y + 1.0f + shadowOffset + offset.Y), 
                     new(blkTexUV.TopRight + halfTexelSize * vec2.Quadrant2, shadowOffset + 1.0f)
                 );
                 vertices[idxV + 2] = new(
-                    new vec4(new vec3(x + 1, y + 1, z) + offset, y + 1.0f + shadowOffset), 
+                    new vec4(new vec3(x + 1, y + 1, z) + offset, y + 1.0f + shadowOffset + offset.Y), 
                     new(blkTexUV.BottomRight + halfTexelSize * vec2.Quadrant3, shadowOffset)
                 );
                 vertices[idxV + 3] = new(
-                    new vec4(new vec3(x, y + 1, z) + offset, y + 1.0f + shadowOffset), 
+                    new vec4(new vec3(x, y + 1, z) + offset, y + 1.0f + shadowOffset + offset.Y), 
                     new(blkTexUV.BottomLeft + halfTexelSize * vec2.Quadrant4, shadowOffset)
                 );
                 indices[idxI + 0] = idxV + 0;

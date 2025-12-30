@@ -104,7 +104,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
         }
     }
 
-    return float4(col) + float4(0., addGB * col.w, 0.);
+    return float4(col.xyz * smoothstep(0., 1., col.w), col.w) + float4(0., addGB * smoothstep(0., 1., col.w), 0.);
 }
 
 technique SpriteDrawing

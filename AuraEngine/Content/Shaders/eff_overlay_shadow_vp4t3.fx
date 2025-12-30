@@ -78,7 +78,8 @@ float4 MainPS(VertexShaderOutput input) : COLOR
         tot += weight;
         a += weight * tex2D(SpriteTextureSampler, sampleUV).a;
     }
-    return float4(iShadowColor.xyz, (a / max(0.1, tot)) * iIntensity);
+    float3 col = iShadowColor.xyz;
+    return float4(col, (a / max(0.1, tot)) * iIntensity);
 
 } 
 

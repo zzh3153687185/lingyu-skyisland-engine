@@ -1,0 +1,73 @@
+﻿namespace AuraEngine.Sandbox.Blocks;
+
+public sealed class BasicFlowerRed : OverlayTemplate
+{ 
+    public BasicFlowerRed() : base(
+        Textures.OverlayFlowerRed,
+        new()
+        {
+            BreakLevel = 0,
+        },
+        new()
+        { 
+            WorldOffsetRange = 0.1f,
+            ShadowOffset = -0.05f
+        }
+    )
+    {
+    }
+}
+
+public sealed class BasicFlowerBlue : OverlayTemplate
+{ 
+    public BasicFlowerBlue() : base(
+        Textures.OverlayFlowerBlue,
+        new()
+        {
+            BreakLevel = 0,
+        },
+        new()
+        { 
+            WorldOffsetRange = 0.1f,
+            ShadowOffset = -0.05f
+        }
+    )
+    {
+    }
+}
+
+public sealed class BasicFlowerPink : OverlayTemplate
+{ 
+    public BasicFlowerPink() : base(
+        Textures.OverlayFlowerPink,
+        new()
+        {
+            BreakLevel = 0,
+        },
+        new()
+        { 
+            WorldOffsetRange = 0.1f,
+            ShadowOffset = -0.05f
+        }
+    )
+    {
+    }
+}
+
+public sealed class BasicFlowerYellow : OverlayTemplate
+{ 
+    public BasicFlowerYellow() : base(
+        Textures.OverlayFlowerYellow,
+        new()
+        {
+            BreakLevel = 0,
+        },
+        new()
+        { 
+            WorldOffsetRange = 0.1f,
+            ShadowOffset = -0.05f
+        }
+    )
+    {
+    }
+}

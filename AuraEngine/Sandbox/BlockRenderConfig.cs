@@ -4,8 +4,14 @@ namespace AuraEngine.Sandbox;
 
 public readonly struct BlockRenderConfig
 {
+    public BlockRenderConfig()
+    {
+        this.Mass = 0.5f;
+    }
+
     public float WorldOffsetRange { get; init; }
-    public float ShadowOffset {get; init; }
+    public float ShadowOffset { get; init; }
+    public float Mass { get; init; }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public vec2 GetOffset(vec2i worldCoord)

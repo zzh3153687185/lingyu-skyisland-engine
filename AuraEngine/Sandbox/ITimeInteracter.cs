@@ -8,6 +8,6 @@ public interface ITimeInteracter
     double StandardTimeTicks { get; }
 
     double NormalizedTimeInDay();
-    vec4 ParallelLightColor();
+    vec4 ParallelShadowColor();
     vec3 ParallelLightDirection();
 }

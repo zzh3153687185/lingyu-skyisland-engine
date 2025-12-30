@@ -302,6 +302,18 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "over_grass")]
             public static BlockSprite OverlayGrass { get; internal set; } = null!;
 
+            [Asset(true, "over_flower_red")]
+            public static BlockSprite OverlayFlowerRed { get; internal set; } = null!;
+
+            [Asset(true, "over_flower_blue")]
+            public static BlockSprite OverlayFlowerBlue { get; internal set; } = null!;
+
+            [Asset(true, "over_flower_pink")]
+            public static BlockSprite OverlayFlowerPink { get; internal set; } = null!;
+
+            [Asset(true, "over_flower_yellow")]
+            public static BlockSprite OverlayFlowerYellow { get; internal set; } = null!;
+
             [Asset(true, "blk_set1")]
             public static Texture2D BlockSet1 { get; internal set; } = null!;
 

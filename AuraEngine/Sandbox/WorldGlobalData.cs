@@ -34,6 +34,8 @@ public class WorldGlobalData
         public bool TimeFlow => self.TimeFlow;
         public double StandardTimeTicks => self.WorldStandardTimeTicks;
 
+        public double Latitude { get; private set; } = -20.0;
+
         public double NormalizedTimeInDay()
         {
             var settings = self._world.Settings;
@@ -41,15 +43,39 @@ public class WorldGlobalData
             return (this.StandardTimeTicks % dayTime) / dayTime;
         }
 
-        public vec3 ParallelLightDirection()
+        private double ScaleGen()
         {
-            return vec3.Normalize(new(1.0f, 1.0f, 1.0f));
+            double g = NormalizedTimeInDay() * 2.0 * Math.PI;
+            g = Math.Sin(g);
+            g = Math.Sign(g) * Math.Sqrt(Math.Sqrt(Math.Abs(g)));
+            g = 0.5 - g * 0.5;
+            return g;
         }
-        public vec4 ParallelLightColor()
+
+        public vec4 LightmapBaseColor()
         {
-            return new(vec3.Zero, 0.2f);
+            return new vec4(
+                vec3.Lerp(new(1.0f, 1.0f, 1.0f), new(0.6f, 0.7f, 0.8f), (float)ScaleGen())
+                , 1.0f
+            );
+        }
+        public vec3 ParallelLightDirection()
+        { 
+            vec2 xoy = Polar((float)NormalizedTimeInDay() * 360.0f, 1.0f);
+            float latitudeRad = (float)Latitude / 180f * MathF.PI;
+            return vec3.Normalize(new(
+                xoy.X * MathF.Cos(latitudeRad),
+                xoy.Y * MathF.Cos(latitudeRad), 
+                xoy.Y * MathF.Sin(latitudeRad)
+            ));
+        }
+        public vec4 ParallelShadowColor()
+        { 
+            return new(vec3.Zero, 0.2f * MathF.Max(0.0f, 
+                MathF.Sin((float)(NormalizedTimeInDay() * 2.0 * Math.PI))));
         }
     }
+    [JsonIgnore]
     public WorldTimeManager TimeManager { get; set; }
 
     /// <summary>
@@ -65,7 +91,8 @@ public class WorldGlobalData
 
     private void WorldTimeUpdate(IWorldEventArgs args)
     {
-        this.WorldStandardTimeTicks += (args.TimeElapsed * 16.0f * 0.001f) / this._world.Settings.GameTicksPerSecond;
+        float scale = 10.0f;
+        this.WorldStandardTimeTicks += scale * (args.TimeElapsed * 16.0f * 0.001f) * this._world.Settings.GameTicksPerSecond;
     }
 
     private const string DATA_PATH = "world_globals.json";
