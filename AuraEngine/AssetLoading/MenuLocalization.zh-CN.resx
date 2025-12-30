@@ -208,10 +208,16 @@
     <value>加载存档</value>
   </data>
   <data name="UIWorldsPrevPage" xml:space="preserve">
-    <value>上一页</value>
+    <value>&lt;</value>
   </data>
   <data name="UIWorldsNextPage" xml:space="preserve">
-    <value>下一页</value>
+    <value>&gt;</value>
+  </data>
+  <data name="UIWorldsFirstPage" xml:space="preserve">
+    <value>&lt;&lt;</value>
+  </data>
+  <data name="UIWorldsLastPage" xml:space="preserve">
+    <value>&gt;&gt;</value>
   </data>
   <data name="WorldDifficultyBalanced" xml:space="preserve">
     <value>均衡</value>
