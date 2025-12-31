@@ -144,6 +144,26 @@ public readonly struct Vector2i32 : IEquatable<Vector2i32>
         return new Vector2i32(left.X + right.X, left.Y + right.Y);
     }
 
+    public static Vector2i32 operator &(Vector2i32 value, int mask)
+    {
+        return new Vector2i32(value.X & mask, value.Y & mask);
+    }
+
+    public static Vector2i32 operator &(int mask, Vector2i32 value)
+    {
+        return new Vector2i32(value.X & mask, value.Y & mask);
+    }
+
+    public static Vector2i32 operator >>(Vector2i32 value, int bitCount)
+    {
+        return new Vector2i32(value.X >> bitCount, value.Y >> bitCount);
+    }
+
+    public static Vector2i32 operator <<(Vector2i32 value, int bitCount)
+    {
+        return new Vector2i32(value.X << bitCount, value.Y << bitCount);
+    }
+
     /// <summary>
     /// Subtracts a vector from another vector.
     /// </summary>

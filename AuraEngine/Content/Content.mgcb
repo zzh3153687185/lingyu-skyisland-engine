@@ -83,9 +83,6 @@
 #begin Shaders/eff_transparent.fx
 /copy:Shaders/eff_transparent.fx
 
-#begin Shaders/mat_water.fx
-/copy:Shaders/mat_water.fx
-
 #begin Shaders/Tmp/anim_init.hash
 /copy:Shaders/Tmp/anim_init.hash
 

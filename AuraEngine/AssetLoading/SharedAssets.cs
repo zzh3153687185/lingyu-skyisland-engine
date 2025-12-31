@@ -416,8 +416,11 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "anim_divine.fx")]
             public static Effect AnimDivine { get; private set; } = null!;
 
-            [Asset(true, "mat_water.fx")]
-            public static Effect MatWater { get; private set; } = null!;
+            [Asset(true, "mat_water_vp2t.fx")]
+            public static Effect MatWaterVP2T { get; private set; } = null!;
+
+            [Asset(true, "mat_water_vp3t.fx")]
+            public static Effect MatWaterVP3T { get; private set; } = null!;
 
             [Asset(true, "mat_water_generate.comp")]
             public static string MatWaterGenerate { get; internal set; } = null!;

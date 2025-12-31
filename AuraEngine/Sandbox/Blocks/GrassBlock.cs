@@ -11,7 +11,7 @@ namespace AuraEngine.Sandbox.Blocks;
 
 public sealed class GrassBlock : BlockTemplate
 { 
-    public GrassBlock() : base(Textures.BlockGrass)
+    public GrassBlock() : base(Textures.BlockGrass, renderConfig: new() { FluidErodableProportion = 0.1f })
     {
     }
 }

@@ -21,8 +21,7 @@ internal class BlockBreakingManager
         if (chunk is null) return false;
         IDType blkId = chunk[localCoord].Overlay;
         if (blkId == VoidOverlay.ID) return false;
-        BlockTemplate? template = tables.TryGetBlock(blkId);
-        if (template is null) return false;
+        BlockTemplate template = tables.GetBlock(blkId); 
         BlockConfig config = template.Config;
         float progress = intensity / MathF.Max(0.01f, config.Hardness);
         if (this._map.TryGetValue(source.Id, out var entry))

@@ -82,8 +82,9 @@ float4 MainPS(VertexShaderOutput input) : COLOR
         infoLoc.y += 1.0;
     float2 dat = tex2D(WaterInfoTextureSampler, infoLoc).ra;
     if (dat.y > 0.5)
-        return tex2D(WaterTextureSampler, input.TexCoord);
-        
+    {
+        discard; 
+    }
     float h = dat.x;
     float2 sampleLoc;
   //  sampleLoc = input.TexCoord +

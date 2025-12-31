@@ -95,8 +95,7 @@ public class GroupStepSolidShadowCast : IRenderGroupStep
             {
                 IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Terrain;
                 if (blkId == VoidTerrain.ID) continue;
-                var blk = idt.TryGetBlock(blkId);
-                if (blk is null) return null;
+                var blk = idt.GetBlock(blkId); 
                 var config = blk.Config;
                 if (config.IsFluid) continue; 
 

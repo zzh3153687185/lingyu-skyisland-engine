@@ -79,8 +79,7 @@ public partial class WorldScene
                     return old;
                 }
                 IIdTable idt = this._idt;
-                var blk = idt.TryGetBlock(blkId) 
-                    ?? throw new InvalidOperationException("Block not found in the ID table: " + blkId);
+                var blk = idt.GetBlock(blkId);
                 // TO DO: this algorithm to evict old block is not good.
                 // We should implement a better dispatching algorithm
                 // Temporarily this is a FIFO algorithm 

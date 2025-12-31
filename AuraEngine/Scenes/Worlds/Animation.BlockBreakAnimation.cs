@@ -59,8 +59,7 @@ public partial class WorldScene
                 _shader.CoordTL = area.TopLeft;
                 _shader.CoordBR = area.BottomRight;
                 _srcArea = area;
-                BlockTemplate? template = SceneData.SyncInteractManager.IdTable.TryGetBlock(_blkId);
-                if (template is null) return;
+                BlockTemplate template = SceneData.SyncInteractManager.IdTable.GetBlock(_blkId); 
                 var config = template.RenderConfig;
                 _offset = config.GetOffset(_worldCoord);
             }

@@ -43,14 +43,13 @@ public partial class WorldScene
                 }
                 else
                 {
-                    var template = this.SceneData.SyncInteractManager.IdTable.TryGetBlock(blk.Overlay);
-                    if (template is null) return;
                     var atlasMng = this.SceneData.BlockDrawer.BlockAtlasManager;
                     IDType atlasIdx = atlasMng.TryGetIndex(blk.Overlay);
                     if (atlasIdx == 0) return;
                     var atlasSurf = this.SceneData.SurfaceManager.BlockAtlas;
                     if (atlasSurf.RenderTarget is not Texture2D texture) return;
                     rect atlasSrc = atlasSurf.Read(atlasIdx);
+                    var template = this.SceneData.SyncInteractManager.IdTable.GetBlock(blk.Overlay);
                     vec2 offset = template.RenderConfig.GetOffset(vec2.Floor(mouseHandler.WorldPosition));
                     _shader.HighlightColor = mouseHandler.LeftClickValidity switch { 
                         InteractValidityState.Valid => new col(0.2f, 1.0f, 0.5f),

@@ -165,8 +165,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             {
                 IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Overlay;
                 if (blkId == VoidOverlay.ID) continue;
-                var blk = idt.TryGetBlock(blkId);
-                if (blk is null) return null;
+                var blk = idt.GetBlock(blkId); 
                 int blkTexId = atlas.TryGetIndex(blkId);
                 if (blkTexId == 0) blkTexId = atlas.Insert(blkId);
                 rect blkTexUV = surf.Read(blkTexId);

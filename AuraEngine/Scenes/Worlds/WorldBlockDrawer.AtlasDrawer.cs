@@ -24,21 +24,14 @@ public partial class WorldScene
             {
                 base.Initialize(data);
                 _blockTableInteracter = SceneData.SyncInteractManager.IdTable;
-            }
-
-            List<IDType> _unsolved = [];
+            } 
 
             public override void Draw(IFrameEventArgs args)
             {
                 var surf = (BlockAtlasSurface)this.Surface;
                 foreach (IDType blkId in this._atlasManager.FetchDirtyBlockIds())
                 {
-                    var template = this._blockTableInteracter.TryGetBlock(blkId);
-                    if (template is null)
-                    {
-                        _unsolved.Add(blkId);
-                        continue;
-                    }
+                    var template = this._blockTableInteracter.GetBlock(blkId); 
                     if (template.Texture is null) continue;
                     surf.Write(template.Texture, template.SourceRect, this._atlasManager.TryGetIndex(blkId));
                 }

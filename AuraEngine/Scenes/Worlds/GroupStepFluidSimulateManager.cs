@@ -1,10 +1,12 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Render;
-using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using OpenTK.Graphics.OpenGL4;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
+using System.Security;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -16,7 +18,10 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
         vec2i BlockWorldCoord { get; }
         float Gravity { get; set; }
         bool Disposed { get; }
-        Texture2D WaterParticle { get; }
+
+        [MemberNotNullWhen(true, nameof(WaterParticle))]
+        bool HasFluid { get; }
+        Texture2D? WaterParticle { get; }
 
         void Dispose();
         void HeartBeat();
@@ -25,7 +30,7 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
     private class WaterSmallGroup : IDisposable, IWaterSmallGroup
     {
         public float SurviveTime { get; set; }
-        private Texture2D _particleFront, _particleBack;
+        private Texture2D? _particleFront, _particleBack;
 
         private static readonly Lazy<ComputeShader> _initializer = new(() =>
         {
@@ -38,44 +43,74 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
         private static readonly Lazy<ComputeShader> _interactor = new(() =>
         {
             return new(Shaders.MatWaterInteract);
-        }); 
+        });
 
         private const float WORLD_HEIGHT = 0.2f;
-        private vec2i _blockWorldCoord; 
+        private readonly vec2i _blockWorldCoord;
+
+        private readonly bool _hasFluid = false;
+
+        [MemberNotNullWhen(true, nameof(_particleFront), nameof(_particleBack))]
+        public bool HasFluid => this._hasFluid;
         public vec2i BlockWorldCoord => this._blockWorldCoord;
 
-        public WaterSmallGroup(int waterSizeInAtlas, vec2i topLeftWorldCoord, bool[,] isWater)
-        {  
-            if (isWater.GetLength(0) != TILE_COUNT || isWater.GetLength(1) != TILE_COUNT)
+        [StructLayout(LayoutKind.Sequential, Pack = 4)]
+        private readonly struct WaterData
+        {
+            public int IsFluid { get; init; }
+            public float ErodeProportion { get; init; }
+        }
+
+        public WaterSmallGroup(IWorldSceneData sceneData, vec2i topLeftWorldCoord, IDType[,] extendSrc)
+        {
+            if (extendSrc.GetLength(0) != TILE_COUNT + 2 || extendSrc.GetLength(1) != TILE_COUNT + 2)
                 throw new ArgumentException(
-                    $"isWater size must be {TILE_COUNT}x{TILE_COUNT}.", nameof(isWater));
+                    $"extend tile size must be {TILE_COUNT + 2}x{TILE_COUNT + 2}.", nameof(extendSrc));
+
+            var idt = sceneData.SyncInteractManager.IdTable;
+            vec2i waterSizeInAtlas = sceneData.SurfaceManager.BlockAtlas.BlockTextureSize;
             this._blockWorldCoord = topLeftWorldCoord;
             var device = GameStates.Global.Device;
-            int tileLength = TILE_COUNT * waterSizeInAtlas;
+            vec2i tileLength = TILE_COUNT * waterSizeInAtlas;
             this._tileLength = tileLength;
-            this.TexelSize = 1.0f / tileLength;
-            this._particleFront = new(device, tileLength, tileLength, false, SurfaceFormat.Vector4);
-            this._particleBack = new(device, tileLength, tileLength, false, SurfaceFormat.Vector4);
+            this.TexelSize = vec2.One / tileLength;
             var init = _initializer.Value;
-            int[] waterData = new int[TILE_COUNT * TILE_COUNT];
-            for (int i = 0; i < waterData.Length; i++)
-                waterData[i] = isWater[i % TILE_COUNT, i / TILE_COUNT] ? 1 : 0;
-            ShaderStorageBuffer<int> waterMask = new(TILE_COUNT * TILE_COUNT);
-            waterMask.SetData(waterData);
+            WaterData[] fluidData = new WaterData[(TILE_COUNT + 2) * (TILE_COUNT + 2)];
+            for (int i = 0; i < fluidData.Length; i++)
+            {
+                var template = idt.GetBlock(extendSrc[i % (TILE_COUNT + 2), i / (TILE_COUNT + 2)]);
+                var config = template.Config;
+                var renderConfig = template.RenderConfig;
+                fluidData[i] = new()
+                {
+                    IsFluid = config.IsFluid ? 1 : 0,
+                    ErodeProportion = renderConfig.FluidErodableProportion
+                };
+                this._hasFluid |= config.IsFluid;
+            }
+            if (!this._hasFluid)
+            {
+                return;
+            }
+            this._particleFront = new(device, tileLength.X, tileLength.Y, false, SurfaceFormat.Vector4);
+            this._particleBack = new(device, tileLength.X, tileLength.Y, false, SurfaceFormat.Vector4);
+            ShaderStorageBuffer<WaterData> waterMask = new((TILE_COUNT + 2) * (TILE_COUNT + 2));
+            waterMask.SetData(fluidData);
             GL.MemoryBarrier(MemoryBarrierFlags.AllBarrierBits);
             init.Begin();
             init["u_coordTopLeft"].SetValue(topLeftWorldCoord);
             init["u_tileCount"].SetValue(TILE_COUNT);
             init.BindToLayout(this._particleFront, 0);
             init.BindToLayout(waterMask, 1);
-            init.End(tileLength / init.LocalSizeX, tileLength / init.LocalSizeY, 1);
+            init.End(tileLength.X / init.LocalSizeX, tileLength.Y / init.LocalSizeY, 1);
             waterMask.Dispose();
         }
 
-        private readonly int _tileLength;
+        private readonly vec2i _tileLength;
+
         public float Gravity { get; set; } = 0.981f;
-        public float TexelSize { get; set; }
-        public Texture2D WaterParticle => _particleFront; 
+        public vec2 TexelSize { get; set; }
+        public Texture2D? WaterParticle => this._particleFront;
 
         public void HeartBeat()
         {
@@ -90,6 +125,7 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
         ];
         public void Simulate(float timeElapsedFr, Texture2D?[] rblt)
         {
+            if (!this.HasFluid) return;
             if (rblt.Length != 4)
                 throw new ArgumentException("rblt length must be 4.", nameof(rblt));
 
@@ -106,9 +142,9 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
             }
             simulator["u_dt"].SetValue(MathF.Min(timeElapsedFr * 2.0f, 1.25f) * 0.003f);
             simulator["u_gravity"].SetValue(this.Gravity);
-            simulator["u_dx"].SetValue(this.TexelSize);
+            simulator["u_dx"].SetValue(MathF.Min(this.TexelSize.X, this.TexelSize.Y));
             simulator["u_worldHeight"].SetValue(WORLD_HEIGHT);
-            simulator.End(this._tileLength / simulator.LocalSizeX, this._tileLength / simulator.LocalSizeY, 1);
+            simulator.End(this._tileLength.X / simulator.LocalSizeX, this._tileLength.Y / simulator.LocalSizeY, 1);
         }
 
         public void Swap()
@@ -121,12 +157,14 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
         public void Dispose()
         {
             this.Disposed = true;
+            if (!this.HasFluid) return;
             this._particleFront.Dispose();
             this._particleBack.Dispose();
         }
 
         public void Interact(vec2 worldPos, float intensity, float radius)
         {
+            if (!this.HasFluid) return;
             var interact = _interactor.Value;
             interact.Begin();
 
@@ -142,7 +180,7 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
             interact["u_hitPosition"].SetValue(worldPos);
             interact["u_hitStrength"].SetValue(intensity);
             interact["u_hitRadius"].SetValue(radius);
-            interact.End(this._tileLength / interact.LocalSizeX, this._tileLength / interact.LocalSizeY, 1);
+            interact.End(this._tileLength.X / interact.LocalSizeX, this._tileLength.Y / interact.LocalSizeY, 1);
         }
     }
 
@@ -155,16 +193,25 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
         new vec2i(0, -1)
     ];
 
-    private readonly int _availableCapacity = 64;
-    private readonly Texture2D?[] _tmpRBLT = new Texture2D?[4];
-
-    public IWaterSmallGroup FetchBlock(int waterSizeInAtlas, vec2i topLeftWorldCoord, bool[,] isWater)
+    public IWaterSmallGroup? TryGetSmallGroup(vec2i topLeftWorldCoord)
     {
         vec2i tileCoord = topLeftWorldCoord / TILE_COUNT;
         if (this._availableGroups.TryGetValue(tileCoord, out var availableGroup))
             return availableGroup;
-        WaterSmallGroup group = new(waterSizeInAtlas, topLeftWorldCoord, isWater);
-        this._availableGroups[tileCoord] = group;
+        return null;
+    }
+
+    private readonly int _availableCapacity = 64;
+    private readonly Texture2D?[] _tmpRBLT = new Texture2D?[4];
+
+    public IWaterSmallGroup FetchBlock(IWorldSceneData sceneData, vec2i topLeftWorldCoord, IDType[,] srcExtend)
+    {
+        vec2i tileCoord = topLeftWorldCoord / TILE_COUNT;
+        if (this._availableGroups.TryGetValue(tileCoord, out var availableGroup))
+            return availableGroup;
+        WaterSmallGroup group = new(sceneData, topLeftWorldCoord, srcExtend);
+        if (group.HasFluid)
+            this._availableGroups[tileCoord] = group;
         return group;
     }
 
@@ -173,6 +220,7 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
         base.Update(args);
         if (this._availableGroups.Count == 0) return;
         float timeThreshold = 30f * this._availableCapacity / this._availableGroups.Count;
+        if (this._availableGroups.Count < this._availableCapacity) timeThreshold *= 4;
         this._toEvict.Clear();
         foreach (var kvp in this._availableGroups)
         {

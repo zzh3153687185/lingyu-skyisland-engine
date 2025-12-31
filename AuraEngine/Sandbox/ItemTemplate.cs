@@ -29,10 +29,7 @@ public abstract class ItemTemplate(ItemPropertyTag defaultTag) : ISandboxTemplat
     public virtual InteractValidityState LeftInteractState(IIdTable tables, CellData data)
     {
         var overlayId = data.Overlay;
-        var overlay = tables.TryGetBlock(overlayId);
-
-        if (overlay is null) 
-            return InteractValidityState.Unknown;
+        var overlay = tables.GetBlock(overlayId); 
 
         if (overlayId == VoidOverlay.ID) 
             return InteractValidityState.NoEffect;

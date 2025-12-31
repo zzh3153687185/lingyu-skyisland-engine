@@ -154,7 +154,7 @@ public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
 
         public WaterSceneData()
         {
-            this.WaterShader = this.ShaderManager.Create<MaterialWaterShader>();
+            this.WaterShader = MaterialWaterShader.NewVP2T();
         }
     }
 

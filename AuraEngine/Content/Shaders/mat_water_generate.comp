@@ -1,13 +1,29 @@
 ﻿#version 430 core
             
+struct WaterData {
+    int isFluid; 
+    float erodeProportion; 
+};
+
 layout(local_size_x = 8, local_size_y = 8) in;
 layout(rgba32f, binding = 0) writeonly uniform image2D u_stateTex;
 layout(std430,  binding = 1) buffer tileData {
-    int isWater[];
+    WaterData data[];
 };
 
 uniform int u_tileCount;
 uniform ivec2 u_coordTopLeft;
+
+const ivec2 offset[8] = ivec2[8](
+    ivec2(1, 0),
+    ivec2(1, 1),
+    ivec2(0, 1),
+    ivec2(-1, 1),
+    ivec2(-1, 0),
+    ivec2(-1, -1),
+    ivec2(0, -1),
+    ivec2(1, -1) 
+);
 
 float hash(float v){
     return fract(sin(v * 278.1 + 99.8) * 43758.5453123);
@@ -40,10 +56,28 @@ void main() {
     
     if (coord.x >= size.x || coord.y >= size.y) return; 
     ivec2 tileCoord = coord * u_tileCount / size;
+    vec2 tileFrac = (vec2(coord) + vec2(0.5, 0.5)) * u_tileCount / size - vec2(tileCoord);
      
-    if (isWater[tileCoord.x + tileCoord.y * u_tileCount] < 0.5){
-        imageStore(u_stateTex, coord, vec4(1.0));
-        return;
+    int idx = (tileCoord.x + 1) + (tileCoord.y + 1) * (u_tileCount + 2);
+    float depFactor = 1.0;
+    if (data[idx].isFluid <= 0){ 
+        int neighbors[8];
+        for (int i = 0; i < 8; i++){
+            neighbors[i] = data[idx + offset[i].x + offset[i].y * (u_tileCount + 2)].isFluid;
+        }
+        float proportion = data[idx].erodeProportion;
+        float lDist = tileFrac.x, rDist = 1. - lDist,
+              tDist = tileFrac.y, bDist = 1. - tDist;
+        float dist = 10.0;
+        if (neighbors[0] > 0) dist = min(dist, rDist);
+        if (neighbors[2] > 0) dist = min(dist, bDist);
+        if (neighbors[4] > 0) dist = min(dist, lDist);
+        if (neighbors[6] > 0) dist = min(dist, tDist);
+        if (dist >= proportion){
+            imageStore(u_stateTex, coord, vec4(1.0));
+            return;
+        }
+        depFactor = dist / proportion;
     }
      
     float h_initial = 0.2;
@@ -54,5 +88,5 @@ void main() {
                         h_initial * vel_initial.y);
     
     float depth = -perlinNoise(u_coordTopLeft + coord * u_tileCount * 1.0 / size) * 0.25;
-    imageStore(u_stateTex, coord, vec4(state, depth));
+    imageStore(u_stateTex, coord, vec4(state, depth * depFactor));
 }

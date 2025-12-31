@@ -6,12 +6,12 @@ public readonly struct BlockRenderConfig
 {
     public BlockRenderConfig()
     {
-        this.Mass = 0.5f;
     }
 
     public float WorldOffsetRange { get; init; }
     public float ShadowOffset { get; init; }
-    public float Mass { get; init; }
+    public float FluidErodableProportion { get; init; }
+    public float Mass { get; init; } = 0.5f;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public vec2 GetOffset(vec2i worldCoord)
