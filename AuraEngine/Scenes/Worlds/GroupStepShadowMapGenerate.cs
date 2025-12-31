@@ -13,11 +13,11 @@ namespace AuraEngine.Scenes.Worlds;
 [RenderGroupStep(
     Layer = GroupRenderStepLayer.Preprocess,
     MaximumBlockCapacity = 16384,
-    ManagerType = typeof(GroupStepOverlayShadowManager),
+    ManagerType = typeof(GroupStepShadowMapGenerateManager),
     Priority = 0f,
     MaxConcurrentGroupCount = 100
     )]
-public class GroupStepOverlayShadow : IRenderGroupStep
+public class GroupStepShadowMapGenerate : IRenderGroupStep
 {
     private const int FAR_PLANE_LOC = 32768;
     private const int BLOCK_COUNT_MAXIMUM = BlockChunk.GROUP_SIZE * BlockChunk.GROUP_SIZE;
@@ -114,9 +114,7 @@ public class GroupStepOverlayShadow : IRenderGroupStep
             vec2i atlasSize = new(atlasSurf.Size.Width, atlasSurf.Size.Height);
             int width = renderTargetSize.X, height = renderTargetSize.Y;
             var device = GameStates.Global.Device;
-            device.BlendState = _alphaBlendPremultiplied;
-            var oldDepthState = device.DepthStencilState;
-            device.DepthStencilState = DepthStencilState.None;
+            device.BlendState = _alphaBlendPremultiplied; 
 
             device.SetVertexBuffer(this._dynamicVertexBuffer);
             device.Indices = this._indexBuffer; 
@@ -141,9 +139,7 @@ public class GroupStepOverlayShadow : IRenderGroupStep
                 0,                          // baseVertex
                 0,                          // startIndex
                 this._objectCount * 2       // primitiveCount 
-            );
-
-            device.DepthStencilState = oldDepthState;
+            ); 
         }
 
         public void Dispose()

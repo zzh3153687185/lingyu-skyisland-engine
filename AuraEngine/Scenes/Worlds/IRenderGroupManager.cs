@@ -8,7 +8,8 @@ public partial class WorldScene
     {
         int StepCount { get; }
 
-        bool BeginStep(int stepId);
+        bool BeginStep(Framework.IFrameEventArgs args, int stepId);
         IBlockGroupDrawer Create(IReadonlyBlockChunk[] chk3x3Grid, vec2i groupLocalCoord);
+        void EndStep(int stepId);
     }
 }

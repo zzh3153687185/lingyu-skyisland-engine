@@ -105,15 +105,16 @@ public partial class WorldScene
                 {
                     _groupSteps[orderBucket].Add(step);
                 }
-                public void EndAndDraw()
+                public void EndAndDraw(IFrameEventArgs args)
                 {
                     for (int i = 0; i < _stepCount; i++)
                     {
-                        if (!_mng.BeginStep(i)) continue;
+                        if (!_mng.BeginStep(args, i)) continue;
                         foreach (var step in _groupSteps[i])
                         {
                             step.Draw();
                         }
+                        _mng.EndStep(i);
                     }
                 }
             }
@@ -155,7 +156,7 @@ public partial class WorldScene
                         drawer.ExtractInLocalArea(_collector, local);
                     }
 
-                _collector.EndAndDraw();
+                _collector.EndAndDraw(args);
             }
 
             private float _time = 0.0f;

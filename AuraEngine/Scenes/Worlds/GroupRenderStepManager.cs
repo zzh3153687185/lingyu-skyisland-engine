@@ -51,7 +51,7 @@ public class GroupRenderStepManager : GameObject<IWorldSceneData>, IComparable<G
         return step;
     }
 
-    public virtual bool BeginDraw()
+    public virtual bool BeginDraw(IRenderGroupArgs args)
     {
         if (_stepAttribute.Layer != GroupRenderStepLayer.Preprocess) {
             var target = this.SceneData.SurfaceManager.World.ColorTarget;
@@ -60,6 +60,11 @@ public class GroupRenderStepManager : GameObject<IWorldSceneData>, IComparable<G
             return true;
         }
         return false;
+    }
+
+    public virtual void EndDraw()
+    {
+
     }
 
     public override void Update(IFrameEventArgs args)

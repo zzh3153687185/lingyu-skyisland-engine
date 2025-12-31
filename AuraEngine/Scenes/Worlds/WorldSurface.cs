@@ -63,9 +63,7 @@ public partial class WorldScene
             this.ViewTransform = _data.Camera.ViewTransform * Matrix.CreateTranslation(this.Size.Width * 0.5f, this.Size.Height * 0.5f, 0.0f);
             var device = GameStates.Global.Device;
             device.DepthStencilState = DepthStencilState.Default;
-            this.PrepareMap();
-            this.LightMapTarget.UseRenderTarget();
-            DrawingUtil.Clear(new col(0.5f, 0.5f, 0.5f, 1.0f));
+            this.PrepareMap(); 
             base.BeginDraw(args);
         }
         public override void EndDraw()

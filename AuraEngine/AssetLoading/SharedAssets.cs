@@ -350,6 +350,12 @@ namespace AuraEngine.AssetLoading
             [Asset(false, "anim_initbg.fx")]
             public static Effect AnimInitBack { get; private set; } = null!;
 
+            [Asset(true, "anim_divine.fx")]
+            public static Effect AnimDivine { get; private set; } = null!;
+
+            [Asset(true, "anim_cloud.fx")]
+            public static Effect AnimCloud { get; private set; } = null!;
+
             [Asset(true, "eff_atlas_vp2t.fx")]
             public static Effect EffAtlasVP2T { get; private set; } = null!;
 
@@ -412,9 +418,6 @@ namespace AuraEngine.AssetLoading
 
             [Asset(true, "eff_shatter.fx")]
             public static Effect EffShatter { get; private set; } = null!;
-
-            [Asset(true, "anim_divine.fx")]
-            public static Effect AnimDivine { get; private set; } = null!;
 
             [Asset(true, "mat_water_vp2t.fx")]
             public static Effect MatWaterVP2T { get; private set; } = null!;

@@ -118,6 +118,19 @@ public readonly struct Vector4f : IEquatable<Vector4f>,
     }
 
     /// <summary>
+    /// Constructs a 4D vector from two Vector2f values
+    /// </summary>
+    /// <param name="vectorXY">The Vector2f containing x and y coordinates.</param> 
+    /// <param name="vectorXY">The Vector2f containing z and w coordinates.</param> 
+    public Vector4f(Vector2f vectorXY, Vector2f vectorZW)
+    {
+        X = vectorXY.X;
+        Y = vectorXY.Y; 
+        Z = vectorZW.X;
+        W = vectorZW.Y;
+    }
+
+    /// <summary>
     /// Constructs a 4D vector from a Vector3f and a W value.
     /// </summary>
     /// <param name="vector">The Vector3f containing x, y and z coordinates.</param>

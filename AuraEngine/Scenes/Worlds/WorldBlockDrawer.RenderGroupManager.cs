@@ -210,7 +210,7 @@ public partial class WorldScene
                 public rect VisibleAreaF { get; set; } = rect.Infinity;
             }
 
-            private readonly RenderGroupArgs _updateArg = new(), _initArg = new();
+            private readonly RenderGroupArgs _updateArg = new(), _initArg = new(), _drawArg = new();
 
             public IBlockGroupDrawer Create(IReadonlyBlockChunk[] chk3x3Grid, vec2i groupLocalCoord)
             {
@@ -256,8 +256,18 @@ public partial class WorldScene
                 return this._managerComponents[typeof(TStep)];
             }
 
-            public bool BeginStep(int stepId) => this._renderStepManagers[stepId].BeginDraw();
-
+            public bool BeginStep(IFrameEventArgs args, int stepId)
+            {
+                _drawArg.SceneTime = args.SceneTime;
+                _drawArg.TimeElapsed = args.TimeElapsed;
+                _drawArg.VisibleArea = _updateArg.VisibleArea;
+                _drawArg.VisibleAreaF = _updateArg.VisibleAreaF;
+                return this._renderStepManagers[stepId].BeginDraw(_drawArg);
+            }
+            public void EndStep(int stepId)
+            {
+                this._renderStepManagers[stepId].EndDraw();
+            }
             public void AcceptMomentum(MomentumDistribution momentum)
             {
                 float groupSize = (1 << BlockChunk.CHUNK_SIZE_BIT) >> BlockChunk.RENDER_SPLIT_SIZE_BIT;

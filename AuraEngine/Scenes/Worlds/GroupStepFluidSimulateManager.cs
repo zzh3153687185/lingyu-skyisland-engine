@@ -12,7 +12,7 @@ namespace AuraEngine.Scenes.Worlds;
 
 public class GroupStepFluidSimulateManager : GroupRenderStepManager
 {
-    public const int TILE_COUNT = 4;
+    public const int TILE_COUNT = 8;
     public interface IWaterSmallGroup
     {
         vec2i BlockWorldCoord { get; }
@@ -73,7 +73,7 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
             var device = GameStates.Global.Device;
             vec2i tileLength = TILE_COUNT * waterSizeInAtlas;
             this._tileLength = tileLength;
-            this.TexelSize = vec2.One / tileLength;
+            this.TexelSize = vec2.One * 0.5f / waterSizeInAtlas;
             var init = _initializer.Value;
             WaterData[] fluidData = new WaterData[(TILE_COUNT + 2) * (TILE_COUNT + 2)];
             for (int i = 0; i < fluidData.Length; i++)
@@ -140,7 +140,7 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
                     simulator.BindToLayout(rblt[j]!, i, TextureAccess.ReadOnly);
                 simulator[_dirUniforms[j]].SetValue(rblt[j] != null);
             }
-            simulator["u_dt"].SetValue(MathF.Min(timeElapsedFr * 2.0f, 1.25f) * 0.003f);
+            simulator["u_dt"].SetValue(MathF.Min(timeElapsedFr * 4.0f, 2.5f) * 0.003f);
             simulator["u_gravity"].SetValue(this.Gravity);
             simulator["u_dx"].SetValue(MathF.Min(this.TexelSize.X, this.TexelSize.Y));
             simulator["u_worldHeight"].SetValue(WORLD_HEIGHT);
@@ -178,7 +178,7 @@ public class GroupStepFluidSimulateManager : GroupRenderStepManager
             interact["u_tileCount"].SetValue(TILE_COUNT);
             interact["u_coordTopLeft"].SetValue(this._blockWorldCoord);
             interact["u_hitPosition"].SetValue(worldPos);
-            interact["u_hitStrength"].SetValue(intensity);
+            interact["u_hitStrength"].SetValue(intensity * 0.25f);
             interact["u_hitRadius"].SetValue(radius);
             interact.End(this._tileLength.X / interact.LocalSizeX, this._tileLength.Y / interact.LocalSizeY, 1);
         }

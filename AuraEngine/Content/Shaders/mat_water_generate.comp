@@ -73,6 +73,10 @@ void main() {
         if (neighbors[2] > 0) dist = min(dist, bDist);
         if (neighbors[4] > 0) dist = min(dist, lDist);
         if (neighbors[6] > 0) dist = min(dist, tDist);
+        if (neighbors[1] > 0) dist = min(dist, max(rDist, bDist));
+        if (neighbors[3] > 0) dist = min(dist, max(lDist, bDist));
+        if (neighbors[5] > 0) dist = min(dist, max(lDist, tDist));
+        if (neighbors[7] > 0) dist = min(dist, max(rDist, tDist));
         if (dist >= proportion){
             imageStore(u_stateTex, coord, vec4(1.0));
             return;

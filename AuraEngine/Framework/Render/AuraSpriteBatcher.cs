@@ -41,6 +41,7 @@ namespace AuraEngine.Framework.Render
                         this.DrawItemSampler(effect, _current[i]);
                     }
                 }
+                _lastShader = null;
                 this._items.Clear();
             }
              
