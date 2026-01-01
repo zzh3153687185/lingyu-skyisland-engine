@@ -38,27 +38,36 @@ this._pageIndicator.Text = string.Format(MenuLocalization.UIWorldsPageFormat, pa
 
 ## Build and Development Commands
 
-### Building
+### Building (from WSL)
 ```bash
-dotnet build AuraEngine.sln                    # Build entire solution
-dotnet build AuraEngine.DesktopGL              # Build game client only
+# Build entire solution
+powershell.exe -Command "cd 'C:\Users\Spade\source\repos\AuraEngine'; dotnet build AuraEngine.sln"
+
+# Build game client only
+powershell.exe -Command "cd 'C:\Users\Spade\source\repos\AuraEngine'; dotnet build AuraEngine.DesktopGL"
 ```
 
-### Running
+### Running (from WSL)
 ```bash
-dotnet run --project AuraEngine.DesktopGL      # Launch the game
+powershell.exe -Command "cd 'C:\Users\Spade\source\repos\AuraEngine'; dotnet run --project AuraEngine.DesktopGL"
 ```
 
-### Testing
+### Testing (from WSL)
 ```bash
-dotnet test AuraEngine.Test                                              # Run all tests
-dotnet test AuraEngine.Test --filter FullyQualifiedName~YourTestClass   # Run specific test
+# Run all tests
+powershell.exe -Command "cd 'C:\Users\Spade\source\repos\AuraEngine'; dotnet test AuraEngine.Test"
+
+# Run specific test
+powershell.exe -Command "cd 'C:\Users\Spade\source\repos\AuraEngine'; dotnet test AuraEngine.Test --filter FullyQualifiedName~YourTestClass"
 ```
 
-### Content Pipeline
+### Content Pipeline (from WSL)
 ```bash
-dotnet tool restore                            # Install MonoGame tools
-dotnet mgcb -@ AuraEngine/Content/Content.mgcb # Rebuild content (run after shader/asset changes)
+# Install MonoGame tools
+powershell.exe -Command "cd 'C:\Users\Spade\source\repos\AuraEngine'; dotnet tool restore"
+
+# Rebuild content (run after shader/asset changes)
+powershell.exe -Command "cd 'C:\Users\Spade\source\repos\AuraEngine'; dotnet mgcb -@ AuraEngine/Content/Content.mgcb"
 ```
 
 ## Architecture Overview

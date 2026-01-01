@@ -85,22 +85,5 @@ public sealed partial class UIScene
             string link = "https://github.com/Undertale-T-mas/AuraEngine";
             ExternalToolUtil.OpenBrowser(link);
         }
-
-        internal static void SelectWorld(UISceneData sceneData)
-        {
-            sceneData.IntoWorldEffect.ApplyEffect();
-            MusicFadeOut(sceneData);
-
-            Sounds.UIMenuTextClick.Play();
-            sceneData.IntoWorldEffect.RunAfter(50, () =>
-            {
-                Sounds.UIMenuIntoWorld.Play();
-            });
-
-            sceneData.IntoWorldEffect.RunAfter(250, () =>
-            {
-                GameStates.ChangeScene(new WorldSelectScene());
-            });
-        }
     }
 }

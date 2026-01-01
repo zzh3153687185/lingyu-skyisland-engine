@@ -432,6 +432,15 @@ namespace AuraEngine.AssetLoading {
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
+        internal static string UIWorldsPageSeparator {
+            get {
+                return ResourceManager.GetString("UIWorldsPageSeparator", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
         internal static string UIWorldsPrevPage {
             get {
                 return ResourceManager.GetString("UIWorldsPrevPage", resourceCulture);
@@ -480,6 +489,276 @@ namespace AuraEngine.AssetLoading {
         internal static string WorldDifficultyInsane {
             get {
                 return ResourceManager.GetString("WorldDifficultyInsane", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsTitle {
+            get {
+                return ResourceManager.GetString("UISettingsTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsApply {
+            get {
+                return ResourceManager.GetString("UISettingsApply", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsReset {
+            get {
+                return ResourceManager.GetString("UISettingsReset", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption1 {
+            get {
+                return ResourceManager.GetString("UISettingsOption1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption2 {
+            get {
+                return ResourceManager.GetString("UISettingsOption2", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption3 {
+            get {
+                return ResourceManager.GetString("UISettingsOption3", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption4 {
+            get {
+                return ResourceManager.GetString("UISettingsOption4", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption5 {
+            get {
+                return ResourceManager.GetString("UISettingsOption5", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption6 {
+            get {
+                return ResourceManager.GetString("UISettingsOption6", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption7 {
+            get {
+                return ResourceManager.GetString("UISettingsOption7", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption8 {
+            get {
+                return ResourceManager.GetString("UISettingsOption8", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIModsTitle {
+            get {
+                return ResourceManager.GetString("UIModsTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIModsDelete {
+            get {
+                return ResourceManager.GetString("UIModsDelete", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIModsImport {
+            get {
+                return ResourceManager.GetString("UIModsImport", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIModsOption1 {
+            get {
+                return ResourceManager.GetString("UIModsOption1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIModsOption2 {
+            get {
+                return ResourceManager.GetString("UIModsOption2", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIModsOption3 {
+            get {
+                return ResourceManager.GetString("UIModsOption3", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIModsOption4 {
+            get {
+                return ResourceManager.GetString("UIModsOption4", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIModsOption5 {
+            get {
+                return ResourceManager.GetString("UIModsOption5", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIModsOption6 {
+            get {
+                return ResourceManager.GetString("UIModsOption6", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIModsOption7 {
+            get {
+                return ResourceManager.GetString("UIModsOption7", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIModsOption8 {
+            get {
+                return ResourceManager.GetString("UIModsOption8", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIDeveloperTitle {
+            get {
+                return ResourceManager.GetString("UIDeveloperTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIDeveloperGithub {
+            get {
+                return ResourceManager.GetString("UIDeveloperGithub", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIDeveloperProgramming {
+            get {
+                return ResourceManager.GetString("UIDeveloperProgramming", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIDeveloperProgrammer1 {
+            get {
+                return ResourceManager.GetString("UIDeveloperProgrammer1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIDeveloperGameDesign {
+            get {
+                return ResourceManager.GetString("UIDeveloperGameDesign", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIDeveloperArtAudio {
+            get {
+                return ResourceManager.GetString("UIDeveloperArtAudio", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIDeveloperQA {
+            get {
+                return ResourceManager.GetString("UIDeveloperQA", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIDeveloperQA1 {
+            get {
+                return ResourceManager.GetString("UIDeveloperQA1", resourceCulture);
             }
         }
     }
