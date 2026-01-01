@@ -6,6 +6,7 @@ using AuraEngine.Framework.Render;
 using AuraEngine.Framework.SimpleControls;
 using AuraEngine.Profile;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 
 namespace AuraEngine.Scenes;
 
@@ -325,6 +326,12 @@ public sealed partial class UIScene
             this._deleteButton.Centre = vec2.Lerp(this._deleteButton.Centre, new vec2(DELETE_X, toolbarY), step);
             this._importButton.Centre = vec2.Lerp(this._importButton.Centre, new vec2(IMPORT_X, toolbarY), step);
             this._backButton.Centre = vec2.Lerp(this._backButton.Centre, new vec2(BACK_X, toolbarY), step);
+
+            // Escape: back to UIScene
+            if (GameStates.KeyInput.OnPress(Keys.Escape))
+            {
+                BackClicked?.Invoke(this, args);
+            }
         }
 
         private void ChangePage(int delta)

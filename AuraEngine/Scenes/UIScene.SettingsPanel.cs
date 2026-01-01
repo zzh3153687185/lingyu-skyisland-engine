@@ -6,6 +6,7 @@ using AuraEngine.Framework.Render;
 using AuraEngine.Framework.SimpleControls;
 using AuraEngine.Profile;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 
 namespace AuraEngine.Scenes;
 
@@ -330,6 +331,12 @@ public sealed partial class UIScene
             this._backButton.Centre = vec2.Lerp(this._backButton.Centre, new vec2(BACK_X, toolbarY), step);
             this._applyButton.Centre = vec2.Lerp(this._applyButton.Centre, new vec2(APPLY_X, toolbarY), step);
             this._resetButton.Centre = vec2.Lerp(this._resetButton.Centre, new vec2(RESET_X, toolbarY), step);
+
+            // Escape: back to UIScene
+            if (GameStates.KeyInput.OnPress(Keys.Escape))
+            {
+                BackClicked?.Invoke(this, args);
+            }
         }
 
         /// <summary>

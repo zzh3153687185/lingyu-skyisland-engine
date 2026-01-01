@@ -239,6 +239,9 @@ public sealed partial class UIScene
 
             // Enable IME for text input
             this.SceneData.IMM.OpenInputMethod();
+
+            // Auto-focus the name input box
+            this._boxNaming.OnFocus();
         }
 
         // Target positions for slide-in animation
@@ -318,8 +321,8 @@ public sealed partial class UIScene
             // Handle keyboard navigation
             if (!this._interactionLocked)
             {
-                // Tab or Enter to move between input boxes
-                if (GameStates.KeyInput.OnPress(Keys.Enter) || GameStates.KeyInput.OnPress(Keys.Tab))
+                // Tab to move between input boxes
+                if (GameStates.KeyInput.OnPress(Keys.Tab))
                 {
                     for (int i = 0; i < this._inputBoxes.Count; i++)
                     {
@@ -329,6 +332,12 @@ public sealed partial class UIScene
                             this._inputBoxes[i + 1].OnFocus();
                         break;
                     }
+                }
+
+                // Enter: create world
+                if (GameStates.KeyInput.OnPress(Keys.Enter))
+                {
+                    CreateWorld();
                 }
 
                 // Escape: back to UIScene
