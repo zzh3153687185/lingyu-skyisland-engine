@@ -117,6 +117,8 @@ namespace AuraEngine.Scenes
 
             private SettingsPanel? _settingsPanel = null;
             private WorldSelectPanel? _worldSelectPanel = null;
+            private ModPanel? _modPanel = null;
+            private DeveloperPanel? _developerPanel = null;
 
             public override void Initialize(ISceneData data)
             {
@@ -169,15 +171,13 @@ namespace AuraEngine.Scenes
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(800 + 300, 300),
                 });
+                this._mods.LeftClick += (obj, args) => OpenMods();
                 this.AddInstance(this._contributors = new LightTextButton(MenuLocalization.UIContributors)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(800 + 300, 360),
                 });
-                this._contributors.LeftClick += (objs, args) =>
-                {
-                    InteractHelper.ShowContributors();
-                };
+                this._contributors.LeftClick += (obj, args) => OpenDeveloper();
                 this.Extract().Foreach(s =>
                 {
                     if (s is LightTextButton bt) bt.Scale = 1f;
@@ -270,6 +270,101 @@ namespace AuraEngine.Scenes
                 {
                     this._worldSelectPanel.MarkedForDestruction = true;
                     this._worldSelectPanel = null;
+                }
+            }
+
+            private void OpenMods()
+            {
+                if (this.SceneData.IsAnyPanelOpen) return;
+                this.SceneData.IsModsOpen = true;
+
+                // Move mirror to center of LEFT 25% area (x=100) and background to the left
+                // This is symmetrical to WorldSelectPanel which moves mirror to the right
+                this.SceneData.Paint.TargetDelta = new vec2(-300, 100f);
+                this.SceneData.Background.TargetOffset = new vec2(-300, 0);
+
+                // Create and add mods panel
+                this._modPanel = new ModPanel();
+                this._modPanel.BackClicked += (sender, args) => CloseMods();
+                this._modPanel.DeleteClicked += (sender, args) => DeleteMod();
+                this._modPanel.ImportClicked += (sender, args) => ImportMod();
+                this.AddInstance(this._modPanel);
+            }
+
+            private void CloseMods()
+            {
+                if (!this.SceneData.IsModsOpen) return;
+                this.SceneData.IsModsOpen = false;
+
+                // Move mirror and background back to center
+                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
+                this.SceneData.Background.TargetOffset = vec2.Zero;
+
+                // Mark mods panel for destruction
+                if (this._modPanel != null)
+                {
+                    this._modPanel.MarkedForDestruction = true;
+                    this._modPanel = null;
+                }
+            }
+
+            private void DeleteMod()
+            {
+                // TODO: Delete selected mod
+            }
+
+            private void ImportMod()
+            {
+                // TODO: Import mod from file
+            }
+
+            private void OpenDeveloper()
+            {
+                if (this.SceneData.IsAnyPanelOpen) return;
+                this.SceneData.IsDeveloperOpen = true;
+
+                // Move mirror to center of LEFT 25% area (x=100) and background to the left
+                // This is symmetrical to WorldSelectPanel which moves mirror to the right
+                this.SceneData.Paint.TargetDelta = new vec2(-300, 100f);
+                this.SceneData.Background.TargetOffset = new vec2(-300, 0);
+
+                // Create and add developer panel
+                this._developerPanel = new DeveloperPanel();
+                this._developerPanel.BackClicked += (sender, args) => CloseDeveloper();
+                this._developerPanel.GithubClicked += (sender, args) => OpenGithubPage();
+                this.AddInstance(this._developerPanel);
+            }
+
+            private void CloseDeveloper()
+            {
+                if (!this.SceneData.IsDeveloperOpen) return;
+                this.SceneData.IsDeveloperOpen = false;
+
+                // Move mirror and background back to center
+                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
+                this.SceneData.Background.TargetOffset = vec2.Zero;
+
+                // Mark developer panel for destruction
+                if (this._developerPanel != null)
+                {
+                    this._developerPanel.MarkedForDestruction = true;
+                    this._developerPanel = null;
+                }
+            }
+
+            private void OpenGithubPage()
+            {
+                try
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = "https://github.com/Undertale-T-mas/AuraEngine",
+                        UseShellExecute = true
+                    });
+                }
+                catch
+                {
+                    // Silently fail if unable to open browser
                 }
             }
 

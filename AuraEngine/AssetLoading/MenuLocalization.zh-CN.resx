@@ -294,4 +294,61 @@
   <data name="UISettingsOption8" xml:space="preserve">
     <value>选项 8</value>
   </data>
+  <data name="UIModsTitle" xml:space="preserve">
+    <value>模组</value>
+  </data>
+  <data name="UIModsDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="UIModsImport" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="UIModsOption1" xml:space="preserve">
+    <value>模组 1</value>
+  </data>
+  <data name="UIModsOption2" xml:space="preserve">
+    <value>模组 2</value>
+  </data>
+  <data name="UIModsOption3" xml:space="preserve">
+    <value>模组 3</value>
+  </data>
+  <data name="UIModsOption4" xml:space="preserve">
+    <value>模组 4</value>
+  </data>
+  <data name="UIModsOption5" xml:space="preserve">
+    <value>模组 5</value>
+  </data>
+  <data name="UIModsOption6" xml:space="preserve">
+    <value>模组 6</value>
+  </data>
+  <data name="UIModsOption7" xml:space="preserve">
+    <value>模组 7</value>
+  </data>
+  <data name="UIModsOption8" xml:space="preserve">
+    <value>模组 8</value>
+  </data>
+  <data name="UIDeveloperTitle" xml:space="preserve">
+    <value>开发者</value>
+  </data>
+  <data name="UIDeveloperGithub" xml:space="preserve">
+    <value>Github 主页</value>
+  </data>
+  <data name="UIDeveloperProgramming" xml:space="preserve">
+    <value>程序</value>
+  </data>
+  <data name="UIDeveloperProgrammer1" xml:space="preserve">
+    <value>T-mas</value>
+  </data>
+  <data name="UIDeveloperGameDesign" xml:space="preserve">
+    <value>策划</value>
+  </data>
+  <data name="UIDeveloperArtAudio" xml:space="preserve">
+    <value>视听</value>
+  </data>
+  <data name="UIDeveloperQA" xml:space="preserve">
+    <value>测试</value>
+  </data>
+  <data name="UIDeveloperQA1" xml:space="preserve">
+    <value>SpadeZ</value>
+  </data>
 </root>

@@ -295,4 +295,61 @@
   <data name="UISettingsOption8" xml:space="preserve">
     <value />
   </data>
+  <data name="UIModsTitle" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsDelete" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsImport" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsOption1" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsOption2" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsOption3" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsOption4" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsOption5" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsOption6" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsOption7" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsOption8" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIDeveloperTitle" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIDeveloperGithub" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIDeveloperProgramming" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIDeveloperProgrammer1" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIDeveloperGameDesign" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIDeveloperArtAudio" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIDeveloperQA" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIDeveloperQA1" xml:space="preserve">
+    <value />
+  </data>
 </root>

@@ -110,7 +110,7 @@ public sealed partial class UIScene
             };
             this.AddInstance(this._emptyLabel);
 
-            // Create navigation buttons in the left 5% column
+            // Create navigation buttons in the right 5% column (560-600px)
             // Row heights: 21% title, 8 rows of 7% each (56%), 8% empty, 7% toolbar, 8% empty
             // Row 1 (at 21%): first button
             this._firstButton = new LightTextButton<UISceneData>(MenuLocalization.UIWorldsFirstPage ?? "^^")
@@ -190,7 +190,7 @@ public sealed partial class UIScene
             };
             this.AddInstance(this._lastButton);
 
-            // Create world name and time labels in the right 70% column
+            // Create world name and time labels in the left 70% content area (0-560px)
             // World names are left-aligned, times are right-aligned
             for (int i = 0; i < ItemsPerPage; i++)
             {
@@ -282,12 +282,13 @@ public sealed partial class UIScene
         }
 
         // Target positions for slide-in animation
+        // Layout: left 70% (0-560) for content, right 5% (560-600) for navigation
         private const float TITLE_X = 40f;
-        private const float NAV_BUTTON_X = 20f;
-        private const float PAGE_LABEL_X = 20f;
-        private const float WORLD_NAME_X = 80f;  // Left edge of 70% area (5% margin + some padding) - left aligned
-        private const float WORLD_TIME_X = 560f; // Right edge of 70% area (75% of 800 - padding) - right aligned
-        private const float WORLD_DIFFICULTY_X = 80f; // Same as name X for left alignment
+        private const float NAV_BUTTON_X = 580f;  // Center of right 5% area (560-600)
+        private const float PAGE_LABEL_X = 580f;  // Center of right 5% area
+        private const float WORLD_NAME_X = 50f;   // Left edge of content area - left aligned
+        private const float WORLD_TIME_X = 520f;  // Right edge of content area (before navigation) - right aligned
+        private const float WORLD_DIFFICULTY_X = 50f; // Same as name X for left alignment
         private const float BACK_X = 100f;
         private const float LOAD_X = 300f;
         private const float DELETE_X = 500f;
@@ -358,7 +359,7 @@ public sealed partial class UIScene
             this._lastButton.Centre = vec2.Lerp(this._lastButton.Centre, new vec2(NAV_BUTTON_X, SCREEN_HEIGHT * 0.735f), step * (0.5f + stagger6));
 
             // Animate background alpha
-            this._backgroundOverlay.OverlayAlpha = Lerp(this._backgroundOverlay.OverlayAlpha, 0.6f, step);
+            this._backgroundOverlay.OverlayAlpha = Lerp(this._backgroundOverlay.OverlayAlpha, 0.85f, step);
 
             // Animate world names, times and difficulties with staggered effect
             for (int i = 0; i < ItemsPerPage; i++)
@@ -412,13 +413,13 @@ public sealed partial class UIScene
                     int worldIndex = this._pageIndex * ItemsPerPage + i;
                     if (worldIndex >= this._worlds.Count) continue;
 
-                    // Check if mouse is in the world entry area
+                    // Check if mouse is in the world entry area (content area only, not navigation)
                     float nameY = this._worldNames[i].Centre.Y;
                     float timeY = this._worldTimes[i].Centre.Y;
                     float minY = nameY - 20f;
                     float maxY = timeY + 20f;
                     float minX = 40f;
-                    float maxX = LEFT_AREA_WIDTH;
+                    float maxX = 550f;  // Stop before navigation column (560-600)
 
                     if (mouseLoc.X >= minX && mouseLoc.X <= maxX &&
                         mouseLoc.Y >= minY && mouseLoc.Y <= maxY &&
