@@ -208,16 +208,22 @@
     <value>加载存档</value>
   </data>
   <data name="UIWorldsPrevPage" xml:space="preserve">
-    <value>&lt;</value>
+    <value>^</value>
   </data>
   <data name="UIWorldsNextPage" xml:space="preserve">
-    <value>&gt;</value>
+    <value>v</value>
   </data>
   <data name="UIWorldsFirstPage" xml:space="preserve">
-    <value>&lt;&lt;</value>
+    <value>^^</value>
   </data>
   <data name="UIWorldsLastPage" xml:space="preserve">
-    <value>&gt;&gt;</value>
+    <value>vv</value>
+  </data>
+  <data name="UIWorldsPageFormat" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="UIWorldsPageSeparator" xml:space="preserve">
+    <value>-</value>
   </data>
   <data name="WorldDifficultyBalanced" xml:space="preserve">
     <value>均衡</value>
@@ -254,5 +260,38 @@
   </data>
   <data name="EscapeMenuQuests" xml:space="preserve">
     <value>任务</value>
+  </data>
+  <data name="UISettingsTitle" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="UISettingsApply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="UISettingsReset" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="UISettingsOption1" xml:space="preserve">
+    <value>选项 1</value>
+  </data>
+  <data name="UISettingsOption2" xml:space="preserve">
+    <value>选项 2</value>
+  </data>
+  <data name="UISettingsOption3" xml:space="preserve">
+    <value>选项 3</value>
+  </data>
+  <data name="UISettingsOption4" xml:space="preserve">
+    <value>选项 4</value>
+  </data>
+  <data name="UISettingsOption5" xml:space="preserve">
+    <value>选项 5</value>
+  </data>
+  <data name="UISettingsOption6" xml:space="preserve">
+    <value>选项 6</value>
+  </data>
+  <data name="UISettingsOption7" xml:space="preserve">
+    <value>选项 7</value>
+  </data>
+  <data name="UISettingsOption8" xml:space="preserve">
+    <value>选项 8</value>
   </data>
 </root>

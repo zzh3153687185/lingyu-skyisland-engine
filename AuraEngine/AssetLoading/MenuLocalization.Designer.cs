@@ -432,6 +432,15 @@ namespace AuraEngine.AssetLoading {
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
+        internal static string UIWorldsPageSeparator {
+            get {
+                return ResourceManager.GetString("UIWorldsPageSeparator", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
         internal static string UIWorldsPrevPage {
             get {
                 return ResourceManager.GetString("UIWorldsPrevPage", resourceCulture);

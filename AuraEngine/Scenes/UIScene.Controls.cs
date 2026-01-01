@@ -116,6 +116,7 @@ namespace AuraEngine.Scenes
                 _contributors = null!;
 
             private SettingsPanel? _settingsPanel = null;
+            private WorldSelectPanel? _worldSelectPanel = null;
 
             public override void Initialize(ISceneData data)
             {
@@ -155,11 +156,8 @@ namespace AuraEngine.Scenes
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 360),
                 });
-                // After left click select world, 
-                _selectWorld.LeftClick += (obj, args) =>
-                {
-                    InteractHelper.SelectWorld(SceneData);
-                };
+                // After left click select world, open the world select panel
+                _selectWorld.LeftClick += (obj, args) => OpenWorldSelect();
                 this.AddInstance(this._settings = new LightTextButton(MenuLocalization.UISettings)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
@@ -188,13 +186,14 @@ namespace AuraEngine.Scenes
 
             private void OpenSettings()
             {
-                if (this.SceneData.IsSettingsOpen) return;
+                if (this.SceneData.IsSettingsOpen || this.SceneData.IsWorldSelectOpen) return;
                 this.SceneData.IsSettingsOpen = true;
 
-                // Move mirror to center of right 25% area (x=700) and background to the right
-                // Mirror base position is x=400, so delta of 300 moves it to x=700
-                this.SceneData.Paint.TargetDelta = new vec2(300, 100f);
-                this.SceneData.Background.TargetOffset = new vec2(300, 0);
+                // Move mirror to center of LEFT 25% area (x=100) and background to the left
+                // Mirror base position is x=400, so delta of -300 moves it to x=100
+                // This is symmetrical to WorldSelectPanel which moves mirror to the right
+                this.SceneData.Paint.TargetDelta = new vec2(-300, 100f);
+                this.SceneData.Background.TargetOffset = new vec2(-300, 0);
 
                 // Create and add settings panel
                 this._settingsPanel = new SettingsPanel();
@@ -241,6 +240,39 @@ namespace AuraEngine.Scenes
                     this._settingsPanel.PendingSettings = new SettingsData();
                 }
             }
+
+            public void OpenWorldSelect()
+            {
+                if (this.SceneData.IsWorldSelectOpen || this.SceneData.IsSettingsOpen) return;
+                this.SceneData.IsWorldSelectOpen = true;
+
+                // Move mirror to center of right 25% area (x=700) and background to the right
+                this.SceneData.Paint.TargetDelta = new vec2(300, 100f);
+                this.SceneData.Background.TargetOffset = new vec2(300, 0);
+
+                // Create and add world select panel
+                this._worldSelectPanel = new WorldSelectPanel();
+                this._worldSelectPanel.BackClicked += (sender, args) => CloseWorldSelect();
+                this.AddInstance(this._worldSelectPanel);
+            }
+
+            private void CloseWorldSelect()
+            {
+                if (!this.SceneData.IsWorldSelectOpen) return;
+                this.SceneData.IsWorldSelectOpen = false;
+
+                // Move mirror and background back to center
+                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
+                this.SceneData.Background.TargetOffset = vec2.Zero;
+
+                // Mark world select panel for destruction
+                if (this._worldSelectPanel != null)
+                {
+                    this._worldSelectPanel.MarkedForDestruction = true;
+                    this._worldSelectPanel = null;
+                }
+            }
+
             public override void Update(IFrameEventArgs args)
             {
                 this._title.Depth = 0.1f;
@@ -248,14 +280,15 @@ namespace AuraEngine.Scenes
                 {
                     float step = args.TimeElapsed * 0.1f;
 
-                    // Determine target positions based on settings state
-                    vec2 titleTarget = this.SceneData.IsSettingsOpen ? new vec2(400, -100) : new vec2(400, 97);
-                    vec2 continueTarget = this.SceneData.IsSettingsOpen ? new vec2(-300, 240) : new vec2(156, 240);
-                    vec2 createWorldTarget = this.SceneData.IsSettingsOpen ? new vec2(-300, 300) : new vec2(156, 300);
-                    vec2 selectWorldTarget = this.SceneData.IsSettingsOpen ? new vec2(-300, 360) : new vec2(156, 360);
-                    vec2 settingsTarget = this.SceneData.IsSettingsOpen ? new vec2(800 + 300, 240) : new vec2(800 - 156, 240);
-                    vec2 modsTarget = this.SceneData.IsSettingsOpen ? new vec2(800 + 300, 300) : new vec2(800 - 156, 300);
-                    vec2 contributorsTarget = this.SceneData.IsSettingsOpen ? new vec2(800 + 300, 360) : new vec2(800 - 156, 360);
+                    // Determine target positions based on panel state
+                    bool panelOpen = this.SceneData.IsAnyPanelOpen;
+                    vec2 titleTarget = panelOpen ? new vec2(400, -100) : new vec2(400, 97);
+                    vec2 continueTarget = panelOpen ? new vec2(-300, 240) : new vec2(156, 240);
+                    vec2 createWorldTarget = panelOpen ? new vec2(-300, 300) : new vec2(156, 300);
+                    vec2 selectWorldTarget = panelOpen ? new vec2(-300, 360) : new vec2(156, 360);
+                    vec2 settingsTarget = panelOpen ? new vec2(800 + 300, 240) : new vec2(800 - 156, 240);
+                    vec2 modsTarget = panelOpen ? new vec2(800 + 300, 300) : new vec2(800 - 156, 300);
+                    vec2 contributorsTarget = panelOpen ? new vec2(800 + 300, 360) : new vec2(800 - 156, 360);
 
                     this._title.Centre = vec2.Lerp(this._title.Centre, titleTarget, step);
                     this._continue.Centre = vec2.Lerp(this._continue.Centre, continueTarget, step);

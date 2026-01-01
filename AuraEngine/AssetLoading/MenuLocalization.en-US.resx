@@ -208,19 +208,22 @@
     <value>Load Save</value>
   </data>
   <data name="UIWorldsPrevPage" xml:space="preserve">
-    <value>Previous</value>
+    <value>^</value>
   </data>
   <data name="UIWorldsNextPage" xml:space="preserve">
-    <value>Next</value>
+    <value>v</value>
   </data>
   <data name="UIWorldsFirstPage" xml:space="preserve">
-    <value>First</value>
+    <value>^^</value>
   </data>
   <data name="UIWorldsLastPage" xml:space="preserve">
-    <value>Last</value>
+    <value>vv</value>
   </data>
   <data name="UIWorldsPageFormat" xml:space="preserve">
     <value>{0}/{1}</value>
+  </data>
+  <data name="UIWorldsPageSeparator" xml:space="preserve">
+    <value>-</value>
   </data>
   <data name="WorldDifficultyBalanced" xml:space="preserve">
     <value>Balanced</value>
