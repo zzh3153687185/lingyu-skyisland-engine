@@ -137,7 +137,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.245f), // 21% + 3.5%
-                Scale = 0.85f,
+                Scale = 0.65f,
                 Color = col.White,
                 ShadowColor = new col(0.1f, 0.1f, 0.1f, 0.8f),
                 ShadowOffset = vec2.One * 1.5f,
@@ -165,7 +165,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.455f), // 42% + 3.5%
-                Scale = 0.85f,
+                Scale = 0.65f,
                 Color = col.White,
                 ShadowColor = new col(0.1f, 0.1f, 0.1f, 0.8f),
                 ShadowOffset = vec2.One * 1.5f,
@@ -193,7 +193,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.665f), // 63% + 3.5%
-                Scale = 0.85f,
+                Scale = 0.65f,
                 Color = col.White,
                 ShadowColor = new col(0.1f, 0.1f, 0.1f, 0.8f),
                 ShadowOffset = vec2.One * 1.5f,
