@@ -15,6 +15,7 @@ using AuraEngine.Sandbox;
 using AuraEngine.Scenes.Worlds;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 
 namespace AuraEngine.Scenes;
 
@@ -275,10 +276,44 @@ public sealed partial class UIScene
 
             ReloadWorlds();
 
+            // Auto-select the last played world if it exists, otherwise select first world
+            AutoSelectInitialWorld();
+
             // Set initial visibility of empty label based on loaded worlds
             bool showEmpty = this._worlds.Count == 0;
             this._emptyLabel.Color = showEmpty ? col.Silver : col.Transparent;
             this._emptyLabel.ShadowColor = showEmpty ? new col(0.1f, 0.1f, 0.1f, 0.8f) : col.Transparent;
+        }
+
+        private void AutoSelectInitialWorld()
+        {
+            if (this._worlds.Count == 0)
+            {
+                this._selectedIndex = -1;
+                return;
+            }
+
+            // Try to find and select the last played world
+            string? lastPlayed = GlobalProfile.Instance.LastPlayedWorld;
+            if (!string.IsNullOrEmpty(lastPlayed))
+            {
+                for (int i = 0; i < this._worlds.Count; i++)
+                {
+                    if (this._worlds[i].DirectoryName == lastPlayed)
+                    {
+                        this._selectedIndex = i;
+                        // Navigate to the page containing this world
+                        this._pageIndex = i / ItemsPerPage;
+                        this._dirtyRows = true;
+                        return;
+                    }
+                }
+            }
+
+            // Fallback: select the first world
+            this._selectedIndex = 0;
+            this._pageIndex = 0;
+            this._dirtyRows = true;
         }
 
         // Target positions for slide-in animation
@@ -429,6 +464,61 @@ public sealed partial class UIScene
                         break;
                     }
                 }
+
+                // Keyboard navigation
+                if (this._worlds.Count > 0)
+                {
+                    // Up arrow: select previous world
+                    if (GameStates.KeyInput.OnPress(Keys.Up))
+                    {
+                        int newIndex = this._selectedIndex - 1;
+                        if (newIndex < 0) newIndex = this._worlds.Count - 1;
+                        SelectWorldAndNavigate(newIndex);
+                    }
+                    // Down arrow: select next world
+                    else if (GameStates.KeyInput.OnPress(Keys.Down))
+                    {
+                        int newIndex = this._selectedIndex + 1;
+                        if (newIndex >= this._worlds.Count) newIndex = 0;
+                        SelectWorldAndNavigate(newIndex);
+                    }
+                    // Enter: load selected world
+                    else if (GameStates.KeyInput.OnPress(Keys.Enter) && this._selectedIndex >= 0)
+                    {
+                        LoadSelected(this, args);
+                    }
+                    // Delete: delete selected world
+                    else if (GameStates.KeyInput.OnPress(Keys.Delete) && this._selectedIndex >= 0)
+                    {
+                        DeleteSelected();
+                    }
+                }
+
+                // Escape: back to UIScene
+                if (GameStates.KeyInput.OnPress(Keys.Escape))
+                {
+                    BackClicked?.Invoke(this, args);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Selects a world and automatically navigates to its page if needed.
+        /// </summary>
+        private void SelectWorldAndNavigate(int worldIndex)
+        {
+            if (this._interactionLocked) return;
+            if (worldIndex < 0 || worldIndex >= this._worlds.Count) return;
+
+            this._selectedIndex = worldIndex;
+            Sounds.UIMenuTextClick.Play();
+
+            // Navigate to the page containing this world
+            int targetPage = worldIndex / ItemsPerPage;
+            if (this._pageIndex != targetPage)
+            {
+                this._pageIndex = targetPage;
+                this._dirtyRows = true;
             }
         }
 
@@ -539,6 +629,7 @@ public sealed partial class UIScene
             if (this._interactionLocked) return;
             if (this._selectedIndex < 0 || this._selectedIndex >= this._worlds.Count) return;
 
+            int deletedIndex = this._selectedIndex;
             WorldSettings settings = this._worlds[this._selectedIndex];
             string targetPath = Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, settings.DirectoryName);
             try
@@ -559,8 +650,35 @@ public sealed partial class UIScene
                 GlobalProfile.SaveInstance();
             }
 
-            this._selectedIndex = -1;
             ReloadWorlds();
+
+            // Auto-select the next world after deletion
+            if (this._worlds.Count == 0)
+            {
+                // No worlds left
+                this._selectedIndex = -1;
+            }
+            else if (deletedIndex >= this._worlds.Count)
+            {
+                // Deleted the last world, select the new last world
+                this._selectedIndex = this._worlds.Count - 1;
+            }
+            else
+            {
+                // Select the world that took the deleted world's place
+                this._selectedIndex = deletedIndex;
+            }
+
+            // Navigate to the page containing the selected world
+            if (this._selectedIndex >= 0)
+            {
+                int targetPage = this._selectedIndex / ItemsPerPage;
+                if (this._pageIndex != targetPage)
+                {
+                    this._pageIndex = targetPage;
+                    this._dirtyRows = true;
+                }
+            }
         }
 
         private void LoadSelected(IGameObject sender, IGameEventArgs args)
