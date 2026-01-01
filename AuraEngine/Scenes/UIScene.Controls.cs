@@ -6,9 +6,11 @@ using AuraEngine.Framework.SimpleControls;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Threading.Tasks;
 using AuraEngine.Framework;
 using AuraEngine.Sandbox;
 using AuraEngine.Profile;
+using AuraEngine.Scenes.Worlds;
 
 namespace AuraEngine.Scenes
 {
@@ -253,6 +255,7 @@ namespace AuraEngine.Scenes
                 // Create and add world select panel
                 this._worldSelectPanel = new WorldSelectPanel();
                 this._worldSelectPanel.BackClicked += (sender, args) => CloseWorldSelect();
+                this._worldSelectPanel.WorldLoadRequested += (settings) => LoadWorldFromPanel(settings);
                 this.AddInstance(this._worldSelectPanel);
             }
 
@@ -271,6 +274,72 @@ namespace AuraEngine.Scenes
                     this._worldSelectPanel.MarkedForDestruction = true;
                     this._worldSelectPanel = null;
                 }
+            }
+
+            private void LoadWorldFromPanel(WorldSettings settings)
+            {
+                // Move mirror back to center, but keep buttons hidden (don't set IsWorldSelectOpen = false)
+                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
+                this.SceneData.Background.TargetOffset = vec2.Zero;
+
+                // Mark panel for destruction
+                if (this._worldSelectPanel != null)
+                {
+                    this._worldSelectPanel.MarkedForDestruction = true;
+                    this._worldSelectPanel = null;
+                }
+
+                // Start loading world in background
+                World? world = null!;
+                Exception? loadException = null;
+                Task.Run(() =>
+                {
+#if !DEBUG
+                    try
+                    {
+#endif
+                        world = new World(settings.DirectoryName);
+#if !DEBUG
+                    }
+                    catch (Exception ex)
+                    {
+                        loadException = ex;
+                    }
+#endif
+                });
+
+                // Wait for the mirror to be close to center position (delta < 50 pixels)
+                // before applying the effect
+                this.RunWhen(_ => MathF.Abs(this.SceneData.Paint.CentrePosition.X - 400f) < 50f, () =>
+                {
+                    // Apply the into-world effect
+                    this.SceneData.IntoWorldEffect.ApplyEffect();
+
+                    // Fade out music
+                    this.SceneData.EasingManager.Create(30, 1.0f, 0.0f)
+                        .Run(s => this.SceneData.BackgroundMusic.Volume = s)
+                        .RunAfterDestroyed((obj, a) =>
+                        {
+                            this.SceneData.BackgroundMusic.Stop();
+                            this.SceneData.BackgroundMusic.Dispose();
+                        });
+
+                    this.RunAfter(50, () => Sounds.UIMenuIntoWorld.Play());
+
+                    this.RunAfter(200, () =>
+                    {
+                        this.RunWhen(_ => world != null, () =>
+                        {
+                            GlobalProfile.Instance.LastPlayedWorld = settings.DirectoryName;
+                            GlobalProfile.SaveInstance();
+                            GameStates.ChangeScene(new WorldScene(world));
+                        });
+                        this.RunWhen(_ => loadException != null, () =>
+                        {
+                            throw loadException!;
+                        });
+                    });
+                });
             }
 
             private void OpenMods()

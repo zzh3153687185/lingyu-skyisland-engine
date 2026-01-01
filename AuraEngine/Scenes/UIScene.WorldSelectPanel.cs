@@ -69,6 +69,11 @@ public sealed partial class UIScene
         /// </summary>
         public event GameEventHandler<IGameEventArgs>? BackClicked;
 
+        /// <summary>
+        /// Fired when a world should be loaded. The panel will close first, then the effect plays.
+        /// </summary>
+        public event Action<WorldSettings>? WorldLoadRequested;
+
         public override void Initialize(ISceneData data)
         {
             base.Initialize(data);
@@ -692,50 +697,8 @@ public sealed partial class UIScene
             WorldSettings settings = this._worlds[this._selectedIndex];
             Sounds.UIMenuTextClick.Play();
 
-            World? world = null!;
-            Exception? loadException = null;
-            Task.Run(() =>
-            {
-#if !DEBUG
-                try
-                {
-#endif
-                    world = new World(settings.DirectoryName);
-#if !DEBUG
-                }
-                catch (Exception ex)
-                {
-                    loadException = ex;
-                }
-#endif
-            });
-
-            this.SceneData.IntoWorldEffect.ApplyEffect();
-
-            // Fade out music
-            this.SceneData.EasingManager.Create(30, 1.0f, 0.0f)
-                .Run(s => this.SceneData.BackgroundMusic.Volume = s)
-                .RunAfterDestroyed((obj, a) =>
-                {
-                    this.SceneData.BackgroundMusic.Stop();
-                    this.SceneData.BackgroundMusic.Dispose();
-                });
-
-            sender.RunAfter(50, () => Sounds.UIMenuIntoWorld.Play());
-
-            sender.RunAfter(200, () =>
-            {
-                sender.RunWhen(_ => world != null, () =>
-                {
-                    GlobalProfile.Instance.LastPlayedWorld = settings.DirectoryName;
-                    GlobalProfile.SaveInstance();
-                    GameStates.ChangeScene(new WorldScene(world));
-                });
-                sender.RunWhen(_ => loadException != null, () =>
-                {
-                    throw loadException!;
-                });
-            });
+            // Fire the event to let Controls handle closing the panel and playing the effect
+            WorldLoadRequested?.Invoke(settings);
         }
 
         private void DisableAllButtons()
