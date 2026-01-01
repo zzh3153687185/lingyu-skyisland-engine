@@ -258,4 +258,37 @@
   <data name="EscapeMenuQuests" xml:space="preserve">
     <value>Quests</value>
   </data>
+  <data name="UISettingsTitle" xml:space="preserve">
+    <value>Setting</value>
+  </data>
+  <data name="UISettingsApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="UISettingsReset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="UISettingsOption1" xml:space="preserve">
+    <value>Option 1</value>
+  </data>
+  <data name="UISettingsOption2" xml:space="preserve">
+    <value>Option 2</value>
+  </data>
+  <data name="UISettingsOption3" xml:space="preserve">
+    <value>Option 3</value>
+  </data>
+  <data name="UISettingsOption4" xml:space="preserve">
+    <value>Option 4</value>
+  </data>
+  <data name="UISettingsOption5" xml:space="preserve">
+    <value>Option 5</value>
+  </data>
+  <data name="UISettingsOption6" xml:space="preserve">
+    <value>Option 6</value>
+  </data>
+  <data name="UISettingsOption7" xml:space="preserve">
+    <value>Option 7</value>
+  </data>
+  <data name="UISettingsOption8" xml:space="preserve">
+    <value>Option 8</value>
+  </data>
 </root>

@@ -482,5 +482,104 @@ namespace AuraEngine.AssetLoading {
                 return ResourceManager.GetString("WorldDifficultyInsane", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsTitle {
+            get {
+                return ResourceManager.GetString("UISettingsTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsApply {
+            get {
+                return ResourceManager.GetString("UISettingsApply", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsReset {
+            get {
+                return ResourceManager.GetString("UISettingsReset", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption1 {
+            get {
+                return ResourceManager.GetString("UISettingsOption1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption2 {
+            get {
+                return ResourceManager.GetString("UISettingsOption2", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption3 {
+            get {
+                return ResourceManager.GetString("UISettingsOption3", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption4 {
+            get {
+                return ResourceManager.GetString("UISettingsOption4", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption5 {
+            get {
+                return ResourceManager.GetString("UISettingsOption5", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption6 {
+            get {
+                return ResourceManager.GetString("UISettingsOption6", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption7 {
+            get {
+                return ResourceManager.GetString("UISettingsOption7", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOption8 {
+            get {
+                return ResourceManager.GetString("UISettingsOption8", resourceCulture);
+            }
+        }
     }
 }

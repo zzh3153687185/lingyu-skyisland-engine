@@ -115,6 +115,8 @@ namespace AuraEngine.Scenes
                 _mods = null!,
                 _contributors = null!;
 
+            private SettingsPanel? _settingsPanel = null;
+
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
@@ -163,6 +165,7 @@ namespace AuraEngine.Scenes
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(800 + 300, 240),
                 });
+                this._settings.LeftClick += (obj, args) => OpenSettings();
                 this.AddInstance(this._mods = new LightTextButton(MenuLocalization.UIMods)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
@@ -182,20 +185,86 @@ namespace AuraEngine.Scenes
                     if (s is LightTextButton bt) bt.Scale = 1f;
                 });
             }
+
+            private void OpenSettings()
+            {
+                if (this.SceneData.IsSettingsOpen) return;
+                this.SceneData.IsSettingsOpen = true;
+
+                // Move mirror to center of right 25% area (x=700) and background to the right
+                // Mirror base position is x=400, so delta of 300 moves it to x=700
+                this.SceneData.Paint.TargetDelta = new vec2(300, 100f);
+                this.SceneData.Background.TargetOffset = new vec2(300, 0);
+
+                // Create and add settings panel
+                this._settingsPanel = new SettingsPanel();
+                this._settingsPanel.BackClicked += (sender, args) => CloseSettings();
+                this._settingsPanel.ApplyClicked += (sender, args) => ApplySettings();
+                this._settingsPanel.ResetClicked += (sender, args) => ResetSettings();
+                this.AddInstance(this._settingsPanel);
+            }
+
+            private void CloseSettings()
+            {
+                if (!this.SceneData.IsSettingsOpen) return;
+                this.SceneData.IsSettingsOpen = false;
+
+                // Move mirror and background back to center
+                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
+                this.SceneData.Background.TargetOffset = vec2.Zero;
+
+                // Mark settings panel for destruction
+                if (this._settingsPanel != null)
+                {
+                    this._settingsPanel.MarkedForDestruction = true;
+                    this._settingsPanel = null;
+                }
+            }
+
+            private void ApplySettings()
+            {
+                // Copy pending settings to actual game settings
+                // This is a placeholder - actual implementation will depend on game settings structure
+                if (this._settingsPanel != null)
+                {
+                    SettingsData pending = this._settingsPanel.PendingSettings;
+                    // TODO: Apply pending settings to the game
+                }
+            }
+
+            private void ResetSettings()
+            {
+                // Reset pending settings to match current game settings
+                if (this._settingsPanel != null)
+                {
+                    // TODO: Copy current game settings to pending settings
+                    this._settingsPanel.PendingSettings = new SettingsData();
+                }
+            }
             public override void Update(IFrameEventArgs args)
-            { 
+            {
                 this._title.Depth = 0.1f;
                 if (args.SceneTime >= 50f)
                 {
                     float step = args.TimeElapsed * 0.1f;
-                    this._title.Centre = vec2.Lerp(this._title.Centre, new vec2(400, 97), step);
-                    this._continue.Centre = vec2.Lerp(this._continue.Centre, new vec2(156, 240), step);
-                    this._createWorld.Centre = vec2.Lerp(this._createWorld.Centre, new vec2(156, 300), step);
-                    this._selectWorld.Centre = vec2.Lerp(this._selectWorld.Centre, new vec2(156, 360), step);
-                    this._settings.Centre = vec2.Lerp(this._settings.Centre, new vec2(800 - 156, 240), step);
-                    this._mods.Centre = vec2.Lerp(this._mods.Centre, new vec2(800 - 156, 300), step);
-                    this._contributors.Centre = vec2.Lerp(this._contributors.Centre, new vec2(800 - 156, 360), step);
-                } 
+
+                    // Determine target positions based on settings state
+                    vec2 titleTarget = this.SceneData.IsSettingsOpen ? new vec2(400, -100) : new vec2(400, 97);
+                    vec2 continueTarget = this.SceneData.IsSettingsOpen ? new vec2(-300, 240) : new vec2(156, 240);
+                    vec2 createWorldTarget = this.SceneData.IsSettingsOpen ? new vec2(-300, 300) : new vec2(156, 300);
+                    vec2 selectWorldTarget = this.SceneData.IsSettingsOpen ? new vec2(-300, 360) : new vec2(156, 360);
+                    vec2 settingsTarget = this.SceneData.IsSettingsOpen ? new vec2(800 + 300, 240) : new vec2(800 - 156, 240);
+                    vec2 modsTarget = this.SceneData.IsSettingsOpen ? new vec2(800 + 300, 300) : new vec2(800 - 156, 300);
+                    vec2 contributorsTarget = this.SceneData.IsSettingsOpen ? new vec2(800 + 300, 360) : new vec2(800 - 156, 360);
+
+                    this._title.Centre = vec2.Lerp(this._title.Centre, titleTarget, step);
+                    this._continue.Centre = vec2.Lerp(this._continue.Centre, continueTarget, step);
+                    this._createWorld.Centre = vec2.Lerp(this._createWorld.Centre, createWorldTarget, step);
+                    this._selectWorld.Centre = vec2.Lerp(this._selectWorld.Centre, selectWorldTarget, step);
+                    this._settings.Centre = vec2.Lerp(this._settings.Centre, settingsTarget, step);
+                    this._mods.Centre = vec2.Lerp(this._mods.Centre, modsTarget, step);
+                    this._contributors.Centre = vec2.Lerp(this._contributors.Centre, contributorsTarget, step);
+                }
             }
         }
     }

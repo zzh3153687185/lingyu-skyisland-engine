@@ -92,6 +92,12 @@ namespace AuraEngine.Scenes
             private vec2 _delta = vec2.Zero;
             public vec2 CentrePosition { get; private set; }
 
+            /// <summary>
+            /// Target delta position for the mirror. Default is (0, 100).
+            /// When settings panel is open, this should be (200, 100) to move mirror to the right.
+            /// </summary>
+            public vec2 TargetDelta { get; set; } = new vec2(0, 100f);
+
             public override void Draw(IFrameEventArgs args)
             {
                 if (!AssetLoadingStates.LightContentLoaded) return;
@@ -109,7 +115,7 @@ namespace AuraEngine.Scenes
                 float alp = GameStates.Global.GameSettings.MasterAlpha;
                 if (alp <= 0.99f) return;
                 this._boundShader.Shape = this._shape;
-                this._delta = vec2.Lerp(this._delta, new vec2(0, 100f), args.TimeElapsed * 0.1f);
+                this._delta = vec2.Lerp(this._delta, this.TargetDelta, args.TimeElapsed * 0.1f);
                 this._shape = Lerp(this._shape, 1.0f, args.TimeElapsed * 0.1f);
                 this._scale = Lerp(this._scale, 1f, args.TimeElapsed * 0.1f);
             }
@@ -124,6 +130,14 @@ namespace AuraEngine.Scenes
                 this._backAnim = this.SceneData.ShaderManager.Create(Shaders.AnimDivine);
             }
 
+            /// <summary>
+            /// Target offset for the background. Default is (0, 0).
+            /// When settings panel is open, this should be (200, 0) to shift background to the right.
+            /// </summary>
+            public vec2 TargetOffset { get; set; } = vec2.Zero;
+
+            private vec2 _currentOffset = vec2.Zero;
+
             public override void Draw(IFrameEventArgs args)
             {
                 var spb = GameStates.Global.SpriteBatch;
@@ -136,7 +150,7 @@ namespace AuraEngine.Scenes
                 float luminance = 1.0f;
                 for (int i = backs.Length - 1; i >= 0; i--)
                 {
-                    vec2 position = this.Surface.XY(0.5f, 0.5f) + new vec2(MathF.Sin(args.SceneTime * 0.003f) * intensity, 0.0f);
+                    vec2 position = this.Surface.XY(0.5f, 0.5f) + new vec2(MathF.Sin(args.SceneTime * 0.003f) * intensity, 0.0f) + this._currentOffset;
                     spb.Draw(
                         backs[i], position,
                         null, col.Lerp(col.Black, col.White, luminance), 0.0f, new vec2(backs[i].Width / 2f, backs[i].Height / 2f),
@@ -149,6 +163,7 @@ namespace AuraEngine.Scenes
             public override void Update(IFrameEventArgs args)
             {
                 this._backAnim.TickSpeed = 1 / 32f;
+                this._currentOffset = vec2.Lerp(this._currentOffset, this.TargetOffset, args.TimeElapsed * 0.1f);
             }
         }
         private class IntoWorldEffect : GameObject<UISceneData>
@@ -306,12 +321,17 @@ namespace AuraEngine.Scenes
             public IntoWorldEffect IntoWorldEffect { get; } = new();
             public required DynamicSong BackgroundMusic { get; init; }
 
+            /// <summary>
+            /// Whether the settings panel is currently open.
+            /// </summary>
+            public bool IsSettingsOpen { get; set; } = false;
+
             public UISceneData(UIScene scene)
             {
                 this._scene = scene;
                 this.PaintObjects = new() { Surface = this.SurfaceManager.Paint };
                 this.Paint = new() { Surface = this.SurfaceManager.Default };
-                this.Background = new() { Surface = this.SurfaceManager.Default };                
+                this.Background = new() { Surface = this.SurfaceManager.Default };
                 // TO DO: add a render production to Default surface
                 // Such as a shader production
                 // and design the shader.
