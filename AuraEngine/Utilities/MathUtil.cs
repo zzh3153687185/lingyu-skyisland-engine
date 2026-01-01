@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
 using System.Security.Cryptography;
 using System.Text;
 using static System.MathF;
@@ -12,6 +14,12 @@ namespace AuraEngine.Utilities
 {
     public static class MathUtil
     {
+        extension(float f)
+        {
+            public vec2 XX => new(f, f);
+            public vec3 XXX => new(f, f, f);
+            public vec4 XXXX => new(f, f, f, f);
+        }
         extension(vec2i vec)
         {
             public static vec2i vec2i(int x, int y)
@@ -405,6 +413,23 @@ namespace AuraEngine.Utilities
         internal static float Cos(vec2 a, vec2 b)
         {
             return vec2.Dot(a, b) / (a.Length() * b.Length());
+        }
+         
+        public static float InvSqrt(float x)
+        {  
+            if (Avx.IsSupported)
+            {
+                var vec = Vector128.Create(x);
+                var invSqrt = Avx.ReciprocalSqrtScalar(vec);
+                return invSqrt.ToScalar();
+            }
+            const float threehalfs = 1.5f;
+            float x2 = x * 0.5f; 
+            int i = BitConverter.SingleToInt32Bits(x); 
+            i = 0x5f3759df - (i >> 1); 
+            float y = BitConverter.Int32BitsToSingle(i); 
+            y *= (threehalfs - (x2 * y * y));
+            return y;
         }
 
         public static uint StringHashEx(string s)

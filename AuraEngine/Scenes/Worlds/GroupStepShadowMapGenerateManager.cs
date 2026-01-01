@@ -3,6 +3,7 @@ using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
+using System.Runtime.CompilerServices;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -30,6 +31,15 @@ public class GroupStepShadowMapGenerateManager : GroupRenderStepManager
     private CloudAnimationShader _cloud = null!;
     DepthStencilState? _oldStencilState;
 
+    vec3 CloudColor(float scale)
+    {
+        return new(
+            Lerp(0.1f, 0.9f, SmoothStep(0.05f, 0.48f, scale)),
+            Lerp(0.1f, 0.6f, SmoothStep(0.1f, 0.53f, scale)),
+            Lerp(0.1f, 0.3f, SmoothStep(0.15f, 0.58f, scale))
+        );
+    }
+
     public override bool BeginDraw(IRenderGroupArgs args)
     {
         var target = this.SceneData.SurfaceManager.World.ShadowMapTarget;
@@ -38,13 +48,14 @@ public class GroupStepShadowMapGenerateManager : GroupRenderStepManager
         DrawingUtil.Clear(col.Transparent);
         var device = GameStates.Global.Device;
         var spb = _spb;
+        var scale = this.SceneData.SyncInteractManager.TimeInteracter.DayIntensityScale();
         var rect = args.VisibleAreaF;
         _oldStencilState = device.DepthStencilState;
         device.DepthStencilState = DepthStencilState.None;
         this._cloud.DrawArea = rect;
-        this._cloud.CloudColor = new vec3(0.1f, 0.1f, 0.1f);
+        this._cloud.CloudColor = this.CloudColor(scale);
         this._cloud.CloudScale = 0.002f;
-        this._cloud.Intensity = 0.2f;
+        this._cloud.Intensity = 0.2f * Lerp(1.0f, 0.0f, scale * scale);
         // before drawing object shadows, use shader to generate cloud shadow.
 
         spb.Begin(effect: this._cloud);

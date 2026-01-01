@@ -441,6 +441,22 @@ public readonly struct Vector3f : IEquatable<Vector3f>,
     /// <param name="start">The first vector.</param>
     /// <param name="end">The second vector.</param>
     /// <param name="amount">Weighting value (between 0.0 and 1.0).</param>
+    /// <returns>The result of linear interpolation of the specified vectors.</returns>
+    public static Vector3f Lerp(Vector3f start, Vector3f end, Vector3f amount)
+    {
+        return new Vector3f(
+            start.X + (end.X - start.X) * amount.X,
+            start.Y + (end.Y - start.Y) * amount.Y,
+            start.Z + (end.Z - start.Z) * amount.Z
+        );
+    }
+
+    /// <summary>
+    /// Creates a new vector that contains linear interpolation of the specified vectors.
+    /// </summary>
+    /// <param name="start">The first vector.</param>
+    /// <param name="end">The second vector.</param>
+    /// <param name="amount">Weighting value (between 0.0 and 1.0).</param>
     /// <param name="result">The result of linear interpolation as an output parameter.</param>
     public static void Lerp(ref Vector3f start, ref Vector3f end, float amount, out Vector3f result)
     {
@@ -588,6 +604,15 @@ public readonly struct Vector3f : IEquatable<Vector3f>,
         x = X;
         y = Y;
         z = Z;
+    }
+
+    public static vec3 Step(vec3 value, vec3 xyz)
+    {
+        return new vec3(
+            value.X < xyz.X ? 1f : 0f,
+            value.Y < xyz.Y ? 1f : 0f,
+            value.Z < xyz.Z ? 1f : 0f
+        );
     }
 
     public static explicit operator col(Vector3f self)

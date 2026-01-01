@@ -222,9 +222,7 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
         return ans;
     }
 
-    private OverlayShadowGroup? _glResources = null!;
-    private vec3[] _momentums = new vec3
-        [(1 << (2 * BlockChunk.CHUNK_SIZE_BIT)) >> (2 * BlockChunk.RENDER_SPLIT_SIZE_BIT)];
+    private OverlayShadowGroup? _glResources = null!; 
 
     public bool Disposed { get; private set; } = false;
 
@@ -292,31 +290,12 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
                 if (_glResources != newResources) _glResources?.Dispose();
                 _glResources = newResources;
                 _dirty = false;
-            }
-            UpdateMomentum(args);
+            } 
             return;
         }
         if (this._data is null || this._chunk is null) return;
         this._glResources = this.Generate(this._data, this._chunk, this._drawAreaLocal);
-    }
-
-    float _momentumStep = 0.0f;
-
-    private void UpdateMomentum(IRenderGroupArgs args)
-    {
-        _momentumStep += args.TimeElapsed;
-        if (args.VisibleArea.Width * args.VisibleArea.Height >= 1024)
-        {
-            return;
-        }
-        if(_momentumStep >= 200.0f)
-        {
-            _momentumStep = 0.0f;
-            Array.Clear(_momentums);
-            return;
-        }
-        // TO DO: implement momentum animation
-    }
+    } 
 
     private bool _dirty = false;
 
@@ -327,23 +306,7 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
     }
 
     public void AcceptMomentum(MomentumDistribution momentum)
-    {
-        int r = (int)MathF.Ceiling(momentum.Range);
-        int cx = (int)momentum.Centre.X, cy = (int)momentum.Centre.Y;
-        int groupSize = BlockChunk.GROUP_SIZE;
-
-        for (int y = -r; y <= r; y++)
-        {
-            int ry = cy + y - _drawAreaLocal.Top;
-            if (ry < 0 || ry >= groupSize) continue;
-            for (int x = -r; x <= r; x++)
-            {
-                int rx = cx + x - _drawAreaLocal.Left;
-                if (rx < 0 || rx >= groupSize) continue;
-                this._momentums[rx | (ry << BlockChunk.GROUP_SIZE_BIT)] += 
-                    momentum.EstimateSample(new rect(new vec2(cx + x, cy + y), vec2.One));
-            }
-        }
+    { 
         return;
     }
 }

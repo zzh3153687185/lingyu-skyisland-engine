@@ -6,7 +6,7 @@ public class ShatterShader : MGShader
 { 
     public ShatterShader() : base(Shaders.EffShatter)
     {
-        this.TickSpeed = 2.0f / 62.5f;
+        this.TickSpeed = 2.4f / 62.5f;
     }
 
     public override void ApplyParameters()

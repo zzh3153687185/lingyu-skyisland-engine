@@ -1,5 +1,7 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Profile;
+using AuraEngine.Utilities;
+using Microsoft.Xna.Framework.Input;
 using System;
 using System.IO;
 using System.Text.Json;
@@ -36,43 +38,59 @@ public class WorldGlobalData
 
         public double Latitude { get; private set; } = -20.0;
 
-        public double NormalizedTimeInDay()
+        public float NormalizedTimeInDay()
         {
             var settings = self._world.Settings;
-            double dayTime = settings.DayLengthTicks;
-            return (this.StandardTimeTicks % dayTime) / dayTime;
+            int dayTime = settings.DayLengthTicks;
+            return ((int)this.StandardTimeTicks % dayTime) * 1.0f / dayTime;
         }
 
-        private double ScaleGen()
+        public float DayIntensityScale()
         {
-            double g = NormalizedTimeInDay() * 2.0 * Math.PI;
-            g = Math.Sin(g);
-            g = Math.Sign(g) * Math.Sqrt(Math.Sqrt(Math.Abs(g)));
-            g = 0.5 - g * 0.5;
-            return g;
+            float g = this.NormalizedTimeInDay() * 4.0f;
+            if (g >= 2.0f)
+            {
+                float v = g - 3.0f;
+                v *= v; v *= v;
+                return 1.0f - v * 0.5f;
+            }
+            else
+            {
+                float v = g - 1.0f;
+                v *= v; v *= v;
+                return v * 0.5f;
+            } 
         }
 
         public vec4 LightmapBaseColor()
         {
+            float scale = (float)this.DayIntensityScale();
             return new vec4(
-                vec3.Lerp(new(1.0f, 1.0f, 1.0f), new(0.6f, 0.7f, 0.8f), (float)ScaleGen())
+                vec3.Lerp(
+                    new(1.0f, 1.0f, 1.0f), 
+                    new(
+                        Lerp(1.0f, 0.6f, SmoothStep(0.45f, 0.98f, scale)),
+                        Lerp(1.0f, 0.7f, SmoothStep(0.25f, 0.98f, scale)),
+                        0.8f), 
+                    scale)
                 , 1.0f
             );
         }
         public vec3 ParallelLightDirection()
-        { 
-            vec2 xoy = Polar((float)NormalizedTimeInDay() * 360.0f, 1.0f);
-            float latitudeRad = (float)Latitude / 180f * MathF.PI;
+        {
+            vec2 xoy = Polar((float)this.NormalizedTimeInDay() * 360.0f, 1.0f);
+            float latitudeRad = (float)this.Latitude / 180f * MathF.PI;
             return vec3.Normalize(new(
                 xoy.X * MathF.Cos(latitudeRad),
-                xoy.Y * MathF.Cos(latitudeRad), 
+                xoy.Y * MathF.Cos(latitudeRad),
                 xoy.Y * MathF.Sin(latitudeRad)
             ));
         }
         public vec4 ParallelShadowColor()
-        { 
-            return new(vec3.Zero, 0.2f * MathF.Max(0.0f, 
-                MathF.Sin((float)(NormalizedTimeInDay() * 2.0 * Math.PI))));
+        {
+            return new(vec3.Zero, 0.25f * MathF.Max(0.0f,
+                MathF.Sin((float)(this.NormalizedTimeInDay() * 2.0 * Math.PI)) - 0.15f
+            ));
         }
     }
     [JsonIgnore]
@@ -91,7 +109,10 @@ public class WorldGlobalData
 
     private void WorldTimeUpdate(IWorldEventArgs args)
     {
-        float scale = 10.0f;
+        float scale = 1.0f;
+#if DEBUG
+        if (GameStates.KeyInput.Hold(Keys.RightControl)) scale = 60.0f;
+#endif
         this.WorldStandardTimeTicks += scale * (args.TimeElapsed * 16.0f * 0.001f) * this._world.Settings.GameTicksPerSecond;
     }
 

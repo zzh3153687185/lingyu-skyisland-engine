@@ -11,5 +11,8 @@ public partial class WorldScene
         RenderTarget2D? ColorTarget { get; }
         RenderTarget2D? ShadowMapTarget { get; }
         RenderTarget2D? LightMapTarget { get; }
+
+        vec3 LightColorMap(vec3 xYZ);
+        vec3 LightColorRemap(vec3 xyz);
     }
 }

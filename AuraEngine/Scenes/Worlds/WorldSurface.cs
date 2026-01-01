@@ -5,6 +5,7 @@ using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
+using System.Runtime.InteropServices;
 using System.Xml.Linq;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -24,6 +25,7 @@ public partial class WorldScene
             this.Name = "World";
             this.Size = SurfaceSize.Auto;
         }
+         
         protected override RenderTarget2D GenerateRawTarget(int width, int height)
         {
             return new RenderTarget2D(
@@ -70,6 +72,42 @@ public partial class WorldScene
         {
             this.RawBuffer.UseRenderTarget();
             base.EndDraw();
+        }
+
+        public vec3 LightColorMap(vec3 xyz)
+        {
+            //float3 colorMap(float3 v)
+            //{
+            //    float3 mask = step(0.5.rrr, v);
+
+            //    float3 branch1 = v * 2.;
+            //    float3 branch2 = 0.5 / (1. - v);
+
+            //    return lerp(branch1, branch2, mask);
+            //}
+            vec3 mask = vec3.Step(0.5f.XXX, xyz);
+            vec3 branch1 = xyz * 2.0f;
+            vec3 branch2 = 0.5f.XXX / (1.0f.XXX - xyz);
+            return vec3.Lerp(branch1, branch2, mask);
+        }
+
+        public vec3 LightColorRemap(vec3 xyz)
+        { 
+            //float3 colorRemap(float3 v)
+            //{
+            //    // y = 0.5 / (1. - x) 
+            //    // x = 1. - .5 / y
+            //    float3 mask = step(1.0.rrr, v);
+
+            //    float3 branch1 = v * 0.5;
+            //    float3 branch2 = 1.0 - 0.5 / v;
+
+            //    return lerp(branch1, branch2, mask);
+            //}
+            vec3 mask = vec3.Step(0.5f.XXX, xyz);
+            vec3 branch1 = xyz * 0.5f;
+            vec3 branch2 = 1.0f.XXX - 0.5f.XXX / xyz;
+            return vec3.Lerp(branch1, branch2, mask);
         }
     } 
 }

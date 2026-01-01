@@ -20,6 +20,7 @@ public partial class WorldScene
         private AtlasDrawer _blockAtlasDrawer = null!; 
         private VisibleChunkDrawer _visibleChunkDrawer = null!;
         private RenderGroupManager _blockRenderGroupManager = null!;
+        private PostEffectManager _postEffectManager = null!;
 
         public override void Initialize(ISceneData data)
         {
@@ -38,8 +39,12 @@ public partial class WorldScene
             this.AddInstance(this._blockAtlasDrawer);
 
             this._visibleChunkDrawer = new(this, this._blockRenderGroupManager) { Surface = this.SceneData.SurfaceManager.World };
-            // finally draw visible chunks
+            // draw visible chunks
             this.AddInstance(this._visibleChunkDrawer);
+
+            this._postEffectManager = new();
+            // finally apply post effects
+            this.AddInstance(this._postEffectManager);
         }
 
         private recti _visCache;

@@ -177,7 +177,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                     offset = new vec3(config.GetOffset(loc), 0.0f);
                 }
 
-                int z = -y;
+                float z = -(y + 1 + config.ShadowOffset);
                 vertices[idxV + 0] = new(new vec3(x, y, z) + offset, blkTexUV.TopLeft + halfTexelSize * vec2.Quadrant1);
                 vertices[idxV + 1] = new(new vec3(x + 1, y, z) + offset, blkTexUV.TopRight + halfTexelSize * vec2.Quadrant2);
                 vertices[idxV + 2] = new(new vec3(x + 1, y + 1, z) + offset, blkTexUV.BottomRight + halfTexelSize * vec2.Quadrant3);

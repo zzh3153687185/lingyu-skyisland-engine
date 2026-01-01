@@ -356,6 +356,9 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "anim_cloud.fx")]
             public static Effect AnimCloud { get; private set; } = null!;
 
+            [Asset(true, "eff_world_lighting.fx")]
+            public static Effect EffWorldLighting { get; private set; } = null!;
+
             [Asset(true, "eff_atlas_vp2t.fx")]
             public static Effect EffAtlasVP2T { get; private set; } = null!;
 

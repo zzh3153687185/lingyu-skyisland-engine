@@ -58,8 +58,8 @@ public sealed class SlotTest
         Console.WriteLine(reg4);
         Console.WriteLine(reg5);
 
-        SolidItemContainer sameContainer = new(world, "a", 100, 256);
-        sameContainer.Initialize();
+        SolidItemContainer sameContainer = new(100, 256);
+        sameContainer.InitializeLocal(world, 0);
 
         ItemRegistery reg6 = sameContainer.Fetch(0, capacity: 1);
         ItemRegistery reg7 = sameContainer.Fetch(0, capacity: 100);

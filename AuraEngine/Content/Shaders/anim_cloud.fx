@@ -70,18 +70,6 @@ float fbm(float2 n)
     return total;
 }
 
-float3 colorRemap(float3 v)
-{
-    // y = 0.5 / (1. - x) 
-    // x = 1. - .5 / y
-    float3 mask = step(1.0.rrr, v);
-     
-    float3 branch1 = v * 0.5; 
-    float3 branch2 = 1.0 - 0.5 / v; 
-     
-    return lerp(branch1, branch2, mask);
-}
-
 float4 MainPS(VertexShaderOutput input) : COLOR
 {
     float2 p = lerp(iWorldArea.xy, iWorldArea.zw, input.TextureCoordinates);
