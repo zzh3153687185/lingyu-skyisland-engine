@@ -44,23 +44,39 @@ public class GroupStepShadowMapGenerateManager : GroupRenderStepManager
     {
         var target = this.SceneData.SurfaceManager.World.ShadowMapTarget;
         if (target is null) return false;
-        target.UseRenderTarget();
-        DrawingUtil.Clear(col.Transparent);
         var device = GameStates.Global.Device;
         var spb = _spb;
         var scale = this.SceneData.SyncInteractManager.TimeInteracter.DayIntensityScale();
         var rect = args.VisibleAreaF;
         _oldStencilState = device.DepthStencilState;
-        device.DepthStencilState = DepthStencilState.None;
+        var zState = DepthStencilState.None;
+        device.DepthStencilState = zState;
+
         this._cloud.DrawArea = rect;
         this._cloud.CloudColor = this.CloudColor(scale);
         this._cloud.CloudScale = 0.002f;
         this._cloud.Intensity = 0.2f * Lerp(1.0f, 0.0f, scale * scale);
-        // before drawing object shadows, use shader to generate cloud shadow.
-
-        spb.Begin(effect: this._cloud);
-        spb.Draw(Textures.PixUnit, new rect(vec2.Zero, target.Size));
+        // before drawing object shadows, use shader to generate cloud shadow. 
+        vec2i bufferSize = new(target.Size * 0.5f);
+        var buffer = RenderProduction.GetBuffer(bufferSize.X, bufferSize.Y);
+        buffer.UseRenderTarget();
+        DrawingUtil.Clear(col.Transparent);
+        spb.Begin(
+            samplerState: SamplerState.PointClamp, 
+            depthStencilState: zState, 
+            effect: this._cloud);
+        spb.Draw(Textures.PixUnit, new rect(vec2.Zero, buffer.Size));
         spb.End();
+
+        target.UseRenderTarget();
+        DrawingUtil.Clear(col.Transparent);
+        spb.Begin(
+            samplerState: SamplerState.PointClamp,
+            depthStencilState: zState);
+        spb.Draw(buffer, new rect(vec2.Zero, target.Size));
+        spb.End();
+
+        RenderProduction.ReleaseBuffer(buffer);
 
         return true;
     }
