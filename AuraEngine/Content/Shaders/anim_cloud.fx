@@ -61,7 +61,7 @@ float fbm(float2 n)
     float total = 0.0;
     float amplitude = 0.1;
     
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < 4; i++)
     {
         total += noise(n) * amplitude;
         n = mul(M, n);
@@ -84,7 +84,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     uv -= q - time;
     float weight = 0.8;
     
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < 4; i++)
     {
         r += abs(weight * noise(uv));
         uv = mul(M, uv) + time;
@@ -98,7 +98,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     uv -= q - time;
     weight = 0.7;
     
-    for (int j = 0; j < 7; j++)
+    for (int j = 0; j < 4; j++)
     {
         f += weight * noise(uv);
         uv = mul(M, uv) + time;
@@ -130,7 +130,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     uv -= q - time;
     weight = 0.4;
     
-    for (int l = 0; l < 7; l++)
+    for (int l = 0; l < 4; l++)
     {
         c1 += abs(weight * noise(uv));
         uv = mul(M, uv) + time;
