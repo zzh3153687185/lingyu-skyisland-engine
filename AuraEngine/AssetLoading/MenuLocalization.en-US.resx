@@ -198,6 +198,9 @@
   <data name="UIWorldsList" xml:space="preserve">
     <value>Select World</value>
   </data>
+  <data name="UIWorldsListTitle" xml:space="preserve">
+    <value>Tracing the Spirit Realm...</value>
+  </data>
   <data name="UIWorldsEmpty" xml:space="preserve">
     <value>No worlds found</value>
   </data>

@@ -79,7 +79,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.105f), // Start off-screen right
-                Scale = 1.5f,
+                Scale = 1f,
                 Color = col.White,
                 ShadowColor = new col(0.1f, 0.1f, 0.1f, 1f),
                 ShadowOffset = vec2.One * 2f,
@@ -122,7 +122,7 @@ public sealed partial class UIScene
                 {
                     Surface = surface,
                     Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * yPercent), // Start off-screen right
-                    Scale = 1.0f,
+                    Scale = 0.85f,
                     Color = col.White,
                     ShadowColor = new col(0.1f, 0.1f, 0.1f, 0.8f),
                     ShadowOffset = vec2.One * 1.5f,
@@ -143,7 +143,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.245f),
-                Scale = 0.8f
+                Scale = 0.65f
             };
             this._firstButton.LeftClick += (_, _) => SetPage(0);
             this.AddInstance(this._firstButton);
@@ -153,7 +153,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.315f),
-                Scale = 0.8f
+                Scale = 0.65f
             };
             this._prevButton.LeftClick += (_, _) => ChangePage(-1);
             this.AddInstance(this._prevButton);
@@ -163,7 +163,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.42f),
-                Scale = 0.8f,
+                Scale = 0.65f,
                 Color = col.White,
                 Depth = 0.1f
             };
@@ -174,7 +174,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.49f),
-                Scale = 0.8f,
+                Scale = 0.65f,
                 Color = col.Silver,
                 Depth = 0.1f
             };
@@ -185,7 +185,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.56f),
-                Scale = 0.8f,
+                Scale = 0.65f,
                 Color = col.Silver,
                 Depth = 0.1f
             };
@@ -196,7 +196,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.665f),
-                Scale = 0.8f
+                Scale = 0.65f
             };
             this._nextButton.LeftClick += (_, _) => ChangePage(1);
             this.AddInstance(this._nextButton);
@@ -206,7 +206,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.735f),
-                Scale = 0.8f
+                Scale = 0.65f
             };
             this._lastButton.LeftClick += (_, _) => SetPage(this._totalPages - 1);
             this.AddInstance(this._lastButton);
@@ -219,7 +219,8 @@ public sealed partial class UIScene
             this._githubButton = new LightTextButton<UISceneData>(MenuLocalization.UIDeveloperGithub ?? "Github Page")
             {
                 Surface = surface,
-                Centre = new vec2(SCREEN_WIDTH + 300, toolbarY)
+                Centre = new vec2(SCREEN_WIDTH + 300, toolbarY),
+                Scale = 0.85f
             };
             this._githubButton.LeftClick += (sender, args) => GithubClicked?.Invoke(this, args);
             this.AddInstance(this._githubButton);
@@ -228,7 +229,8 @@ public sealed partial class UIScene
             this._backButton = new LightTextButton<UISceneData>(MenuLocalization.UIBack ?? "Back")
             {
                 Surface = surface,
-                Centre = new vec2(SCREEN_WIDTH + 300, toolbarY)
+                Centre = new vec2(SCREEN_WIDTH + 300, toolbarY),
+                Scale = 0.85f
             };
             this._backButton.LeftClick += (sender, args) => BackClicked?.Invoke(this, args);
             this.AddInstance(this._backButton);
@@ -334,7 +336,7 @@ public sealed partial class UIScene
 
         /// <summary>
         /// Background overlay that draws a gradient semi-transparent black tint on the right 75% of the screen.
-        /// This is symmetrical to WorldSelectPanel's overlay on the left.
+        /// This is symmetrical to SelectWorldPanel's overlay on the left.
         /// </summary>
         private class BackgroundOverlay : GameEntity<UISceneData>
         {
@@ -353,7 +355,7 @@ public sealed partial class UIScene
                 AuraSpriteBatch spb = GameStates.Global.SpriteBatch;
 
                 // Draw gradient semi-transparent black overlay on right 75% of screen
-                // This is symmetrical to WorldSelectPanel - gradient fades from right to left
+                // This is symmetrical to SelectWorldPanel - gradient fades from right to left
                 // Use integer pixel positions to avoid gaps/overlaps from floating point errors
                 int startX = (int)RIGHT_AREA_START;
                 int totalWidth = (int)RIGHT_AREA_WIDTH;

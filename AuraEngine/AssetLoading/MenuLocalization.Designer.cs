@@ -383,7 +383,16 @@ namespace AuraEngine.AssetLoading {
                 return ResourceManager.GetString("UIWorldsList", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   查找类似  的本地化字符串。
+        /// </summary>
+        internal static string UIWorldsListTitle {
+            get {
+                return ResourceManager.GetString("UIWorldsListTitle", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>

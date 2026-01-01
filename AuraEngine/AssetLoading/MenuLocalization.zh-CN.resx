@@ -198,6 +198,9 @@
   <data name="UIWorldsList" xml:space="preserve">
     <value>世界列表</value>
   </data>
+  <data name="UIWorldsListTitle" xml:space="preserve">
+    <value>灵界溯源中...</value>
+  </data>
   <data name="UIWorldsEmpty" xml:space="preserve">
     <value>没有找到世界</value>
   </data>

@@ -6,6 +6,7 @@ using AuraEngine.Framework.SimpleControls;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using AuraEngine.Framework;
 using AuraEngine.Sandbox;
@@ -118,7 +119,8 @@ namespace AuraEngine.Scenes
                 _contributors = null!;
 
             private SettingsPanel? _settingsPanel = null;
-            private WorldSelectPanel? _worldSelectPanel = null;
+            private SelectWorldPanel? _selectWorldPanel = null;
+            private CreateWorldPanel? _createWorldPanel = null;
             private ModPanel? _modPanel = null;
             private DeveloperPanel? _developerPanel = null;
 
@@ -150,18 +152,14 @@ namespace AuraEngine.Scenes
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 300),
                 });
-                _createWorld.LeftClick += (obj, args) =>
-                {
-                    _createWorld.InteractEnabled = false;
-                    InteractHelper.NewWorld(SceneData);
-                };
+                _createWorld.LeftClick += (obj, args) => OpenCreateWorld();
                 this.AddInstance(this._selectWorld = new LightTextButton(MenuLocalization.UIWorldsList)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
                     Centre = new vec2(-300, 360),
                 });
                 // After left click select world, open the world select panel
-                _selectWorld.LeftClick += (obj, args) => OpenWorldSelect();
+                _selectWorld.LeftClick += (obj, args) => OpenSelectWorld();
                 this.AddInstance(this._settings = new LightTextButton(MenuLocalization.UISettings)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
@@ -188,12 +186,12 @@ namespace AuraEngine.Scenes
 
             private void OpenSettings()
             {
-                if (this.SceneData.IsSettingsOpen || this.SceneData.IsWorldSelectOpen) return;
+                if (this.SceneData.IsSettingsOpen || this.SceneData.IsSelectWorldOpen) return;
                 this.SceneData.IsSettingsOpen = true;
 
                 // Move mirror to center of LEFT 25% area (x=100) and background to the left
                 // Mirror base position is x=400, so delta of -300 moves it to x=100
-                // This is symmetrical to WorldSelectPanel which moves mirror to the right
+                // This is symmetrical to SelectWorldPanel which moves mirror to the right
                 this.SceneData.Paint.TargetDelta = new vec2(-300, 100f);
                 this.SceneData.Background.TargetOffset = new vec2(-300, 0);
 
@@ -243,50 +241,50 @@ namespace AuraEngine.Scenes
                 }
             }
 
-            public void OpenWorldSelect()
+            public void OpenSelectWorld()
             {
-                if (this.SceneData.IsWorldSelectOpen || this.SceneData.IsSettingsOpen) return;
-                this.SceneData.IsWorldSelectOpen = true;
+                if (this.SceneData.IsSelectWorldOpen || this.SceneData.IsSettingsOpen) return;
+                this.SceneData.IsSelectWorldOpen = true;
 
                 // Move mirror to center of right 25% area (x=700) and background to the right
                 this.SceneData.Paint.TargetDelta = new vec2(300, 100f);
                 this.SceneData.Background.TargetOffset = new vec2(300, 0);
 
                 // Create and add world select panel
-                this._worldSelectPanel = new WorldSelectPanel();
-                this._worldSelectPanel.BackClicked += (sender, args) => CloseWorldSelect();
-                this._worldSelectPanel.WorldLoadRequested += (settings) => LoadWorldFromPanel(settings);
-                this.AddInstance(this._worldSelectPanel);
+                this._selectWorldPanel = new SelectWorldPanel();
+                this._selectWorldPanel.BackClicked += (sender, args) => CloseSelectWorld();
+                this._selectWorldPanel.WorldLoadRequested += (settings) => LoadWorldFromPanel(settings);
+                this.AddInstance(this._selectWorldPanel);
             }
 
-            private void CloseWorldSelect()
+            private void CloseSelectWorld()
             {
-                if (!this.SceneData.IsWorldSelectOpen) return;
-                this.SceneData.IsWorldSelectOpen = false;
+                if (!this.SceneData.IsSelectWorldOpen) return;
+                this.SceneData.IsSelectWorldOpen = false;
 
                 // Move mirror and background back to center
                 this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
                 this.SceneData.Background.TargetOffset = vec2.Zero;
 
                 // Mark world select panel for destruction
-                if (this._worldSelectPanel != null)
+                if (this._selectWorldPanel != null)
                 {
-                    this._worldSelectPanel.MarkedForDestruction = true;
-                    this._worldSelectPanel = null;
+                    this._selectWorldPanel.MarkedForDestruction = true;
+                    this._selectWorldPanel = null;
                 }
             }
 
             private void LoadWorldFromPanel(WorldSettings settings)
             {
-                // Move mirror back to center, but keep buttons hidden (don't set IsWorldSelectOpen = false)
+                // Move mirror back to center, but keep buttons hidden (don't set IsSelectWorldOpen = false)
                 this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
                 this.SceneData.Background.TargetOffset = vec2.Zero;
 
                 // Mark panel for destruction
-                if (this._worldSelectPanel != null)
+                if (this._selectWorldPanel != null)
                 {
-                    this._worldSelectPanel.MarkedForDestruction = true;
-                    this._worldSelectPanel = null;
+                    this._selectWorldPanel.MarkedForDestruction = true;
+                    this._selectWorldPanel = null;
                 }
 
                 // Start loading world in background
@@ -342,13 +340,137 @@ namespace AuraEngine.Scenes
                 });
             }
 
+            public void OpenCreateWorld()
+            {
+                if (this.SceneData.IsAnyPanelOpen) return;
+                this.SceneData.IsCreateWorldOpen = true;
+
+                // Move mirror to center of right 25% area (x=700) and background to the right
+                this.SceneData.Paint.TargetDelta = new vec2(300, 100f);
+                this.SceneData.Background.TargetOffset = new vec2(300, 0);
+
+                // Create and add create world panel
+                this._createWorldPanel = new CreateWorldPanel
+                {
+                    Surface = this.SceneData.SurfaceManager.Default
+                };
+                this._createWorldPanel.BackClicked += (sender, args) => CloseCreateWorld();
+                this._createWorldPanel.WorldCreateRequested += (config) => CreateWorldFromPanel(config);
+                this.AddInstance(this._createWorldPanel);
+            }
+
+            private void CloseCreateWorld()
+            {
+                if (!this.SceneData.IsCreateWorldOpen) return;
+                this.SceneData.IsCreateWorldOpen = false;
+
+                // Move mirror and background back to center
+                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
+                this.SceneData.Background.TargetOffset = vec2.Zero;
+
+                // Mark create world panel for destruction
+                if (this._createWorldPanel != null)
+                {
+                    this._createWorldPanel.MarkedForDestruction = true;
+                    this._createWorldPanel = null;
+                }
+            }
+
+            private void CreateWorldFromPanel(CreateWorldConfig config)
+            {
+                // Move mirror back to center, but keep buttons hidden (don't set IsCreateWorldOpen = false)
+                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
+                this.SceneData.Background.TargetOffset = vec2.Zero;
+
+                // Mark panel for destruction
+                if (this._createWorldPanel != null)
+                {
+                    this._createWorldPanel.MarkedForDestruction = true;
+                    this._createWorldPanel = null;
+                }
+
+                // Start creating world in background
+                World? world = null!;
+                Exception? createException = null;
+                Task.Run(() =>
+                {
+#if !DEBUG
+                    try
+                    {
+#endif
+                        string inputName = config.WorldName;
+                        if (inputName.IsNullOrEmpty()) inputName = "world_";
+
+                        // Create directory name from world name + timestamp
+                        string directoryName =
+                            inputName.Replace(' ', '_').Replace(Path.PathSeparator, '_') +
+                            DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                        try
+                        {
+                            Directory.CreateDirectory(Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, directoryName));
+                        }
+                        catch
+                        {
+                            directoryName = "world_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                            Directory.CreateDirectory(Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, directoryName));
+                        }
+
+                        world = new World(new WorldSettings(directoryName)
+                        {
+                            DisplayName = config.WorldName,
+                            Difficulty = config.Difficulty,
+                            Seeds = new WorldSeed() { ChunkSeed = config.Seed }
+                        });
+#if !DEBUG
+                    }
+                    catch (Exception ex)
+                    {
+                        createException = ex;
+                    }
+#endif
+                });
+
+                // Wait for the mirror to be close to center position (delta < 50 pixels)
+                // before applying the effect
+                this.RunWhen(_ => MathF.Abs(this.SceneData.Paint.CentrePosition.X - 400f) < 50f, () =>
+                {
+                    // Apply the into-world effect
+                    this.SceneData.IntoWorldEffect.ApplyEffect();
+
+                    // Fade out music
+                    this.SceneData.EasingManager.Create(30, 1.0f, 0.0f)
+                        .Run(s => this.SceneData.BackgroundMusic.Volume = s)
+                        .RunAfterDestroyed((obj, a) =>
+                        {
+                            this.SceneData.BackgroundMusic.Stop();
+                            this.SceneData.BackgroundMusic.Dispose();
+                        });
+
+                    this.RunAfter(50, () => Sounds.UIMenuIntoWorld.Play());
+
+                    this.RunAfter(200, () =>
+                    {
+                        this.RunWhen(_ => world != null, () =>
+                        {
+                            GlobalProfile.Instance.LastPlayedWorld = world.Settings.DirectoryName;
+                            GlobalProfile.SaveInstance();
+                            GameStates.ChangeScene(new WorldScene(world));
+                        });
+                        this.RunWhen(_ => createException != null, () =>
+                        {
+                            throw createException!;
+                        });
+                    });
+                });
+            }
+
             private void OpenMods()
             {
                 if (this.SceneData.IsAnyPanelOpen) return;
                 this.SceneData.IsModsOpen = true;
 
                 // Move mirror to center of LEFT 25% area (x=100) and background to the left
-                // This is symmetrical to WorldSelectPanel which moves mirror to the right
+                // This is symmetrical to SelectWorldPanel which moves mirror to the right
                 this.SceneData.Paint.TargetDelta = new vec2(-300, 100f);
                 this.SceneData.Background.TargetOffset = new vec2(-300, 0);
 
@@ -393,7 +515,7 @@ namespace AuraEngine.Scenes
                 this.SceneData.IsDeveloperOpen = true;
 
                 // Move mirror to center of LEFT 25% area (x=100) and background to the left
-                // This is symmetrical to WorldSelectPanel which moves mirror to the right
+                // This is symmetrical to SelectWorldPanel which moves mirror to the right
                 this.SceneData.Paint.TargetDelta = new vec2(-300, 100f);
                 this.SceneData.Background.TargetOffset = new vec2(-300, 0);
 

@@ -65,21 +65,6 @@ public sealed partial class UIScene
                     data.BackgroundMusic.Dispose();
                 });
         }
-        public static void NewWorld(UISceneData data)
-        {
-            data.IntoWorldEffect.ApplyEffect();
-            MusicFadeOut(data);   
-
-            Sounds.UIMenuTextClick.Play();
-            data.IntoWorldEffect.RunAfter(50, () => {
-                Sounds.UIMenuIntoWorld.Play();
-            });
-
-            data.IntoWorldEffect.RunAfter(250, () => {
-                GameStates.ChangeScene(new CreateWorldScene());
-            });
-        } 
-
         public static void ShowContributors()
         {
             string link = "https://github.com/Undertale-T-mas/AuraEngine";

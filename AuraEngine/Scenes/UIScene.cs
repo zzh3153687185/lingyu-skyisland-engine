@@ -16,6 +16,7 @@ using AuraEngine.Framework;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
+using AuraEngine.Sandbox;
 
 namespace AuraEngine.Scenes
 {
@@ -309,7 +310,7 @@ namespace AuraEngine.Scenes
                 base.Update(args);
             }
         }
-        private sealed class UISceneData : SceneData<UISurfaceManager, ComponentManager<UISceneData>>, IUISceneData
+        private sealed class UISceneData : SceneData<UISurfaceManager, ComponentManager<UISceneData>>, IUISceneData, IImmData
         {
             private readonly UIScene _scene;
 
@@ -320,6 +321,7 @@ namespace AuraEngine.Scenes
             public BackgroundObject Background { get; init; }
             public IntoWorldEffect IntoWorldEffect { get; } = new();
             public required DynamicSong BackgroundMusic { get; init; }
+            public InputMethodManager IMM { get; } = new(false);
 
             /// <summary>
             /// Whether the settings panel is currently open.
@@ -327,9 +329,14 @@ namespace AuraEngine.Scenes
             public bool IsSettingsOpen { get; set; } = false;
 
             /// <summary>
-            /// Whether the world select panel is currently open.
+            /// Whether the select world panel is currently open.
             /// </summary>
-            public bool IsWorldSelectOpen { get; set; } = false;
+            public bool IsSelectWorldOpen { get; set; } = false;
+
+            /// <summary>
+            /// Whether the create world panel is currently open.
+            /// </summary>
+            public bool IsCreateWorldOpen { get; set; } = false;
 
             /// <summary>
             /// Whether the mods panel is currently open.
@@ -344,7 +351,7 @@ namespace AuraEngine.Scenes
             /// <summary>
             /// Whether any panel is currently open.
             /// </summary>
-            public bool IsAnyPanelOpen => IsSettingsOpen || IsWorldSelectOpen || IsModsOpen || IsDeveloperOpen;
+            public bool IsAnyPanelOpen => IsSettingsOpen || IsSelectWorldOpen || IsCreateWorldOpen || IsModsOpen || IsDeveloperOpen;
 
             public UISceneData(UIScene scene)
             {

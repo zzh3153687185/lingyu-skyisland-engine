@@ -25,7 +25,7 @@ public sealed partial class UIScene
     /// World selection panel that slides in from the left of the UIScene.
     /// Takes up 75% of the screen width with mirror on the right 25%.
     /// </summary>
-    private class WorldSelectPanel : GameObject<UISceneData>
+    private class SelectWorldPanel : GameObject<UISceneData>
     {
         private const float LEFT_AREA_WIDTH = 600f; // 75% of 800
         private const float SCREEN_HEIGHT = 480f;
@@ -89,12 +89,12 @@ public sealed partial class UIScene
 
             // Title at 10.5% height (center of 21% area), left aligned
             // Using 5% of width as left margin = 40px
-            string titleText = MenuLocalization.UIWorldsList ?? "List";
+            string titleText = MenuLocalization.UIWorldsListTitle ?? "Select World";
             this._title = new TextEntity<UISceneData>(titleText)
             {
                 Surface = surface,
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.105f), // Start off-screen left
-                Scale = 1.5f,
+                Scale = 1f,
                 Color = col.White,
                 ShadowColor = new col(0.1f, 0.1f, 0.1f, 1f),
                 ShadowOffset = vec2.One * 2f,
@@ -108,7 +108,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.50f),
-                Scale = 1.0f,
+                Scale = 0.85f,
                 Color = col.Silver,
                 ShadowColor = new col(0.1f, 0.1f, 0.1f, 0.8f),
                 ShadowOffset = vec2.One * 1.5f,
@@ -123,7 +123,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.245f), // 21% + 3.5%
-                Scale = 0.8f
+                Scale = 0.65f
             };
             this._firstButton.LeftClick += (_, _) => SetPage(0);
             this.AddInstance(this._firstButton);
@@ -133,7 +133,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.315f), // 28% + 3.5%
-                Scale = 0.8f
+                Scale = 0.65f
             };
             this._prevButton.LeftClick += (_, _) => ChangePage(-1);
             this.AddInstance(this._prevButton);
@@ -143,7 +143,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.42f), // 42%
-                Scale = 0.8f,
+                Scale = 0.65f,
                 Color = col.White,
                 Depth = 0.1f
             };
@@ -155,7 +155,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.49f), // 49%
-                Scale = 0.8f,
+                Scale = 0.65f,
                 Color = col.Silver,
                 Depth = 0.1f
             };
@@ -166,7 +166,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.56f), // 56%
-                Scale = 0.8f,
+                Scale = 0.65f,
                 Color = col.Silver,
                 Depth = 0.1f
             };
@@ -177,7 +177,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.665f), // 63% + 3.5%
-                Scale = 0.8f
+                Scale = 0.65f
             };
             this._nextButton.LeftClick += (_, _) => ChangePage(1);
             this.AddInstance(this._nextButton);
@@ -187,7 +187,7 @@ public sealed partial class UIScene
             {
                 Surface = surface,
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.735f), // 70% + 3.5%
-                Scale = 0.8f
+                Scale = 0.65f
             };
             this._lastButton.LeftClick += (_, _) =>
             {
@@ -206,7 +206,7 @@ public sealed partial class UIScene
                 {
                     Surface = surface,
                     Centre = new vec2(-300, SCREEN_HEIGHT * nameYPercent),
-                    Scale = 1.0f,
+                    Scale = 0.85f,
                     Color = col.White,
                     ShadowColor = new col(0.1f, 0.1f, 0.1f, 0.8f),
                     ShadowOffset = vec2.One * 1.5f,
@@ -222,7 +222,7 @@ public sealed partial class UIScene
                 {
                     Surface = surface,
                     Centre = new vec2(-300, SCREEN_HEIGHT * timeYPercent),
-                    Scale = 0.85f,
+                    Scale = 0.65f,
                     Color = col.Silver,
                     ShadowColor = new col(0.1f, 0.1f, 0.1f, 0.6f),
                     ShadowOffset = vec2.One * 1f,
@@ -235,7 +235,7 @@ public sealed partial class UIScene
                 {
                     Surface = surface,
                     Centre = new vec2(-300, SCREEN_HEIGHT * timeYPercent),
-                    Scale = 0.85f,
+                    Scale = 0.65f,
                     Color = col.Silver,
                     ShadowColor = new col(0.1f, 0.1f, 0.1f, 0.6f),
                     ShadowOffset = vec2.One * 1f,
@@ -252,7 +252,8 @@ public sealed partial class UIScene
             this._backButton = new LightTextButton<UISceneData>(MenuLocalization.UIBack ?? "Back")
             {
                 Surface = surface,
-                Centre = new vec2(-300, toolbarY)
+                Centre = new vec2(-300, toolbarY),
+                Scale = 0.85f
             };
             this._backButton.LeftClick += (sender, args) =>
             {
@@ -265,7 +266,8 @@ public sealed partial class UIScene
             this._loadButton = new LightTextButton<UISceneData>(MenuLocalization.UIWorldsLoad ?? "Load")
             {
                 Surface = surface,
-                Centre = new vec2(-300, toolbarY)
+                Centre = new vec2(-300, toolbarY),
+                Scale = 0.85f
             };
             this._loadButton.LeftClick += (sender, args) => LoadSelected(sender, args);
             this.AddInstance(this._loadButton);
@@ -274,7 +276,8 @@ public sealed partial class UIScene
             this._deleteButton = new LightTextButton<UISceneData>(MenuLocalization.UIWorldsDelete ?? "Delete")
             {
                 Surface = surface,
-                Centre = new vec2(-300, toolbarY)
+                Centre = new vec2(-300, toolbarY),
+                Scale = 0.85f
             };
             this._deleteButton.LeftClick += (sender, args) => DeleteSelected();
             this.AddInstance(this._deleteButton);
@@ -757,8 +760,8 @@ public sealed partial class UIScene
                     float t = (float)i / gradientSteps;
                     // Fade alpha from full to zero as we go right
                     float alpha = this.OverlayAlpha * (1f - t * 0.7f);
-                    // Earth brown color (same as CreateWorldScene background) with gradient
-                    col color = new col(0.25f, 0.15f, 0.125f, alpha);
+                    // Dark earth brown color with gradient
+                    col color = new col(0.12f, 0.08f, 0.06f, alpha);
 
                     rect area = new rect(x, 0, width, SCREEN_HEIGHT);
                     // Draw at depth 0.02 to be on top of background (0.01) but behind text (0.1)
