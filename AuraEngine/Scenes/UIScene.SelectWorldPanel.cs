@@ -74,6 +74,11 @@ public sealed partial class UIScene
         /// </summary>
         public event Action<WorldSettings>? WorldLoadRequested;
 
+        /// <summary>
+        /// Fired when the last played world is deleted, so Continue button can be disabled.
+        /// </summary>
+        public event GameEventHandler<IGameEventArgs>? LastPlayedWorldDeleted;
+
         public override void Initialize(ISceneData data)
         {
             base.Initialize(data);
@@ -656,6 +661,7 @@ public sealed partial class UIScene
             {
                 GlobalProfile.Instance.LastPlayedWorld = string.Empty;
                 GlobalProfile.SaveInstance();
+                LastPlayedWorldDeleted?.Invoke(this, IGameEventArgs.Empty);
             }
 
             ReloadWorlds();

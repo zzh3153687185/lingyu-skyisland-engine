@@ -321,15 +321,14 @@ public sealed partial class UIScene
             // Handle keyboard navigation
             if (!this._interactionLocked)
             {
-                // Tab to move between input boxes
+                // Tab to move between input boxes (with wraparound)
                 if (GameStates.KeyInput.OnPress(Keys.Tab))
                 {
                     for (int i = 0; i < this._inputBoxes.Count; i++)
                     {
                         if (!this._inputBoxes[i].IsFocused) continue;
                         this._inputBoxes[i].OffFocus();
-                        if (i + 1 < this._inputBoxes.Count)
-                            this._inputBoxes[i + 1].OnFocus();
+                        this._inputBoxes[(i + 1) % this._inputBoxes.Count].OnFocus();
                         break;
                     }
                 }
@@ -618,6 +617,18 @@ public sealed partial class UIScene
                     2 => WorldDifficulty.Challenger,
                     _ => WorldDifficulty.Balanced
                 };
+
+                // Left/Right arrow navigation for difficulty selection
+                if (GameStates.KeyInput.OnPress(Keys.Left))
+                {
+                    int newIndex = (this._selectedIndex + 2) % 3;  // wrap left
+                    SelectDifficulty(newIndex);
+                }
+                else if (GameStates.KeyInput.OnPress(Keys.Right))
+                {
+                    int newIndex = (this._selectedIndex + 1) % 3;  // wrap right
+                    SelectDifficulty(newIndex);
+                }
             }
 
             public override void Draw(IFrameEventArgs args)

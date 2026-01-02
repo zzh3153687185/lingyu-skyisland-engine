@@ -5,6 +5,7 @@ using AuraEngine.Framework.Render;
 using AuraEngine.Framework.SimpleControls;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -118,6 +119,14 @@ namespace AuraEngine.Scenes
                 _mods = null!,
                 _contributors = null!;
 
+            // Slanted caption overlay for disabled Continue button
+            private DisabledContinueOverlay? _disabledContinueOverlay = null;
+
+            // Keyboard navigation state
+            private int _selectedColumn = 0;  // 0 = left column, 1 = right column
+            private int _selectedRow = 0;     // 0-2 for each column
+            private bool _keyboardActive = false;  // True after first keyboard navigation input
+
             private SettingsPanel? _settingsPanel = null;
             private SelectWorldPanel? _selectWorldPanel = null;
             private CreateWorldPanel? _createWorldPanel = null;
@@ -140,8 +149,13 @@ namespace AuraEngine.Scenes
                 if (GlobalProfile.Instance.LastPlayedWorld.IsNullOrEmpty())
                 {
                     _continue.InteractEnabled = false;
-                    this._continue.MouseOffTextColor = col.Silver;
-                    this._continue.MouseOnTextColor = col.Silver;
+                    _continue.Alpha = 0f;  // Hide the Continue button
+                    // Add artistic caption overlay
+                    this._disabledContinueOverlay = new DisabledContinueOverlay(this._continue)
+                    {
+                        Surface = this.SceneData.SurfaceManager.Default
+                    };
+                    this.AddInstance(this._disabledContinueOverlay);
                 }
                 _continue.LeftClick += (obj, args) =>
                 {
@@ -254,6 +268,7 @@ namespace AuraEngine.Scenes
                 this._selectWorldPanel = new SelectWorldPanel();
                 this._selectWorldPanel.BackClicked += (sender, args) => CloseSelectWorld();
                 this._selectWorldPanel.WorldLoadRequested += (settings) => LoadWorldFromPanel(settings);
+                this._selectWorldPanel.LastPlayedWorldDeleted += (sender, args) => DisableContinueButton();
                 this.AddInstance(this._selectWorldPanel);
             }
 
@@ -559,8 +574,148 @@ namespace AuraEngine.Scenes
                 }
             }
 
+            /// <summary>
+            /// Gets the button at the current keyboard selection position.
+            /// </summary>
+            private LightTextButton GetSelectedButton()
+            {
+                return (this._selectedColumn, this._selectedRow) switch
+                {
+                    (0, 0) => this._continue,
+                    (0, 1) => this._createWorld,
+                    (0, 2) => this._selectWorld,
+                    (1, 0) => this._settings,
+                    (1, 1) => this._mods,
+                    (1, 2) => this._contributors,
+                    _ => this._continue
+                };
+            }
+
+            /// <summary>
+            /// Activates the currently selected button via keyboard.
+            /// </summary>
+            private void ActivateSelectedButton()
+            {
+                LightTextButton btn = GetSelectedButton();
+                if (!btn.InteractEnabled) return;
+
+                Sounds.UIMenuTextClick.Play();
+
+                switch ((this._selectedColumn, this._selectedRow))
+                {
+                    case (0, 0):
+                        InteractHelper.Continue(SceneData);
+                        break;
+                    case (0, 1):
+                        OpenCreateWorld();
+                        break;
+                    case (0, 2):
+                        OpenSelectWorld();
+                        break;
+                    case (1, 0):
+                        OpenSettings();
+                        break;
+                    case (1, 1):
+                        OpenMods();
+                        break;
+                    case (1, 2):
+                        OpenDeveloper();
+                        break;
+                }
+            }
+
+            /// <summary>
+            /// Resets all button ForceHighlight states.
+            /// </summary>
+            private void ResetButtonHighlights()
+            {
+                this._continue.ForceHighlight = false;
+                this._createWorld.ForceHighlight = false;
+                this._selectWorld.ForceHighlight = false;
+                this._settings.ForceHighlight = false;
+                this._mods.ForceHighlight = false;
+                this._contributors.ForceHighlight = false;
+            }
+
+            /// <summary>
+            /// Disables the Continue button when the last played world is deleted.
+            /// </summary>
+            private void DisableContinueButton()
+            {
+                this._continue.InteractEnabled = false;
+                this._continue.Alpha = 0f;  // Hide the Continue button
+                // Add artistic caption overlay if not already present
+                if (this._disabledContinueOverlay == null)
+                {
+                    this._disabledContinueOverlay = new DisabledContinueOverlay(this._continue)
+                    {
+                        Surface = this.SceneData.SurfaceManager.Default
+                    };
+                    this.AddInstance(this._disabledContinueOverlay);
+                }
+            }
+
             public override void Update(IFrameEventArgs args)
             {
+                // Handle keyboard navigation when no panel is open
+                if (!this.SceneData.IsAnyPanelOpen)
+                {
+                    // Activate keyboard mode on first arrow/enter press
+                    if (GameStates.KeyInput.OnPress(Keys.Up) ||
+                        GameStates.KeyInput.OnPress(Keys.Down) ||
+                        GameStates.KeyInput.OnPress(Keys.Left) ||
+                        GameStates.KeyInput.OnPress(Keys.Right))
+                    {
+                        this._keyboardActive = true;
+                    }
+
+                    if (this._keyboardActive)
+                    {
+                        // Up/Down navigation within column (with wraparound)
+                        if (GameStates.KeyInput.OnPress(Keys.Up))
+                        {
+                            this._selectedRow = (this._selectedRow + 2) % 3;
+                            Sounds.UIMenuTextClick.Play();
+                        }
+                        else if (GameStates.KeyInput.OnPress(Keys.Down))
+                        {
+                            this._selectedRow = (this._selectedRow + 1) % 3;
+                            Sounds.UIMenuTextClick.Play();
+                        }
+
+                        // Left/Right to switch columns
+                        if (GameStates.KeyInput.OnPress(Keys.Left) && this._selectedColumn != 0)
+                        {
+                            this._selectedColumn = 0;
+                            Sounds.UIMenuTextClick.Play();
+                        }
+                        else if (GameStates.KeyInput.OnPress(Keys.Right) && this._selectedColumn != 1)
+                        {
+                            this._selectedColumn = 1;
+                            Sounds.UIMenuTextClick.Play();
+                        }
+
+                        // Enter to activate selected button
+                        if (GameStates.KeyInput.OnPress(Keys.Enter))
+                        {
+                            ActivateSelectedButton();
+                        }
+                    }
+
+                    // Update button highlight states
+                    ResetButtonHighlights();
+                    if (this._keyboardActive)
+                    {
+                        GetSelectedButton().ForceHighlight = true;
+                    }
+                }
+                else
+                {
+                    // Reset keyboard mode when panel is open
+                    this._keyboardActive = false;
+                    ResetButtonHighlights();
+                }
+
                 this._title.Depth = 0.1f;
                 if (args.SceneTime >= 50f)
                 {
@@ -583,6 +738,79 @@ namespace AuraEngine.Scenes
                     this._settings.Centre = vec2.Lerp(this._settings.Centre, settingsTarget, step);
                     this._mods.Centre = vec2.Lerp(this._mods.Centre, modsTarget, step);
                     this._contributors.Centre = vec2.Lerp(this._contributors.Centre, contributorsTarget, step);
+                }
+            }
+
+            /// <summary>
+            /// Overlay that displays an artistic multi-line caption when the Continue button is disabled.
+            /// </summary>
+            private class DisabledContinueOverlay : GameEntity<UISceneData>
+            {
+                private static readonly string[] _captions =
+                [
+                    MenuLocalization.UIContinueDisabled1,
+                    MenuLocalization.UIContinueDisabled2,
+                    MenuLocalization.UIContinueDisabled3,
+                    MenuLocalization.UIContinueDisabled4
+                ];
+
+                private readonly LightTextButton _continueButton;
+                private readonly string _caption;
+                private float _alpha = 0f;
+
+                public DisabledContinueOverlay(LightTextButton continueButton)
+                {
+                    this._continueButton = continueButton;
+                    // Randomly select a caption
+                    this._caption = _captions[Random.Shared.Next(_captions.Length)];
+                }
+
+                public override void Update(IFrameEventArgs args)
+                {
+                    // Fade in the overlay
+                    this._alpha = Lerp(this._alpha, 1f, args.TimeElapsed * 0.1f);
+                }
+
+                public override void Draw(IFrameEventArgs args)
+                {
+                    AuraSpriteBatch spb = GameStates.Global.SpriteBatch;
+                    FontWrapper font = Fonts.Unifont;
+
+                    vec2 textSize = font.MeasureString(this._caption);
+                    vec2 centre = this._continueButton.Centre;
+
+                    // Draw the multi-line caption with shadow
+                    float scale = 0.65f;
+                    col textColor = new col(0.6f, 0.55f, 0.5f, this._alpha);
+                    col shadowColor = new col(0.1f, 0.1f, 0.1f, this._alpha * 0.6f);
+
+                    // Shadow
+                    spb.DrawString(
+                        font,
+                        this._caption,
+                        centre + new vec2(1.5f, 1.5f),
+                        shadowColor,
+                        0f,
+                        textSize / 2f,
+                        scale,
+                        SpriteEffects.None,
+                        0.09f,
+                        null
+                    );
+
+                    // Main text
+                    spb.DrawString(
+                        font,
+                        this._caption,
+                        centre,
+                        textColor,
+                        0f,
+                        textSize / 2f,
+                        scale,
+                        SpriteEffects.None,
+                        0.095f,
+                        null
+                    );
                 }
             }
         }

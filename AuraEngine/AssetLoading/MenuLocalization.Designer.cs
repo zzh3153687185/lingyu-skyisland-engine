@@ -320,7 +320,43 @@ namespace AuraEngine.AssetLoading {
                 return ResourceManager.GetString("UIContinue", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   查找类似 长夜余烬...静候灵光... 的本地化字符串。
+        /// </summary>
+        internal static string UIContinueDisabled1 {
+            get {
+                return ResourceManager.GetString("UIContinueDisabled1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 混沌初开...待君执笔... 的本地化字符串。
+        /// </summary>
+        internal static string UIContinueDisabled2 {
+            get {
+                return ResourceManager.GetString("UIContinueDisabled2", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 灵枢沉寂...百械待兴... 的本地化字符串。
+        /// </summary>
+        internal static string UIContinueDisabled3 {
+            get {
+                return ResourceManager.GetString("UIContinueDisabled3", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 乾坤未定...一念初开... 的本地化字符串。
+        /// </summary>
+        internal static string UIContinueDisabled4 {
+            get {
+                return ResourceManager.GetString("UIContinueDisabled4", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>

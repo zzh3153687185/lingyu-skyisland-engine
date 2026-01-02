@@ -20,7 +20,7 @@ public abstract class AuraControl<CData, SData> : TextEntity<SData>, IControl, I
     col IControlStyle.ShadowColor => this.ShadowColor;
     vec2 IControlStyle.ShadowOffset => this.ShadowOffset;
 
-    public bool InteractEnabled { protected get; set; } = true;
+    public bool InteractEnabled { get; set; } = true;
     public CData ControlData { get; private init; } = new();
 
     public abstract bool MouseHover { get; }

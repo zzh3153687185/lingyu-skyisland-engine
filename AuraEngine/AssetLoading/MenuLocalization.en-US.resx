@@ -297,4 +297,20 @@
   <data name="UISettingsOption8" xml:space="preserve">
     <value>Option 8</value>
   </data>
+  <data name="UIContinueDisabled1" xml:space="preserve">
+    <value>Embers of long night...
+        awaiting dawn...</value>
+  </data>
+  <data name="UIContinueDisabled2" xml:space="preserve">
+    <value>Chaos unfolds...
+        awaiting your pen...</value>
+  </data>
+  <data name="UIContinueDisabled3" xml:space="preserve">
+    <value>Mechanisms dormant...
+        awaiting craft...</value>
+  </data>
+  <data name="UIContinueDisabled4" xml:space="preserve">
+    <value>Cosmos undefined...
+        a thought begins...</value>
+  </data>
 </root>

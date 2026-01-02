@@ -355,4 +355,16 @@
   <data name="UIDeveloperQA1" xml:space="preserve">
     <value />
   </data>
+  <data name="UIContinueDisabled1" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIContinueDisabled2" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIContinueDisabled3" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIContinueDisabled4" xml:space="preserve">
+    <value />
+  </data>
 </root>

@@ -354,4 +354,20 @@
   <data name="UIDeveloperQA1" xml:space="preserve">
     <value>SpadeZ</value>
   </data>
+  <data name="UIContinueDisabled1" xml:space="preserve">
+    <value>长夜余烬...
+    静候灵光...</value>
+  </data>
+  <data name="UIContinueDisabled2" xml:space="preserve">
+    <value>混沌初开...
+    待君执笔...</value>
+  </data>
+  <data name="UIContinueDisabled3" xml:space="preserve">
+    <value>灵枢沉寂...
+    百械待兴...</value>
+  </data>
+  <data name="UIContinueDisabled4" xml:space="preserve">
+    <value>乾坤未定...
+    一念初开...</value>
+  </data>
 </root>

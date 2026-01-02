@@ -39,8 +39,14 @@ public class LightTextButton<CData, SData> : AuraControl<CData, SData>
     public col MouseOffTextColor { get; set; } = col.White;
     public col MouseOnTextColor { get; set; } = new(1.0f, 0.9f, 0.7f);
 
+    /// <summary>
+    /// When true, forces the button to display in highlighted state (like mouse hover).
+    /// Used for keyboard navigation.
+    /// </summary>
+    public bool ForceHighlight { get; set; } = false;
+
     private bool _mouseOn = false;
-    public override bool MouseHover => _mouseOn;
+    public override bool MouseHover => _mouseOn || ForceHighlight;
 
     public override void Update(IFrameEventArgs args)
     {
@@ -48,10 +54,10 @@ public class LightTextButton<CData, SData> : AuraControl<CData, SData>
 
         vec2 textSize = this.MeasureString();
         var area = new rect(this.Centre - textSize / 2f, textSize);
-        if (InteractEnabled && (_mouseOn = area.Contains(this.Surface.GetMouseXY())))
+        if (InteractEnabled && (ForceHighlight || (_mouseOn = area.Contains(this.Surface.GetMouseXY()))))
         {
             this._mouseOnAnim = Lerp(this._mouseOnAnim, 1.0f, args.TimeElapsed * 0.2f);
-            if (MouseSystem.IsLeftClick())
+            if (MouseSystem.IsLeftClick() && _mouseOn)
             {
                 this.OnLeftClick();
             }
