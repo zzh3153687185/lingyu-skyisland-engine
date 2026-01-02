@@ -16,10 +16,6 @@ namespace AuraEngine.Framework
             IServiceProvider ServiceProvider { get; }
             ContentManager DefaultContents { get; }
             MonogameSettings GameSettings { get; }
-            /// <summary>
-            /// Exits the game.
-            /// </summary>
-            void Exit();
         }
 
         private class Globals : IGlobals
@@ -30,8 +26,6 @@ namespace AuraEngine.Framework
             public required IServiceProvider ServiceProvider { get; set; }
             public required ContentManager DefaultContents { get; set; }
             public required MonogameSettings GameSettings { get; set; }
-            public required Action ExitAction { get; set; }
-            public void Exit() => ExitAction();
         }
     }
 }

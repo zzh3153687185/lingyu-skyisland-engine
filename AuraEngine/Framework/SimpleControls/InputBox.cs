@@ -34,6 +34,7 @@ public class InputBox : AuraControl<object, ISceneData>
     public bool IsFocused => this._onFocus;
 
     private bool _onFocus = false;
+
     public void OnFocus()
     {
         this._onFocus = true;

@@ -521,7 +521,7 @@ namespace AuraEngine.Scenes
                 // Create and add exit panel
                 this._exitPanel = new ExitPanel();
                 this._exitPanel.CancelClicked += (sender, args) => CloseExit();
-                this._exitPanel.ExitClicked += (sender, args) => GameStates.Global.Exit();
+                this._exitPanel.ExitClicked += (sender, args) => GameStates.ExitGame();
                 this.AddInstance(this._exitPanel);
             }
 

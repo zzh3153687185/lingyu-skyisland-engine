@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace AuraEngine.Framework
@@ -89,8 +90,7 @@ namespace AuraEngine.Framework
                 Window = game.Window,
                 Device = game.GraphicsDevice,
                 ServiceProvider = game.Services,
-                DefaultContents = new(game.Services, "Content"),
-                ExitAction = game.Exit
+                DefaultContents = new(game.Services, "Content"), 
             };
             InitializeOpenTK();
 
@@ -154,6 +154,14 @@ namespace AuraEngine.Framework
         {
             BeforeDraw?.Invoke(time);
             return CurrentScene.Draw(time);
+        }
+
+        public static event Action? BeforeExit;
+
+        public static void ExitGame()
+        {
+            BeforeExit?.Invoke();
+            _game?.Exit();
         }
     }
 }
