@@ -297,6 +297,18 @@ public sealed partial class UIScene
             // Animate difficulty panel
             this._difficultyPanel.SlideProgress = this._slideProgress;
 
+            // Difficulty is focused when no input box is focused
+            bool anyInputFocused = false;
+            foreach (InputBox box in this._inputBoxes)
+            {
+                if (box.IsFocused)
+                {
+                    anyInputFocused = true;
+                    break;
+                }
+            }
+            this._difficultyPanel.IsFocused = !anyInputFocused;
+
             // Animate background alpha
             this._backgroundOverlay.OverlayAlpha = Lerp(this._backgroundOverlay.OverlayAlpha, 0.85f, step);
 
@@ -321,15 +333,34 @@ public sealed partial class UIScene
             // Handle keyboard navigation
             if (!this._interactionLocked)
             {
-                // Tab to move between input boxes (with wraparound)
+                // Tab to cycle: Name input → Seed input → Difficulty (no input focused) → Name input
                 if (GameStates.KeyInput.OnPress(Keys.Tab))
                 {
+                    // Find currently focused input box
+                    int focusedIndex = -1;
                     for (int i = 0; i < this._inputBoxes.Count; i++)
                     {
-                        if (!this._inputBoxes[i].IsFocused) continue;
-                        this._inputBoxes[i].OffFocus();
-                        this._inputBoxes[(i + 1) % this._inputBoxes.Count].OnFocus();
-                        break;
+                        if (this._inputBoxes[i].IsFocused)
+                        {
+                            focusedIndex = i;
+                            break;
+                        }
+                    }
+
+                    if (focusedIndex >= 0)
+                    {
+                        this._inputBoxes[focusedIndex].OffFocus();
+                        if (focusedIndex < this._inputBoxes.Count - 1)
+                        {
+                            // Move to next input box
+                            this._inputBoxes[focusedIndex + 1].OnFocus();
+                        }
+                        // else: last input box → unfocus all, so difficulty becomes focused
+                    }
+                    else
+                    {
+                        // No input focused (difficulty focused) → focus first input box
+                        this._inputBoxes[0].OnFocus();
                     }
                 }
 
@@ -426,6 +457,7 @@ public sealed partial class UIScene
         {
             public WorldDifficulty Difficulty { get; private set; } = WorldDifficulty.Balanced;
             public float SlideProgress { get; set; } = 0f;
+            public bool IsFocused { get; set; } = false;
 
             private class DifficultyControlData : IControlData
             {
@@ -618,16 +650,19 @@ public sealed partial class UIScene
                     _ => WorldDifficulty.Balanced
                 };
 
-                // Left/Right arrow navigation for difficulty selection
-                if (GameStates.KeyInput.OnPress(Keys.Left))
+                // Left/Right arrow navigation for difficulty selection (only when focused)
+                if (this.IsFocused)
                 {
-                    int newIndex = (this._selectedIndex + 2) % 3;  // wrap left
-                    SelectDifficulty(newIndex);
-                }
-                else if (GameStates.KeyInput.OnPress(Keys.Right))
-                {
-                    int newIndex = (this._selectedIndex + 1) % 3;  // wrap right
-                    SelectDifficulty(newIndex);
+                    if (GameStates.KeyInput.OnPress(Keys.Left))
+                    {
+                        int newIndex = (this._selectedIndex + 2) % 3;  // wrap left
+                        SelectDifficulty(newIndex);
+                    }
+                    else if (GameStates.KeyInput.OnPress(Keys.Right))
+                    {
+                        int newIndex = (this._selectedIndex + 1) % 3;  // wrap right
+                        SelectDifficulty(newIndex);
+                    }
                 }
             }
 
