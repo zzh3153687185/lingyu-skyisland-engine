@@ -370,4 +370,10 @@
     <value>乾坤未定...
     一念初开...</value>
   </data>
+  <data name="UIExitCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="UIExitConfirm" xml:space="preserve">
+    <value>退出</value>
+  </data>
 </root>

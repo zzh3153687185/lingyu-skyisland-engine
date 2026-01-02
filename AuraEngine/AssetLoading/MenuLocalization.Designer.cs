@@ -358,6 +358,24 @@ namespace AuraEngine.AssetLoading {
         }
 
         /// <summary>
+        ///   查找类似 取消 的本地化字符串。
+        /// </summary>
+        internal static string UIExitCancel {
+            get {
+                return ResourceManager.GetString("UIExitCancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 退出 的本地化字符串。
+        /// </summary>
+        internal static string UIExitConfirm {
+            get {
+                return ResourceManager.GetString("UIExitConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
         internal static string UIContributors {

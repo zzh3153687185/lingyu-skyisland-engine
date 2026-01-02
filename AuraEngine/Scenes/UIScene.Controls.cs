@@ -132,6 +132,7 @@ namespace AuraEngine.Scenes
             private CreateWorldPanel? _createWorldPanel = null;
             private ModPanel? _modPanel = null;
             private DeveloperPanel? _developerPanel = null;
+            private ExitPanel? _exitPanel = null;
 
             public override void Initialize(ISceneData data)
             {
@@ -558,6 +559,30 @@ namespace AuraEngine.Scenes
                 }
             }
 
+            public void OpenExit()
+            {
+                if (this.SceneData.IsExitOpen) return;
+                this.SceneData.IsExitOpen = true;
+
+                // Create and add exit panel
+                this._exitPanel = new ExitPanel();
+                this._exitPanel.CancelClicked += (sender, args) => CloseExit();
+                this._exitPanel.ExitClicked += (sender, args) => GameStates.Global.Exit();
+                this.AddInstance(this._exitPanel);
+            }
+
+            private void CloseExit()
+            {
+                this.SceneData.IsExitOpen = false;
+
+                // Mark exit panel for destruction
+                if (this._exitPanel != null)
+                {
+                    this._exitPanel.MarkedForDestruction = true;
+                    this._exitPanel = null;
+                }
+            }
+
             private void OpenGithubPage()
             {
                 try
@@ -708,6 +733,12 @@ namespace AuraEngine.Scenes
                     {
                         GetSelectedButton().ForceHighlight = true;
                     }
+
+                    // Escape to open exit confirmation panel
+                    if (GameStates.KeyInput.OnPress(Keys.Escape))
+                    {
+                        OpenExit();
+                    }
                 }
                 else
                 {
@@ -723,7 +754,9 @@ namespace AuraEngine.Scenes
 
                     // Determine target positions based on panel state
                     bool panelOpen = this.SceneData.IsAnyPanelOpen;
-                    vec2 titleTarget = panelOpen ? new vec2(400, -100) : new vec2(400, 97);
+                    bool exitOpen = this.SceneData.IsExitOpen;
+                    // Title stays visible when exit panel is open, hidden for other panels
+                    vec2 titleTarget = (panelOpen && !exitOpen) ? new vec2(400, -100) : new vec2(400, 97);
                     vec2 continueTarget = panelOpen ? new vec2(-300, 240) : new vec2(156, 240);
                     vec2 createWorldTarget = panelOpen ? new vec2(-300, 300) : new vec2(156, 300);
                     vec2 selectWorldTarget = panelOpen ? new vec2(-300, 360) : new vec2(156, 360);

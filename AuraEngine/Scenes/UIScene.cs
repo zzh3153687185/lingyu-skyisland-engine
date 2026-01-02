@@ -349,9 +349,14 @@ namespace AuraEngine.Scenes
             public bool IsDeveloperOpen { get; set; } = false;
 
             /// <summary>
+            /// Whether the exit confirmation panel is currently open.
+            /// </summary>
+            public bool IsExitOpen { get; set; } = false;
+
+            /// <summary>
             /// Whether any panel is currently open.
             /// </summary>
-            public bool IsAnyPanelOpen => IsSettingsOpen || IsSelectWorldOpen || IsCreateWorldOpen || IsModsOpen || IsDeveloperOpen;
+            public bool IsAnyPanelOpen => IsSettingsOpen || IsSelectWorldOpen || IsCreateWorldOpen || IsModsOpen || IsDeveloperOpen || IsExitOpen;
 
             public UISceneData(UIScene scene)
             {

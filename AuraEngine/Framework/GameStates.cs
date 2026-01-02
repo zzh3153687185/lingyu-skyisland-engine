@@ -89,7 +89,8 @@ namespace AuraEngine.Framework
                 Window = game.Window,
                 Device = game.GraphicsDevice,
                 ServiceProvider = game.Services,
-                DefaultContents = new(game.Services, "Content")
+                DefaultContents = new(game.Services, "Content"),
+                ExitAction = game.Exit
             };
             InitializeOpenTK();
 
