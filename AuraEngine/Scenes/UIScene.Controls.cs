@@ -204,12 +204,6 @@ namespace AuraEngine.Scenes
                 if (this.SceneData.IsSettingsOpen || this.SceneData.IsSelectWorldOpen) return;
                 this.SceneData.IsSettingsOpen = true;
 
-                // Move mirror to center of LEFT 25% area (x=100) and background to the left
-                // Mirror base position is x=400, so delta of -300 moves it to x=100
-                // This is symmetrical to SelectWorldPanel which moves mirror to the right
-                this.SceneData.Paint.TargetDelta = new vec2(-300, 100f);
-                this.SceneData.Background.TargetOffset = new vec2(-300, 0);
-
                 // Create and add settings panel
                 this._settingsPanel = new SettingsPanel();
                 this._settingsPanel.BackClicked += (sender, args) => CloseSettings();
@@ -222,10 +216,6 @@ namespace AuraEngine.Scenes
             {
                 if (!this.SceneData.IsSettingsOpen) return;
                 this.SceneData.IsSettingsOpen = false;
-
-                // Move mirror and background back to center
-                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
-                this.SceneData.Background.TargetOffset = vec2.Zero;
 
                 // Mark settings panel for destruction
                 if (this._settingsPanel != null)
@@ -261,10 +251,6 @@ namespace AuraEngine.Scenes
                 if (this.SceneData.IsSelectWorldOpen || this.SceneData.IsSettingsOpen) return;
                 this.SceneData.IsSelectWorldOpen = true;
 
-                // Move mirror to center of right 25% area (x=700) and background to the right
-                this.SceneData.Paint.TargetDelta = new vec2(300, 100f);
-                this.SceneData.Background.TargetOffset = new vec2(300, 0);
-
                 // Create and add world select panel
                 this._selectWorldPanel = new SelectWorldPanel();
                 this._selectWorldPanel.BackClicked += (sender, args) => CloseSelectWorld();
@@ -278,10 +264,6 @@ namespace AuraEngine.Scenes
                 if (!this.SceneData.IsSelectWorldOpen) return;
                 this.SceneData.IsSelectWorldOpen = false;
 
-                // Move mirror and background back to center
-                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
-                this.SceneData.Background.TargetOffset = vec2.Zero;
-
                 // Mark world select panel for destruction
                 if (this._selectWorldPanel != null)
                 {
@@ -292,9 +274,8 @@ namespace AuraEngine.Scenes
 
             private void LoadWorldFromPanel(WorldSettings settings)
             {
-                // Move mirror back to center, but keep buttons hidden (don't set IsSelectWorldOpen = false)
-                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
-                this.SceneData.Background.TargetOffset = vec2.Zero;
+                // Close the panel (this will reset mirror/background via state change)
+                this.SceneData.IsSelectWorldOpen = false;
 
                 // Mark panel for destruction
                 if (this._selectWorldPanel != null)
@@ -361,10 +342,6 @@ namespace AuraEngine.Scenes
                 if (this.SceneData.IsAnyPanelOpen) return;
                 this.SceneData.IsCreateWorldOpen = true;
 
-                // Move mirror to center of right 25% area (x=700) and background to the right
-                this.SceneData.Paint.TargetDelta = new vec2(300, 100f);
-                this.SceneData.Background.TargetOffset = new vec2(300, 0);
-
                 // Create and add create world panel
                 this._createWorldPanel = new CreateWorldPanel
                 {
@@ -380,10 +357,6 @@ namespace AuraEngine.Scenes
                 if (!this.SceneData.IsCreateWorldOpen) return;
                 this.SceneData.IsCreateWorldOpen = false;
 
-                // Move mirror and background back to center
-                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
-                this.SceneData.Background.TargetOffset = vec2.Zero;
-
                 // Mark create world panel for destruction
                 if (this._createWorldPanel != null)
                 {
@@ -394,9 +367,8 @@ namespace AuraEngine.Scenes
 
             private void CreateWorldFromPanel(CreateWorldConfig config)
             {
-                // Move mirror back to center, but keep buttons hidden (don't set IsCreateWorldOpen = false)
-                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
-                this.SceneData.Background.TargetOffset = vec2.Zero;
+                // Close the panel (this will reset mirror/background via state change)
+                this.SceneData.IsCreateWorldOpen = false;
 
                 // Mark panel for destruction
                 if (this._createWorldPanel != null)
@@ -485,11 +457,6 @@ namespace AuraEngine.Scenes
                 if (this.SceneData.IsAnyPanelOpen) return;
                 this.SceneData.IsModsOpen = true;
 
-                // Move mirror to center of LEFT 25% area (x=100) and background to the left
-                // This is symmetrical to SelectWorldPanel which moves mirror to the right
-                this.SceneData.Paint.TargetDelta = new vec2(-300, 100f);
-                this.SceneData.Background.TargetOffset = new vec2(-300, 0);
-
                 // Create and add mods panel
                 this._modPanel = new ModPanel();
                 this._modPanel.BackClicked += (sender, args) => CloseMods();
@@ -502,10 +469,6 @@ namespace AuraEngine.Scenes
             {
                 if (!this.SceneData.IsModsOpen) return;
                 this.SceneData.IsModsOpen = false;
-
-                // Move mirror and background back to center
-                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
-                this.SceneData.Background.TargetOffset = vec2.Zero;
 
                 // Mark mods panel for destruction
                 if (this._modPanel != null)
@@ -530,11 +493,6 @@ namespace AuraEngine.Scenes
                 if (this.SceneData.IsAnyPanelOpen) return;
                 this.SceneData.IsDeveloperOpen = true;
 
-                // Move mirror to center of LEFT 25% area (x=100) and background to the left
-                // This is symmetrical to SelectWorldPanel which moves mirror to the right
-                this.SceneData.Paint.TargetDelta = new vec2(-300, 100f);
-                this.SceneData.Background.TargetOffset = new vec2(-300, 0);
-
                 // Create and add developer panel
                 this._developerPanel = new DeveloperPanel();
                 this._developerPanel.BackClicked += (sender, args) => CloseDeveloper();
@@ -546,10 +504,6 @@ namespace AuraEngine.Scenes
             {
                 if (!this.SceneData.IsDeveloperOpen) return;
                 this.SceneData.IsDeveloperOpen = false;
-
-                // Move mirror and background back to center
-                this.SceneData.Paint.TargetDelta = new vec2(0, 100f);
-                this.SceneData.Background.TargetOffset = vec2.Zero;
 
                 // Mark developer panel for destruction
                 if (this._developerPanel != null)

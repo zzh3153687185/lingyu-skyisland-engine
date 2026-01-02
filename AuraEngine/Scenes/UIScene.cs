@@ -94,10 +94,26 @@ namespace AuraEngine.Scenes
             public vec2 CentrePosition { get; private set; }
 
             /// <summary>
-            /// Target delta position for the mirror. Default is (0, 100).
-            /// When settings panel is open, this should be (200, 100) to move mirror to the right.
+            /// Computes target delta position based on current panel state.
+            /// Right-side panels (Settings, Mods, Developer) → mirror moves left (-300, 100).
+            /// Left-side panels (SelectWorld, CreateWorld) → mirror moves right (300, 100).
+            /// Exit panel or no panel → center (0, 100).
             /// </summary>
-            public vec2 TargetDelta { get; set; } = new vec2(0, 100f);
+            private vec2 ComputeTargetDelta()
+            {
+                // Right-side panels: mirror moves to left 25% area
+                if (this.SceneData.IsSettingsOpen || this.SceneData.IsModsOpen || this.SceneData.IsDeveloperOpen)
+                {
+                    return new vec2(-300, 100f);
+                }
+                // Left-side panels: mirror moves to right 25% area
+                if (this.SceneData.IsSelectWorldOpen || this.SceneData.IsCreateWorldOpen)
+                {
+                    return new vec2(300, 100f);
+                }
+                // Exit panel or no panel: center position
+                return new vec2(0, 100f);
+            }
 
             public override void Draw(IFrameEventArgs args)
             {
@@ -116,7 +132,7 @@ namespace AuraEngine.Scenes
                 float alp = GameStates.Global.GameSettings.MasterAlpha;
                 if (alp <= 0.99f) return;
                 this._boundShader.Shape = this._shape;
-                this._delta = vec2.Lerp(this._delta, this.TargetDelta, args.TimeElapsed * 0.1f);
+                this._delta = vec2.Lerp(this._delta, this.ComputeTargetDelta(), args.TimeElapsed * 0.1f);
                 this._shape = Lerp(this._shape, 1.0f, args.TimeElapsed * 0.1f);
                 this._scale = Lerp(this._scale, 1f, args.TimeElapsed * 0.1f);
             }
@@ -132,10 +148,26 @@ namespace AuraEngine.Scenes
             }
 
             /// <summary>
-            /// Target offset for the background. Default is (0, 0).
-            /// When settings panel is open, this should be (200, 0) to shift background to the right.
+            /// Computes target offset based on current panel state.
+            /// Right-side panels (Settings, Mods, Developer) → background shifts left (-300, 0).
+            /// Left-side panels (SelectWorld, CreateWorld) → background shifts right (300, 0).
+            /// Exit panel or no panel → center (0, 0).
             /// </summary>
-            public vec2 TargetOffset { get; set; } = vec2.Zero;
+            private vec2 ComputeTargetOffset()
+            {
+                // Right-side panels: background shifts left
+                if (this.SceneData.IsSettingsOpen || this.SceneData.IsModsOpen || this.SceneData.IsDeveloperOpen)
+                {
+                    return new vec2(-300, 0);
+                }
+                // Left-side panels: background shifts right
+                if (this.SceneData.IsSelectWorldOpen || this.SceneData.IsCreateWorldOpen)
+                {
+                    return new vec2(300, 0);
+                }
+                // Exit panel or no panel: center position
+                return vec2.Zero;
+            }
 
             private vec2 _currentOffset = vec2.Zero;
 
@@ -164,7 +196,7 @@ namespace AuraEngine.Scenes
             public override void Update(IFrameEventArgs args)
             {
                 this._backAnim.TickSpeed = 1 / 32f;
-                this._currentOffset = vec2.Lerp(this._currentOffset, this.TargetOffset, args.TimeElapsed * 0.1f);
+                this._currentOffset = vec2.Lerp(this._currentOffset, this.ComputeTargetOffset(), args.TimeElapsed * 0.1f);
             }
         }
         private class IntoWorldEffect : GameObject<UISceneData>
