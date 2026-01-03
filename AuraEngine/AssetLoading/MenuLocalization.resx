@@ -388,4 +388,121 @@
   <data name="UIModsNoAuthor" xml:space="preserve">
     <value />
   </data>
+  <data name="UISettingsMouseLeft" xml:space="preserve">
+    <value>鼠标左键</value>
+  </data>
+  <data name="UISettingsMouseRight" xml:space="preserve">
+    <value>鼠标右键</value>
+  </data>
+  <data name="UISettingsMouseMiddle" xml:space="preserve">
+    <value>鼠标中键</value>
+  </data>
+  <data name="UIKeyNone" xml:space="preserve">
+    <value>-</value>
+  </data>
+  <data name="UIKeySpace" xml:space="preserve">
+    <value>空格</value>
+  </data>
+  <data name="UIKeyUpArrow" xml:space="preserve">
+    <value>上方向键</value>
+  </data>
+  <data name="UIKeyDownArrow" xml:space="preserve">
+    <value>下方向键</value>
+  </data>
+  <data name="UIKeyLeftArrow" xml:space="preserve">
+    <value>左方向键</value>
+  </data>
+  <data name="UIKeyRightArrow" xml:space="preserve">
+    <value>右方向键</value>
+  </data>
+  <data name="UIKeyLeftShift" xml:space="preserve">
+    <value>左Shift</value>
+  </data>
+  <data name="UIKeyRightShift" xml:space="preserve">
+    <value>右Shift</value>
+  </data>
+  <data name="UIKeyLeftCtrl" xml:space="preserve">
+    <value>左Ctrl</value>
+  </data>
+  <data name="UIKeyRightCtrl" xml:space="preserve">
+    <value>右Ctrl</value>
+  </data>
+  <data name="UIKeyLeftAlt" xml:space="preserve">
+    <value>左Alt</value>
+  </data>
+  <data name="UIKeyRightAlt" xml:space="preserve">
+    <value>右Alt</value>
+  </data>
+  <data name="UIKeyTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="UIKeyEnter" xml:space="preserve">
+    <value>回车</value>
+  </data>
+  <data name="UIKeyEscape" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="UIKeyBackspace" xml:space="preserve">
+    <value>退格</value>
+  </data>
+  <data name="UIKeyDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="UIKeyInsert" xml:space="preserve">
+    <value>插入</value>
+  </data>
+  <data name="UIKeyHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="UIKeyEnd" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="UIKeyPageUp" xml:space="preserve">
+    <value>上一页</value>
+  </data>
+  <data name="UIKeyPageDown" xml:space="preserve">
+    <value>下一页</value>
+  </data>
+  <data name="UIKeyCapsLock" xml:space="preserve">
+    <value>大写锁定</value>
+  </data>
+  <data name="UIKeyNumLock" xml:space="preserve">
+    <value>数字锁定</value>
+  </data>
+  <data name="UIKeyTilde" xml:space="preserve">
+    <value>~</value>
+  </data>
+  <data name="UIKeyMinus" xml:space="preserve">
+    <value>-</value>
+  </data>
+  <data name="UIKeyPlus" xml:space="preserve">
+    <value>+</value>
+  </data>
+  <data name="UIKeyOpenBracket" xml:space="preserve">
+    <value>[</value>
+  </data>
+  <data name="UIKeyCloseBracket" xml:space="preserve">
+    <value>]</value>
+  </data>
+  <data name="UIKeyBackslash" xml:space="preserve">
+    <value>\</value>
+  </data>
+  <data name="UIKeySemicolon" xml:space="preserve">
+    <value>;</value>
+  </data>
+  <data name="UIKeyQuote" xml:space="preserve">
+    <value>'</value>
+  </data>
+  <data name="UIKeyComma" xml:space="preserve">
+    <value>,</value>
+  </data>
+  <data name="UIKeyPeriod" xml:space="preserve">
+    <value>.</value>
+  </data>
+  <data name="UIKeySlash" xml:space="preserve">
+    <value>/</value>
+  </data>
+  <data name="UIKeyRawFormat" xml:space="preserve">
+    <value>{0}</value>
+  </data>
 </root>

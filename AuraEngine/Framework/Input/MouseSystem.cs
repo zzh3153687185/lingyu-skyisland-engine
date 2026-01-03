@@ -10,10 +10,13 @@ namespace AuraEngine.Framework.Input
     {
         private static bool _lhd;
         private static bool _rhd;
+        private static bool _mhd;
         private static bool _lclk;
         private static bool _rclk;
+        private static bool _mclk;
         private static bool _lrls;
         private static bool _rrls;
+        private static bool _mrls;
 
         public static vec2 RawPosition { get; private set; }
 
@@ -59,10 +62,13 @@ namespace AuraEngine.Framework.Input
             }
             _lhd = _currentState.LeftButton == ButtonState.Pressed;
             _rhd = _currentState.RightButton == ButtonState.Pressed;
+            _mhd = _currentState.MiddleButton == ButtonState.Pressed;
             _lclk = _lhd && _lastState.LeftButton == ButtonState.Released;
             _rclk = _rhd && _lastState.RightButton == ButtonState.Released;
+            _mclk = _mhd && _lastState.MiddleButton == ButtonState.Released;
             _lrls = !_lhd && _lastState.LeftButton == ButtonState.Pressed;
             _rrls = !_rhd && _lastState.RightButton == ButtonState.Pressed;
+            _mrls = !_mhd && _lastState.MiddleButton == ButtonState.Pressed;
         }
         private static MouseState _currentState, _lastState;
 
@@ -85,10 +91,20 @@ namespace AuraEngine.Framework.Input
             if (!GameOnFocus && DisableNotFocused) return false;
             return _rclk;
         }
+        public static bool IsMiddleClick()
+        {
+            if (!GameOnFocus && DisableNotFocused) return false;
+            return _mclk;
+        }
         public static bool IsLeftDown()
         {
             if (!GameOnFocus && DisableNotFocused) return false;
             return _lhd;
+        }
+        public static bool IsMiddleDown()
+        {
+            if (!GameOnFocus && DisableNotFocused) return false;
+            return _mhd;
         }
         public static bool IsRightDown()
         {
@@ -104,6 +120,11 @@ namespace AuraEngine.Framework.Input
         {
             if (!GameOnFocus && DisableNotFocused) return false;
             return _rrls;
+        }
+        public static bool IsMiddleReleasing()
+        {
+            if (!GameOnFocus && DisableNotFocused) return false;
+            return _mrls;
         }
 
         static MouseSystem()

@@ -1330,6 +1330,33 @@ namespace AuraEngine.AssetLoading {
         }
 
         /// <summary>
+        ///   查找类似 Mouse Left 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsMouseLeft {
+            get {
+                return ResourceManager.GetString("UISettingsMouseLeft", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Mouse Right 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsMouseRight {
+            get {
+                return ResourceManager.GetString("UISettingsMouseRight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Mouse Middle 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsMouseMiddle {
+            get {
+                return ResourceManager.GetString("UISettingsMouseMiddle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 Low 的本地化字符串。
         /// </summary>
         internal static string UISettingsQualityLow {

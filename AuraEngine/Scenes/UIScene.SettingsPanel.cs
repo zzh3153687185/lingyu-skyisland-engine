@@ -63,43 +63,61 @@ public sealed partial class UIScene
             {
                 return key switch
                 {
-                    Keys.None => "-",
-                    Keys.Space => "Space",
-                    Keys.Up => "Up Arrow",
-                    Keys.Down => "Down Arrow",
-                    Keys.Left => "Left Arrow",
-                    Keys.Right => "Right Arrow",
-                    Keys.LeftShift => "L-Shift",
-                    Keys.RightShift => "R-Shift",
-                    Keys.LeftControl => "L-Ctrl",
-                    Keys.RightControl => "R-Ctrl",
-                    Keys.LeftAlt => "L-Alt",
-                    Keys.RightAlt => "R-Alt",
-                    Keys.Tab => "Tab",
-                    Keys.Enter => "Enter",
-                    Keys.Escape => "Escape",
-                    Keys.Back => "Backspace",
-                    Keys.Delete => "Delete",
-                    Keys.Insert => "Insert",
-                    Keys.Home => "Home",
-                    Keys.End => "End",
-                    Keys.PageUp => "Page Up",
-                    Keys.PageDown => "Page Down",
-                    Keys.CapsLock => "Caps Lock",
-                    Keys.NumLock => "Num Lock",
-                    Keys.OemTilde => "~",
-                    Keys.OemMinus => "-",
-                    Keys.OemPlus => "+",
-                    Keys.OemOpenBrackets => "[",
-                    Keys.OemCloseBrackets => "]",
-                    Keys.OemPipe => "\\",
-                    Keys.OemSemicolon => ";",
-                    Keys.OemQuotes => "'",
-                    Keys.OemComma => ",",
-                    Keys.OemPeriod => ".",
-                    Keys.OemQuestion => "/",
-                    _ => key.ToString()
+                    Keys.None => GetLocalizedKey("UIKeyNone"),
+                    MOUSE_LEFT_KEY => MenuLocalization.UISettingsMouseLeft ?? string.Empty,
+                    MOUSE_RIGHT_KEY => MenuLocalization.UISettingsMouseRight ?? string.Empty,
+                    MOUSE_MIDDLE_KEY => MenuLocalization.UISettingsMouseMiddle ?? string.Empty,
+                    Keys.Space => GetLocalizedKey("UIKeySpace"),
+                    Keys.Up => GetLocalizedKey("UIKeyUpArrow"),
+                    Keys.Down => GetLocalizedKey("UIKeyDownArrow"),
+                    Keys.Left => GetLocalizedKey("UIKeyLeftArrow"),
+                    Keys.Right => GetLocalizedKey("UIKeyRightArrow"),
+                    Keys.LeftShift => GetLocalizedKey("UIKeyLeftShift"),
+                    Keys.RightShift => GetLocalizedKey("UIKeyRightShift"),
+                    Keys.LeftControl => GetLocalizedKey("UIKeyLeftCtrl"),
+                    Keys.RightControl => GetLocalizedKey("UIKeyRightCtrl"),
+                    Keys.LeftAlt => GetLocalizedKey("UIKeyLeftAlt"),
+                    Keys.RightAlt => GetLocalizedKey("UIKeyRightAlt"),
+                    Keys.Tab => GetLocalizedKey("UIKeyTab"),
+                    Keys.Enter => GetLocalizedKey("UIKeyEnter"),
+                    Keys.Escape => GetLocalizedKey("UIKeyEscape"),
+                    Keys.Back => GetLocalizedKey("UIKeyBackspace"),
+                    Keys.Delete => GetLocalizedKey("UIKeyDelete"),
+                    Keys.Insert => GetLocalizedKey("UIKeyInsert"),
+                    Keys.Home => GetLocalizedKey("UIKeyHome"),
+                    Keys.End => GetLocalizedKey("UIKeyEnd"),
+                    Keys.PageUp => GetLocalizedKey("UIKeyPageUp"),
+                    Keys.PageDown => GetLocalizedKey("UIKeyPageDown"),
+                    Keys.CapsLock => GetLocalizedKey("UIKeyCapsLock"),
+                    Keys.NumLock => GetLocalizedKey("UIKeyNumLock"),
+                    Keys.OemTilde => GetLocalizedKey("UIKeyTilde"),
+                    Keys.OemMinus => GetLocalizedKey("UIKeyMinus"),
+                    Keys.OemPlus => GetLocalizedKey("UIKeyPlus"),
+                    Keys.OemOpenBrackets => GetLocalizedKey("UIKeyOpenBracket"),
+                    Keys.OemCloseBrackets => GetLocalizedKey("UIKeyCloseBracket"),
+                    Keys.OemPipe => GetLocalizedKey("UIKeyBackslash"),
+                    Keys.OemSemicolon => GetLocalizedKey("UIKeySemicolon"),
+                    Keys.OemQuotes => GetLocalizedKey("UIKeyQuote"),
+                    Keys.OemComma => GetLocalizedKey("UIKeyComma"),
+                    Keys.OemPeriod => GetLocalizedKey("UIKeyPeriod"),
+                    Keys.OemQuestion => GetLocalizedKey("UIKeySlash"),
+                    _ => FormatRawKeyName(key)
                 };
+            }
+
+            private static string GetLocalizedKey(string resourceKey)
+            {
+                return MenuLocalization.ResourceManager.GetString(resourceKey) ?? string.Empty;
+            }
+
+            private static string FormatRawKeyName(Keys key)
+            {
+                string? format = MenuLocalization.ResourceManager.GetString("UIKeyRawFormat");
+                if (string.IsNullOrEmpty(format))
+                {
+                    return string.Empty;
+                }
+                return string.Format(format, key);
             }
         }
 
@@ -151,6 +169,7 @@ public sealed partial class UIScene
         private int _pendingRowClick = -1;
         private int _pendingNavigate = 0; // -1 = up, 1 = down, 0 = none
         private bool _pendingToggle = false;
+        private int _pendingKeyBindClick = -1;
 
         private float _slideProgress = 0f;
 
@@ -179,6 +198,9 @@ public sealed partial class UIScene
         private const float RESET_X = 300f;
         private const float APPLY_X = 500f;
         private const float BACK_X = 700f;
+        private const Keys MOUSE_LEFT_KEY = (Keys)1001;
+        private const Keys MOUSE_RIGHT_KEY = (Keys)1002;
+        private const Keys MOUSE_MIDDLE_KEY = (Keys)1003;
 
         #endregion
 
@@ -909,6 +931,10 @@ public sealed partial class UIScene
             {
                 ToggleCategory();
             }
+            else if (this._flatItems[itemIndex] is KeyBindItem keyBind)
+            {
+                StartKeyBindListening(keyBind);
+            }
         }
 
         public override void Update(IFrameEventArgs args)
@@ -925,6 +951,28 @@ public sealed partial class UIScene
                 // Check for Escape to cancel listening
                 if (GameStates.KeyInput.OnPress(Keys.Escape))
                 {
+                    this._isListeningForKey = false;
+                    this._listeningKeyBind = null;
+                    return;
+                }
+
+                if (MouseSystem.IsLeftClick())
+                {
+                    this._listeningKeyBind.BoundKey = MOUSE_LEFT_KEY;
+                    this._isListeningForKey = false;
+                    this._listeningKeyBind = null;
+                    return;
+                }
+                if (MouseSystem.IsRightClick())
+                {
+                    this._listeningKeyBind.BoundKey = MOUSE_RIGHT_KEY;
+                    this._isListeningForKey = false;
+                    this._listeningKeyBind = null;
+                    return;
+                }
+                if (MouseSystem.IsMiddleClick())
+                {
+                    this._listeningKeyBind.BoundKey = MOUSE_MIDDLE_KEY;
                     this._isListeningForKey = false;
                     this._listeningKeyBind = null;
                     return;
@@ -966,6 +1014,11 @@ public sealed partial class UIScene
             {
                 HandleToggleOrKeyBind();
                 this._pendingToggle = false;
+            }
+            if (this._pendingKeyBindClick >= 0)
+            {
+                HandleKeyBindClick(this._pendingKeyBindClick);
+                this._pendingKeyBindClick = -1;
             }
 
             float step = args.TimeElapsed * 0.15f;
@@ -1042,8 +1095,25 @@ public sealed partial class UIScene
             else if (selectedItem is KeyBindItem keyBind)
             {
                 // Enter listening mode for key binding
-                this._isListeningForKey = true;
-                this._listeningKeyBind = keyBind;
+                StartKeyBindListening(keyBind);
+            }
+        }
+
+        private void StartKeyBindListening(KeyBindItem keyBind)
+        {
+            this._isListeningForKey = true;
+            this._listeningKeyBind = keyBind;
+        }
+
+        private void HandleKeyBindClick(int itemIndex)
+        {
+            if (itemIndex < 0 || itemIndex >= this._flatItems.Count)
+                return;
+
+            if (this._flatItems[itemIndex] is KeyBindItem keyBind)
+            {
+                this._selectedIndex = itemIndex;
+                StartKeyBindListening(keyBind);
             }
         }
 
@@ -1109,11 +1179,14 @@ public sealed partial class UIScene
                     float categoryScale = category.IsExpanded ? 0.85f : 0.65f;
                     this._rowLabels[i].Scale = categoryScale;
 
-                    // Left alignment - anchor at left edge, position at left side of content area
                     vec2 textSize = this._rowLabels[i].Font.MeasureString(category.Name) * categoryScale;
-                    this._rowLabels[i].Anchor = new vec2(0f, textSize.Y * 0.5f);
+                    this._rowLabels[i].Anchor = new vec2(textSize.X * 0.5f, textSize.Y * 0.5f);
 
-                    this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(RIGHT_AREA_START + 40f, y), step * (0.5f + staggerFactor));
+                    float leftAlignedCenterX = RIGHT_AREA_START + 40f + textSize.X * 0.5f;
+                    this._rowLabels[i].Centre = vec2.Lerp(
+                        this._rowLabels[i].Centre,
+                        new vec2(leftAlignedCenterX, y),
+                        step * (0.5f + staggerFactor));
                     this._valueLabels[i].Text = string.Empty;
                     this._leftButtons[i].Text = string.Empty;
                     this._rightButtons[i].Text = string.Empty;
@@ -1157,7 +1230,8 @@ public sealed partial class UIScene
                     // Key bind display: name right-aligned at middle split
                     this._rowLabels[i].Text = keyBind.Name;
                     this._rowLabels[i].ForceHighlight = false;
-                    this._rowLabels[i].MouseOffTextColor = isSelected ? col.Gold : col.White;
+                    bool isListening = this._isListeningForKey && this._listeningKeyBind == keyBind;
+                    this._rowLabels[i].MouseOffTextColor = isListening ? col.Gold : (isSelected ? col.Gold : col.White);
                     this._rowLabels[i].InteractEnabled = true;
                     this._rowLabels[i].Scale = 0.65f;
 
@@ -1168,12 +1242,11 @@ public sealed partial class UIScene
                     this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(rightAlignedCenterX, y), step * (0.5f + staggerFactor));
 
                     // Value label - show "Press any key..." when listening, otherwise show bound key
-                    bool isListening = this._isListeningForKey && this._listeningKeyBind == keyBind;
                     string displayValue = isListening
                         ? (MenuLocalization.UISettingsPressAnyKey ?? "Press any key...")
                         : keyBind.CurrentValue;
                     this._valueLabels[i].Text = displayValue;
-                    this._valueLabels[i].Color = isListening ? col.Yellow : (isSelected ? col.Gold : col.White);
+                    this._valueLabels[i].Color = isListening ? col.Gold : (isSelected ? col.Gold : col.White);
                     this._valueLabels[i].Scale = 0.65f;
                     vec2 valueSize = this._valueLabels[i].Font.MeasureString(displayValue) * 0.65f;
                     this._valueLabels[i].Anchor = new vec2(valueSize.X * 0.5f, valueSize.Y * 0.5f);
@@ -1182,6 +1255,15 @@ public sealed partial class UIScene
                     // No < > buttons for key bindings (press Enter to rebind)
                     this._leftButtons[i].Text = string.Empty;
                     this._rightButtons[i].Text = string.Empty;
+
+                    if (!this._isListeningForKey && MouseSystem.IsLeftClick())
+                    {
+                        rect valueArea = new rect(this._valueLabels[i].Centre - valueSize / 2f, valueSize);
+                        if (valueArea.Contains(this.SceneData.SurfaceManager.Default.GetMouseXY()))
+                        {
+                            this._pendingKeyBindClick = itemIndex;
+                        }
+                    }
                 }
                 else if (item is SeparatorItem separator)
                 {
@@ -1192,11 +1274,14 @@ public sealed partial class UIScene
                     this._rowLabels[i].InteractEnabled = false;
                     this._rowLabels[i].Scale = 0.65f;
 
-                    // Left alignment - same position as category
                     vec2 textSize = this._rowLabels[i].Font.MeasureString(separator.Name) * 0.65f;
-                    this._rowLabels[i].Anchor = new vec2(0f, textSize.Y * 0.5f);
+                    this._rowLabels[i].Anchor = new vec2(textSize.X * 0.5f, textSize.Y * 0.5f);
 
-                    this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(RIGHT_AREA_START + 40f, y), step * (0.5f + staggerFactor));
+                    float leftAlignedCenterX = RIGHT_AREA_START + 40f + textSize.X * 0.5f;
+                    this._rowLabels[i].Centre = vec2.Lerp(
+                        this._rowLabels[i].Centre,
+                        new vec2(leftAlignedCenterX, y),
+                        step * (0.5f + staggerFactor));
                     this._valueLabels[i].Text = string.Empty;
                     this._leftButtons[i].Text = string.Empty;
                     this._rightButtons[i].Text = string.Empty;

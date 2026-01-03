@@ -413,7 +413,7 @@
     <value>玩法</value>
   </data>
   <data name="UISettingsCategoryAccessibility" xml:space="preserve">
-    <value>辅助功能</value>
+    <value>辅助</value>
   </data>
   <data name="UISettingsSeparator" xml:space="preserve">
     <value>----------------</value>
