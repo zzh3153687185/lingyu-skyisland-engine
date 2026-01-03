@@ -478,8 +478,8 @@ public sealed partial class UIScene
                     if (newIndex >= this._mods.Count) newIndex = 0;
                     SelectModAndNavigate(newIndex);
                 }
-                // Enter or Space: toggle enable state
-                else if ((GameStates.KeyInput.OnPress(Keys.Enter) || GameStates.KeyInput.OnPress(Keys.Space)) && this._selectedIndex >= 0)
+                // Enter: toggle enable state
+                else if (GameStates.KeyInput.OnPress(Keys.Enter) && this._selectedIndex >= 0)
                 {
                     ToggleSelectedModEnabled();
                 }
@@ -488,6 +488,12 @@ public sealed partial class UIScene
                 {
                     DeleteClicked?.Invoke(this, IGameEventArgs.Empty);
                 }
+            }
+
+            // Space: import mod
+            if (GameStates.KeyInput.OnPress(Keys.Space))
+            {
+                ImportClicked?.Invoke(this, args);
             }
 
             // Escape: back to UIScene

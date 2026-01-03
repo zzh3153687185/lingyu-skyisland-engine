@@ -867,7 +867,7 @@ public sealed partial class UIScene
                 this._pendingNavigate = -1;
             if (GameStates.KeyInput.OnPress(Keys.Down))
                 this._pendingNavigate = 1;
-            if (GameStates.KeyInput.OnPress(Keys.Tab) || GameStates.KeyInput.OnPress(Keys.Space))
+            if (GameStates.KeyInput.OnPress(Keys.Tab) || GameStates.KeyInput.OnPress(Keys.Enter))
                 this._pendingToggle = true;
             if (GameStates.KeyInput.OnPress(Keys.Left))
                 CycleValueForSelected(-1);
@@ -875,7 +875,7 @@ public sealed partial class UIScene
                 CycleValueForSelected(1);
             if (GameStates.KeyInput.OnPress(Keys.Escape))
                 BackClicked?.Invoke(this, args);
-            if (GameStates.KeyInput.OnPress(Keys.Enter))
+            if (GameStates.KeyInput.OnPress(Keys.Space))
                 ApplyClicked?.Invoke(this, args);
             if (GameStates.KeyInput.OnPress(Keys.Delete))
                 ResetClicked?.Invoke(this, args);
