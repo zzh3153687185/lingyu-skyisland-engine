@@ -102,7 +102,7 @@ public sealed partial class UIScene
 
         #region Properties and Events
 
-        public SettingsData PendingSettings { get; set; } = new();
+        public GlobalSettings PendingSettings { get; set; } = null!;
         public bool MarkedForDestruction { get; set; } = false;
 
         public event GameEventHandler<IGameEventArgs>? BackClicked;
@@ -867,7 +867,7 @@ public sealed partial class UIScene
                 this._pendingNavigate = -1;
             if (GameStates.KeyInput.OnPress(Keys.Down))
                 this._pendingNavigate = 1;
-            if (GameStates.KeyInput.OnPress(Keys.Enter) || GameStates.KeyInput.OnPress(Keys.Space))
+            if (GameStates.KeyInput.OnPress(Keys.Tab) || GameStates.KeyInput.OnPress(Keys.Space))
                 this._pendingToggle = true;
             if (GameStates.KeyInput.OnPress(Keys.Left))
                 CycleValueForSelected(-1);
@@ -875,6 +875,10 @@ public sealed partial class UIScene
                 CycleValueForSelected(1);
             if (GameStates.KeyInput.OnPress(Keys.Escape))
                 BackClicked?.Invoke(this, args);
+            if (GameStates.KeyInput.OnPress(Keys.Enter))
+                ApplyClicked?.Invoke(this, args);
+            if (GameStates.KeyInput.OnPress(Keys.Delete))
+                ResetClicked?.Invoke(this, args);
 
             // Animate background
             this._backgroundOverlay.OverlayAlpha = Lerp(this._backgroundOverlay.OverlayAlpha, 0.85f, step);
@@ -1037,6 +1041,122 @@ public sealed partial class UIScene
                 }
                 // Row label clicks are handled centrally in Update; InteractEnabled enables hover effect
             }
+        }
+
+        /// <summary>
+        /// Syncs UI option values from PendingSettings.
+        /// Call this after setting PendingSettings or after reset.
+        /// </summary>
+        public void SyncFromSettings()
+        {
+            GlobalSettings s = this.PendingSettings;
+
+            // General (category 0)
+            this._categories[0].Children[0].SelectedValueIndex = s.LanguageIndex;
+            this._categories[0].Children[1].SelectedValueIndex = s.TutorialEnabled ? 1 : 0;
+            this._categories[0].Children[2].SelectedValueIndex = s.TooltipsEnabled ? 1 : 0;
+
+            // Audio (category 1)
+            this._categories[1].Children[0].SelectedValueIndex = s.MasterVolumeIndex;
+            this._categories[1].Children[1].SelectedValueIndex = s.MusicVolumeIndex;
+            this._categories[1].Children[2].SelectedValueIndex = s.SfxVolumeIndex;
+            this._categories[1].Children[3].SelectedValueIndex = s.AmbientVolumeIndex;
+            this._categories[1].Children[4].SelectedValueIndex = s.VoiceVolumeIndex;
+
+            // Video (category 2)
+            this._categories[2].Children[0].SelectedValueIndex = s.Fullscreen ? 1 : 0;
+            this._categories[2].Children[1].SelectedValueIndex = s.ResolutionIndex;
+            this._categories[2].Children[2].SelectedValueIndex = s.VSyncEnabled ? 1 : 0;
+            this._categories[2].Children[3].SelectedValueIndex = s.AntiAliasingIndex;
+            this._categories[2].Children[4].SelectedValueIndex = s.ShadowQualityIndex;
+            this._categories[2].Children[5].SelectedValueIndex = s.DrawDistanceIndex;
+
+            // Controls (category 3)
+            this._categories[3].Children[0].SelectedValueIndex = s.MouseSensitivityIndex;
+            this._categories[3].Children[1].SelectedValueIndex = s.InvertYAxis ? 1 : 0;
+            this._categories[3].Children[2].SelectedValueIndex = s.VibrationEnabled ? 1 : 0;
+
+            // Keyboard (category 4)
+            this._categories[4].Children[0].SelectedValueIndex = s.MoveUpKeyIndex;
+            this._categories[4].Children[1].SelectedValueIndex = s.MoveDownKeyIndex;
+            this._categories[4].Children[2].SelectedValueIndex = s.MoveLeftKeyIndex;
+            this._categories[4].Children[3].SelectedValueIndex = s.MoveRightKeyIndex;
+            this._categories[4].Children[4].SelectedValueIndex = s.JumpKeyIndex;
+            this._categories[4].Children[5].SelectedValueIndex = s.InteractKeyIndex;
+
+            // Gameplay (category 5)
+            this._categories[5].Children[0].SelectedValueIndex = s.CameraShakeEnabled ? 1 : 0;
+            this._categories[5].Children[1].SelectedValueIndex = s.ScreenFlashEnabled ? 1 : 0;
+            this._categories[5].Children[2].SelectedValueIndex = s.HudScaleIndex;
+
+            // Accessibility (category 6)
+            this._categories[6].Children[0].SelectedValueIndex = s.ColorblindModeIndex;
+            this._categories[6].Children[1].SelectedValueIndex = s.SubtitlesEnabled ? 1 : 0;
+            this._categories[6].Children[2].SelectedValueIndex = s.TextSizeIndex;
+
+            // Others (category 7)
+            this._categories[7].Children[0].SelectedValueIndex = s.AutoSaveEnabled ? 1 : 0;
+            this._categories[7].Children[1].SelectedValueIndex = s.ShowFpsEnabled ? 1 : 0;
+            this._categories[7].Children[2].SelectedValueIndex = s.DebugModeEnabled ? 1 : 0;
+            this._categories[7].Children[3].SelectedValueIndex = s.AnalyticsEnabled ? 1 : 0;
+        }
+
+        /// <summary>
+        /// Syncs UI option values to PendingSettings.
+        /// Call this before saving settings.
+        /// </summary>
+        public void SyncToSettings()
+        {
+            GlobalSettings s = this.PendingSettings;
+
+            // General (category 0)
+            s.LanguageIndex = this._categories[0].Children[0].SelectedValueIndex;
+            s.TutorialEnabled = this._categories[0].Children[1].SelectedValueIndex == 1;
+            s.TooltipsEnabled = this._categories[0].Children[2].SelectedValueIndex == 1;
+
+            // Audio (category 1)
+            s.MasterVolumeIndex = this._categories[1].Children[0].SelectedValueIndex;
+            s.MusicVolumeIndex = this._categories[1].Children[1].SelectedValueIndex;
+            s.SfxVolumeIndex = this._categories[1].Children[2].SelectedValueIndex;
+            s.AmbientVolumeIndex = this._categories[1].Children[3].SelectedValueIndex;
+            s.VoiceVolumeIndex = this._categories[1].Children[4].SelectedValueIndex;
+
+            // Video (category 2)
+            s.Fullscreen = this._categories[2].Children[0].SelectedValueIndex == 1;
+            s.ResolutionIndex = this._categories[2].Children[1].SelectedValueIndex;
+            s.VSyncEnabled = this._categories[2].Children[2].SelectedValueIndex == 1;
+            s.AntiAliasingIndex = this._categories[2].Children[3].SelectedValueIndex;
+            s.ShadowQualityIndex = this._categories[2].Children[4].SelectedValueIndex;
+            s.DrawDistanceIndex = this._categories[2].Children[5].SelectedValueIndex;
+
+            // Controls (category 3)
+            s.MouseSensitivityIndex = this._categories[3].Children[0].SelectedValueIndex;
+            s.InvertYAxis = this._categories[3].Children[1].SelectedValueIndex == 1;
+            s.VibrationEnabled = this._categories[3].Children[2].SelectedValueIndex == 1;
+
+            // Keyboard (category 4)
+            s.MoveUpKeyIndex = this._categories[4].Children[0].SelectedValueIndex;
+            s.MoveDownKeyIndex = this._categories[4].Children[1].SelectedValueIndex;
+            s.MoveLeftKeyIndex = this._categories[4].Children[2].SelectedValueIndex;
+            s.MoveRightKeyIndex = this._categories[4].Children[3].SelectedValueIndex;
+            s.JumpKeyIndex = this._categories[4].Children[4].SelectedValueIndex;
+            s.InteractKeyIndex = this._categories[4].Children[5].SelectedValueIndex;
+
+            // Gameplay (category 5)
+            s.CameraShakeEnabled = this._categories[5].Children[0].SelectedValueIndex == 1;
+            s.ScreenFlashEnabled = this._categories[5].Children[1].SelectedValueIndex == 1;
+            s.HudScaleIndex = this._categories[5].Children[2].SelectedValueIndex;
+
+            // Accessibility (category 6)
+            s.ColorblindModeIndex = this._categories[6].Children[0].SelectedValueIndex;
+            s.SubtitlesEnabled = this._categories[6].Children[1].SelectedValueIndex == 1;
+            s.TextSizeIndex = this._categories[6].Children[2].SelectedValueIndex;
+
+            // Others (category 7)
+            s.AutoSaveEnabled = this._categories[7].Children[0].SelectedValueIndex == 1;
+            s.ShowFpsEnabled = this._categories[7].Children[1].SelectedValueIndex == 1;
+            s.DebugModeEnabled = this._categories[7].Children[2].SelectedValueIndex == 1;
+            s.AnalyticsEnabled = this._categories[7].Children[3].SelectedValueIndex == 1;
         }
 
         public void SlideOut(IFrameEventArgs args)

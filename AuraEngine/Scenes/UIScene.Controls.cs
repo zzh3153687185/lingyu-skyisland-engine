@@ -206,10 +206,14 @@ namespace AuraEngine.Scenes
 
                 // Create and add settings panel
                 this._settingsPanel = new SettingsPanel();
+                this._settingsPanel.PendingSettings = GlobalSettings.Instance.Clone();
                 this._settingsPanel.BackClicked += (sender, args) => CloseSettings();
                 this._settingsPanel.ApplyClicked += (sender, args) => ApplySettings();
                 this._settingsPanel.ResetClicked += (sender, args) => ResetSettings();
                 this.AddInstance(this._settingsPanel);
+
+                // Sync UI to show current settings values
+                this._settingsPanel.SyncFromSettings();
             }
 
             private void CloseSettings()
@@ -227,22 +231,25 @@ namespace AuraEngine.Scenes
 
             private void ApplySettings()
             {
-                // Copy pending settings to actual game settings
-                // This is a placeholder - actual implementation will depend on game settings structure
+                // Sync UI values to pending settings, then save to disk
                 if (this._settingsPanel != null)
                 {
-                    SettingsData pending = this._settingsPanel.PendingSettings;
-                    // TODO: Apply pending settings to the game
+                    this._settingsPanel.SyncToSettings();
+                    GlobalSettings pending = this._settingsPanel.PendingSettings;
+                    GlobalSettings.Instance.CopyFrom(pending);
+                    GlobalSettings.SaveInstance();
                 }
             }
 
             private void ResetSettings()
             {
-                // Reset pending settings to match current game settings
+                // Reset pending settings to default values, update UI, and save to file
                 if (this._settingsPanel != null)
                 {
-                    // TODO: Copy current game settings to pending settings
-                    this._settingsPanel.PendingSettings = new SettingsData();
+                    this._settingsPanel.PendingSettings = new GlobalSettings();
+                    this._settingsPanel.SyncFromSettings();
+                    GlobalSettings.Instance.CopyFrom(this._settingsPanel.PendingSettings);
+                    GlobalSettings.SaveInstance();
                 }
             }
 
