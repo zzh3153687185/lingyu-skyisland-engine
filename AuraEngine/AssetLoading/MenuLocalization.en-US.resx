@@ -343,4 +343,154 @@
   <data name="UIModsImport" xml:space="preserve">
     <value>Import</value>
   </data>
+  <data name="UISettingsCategoryGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="UISettingsCategoryAudio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="UISettingsCategoryVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="UISettingsCategoryKeyboard" xml:space="preserve">
+    <value>Keyboard</value>
+  </data>
+  <data name="UISettingsCategoryOthers" xml:space="preserve">
+    <value>Others</value>
+  </data>
+  <data name="UISettingsSeparator" xml:space="preserve">
+    <value>----------------</value>
+  </data>
+  <data name="UISettingsLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="UISettingsFullscreen" xml:space="preserve">
+    <value>Fullscreen</value>
+  </data>
+  <data name="UISettingsOn" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="UISettingsOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="UISettingsValueLeft" xml:space="preserve">
+    <value>&lt;</value>
+  </data>
+  <data name="UISettingsValueRight" xml:space="preserve">
+    <value>&gt;</value>
+  </data>
+  <data name="UISettingsLanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="UISettingsLanguageChinese" xml:space="preserve">
+    <value>Simplified Chinese</value>
+  </data>
+  <data name="UISettingsAudioPlaceholder1" xml:space="preserve">
+    <value>Master Volume</value>
+  </data>
+  <data name="UISettingsAudioPlaceholder2" xml:space="preserve">
+    <value>Music Volume</value>
+  </data>
+  <data name="UISettingsAudioPlaceholder3" xml:space="preserve">
+    <value>SFX Volume</value>
+  </data>
+  <data name="UISettingsVideoPlaceholder1" xml:space="preserve">
+    <value>Resolution</value>
+  </data>
+  <data name="UISettingsVideoPlaceholder2" xml:space="preserve">
+    <value>VSync</value>
+  </data>
+  <data name="UISettingsVideoPlaceholder3" xml:space="preserve">
+    <value>Anti-Aliasing</value>
+  </data>
+  <data name="UISettingsKeyboardPlaceholder1" xml:space="preserve">
+    <value>Move Up</value>
+  </data>
+  <data name="UISettingsKeyboardPlaceholder2" xml:space="preserve">
+    <value>Move Down</value>
+  </data>
+  <data name="UISettingsKeyboardPlaceholder3" xml:space="preserve">
+    <value>Move Left</value>
+  </data>
+  <data name="UISettingsOthersPlaceholder1" xml:space="preserve">
+    <value>Auto-Save</value>
+  </data>
+  <data name="UISettingsOthersPlaceholder2" xml:space="preserve">
+    <value>Show FPS</value>
+  </data>
+  <data name="UISettingsOthersPlaceholder3" xml:space="preserve">
+    <value>Debug Mode</value>
+  </data>
+  <data name="UISettingsNavUp" xml:space="preserve">
+    <value>^</value>
+  </data>
+  <data name="UISettingsNavDown" xml:space="preserve">
+    <value>v</value>
+  </data>
+  <data name="UISettingsCategoryControls" xml:space="preserve">
+    <value>Controls</value>
+  </data>
+  <data name="UISettingsCategoryGameplay" xml:space="preserve">
+    <value>Gameplay</value>
+  </data>
+  <data name="UISettingsCategoryAccessibility" xml:space="preserve">
+    <value>Accessibility</value>
+  </data>
+  <data name="UISettingsTutorial" xml:space="preserve">
+    <value>Tutorial</value>
+  </data>
+  <data name="UISettingsTooltips" xml:space="preserve">
+    <value>Tooltips</value>
+  </data>
+  <data name="UISettingsAmbientVolume" xml:space="preserve">
+    <value>Ambient Volume</value>
+  </data>
+  <data name="UISettingsVoiceVolume" xml:space="preserve">
+    <value>Voice Volume</value>
+  </data>
+  <data name="UISettingsShadowQuality" xml:space="preserve">
+    <value>Shadow Quality</value>
+  </data>
+  <data name="UISettingsDrawDistance" xml:space="preserve">
+    <value>Draw Distance</value>
+  </data>
+  <data name="UISettingsMouseSensitivity" xml:space="preserve">
+    <value>Mouse Sensitivity</value>
+  </data>
+  <data name="UISettingsInvertYAxis" xml:space="preserve">
+    <value>Invert Y-Axis</value>
+  </data>
+  <data name="UISettingsVibration" xml:space="preserve">
+    <value>Vibration</value>
+  </data>
+  <data name="UISettingsMoveRight" xml:space="preserve">
+    <value>Move Right</value>
+  </data>
+  <data name="UISettingsJump" xml:space="preserve">
+    <value>Jump</value>
+  </data>
+  <data name="UISettingsInteract" xml:space="preserve">
+    <value>Interact</value>
+  </data>
+  <data name="UISettingsCameraShake" xml:space="preserve">
+    <value>Camera Shake</value>
+  </data>
+  <data name="UISettingsScreenFlash" xml:space="preserve">
+    <value>Screen Flash</value>
+  </data>
+  <data name="UISettingsHUDScale" xml:space="preserve">
+    <value>HUD Scale</value>
+  </data>
+  <data name="UISettingsColorblindMode" xml:space="preserve">
+    <value>Colorblind Mode</value>
+  </data>
+  <data name="UISettingsSubtitles" xml:space="preserve">
+    <value>Subtitles</value>
+  </data>
+  <data name="UISettingsTextSize" xml:space="preserve">
+    <value>Text Size</value>
+  </data>
+  <data name="UISettingsAnalytics" xml:space="preserve">
+    <value>Analytics</value>
+  </data>
 </root>

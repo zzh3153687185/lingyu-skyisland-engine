@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using AuraEngine.AssetLoading;
 using AuraEngine.Framework;
+using AuraEngine.Framework.Input;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
 using AuraEngine.Framework.SimpleControls;
@@ -15,59 +17,114 @@ public sealed partial class UIScene
     /// <summary>
     /// Settings panel that slides in from the right of the UIScene.
     /// Takes up right 75% of the screen width with mirror on the left 25%.
-    /// This is symmetrical to SelectWorldPanel which uses the left 75%.
+    /// Features a two-level expandable structure with categories and options.
     /// </summary>
     private class SettingsPanel : GameObject<UISceneData>
     {
         private const float SCREEN_WIDTH = 800f;
         private const float SCREEN_HEIGHT = 480f;
-        private const float RIGHT_AREA_START = 200f; // 25% of 800 - where right panel starts
-        private const float RIGHT_AREA_WIDTH = 600f; // 75% of 800
+        private const float RIGHT_AREA_START = 200f;
+        private const float RIGHT_AREA_WIDTH = 600f;
+        private const int VISIBLE_ROWS = 8;
+
+        #region Data Structures
+
+        private abstract class SettingsItem
+        {
+            public string Name { get; set; } = string.Empty;
+            public virtual bool IsSelectable => false;
+        }
+
+        private class CategoryItem : SettingsItem
+        {
+            public bool IsExpanded { get; set; } = false;
+            public List<OptionItem> Children { get; } = new();
+            public override bool IsSelectable => true;
+        }
+
+        private class OptionItem : SettingsItem
+        {
+            public string[] Values { get; set; } = Array.Empty<string>();
+            public int SelectedValueIndex { get; set; } = 0;
+            public override bool IsSelectable => true;
+
+            public string CurrentValue => Values.Length > 0 ? Values[SelectedValueIndex] : string.Empty;
+        }
+
+        private class EmptyItem : SettingsItem
+        {
+            public override bool IsSelectable => false;
+        }
+
+        private class SeparatorItem : SettingsItem
+        {
+            public override bool IsSelectable => false;
+        }
+
+        #endregion
+
+        #region Fields
 
         private BackgroundOverlay _backgroundOverlay = null!;
-
         private TextEntity<UISceneData> _title = null!;
-        private TextEntity<UISceneData>[] _optionLabels = null!;
+
+        // Category data
+        private List<CategoryItem> _categories = null!;
+        private List<SettingsItem> _flatItems = new();
+
+        // Row display elements (8 visible rows)
+        private LightTextButton<UISceneData>[] _rowLabels = null!;
+        private LightTextButton<UISceneData>[] _leftButtons = null!;
+        private TextEntity<UISceneData>[] _valueLabels = null!;
+        private LightTextButton<UISceneData>[] _rightButtons = null!;
+
+        // Navigation buttons
+        private LightTextButton<UISceneData> _upButton = null!;
+        private LightTextButton<UISceneData> _downButton = null!;
+
+        // Toolbar buttons
         private LightTextButton<UISceneData> _backButton = null!;
         private LightTextButton<UISceneData> _applyButton = null!;
         private LightTextButton<UISceneData> _resetButton = null!;
 
-        // Navigation elements (left 5% column)
-        private LightTextButton<UISceneData> _firstButton = null!;
-        private LightTextButton<UISceneData> _prevButton = null!;
-        private TextEntity<UISceneData> _currentPageLabel = null!;
-        private TextEntity<UISceneData> _pageSeparator = null!;
-        private TextEntity<UISceneData> _totalPageLabel = null!;
-        private LightTextButton<UISceneData> _nextButton = null!;
-        private LightTextButton<UISceneData> _lastButton = null!;
+        // Navigation state
+        private int _selectedIndex = 0;
+        private int _scrollOffset = 0;
 
-        private int _pageIndex = 0;
-        private int _totalPages = 1;
+        // Pending actions - processed at start of Update to avoid conflicts
+        private int _pendingRowClick = -1;
+        private int _pendingNavigate = 0; // -1 = up, 1 = down, 0 = none
+        private bool _pendingToggle = false;
 
-        /// <summary>
-        /// Settings data for this panel. Changes are stored here until Apply is clicked.
-        /// </summary>
+        private float _slideProgress = 0f;
+
+        #endregion
+
+        #region Properties and Events
+
         public SettingsData PendingSettings { get; set; } = new();
-
-        /// <summary>
-        /// Set to true to mark this panel for destruction on next update.
-        /// </summary>
         public bool MarkedForDestruction { get; set; } = false;
 
-        /// <summary>
-        /// Fired when the Back button is clicked.
-        /// </summary>
         public event GameEventHandler<IGameEventArgs>? BackClicked;
-
-        /// <summary>
-        /// Fired when the Apply button is clicked.
-        /// </summary>
         public event GameEventHandler<IGameEventArgs>? ApplyClicked;
-
-        /// <summary>
-        /// Fired when the Reset button is clicked.
-        /// </summary>
         public event GameEventHandler<IGameEventArgs>? ResetClicked;
+
+        #endregion
+
+        #region Layout Constants
+
+        private const float NAV_BUTTON_X = 220f;
+        private const float TITLE_X = 760f;
+        private const float CENTER_X = 500f; // Center of content area (200-800), also middle split point
+        private const float OPTION_NAME_X = 480f; // Right-aligned option names (left half)
+        private const float VALUE_LEFT_X = 540f; // Fixed position for < button (right half)
+        private const float VALUE_CENTER_X = 650f; // Fixed position for value text (right half)
+        private const float VALUE_RIGHT_X = 760f; // Fixed position for > button (right half)
+        private const float RESET_X = 300f;
+        private const float APPLY_X = 500f;
+        private const float BACK_X = 700f;
+
+        #endregion
 
         public override void Initialize(ISceneData data)
         {
@@ -75,146 +132,113 @@ public sealed partial class UIScene
 
             ISurface surface = this.SceneData.SurfaceManager.Default;
 
-            // Create background overlay that draws the gradient
+            // Create background overlay
             this._backgroundOverlay = new BackgroundOverlay
             {
                 Surface = surface
             };
             this.AddInstance(this._backgroundOverlay);
 
-            // Use fallback strings in case localization isn't loaded
+            // Title
             string titleText = MenuLocalization.UISettingsTitle ?? "Setting";
-
-            // Title at 10.5% height (center of 21% area), right aligned
-            // Start off-screen to the right
             this._title = new TextEntity<UISceneData>(titleText)
             {
                 Surface = surface,
-                Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.105f), // Start off-screen right
+                Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.105f),
                 Scale = 1f,
                 Color = col.White,
                 ShadowColor = new col(0.1f, 0.1f, 0.1f, 1f),
                 ShadowOffset = vec2.One * 2f,
                 Depth = 0.1f
             };
-            // Right align the title by setting anchor to right edge
             vec2 titleSize = this._title.Font.MeasureString(titleText);
             this._title.Anchor = new vec2(titleSize.X, titleSize.Y * 0.5f);
             this.AddInstance(this._title);
 
-            // Create 8 placeholder option labels with fallbacks
-            string[] optionTexts =
-            [
-                MenuLocalization.UISettingsOption1 ?? "Option 1",
-                MenuLocalization.UISettingsOption2 ?? "Option 2",
-                MenuLocalization.UISettingsOption3 ?? "Option 3",
-                MenuLocalization.UISettingsOption4 ?? "Option 4",
-                MenuLocalization.UISettingsOption5 ?? "Option 5",
-                MenuLocalization.UISettingsOption6 ?? "Option 6",
-                MenuLocalization.UISettingsOption7 ?? "Option 7",
-                MenuLocalization.UISettingsOption8 ?? "Option 8"
-            ];
+            // Initialize categories with their options
+            InitializeCategories();
 
-            this._optionLabels = new TextEntity<UISceneData>[8];
-            for (int i = 0; i < 8; i++)
+            // Build the flat list from categories
+            BuildFlatList();
+
+            // Create row display elements
+            this._rowLabels = new LightTextButton<UISceneData>[VISIBLE_ROWS];
+            this._leftButtons = new LightTextButton<UISceneData>[VISIBLE_ROWS];
+            this._valueLabels = new TextEntity<UISceneData>[VISIBLE_ROWS];
+            this._rightButtons = new LightTextButton<UISceneData>[VISIBLE_ROWS];
+
+            for (int i = 0; i < VISIBLE_ROWS; i++)
             {
-                // Layout: 21% title, 8 rows of 7% each (56%), 8% empty, 7% toolbar, 8% empty
-                // Options start at 21%, center of each 7% row is at +3.5%
                 float yPercent = 0.21f + (i * 0.07f) + 0.035f;
-                this._optionLabels[i] = new TextEntity<UISceneData>(optionTexts[i])
+                float y = SCREEN_HEIGHT * yPercent;
+
+                // Row label (option name or category) - clickable
+                int rowIndex = i;
+                this._rowLabels[i] = new LightTextButton<UISceneData>(string.Empty)
                 {
                     Surface = surface,
-                    Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * yPercent), // Start off-screen right
+                    Centre = new vec2(SCREEN_WIDTH + 300, y),
+                    Scale = 0.85f
+                };
+                this._rowLabels[i].LeftClick += (_, _) => this._pendingRowClick = rowIndex;
+                this.AddInstance(this._rowLabels[i]);
+
+                // Left button (<) for value cycling
+                this._leftButtons[i] = new LightTextButton<UISceneData>(string.Empty)
+                {
+                    Surface = surface,
+                    Centre = new vec2(SCREEN_WIDTH + 300, y),
+                    Scale = 0.85f
+                };
+                this._leftButtons[i].LeftClick += (_, _) => CycleValue(rowIndex, -1);
+                this.AddInstance(this._leftButtons[i]);
+
+                // Value label (center, shows current value)
+                this._valueLabels[i] = new TextEntity<UISceneData>(string.Empty)
+                {
+                    Surface = surface,
+                    Centre = new vec2(SCREEN_WIDTH + 300, y),
                     Scale = 0.85f,
                     Color = col.White,
                     ShadowColor = new col(0.1f, 0.1f, 0.1f, 0.8f),
                     ShadowOffset = vec2.One * 1.5f,
                     Depth = 0.1f
                 };
-                // Right align
-                vec2 optionSize = this._optionLabels[i].Font.MeasureString(optionTexts[i]);
-                this._optionLabels[i].Anchor = new vec2(optionSize.X, optionSize.Y * 0.5f);
-                this.AddInstance(this._optionLabels[i]);
+                this.AddInstance(this._valueLabels[i]);
+
+                // Right button (>) for value cycling
+                this._rightButtons[i] = new LightTextButton<UISceneData>(string.Empty)
+                {
+                    Surface = surface,
+                    Centre = new vec2(SCREEN_WIDTH + 300, y),
+                    Scale = 0.85f
+                };
+                this._rightButtons[i].LeftClick += (_, _) => CycleValue(rowIndex, 1);
+                this.AddInstance(this._rightButtons[i]);
             }
 
-            // Create navigation buttons in the left 5% column (200-240px, center at 220)
-            // Row 1 (at 21%): first button
-            this._firstButton = new LightTextButton<UISceneData>(MenuLocalization.UIWorldsFirstPage ?? "^^")
+            // Navigation buttons (up/down only)
+            this._upButton = new LightTextButton<UISceneData>(MenuLocalization.UISettingsNavUp ?? "^")
             {
                 Surface = surface,
-                Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.245f),
+                Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.35f),
                 Scale = 0.65f
             };
-            this._firstButton.LeftClick += (_, _) => SetPage(0);
-            this.AddInstance(this._firstButton);
+            this._upButton.LeftClick += (_, _) => this._pendingNavigate = -1;
+            this.AddInstance(this._upButton);
 
-            // Row 2 (at 28%): prev button
-            this._prevButton = new LightTextButton<UISceneData>(MenuLocalization.UIWorldsPrevPage ?? "^")
+            this._downButton = new LightTextButton<UISceneData>(MenuLocalization.UISettingsNavDown ?? "v")
             {
                 Surface = surface,
-                Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.315f),
+                Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.63f),
                 Scale = 0.65f
             };
-            this._prevButton.LeftClick += (_, _) => ChangePage(-1);
-            this.AddInstance(this._prevButton);
+            this._downButton.LeftClick += (_, _) => this._pendingNavigate = 1;
+            this.AddInstance(this._downButton);
 
-            // Row 4 (at 42%): current page index
-            this._currentPageLabel = new TextEntity<UISceneData>("1")
-            {
-                Surface = surface,
-                Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.42f),
-                Scale = 0.65f,
-                Color = col.White,
-                Depth = 0.1f
-            };
-            this.AddInstance(this._currentPageLabel);
-
-            // Separator between current and total page (at 49%)
-            this._pageSeparator = new TextEntity<UISceneData>(MenuLocalization.UIWorldsPageSeparator ?? "-")
-            {
-                Surface = surface,
-                Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.49f),
-                Scale = 0.65f,
-                Color = col.Silver,
-                Depth = 0.1f
-            };
-            this.AddInstance(this._pageSeparator);
-
-            // Row 5 (at 56%): total page index
-            this._totalPageLabel = new TextEntity<UISceneData>("1")
-            {
-                Surface = surface,
-                Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.56f),
-                Scale = 0.65f,
-                Color = col.Silver,
-                Depth = 0.1f
-            };
-            this.AddInstance(this._totalPageLabel);
-
-            // Row 7 (at 63%): next button
-            this._nextButton = new LightTextButton<UISceneData>(MenuLocalization.UIWorldsNextPage ?? "v")
-            {
-                Surface = surface,
-                Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.665f),
-                Scale = 0.65f
-            };
-            this._nextButton.LeftClick += (_, _) => ChangePage(1);
-            this.AddInstance(this._nextButton);
-
-            // Row 8 (at 70%): last button
-            this._lastButton = new LightTextButton<UISceneData>(MenuLocalization.UIWorldsLastPage ?? "vv")
-            {
-                Surface = surface,
-                Centre = new vec2(SCREEN_WIDTH + 300, SCREEN_HEIGHT * 0.735f),
-                Scale = 0.65f
-            };
-            this._lastButton.LeftClick += (_, _) => SetPage(this._totalPages - 1);
-            this.AddInstance(this._lastButton);
-
-            // Toolbar buttons at 88.5% height (85% + 7%/2) - after 8% empty space
+            // Toolbar buttons
             float toolbarY = SCREEN_HEIGHT * 0.885f;
 
-            // Reset button (left third of right 75% area)
             this._resetButton = new LightTextButton<UISceneData>(MenuLocalization.UISettingsReset ?? "Reset")
             {
                 Surface = surface,
@@ -224,7 +248,6 @@ public sealed partial class UIScene
             this._resetButton.LeftClick += (sender, args) => ResetClicked?.Invoke(this, args);
             this.AddInstance(this._resetButton);
 
-            // Apply button (middle third of right 75% area)
             this._applyButton = new LightTextButton<UISceneData>(MenuLocalization.UISettingsApply ?? "Apply")
             {
                 Surface = surface,
@@ -234,7 +257,6 @@ public sealed partial class UIScene
             this._applyButton.LeftClick += (sender, args) => ApplyClicked?.Invoke(this, args);
             this.AddInstance(this._applyButton);
 
-            // Back button (right third of right 75% area)
             this._backButton = new LightTextButton<UISceneData>(MenuLocalization.UIBack ?? "Back")
             {
                 Surface = surface,
@@ -243,168 +265,816 @@ public sealed partial class UIScene
             };
             this._backButton.LeftClick += (sender, args) => BackClicked?.Invoke(this, args);
             this.AddInstance(this._backButton);
+
+            // Set initial selection to first selectable item
+            this._selectedIndex = FindNextSelectableIndex(-1, 1);
         }
 
-        // Target positions for slide-in animation (from right side)
-        // Right 75% area is from x=200 to x=800
-        // Layout: left 5% (200-240) for navigation, right 70% (240-800) for content
-        // Navigation center at 220
-        private const float NAV_BUTTON_X = 220f;
-        private const float PAGE_LABEL_X = 220f;
-        // Title at 5% margin from right edge = 800 - 40 = 760
-        private const float TITLE_X = 760f;
-        // Options at same position as title
-        private const float OPTION_X = 760f;
-        // Toolbar buttons spread across right 75% (200 to 800)
-        // Left third center: 200 + 100 = 300
-        // Middle third center: 200 + 300 = 500
-        // Right third center: 200 + 500 = 700
-        private const float RESET_X = 300f;
-        private const float APPLY_X = 500f;
-        private const float BACK_X = 700f;
+        private void InitializeCategories()
+        {
+            this._categories = new List<CategoryItem>
+            {
+                // General category
+                new CategoryItem
+                {
+                    Name = MenuLocalization.UISettingsCategoryGeneral ?? "General",
+                    Children =
+                    {
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsLanguage ?? "Language",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsLanguageEnglish ?? "English",
+                                MenuLocalization.UISettingsLanguageChinese ?? "Simplified Chinese"
+                            },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsTutorial ?? "Tutorial",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 1
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsTooltips ?? "Tooltips",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 1
+                        }
+                    }
+                },
+                // Audio category
+                new CategoryItem
+                {
+                    Name = MenuLocalization.UISettingsCategoryAudio ?? "Audio",
+                    Children =
+                    {
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsAudioPlaceholder1 ?? "Master Volume",
+                            Values = new[] { "0%", "25%", "50%", "75%", "100%" },
+                            SelectedValueIndex = 4
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsAudioPlaceholder2 ?? "Music Volume",
+                            Values = new[] { "0%", "25%", "50%", "75%", "100%" },
+                            SelectedValueIndex = 4
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsAudioPlaceholder3 ?? "SFX Volume",
+                            Values = new[] { "0%", "25%", "50%", "75%", "100%" },
+                            SelectedValueIndex = 4
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsAmbientVolume ?? "Ambient Volume",
+                            Values = new[] { "0%", "25%", "50%", "75%", "100%" },
+                            SelectedValueIndex = 4
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsVoiceVolume ?? "Voice Volume",
+                            Values = new[] { "0%", "25%", "50%", "75%", "100%" },
+                            SelectedValueIndex = 4
+                        }
+                    }
+                },
+                // Video category
+                new CategoryItem
+                {
+                    Name = MenuLocalization.UISettingsCategoryVideo ?? "Video",
+                    Children =
+                    {
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsFullscreen ?? "Fullscreen",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsVideoPlaceholder1 ?? "Resolution",
+                            Values = new[] { "800x480", "1280x720", "1920x1080", "2560x1440" },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsVideoPlaceholder2 ?? "VSync",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 1
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsVideoPlaceholder3 ?? "Anti-Aliasing",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                "2x", "4x", "8x"
+                            },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsShadowQuality ?? "Shadow Quality",
+                            Values = new[] { "Off", "Low", "Medium", "High", "Ultra" },
+                            SelectedValueIndex = 2
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsDrawDistance ?? "Draw Distance",
+                            Values = new[] { "Near", "Medium", "Far", "Ultra" },
+                            SelectedValueIndex = 1
+                        }
+                    }
+                },
+                // Controls category
+                new CategoryItem
+                {
+                    Name = MenuLocalization.UISettingsCategoryControls ?? "Controls",
+                    Children =
+                    {
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsMouseSensitivity ?? "Mouse Sensitivity",
+                            Values = new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" },
+                            SelectedValueIndex = 4
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsInvertYAxis ?? "Invert Y-Axis",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsVibration ?? "Vibration",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 1
+                        }
+                    }
+                },
+                // Keyboard category
+                new CategoryItem
+                {
+                    Name = MenuLocalization.UISettingsCategoryKeyboard ?? "Keyboard",
+                    Children =
+                    {
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsKeyboardPlaceholder1 ?? "Move Up",
+                            Values = new[] { "W", "Up Arrow" },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsKeyboardPlaceholder2 ?? "Move Down",
+                            Values = new[] { "S", "Down Arrow" },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsKeyboardPlaceholder3 ?? "Move Left",
+                            Values = new[] { "A", "Left Arrow" },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsMoveRight ?? "Move Right",
+                            Values = new[] { "D", "Right Arrow" },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsJump ?? "Jump",
+                            Values = new[] { "Space", "E" },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsInteract ?? "Interact",
+                            Values = new[] { "E", "F" },
+                            SelectedValueIndex = 0
+                        }
+                    }
+                },
+                // Gameplay category
+                new CategoryItem
+                {
+                    Name = MenuLocalization.UISettingsCategoryGameplay ?? "Gameplay",
+                    Children =
+                    {
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsCameraShake ?? "Camera Shake",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 1
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsScreenFlash ?? "Screen Flash",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 1
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsHUDScale ?? "HUD Scale",
+                            Values = new[] { "75%", "100%", "125%", "150%" },
+                            SelectedValueIndex = 1
+                        }
+                    }
+                },
+                // Accessibility category
+                new CategoryItem
+                {
+                    Name = MenuLocalization.UISettingsCategoryAccessibility ?? "Accessibility",
+                    Children =
+                    {
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsColorblindMode ?? "Colorblind Mode",
+                            Values = new[] { "Off", "Deuteranopia", "Protanopia", "Tritanopia" },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsSubtitles ?? "Subtitles",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 1
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsTextSize ?? "Text Size",
+                            Values = new[] { "Small", "Medium", "Large" },
+                            SelectedValueIndex = 1
+                        }
+                    }
+                },
+                // Others category
+                new CategoryItem
+                {
+                    Name = MenuLocalization.UISettingsCategoryOthers ?? "Others",
+                    Children =
+                    {
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsOthersPlaceholder1 ?? "Auto-Save",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 1
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsOthersPlaceholder2 ?? "Show FPS",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsOthersPlaceholder3 ?? "Debug Mode",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 0
+                        },
+                        new OptionItem
+                        {
+                            Name = MenuLocalization.UISettingsAnalytics ?? "Analytics",
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsOn ?? "On"
+                            },
+                            SelectedValueIndex = 0
+                        }
+                    }
+                }
+            };
+        }
 
-        private float _slideProgress = 0f;
+        private void BuildFlatList()
+        {
+            this._flatItems.Clear();
+
+            for (int catIndex = 0; catIndex < this._categories.Count; catIndex++)
+            {
+                CategoryItem category = this._categories[catIndex];
+
+                if (category.IsExpanded && catIndex > 0)
+                {
+                    // Add empty row before expanded category (between it and previous)
+                    this._flatItems.Add(new EmptyItem());
+                }
+
+                this._flatItems.Add(category);
+
+                if (category.IsExpanded)
+                {
+                    // Add separator after expanded category header
+                    this._flatItems.Add(new SeparatorItem
+                    {
+                        Name = MenuLocalization.UISettingsSeparator ?? "----------------"
+                    });
+
+                    // Add all children
+                    foreach (OptionItem option in category.Children)
+                    {
+                        this._flatItems.Add(option);
+                    }
+
+                    // Add empty row after expanded category's children (before next category)
+                    this._flatItems.Add(new EmptyItem());
+                }
+                // No empty row when collapsed - categories appear consecutively
+            }
+        }
+
+        private int FindNextSelectableIndex(int fromIndex, int direction)
+        {
+            int index = fromIndex + direction;
+            int iterations = 0;
+            int maxIterations = this._flatItems.Count;
+
+            while (iterations < maxIterations)
+            {
+                if (index < 0)
+                    index = this._flatItems.Count - 1;
+                else if (index >= this._flatItems.Count)
+                    index = 0;
+
+                if (this._flatItems[index].IsSelectable)
+                    return index;
+
+                index += direction;
+                iterations++;
+            }
+
+            return fromIndex; // No selectable item found, stay in place
+        }
+
+        private void NavigateUp()
+        {
+            int totalItems = this._flatItems.Count;
+            if (totalItems == 0) return;
+
+            int oldIndex = this._selectedIndex;
+            int newIndex = FindNextSelectableIndex(this._selectedIndex, -1);
+
+            if (newIndex != oldIndex)
+            {
+                // Check if we wrapped from beginning to end
+                bool wrapped = newIndex > oldIndex;
+
+                this._selectedIndex = newIndex;
+
+                if (wrapped)
+                {
+                    // Wrapped up: last item should appear at top
+                    // Scroll so the new selection is at the top of visible area
+                    this._scrollOffset = newIndex;
+                }
+                else
+                {
+                    // Normal up navigation
+                    // If selection moved above visible area, scroll up
+                    if (this._selectedIndex < this._scrollOffset)
+                    {
+                        this._scrollOffset = this._selectedIndex;
+                    }
+                }
+            }
+        }
+
+        private void NavigateDown()
+        {
+            int totalItems = this._flatItems.Count;
+            if (totalItems == 0) return;
+
+            int oldIndex = this._selectedIndex;
+            int newIndex = FindNextSelectableIndex(this._selectedIndex, 1);
+
+            if (newIndex != oldIndex)
+            {
+                // Check if we wrapped from end to beginning
+                bool wrapped = newIndex < oldIndex;
+
+                this._selectedIndex = newIndex;
+
+                if (wrapped)
+                {
+                    // Wrapped down: first item should appear at bottom
+                    // Scroll so the new selection is at the bottom of visible area
+                    this._scrollOffset = newIndex - VISIBLE_ROWS + 1;
+                    // This will be negative, which is fine - UpdateRowDisplays handles it with modulo
+                }
+                else
+                {
+                    // Normal down navigation
+                    // If selection moved below visible area, scroll down
+                    if (this._selectedIndex >= this._scrollOffset + VISIBLE_ROWS)
+                    {
+                        this._scrollOffset = this._selectedIndex - VISIBLE_ROWS + 1;
+                    }
+                }
+            }
+        }
+
+        private void EnsureSelectionVisible()
+        {
+            // Simple version: just make sure selection is in visible range
+            int totalItems = this._flatItems.Count;
+            if (totalItems == 0) return;
+
+            // Normalize selected index
+            this._selectedIndex = ((this._selectedIndex % totalItems) + totalItems) % totalItems;
+
+            // If selection is above visible area, scroll up
+            if (this._selectedIndex < this._scrollOffset)
+            {
+                this._scrollOffset = this._selectedIndex;
+            }
+            // If selection is below visible area, scroll down
+            else if (this._selectedIndex >= this._scrollOffset + VISIBLE_ROWS)
+            {
+                this._scrollOffset = this._selectedIndex - VISIBLE_ROWS + 1;
+            }
+        }
+
+        private void ToggleCategory()
+        {
+            if (this._selectedIndex < 0 || this._selectedIndex >= this._flatItems.Count)
+                return;
+
+            if (this._flatItems[this._selectedIndex] is CategoryItem category)
+            {
+                bool wasExpanded = category.IsExpanded;
+
+                // When expanding, close all other categories first
+                if (!wasExpanded)
+                {
+                    foreach (CategoryItem cat in this._categories)
+                    {
+                        cat.IsExpanded = false;
+                    }
+                }
+
+                // Toggle the selected category
+                category.IsExpanded = !wasExpanded;
+
+                // Rebuild the flat list
+                BuildFlatList();
+
+                // Find the category again in the new flat list
+                for (int i = 0; i < this._flatItems.Count; i++)
+                {
+                    if (this._flatItems[i] == category)
+                    {
+                        this._selectedIndex = i;
+                        break;
+                    }
+                }
+
+                // When expanding, move category to top of view
+                if (category.IsExpanded)
+                {
+                    this._scrollOffset = this._selectedIndex;
+                }
+                else
+                {
+                    EnsureSelectionVisible();
+                }
+            }
+        }
+
+        private void CycleValue(int rowIndex, int direction)
+        {
+            int totalItems = this._flatItems.Count;
+            if (totalItems == 0) return;
+
+            // Use cyclic indexing (handles negative scroll offset)
+            int rawIndex = this._scrollOffset + rowIndex;
+            int itemIndex = ((rawIndex % totalItems) + totalItems) % totalItems;
+
+            if (this._flatItems[itemIndex] is OptionItem option && option.Values.Length > 0)
+            {
+                option.SelectedValueIndex += direction;
+                if (option.SelectedValueIndex < 0)
+                    option.SelectedValueIndex = option.Values.Length - 1;
+                else if (option.SelectedValueIndex >= option.Values.Length)
+                    option.SelectedValueIndex = 0;
+            }
+        }
+
+        private void OnRowClick(int rowIndex)
+        {
+            int totalItems = this._flatItems.Count;
+            if (totalItems == 0) return;
+
+            // Calculate which item was clicked (using cyclic indexing)
+            int rawIndex = this._scrollOffset + rowIndex;
+            int itemIndex = ((rawIndex % totalItems) + totalItems) % totalItems;
+
+            // Select this item
+            this._selectedIndex = itemIndex;
+
+            // If it's a category, toggle it
+            if (this._flatItems[itemIndex] is CategoryItem)
+            {
+                ToggleCategory();
+            }
+        }
 
         public override void Update(IFrameEventArgs args)
         {
-            // Check if marked for destruction
             if (this.MarkedForDestruction)
             {
                 this.InstanceDestroy(args);
                 return;
             }
 
+            // Process pending actions first (from button clicks in previous frame)
+            if (this._pendingRowClick >= 0)
+            {
+                OnRowClick(this._pendingRowClick);
+                this._pendingRowClick = -1;
+            }
+            if (this._pendingNavigate != 0)
+            {
+                if (this._pendingNavigate < 0)
+                    NavigateUp();
+                else
+                    NavigateDown();
+                this._pendingNavigate = 0;
+            }
+            if (this._pendingToggle)
+            {
+                ToggleCategory();
+                this._pendingToggle = false;
+            }
+
             float step = args.TimeElapsed * 0.15f;
             this._slideProgress = Lerp(this._slideProgress, 1f, step);
 
-            // Animate background alpha
+            // Handle keyboard input - sets pending state for next frame processing
+            if (GameStates.KeyInput.OnPress(Keys.Up))
+                this._pendingNavigate = -1;
+            if (GameStates.KeyInput.OnPress(Keys.Down))
+                this._pendingNavigate = 1;
+            if (GameStates.KeyInput.OnPress(Keys.Enter) || GameStates.KeyInput.OnPress(Keys.Space))
+                this._pendingToggle = true;
+            if (GameStates.KeyInput.OnPress(Keys.Left))
+                CycleValueForSelected(-1);
+            if (GameStates.KeyInput.OnPress(Keys.Right))
+                CycleValueForSelected(1);
+            if (GameStates.KeyInput.OnPress(Keys.Escape))
+                BackClicked?.Invoke(this, args);
+
+            // Animate background
             this._backgroundOverlay.OverlayAlpha = Lerp(this._backgroundOverlay.OverlayAlpha, 0.85f, step);
 
-            // Animate title sliding in from right
+            // Animate title
             this._title.Centre = vec2.Lerp(
                 this._title.Centre,
                 new vec2(TITLE_X, SCREEN_HEIGHT * 0.105f),
                 step
             );
 
-            // Animate option labels sliding in with staggered effect
-            for (int i = 0; i < 8; i++)
-            {
-                // Same layout as Initialize: 21% + row * 7% + 3.5% center offset
-                float yPercent = 0.21f + (i * 0.07f) + 0.035f;
-                float staggerFactor = MathF.Max(0, this._slideProgress - i * 0.05f);
-                this._optionLabels[i].Centre = vec2.Lerp(
-                    this._optionLabels[i].Centre,
-                    new vec2(OPTION_X, SCREEN_HEIGHT * yPercent),
-                    step * (0.5f + staggerFactor)
-                );
-            }
+            // Update and animate row displays
+            UpdateRowDisplays(step);
 
-            // Animate navigation buttons sliding in (from right, staggered)
-            float stagger1 = MathF.Max(0, this._slideProgress - 0.05f);
-            this._firstButton.Centre = vec2.Lerp(this._firstButton.Centre, new vec2(NAV_BUTTON_X, SCREEN_HEIGHT * 0.245f), step * (0.5f + stagger1));
+            // Animate navigation buttons
+            this._upButton.Centre = vec2.Lerp(this._upButton.Centre, new vec2(NAV_BUTTON_X, SCREEN_HEIGHT * 0.35f), step);
+            this._downButton.Centre = vec2.Lerp(this._downButton.Centre, new vec2(NAV_BUTTON_X, SCREEN_HEIGHT * 0.63f), step);
 
-            float stagger2 = MathF.Max(0, this._slideProgress - 0.10f);
-            this._prevButton.Centre = vec2.Lerp(this._prevButton.Centre, new vec2(NAV_BUTTON_X, SCREEN_HEIGHT * 0.315f), step * (0.5f + stagger2));
-
-            float stagger3 = MathF.Max(0, this._slideProgress - 0.15f);
-            this._currentPageLabel.Centre = vec2.Lerp(this._currentPageLabel.Centre, new vec2(PAGE_LABEL_X, SCREEN_HEIGHT * 0.42f), step * (0.5f + stagger3));
-
-            float stagger3b = MathF.Max(0, this._slideProgress - 0.175f);
-            this._pageSeparator.Centre = vec2.Lerp(this._pageSeparator.Centre, new vec2(PAGE_LABEL_X, SCREEN_HEIGHT * 0.49f), step * (0.5f + stagger3b));
-
-            float stagger4 = MathF.Max(0, this._slideProgress - 0.20f);
-            this._totalPageLabel.Centre = vec2.Lerp(this._totalPageLabel.Centre, new vec2(PAGE_LABEL_X, SCREEN_HEIGHT * 0.56f), step * (0.5f + stagger4));
-
-            float stagger5 = MathF.Max(0, this._slideProgress - 0.25f);
-            this._nextButton.Centre = vec2.Lerp(this._nextButton.Centre, new vec2(NAV_BUTTON_X, SCREEN_HEIGHT * 0.665f), step * (0.5f + stagger5));
-
-            float stagger6 = MathF.Max(0, this._slideProgress - 0.30f);
-            this._lastButton.Centre = vec2.Lerp(this._lastButton.Centre, new vec2(NAV_BUTTON_X, SCREEN_HEIGHT * 0.735f), step * (0.5f + stagger6));
-
-            // Update page indicators
-            this._currentPageLabel.Text = (this._pageIndex + 1).ToString();
-            this._totalPageLabel.Text = this._totalPages.ToString();
-
-            // Animate toolbar buttons sliding in
+            // Animate toolbar buttons
             float toolbarY = SCREEN_HEIGHT * 0.885f;
             this._backButton.Centre = vec2.Lerp(this._backButton.Centre, new vec2(BACK_X, toolbarY), step);
             this._applyButton.Centre = vec2.Lerp(this._applyButton.Centre, new vec2(APPLY_X, toolbarY), step);
             this._resetButton.Centre = vec2.Lerp(this._resetButton.Centre, new vec2(RESET_X, toolbarY), step);
+        }
 
-            // Escape: back to UIScene
-            if (GameStates.KeyInput.OnPress(Keys.Escape))
+        private void CycleValueForSelected(int direction)
+        {
+            if (this._selectedIndex < 0 || this._selectedIndex >= this._flatItems.Count)
+                return;
+
+            if (this._flatItems[this._selectedIndex] is OptionItem option && option.Values.Length > 0)
             {
-                BackClicked?.Invoke(this, args);
+                option.SelectedValueIndex += direction;
+                if (option.SelectedValueIndex < 0)
+                    option.SelectedValueIndex = option.Values.Length - 1;
+                else if (option.SelectedValueIndex >= option.Values.Length)
+                    option.SelectedValueIndex = 0;
             }
         }
 
-        /// <summary>
-        /// Animates the panel sliding out to the right and destroys it when done.
-        /// </summary>
+        private void UpdateRowDisplays(float step)
+        {
+            int totalItems = this._flatItems.Count;
+
+            for (int i = 0; i < VISIBLE_ROWS; i++)
+            {
+                // Cyclic indexing: wrap around (handles negative scroll offset)
+                int rawIndex = this._scrollOffset + i;
+                // Proper modulo that handles negative numbers
+                int itemIndex = totalItems > 0 ? ((rawIndex % totalItems) + totalItems) % totalItems : -1;
+
+                float yPercent = 0.21f + (i * 0.07f) + 0.035f;
+                float y = SCREEN_HEIGHT * yPercent;
+
+                // Staggered animation
+                float staggerFactor = MathF.Max(0, this._slideProgress - i * 0.05f);
+
+                if (itemIndex < 0 || totalItems == 0)
+                {
+                    // Empty row (no items)
+                    this._rowLabels[i].Text = string.Empty;
+                    this._rowLabels[i].ForceHighlight = false;
+                    this._rowLabels[i].MouseOffTextColor = col.White;
+                    this._rowLabels[i].InteractEnabled = false;
+                    this._rowLabels[i].Scale = 0.65f;
+                    this._valueLabels[i].Text = string.Empty;
+                    this._leftButtons[i].Text = string.Empty;
+                    this._rightButtons[i].Text = string.Empty;
+                    this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(CENTER_X, y), step * (0.5f + staggerFactor));
+                    continue;
+                }
+
+                SettingsItem item = this._flatItems[itemIndex];
+                bool isSelected = itemIndex == this._selectedIndex;
+
+                if (item is CategoryItem category)
+                {
+                    // Category display - left aligned
+                    this._rowLabels[i].Text = category.Name;
+                    // Use color for selection instead of ForceHighlight (which breaks click detection)
+                    this._rowLabels[i].ForceHighlight = false;
+                    this._rowLabels[i].MouseOffTextColor = isSelected ? col.Gold : col.White;
+                    this._rowLabels[i].InteractEnabled = true;
+                    // Expanded category uses larger font
+                    float categoryScale = category.IsExpanded ? 0.85f : 0.65f;
+                    this._rowLabels[i].Scale = categoryScale;
+
+                    // Left alignment - anchor at left edge, position at left side of content area
+                    vec2 textSize = this._rowLabels[i].Font.MeasureString(category.Name) * categoryScale;
+                    this._rowLabels[i].Anchor = new vec2(0f, textSize.Y * 0.5f);
+
+                    this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(RIGHT_AREA_START + 40f, y), step * (0.5f + staggerFactor));
+                    this._valueLabels[i].Text = string.Empty;
+                    this._leftButtons[i].Text = string.Empty;
+                    this._rightButtons[i].Text = string.Empty;
+                }
+                else if (item is OptionItem option)
+                {
+                    // Option display: name right-aligned at middle split
+                    this._rowLabels[i].Text = option.Name;
+                    // Use color for selection instead of ForceHighlight (which breaks click detection)
+                    this._rowLabels[i].ForceHighlight = false;
+                    this._rowLabels[i].MouseOffTextColor = isSelected ? col.Gold : col.White;
+                    this._rowLabels[i].InteractEnabled = true;
+                    this._rowLabels[i].Scale = 0.65f;
+
+                    // Right alignment - adjust Centre position so right edge is at OPTION_NAME_X
+                    vec2 textSize = this._rowLabels[i].Font.MeasureString(option.Name) * 0.65f;
+                    this._rowLabels[i].Anchor = new vec2(textSize.X * 0.5f, textSize.Y * 0.5f);
+                    float rightAlignedCenterX = OPTION_NAME_X - textSize.X * 0.5f;
+                    this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(rightAlignedCenterX, y), step * (0.5f + staggerFactor));
+
+                    // Value label at fixed center position (right half)
+                    this._valueLabels[i].Text = option.CurrentValue;
+                    this._valueLabels[i].Color = isSelected ? col.Gold : col.White;
+                    this._valueLabels[i].Scale = 0.65f;
+                    vec2 valueSize = this._valueLabels[i].Font.MeasureString(option.CurrentValue) * 0.65f;
+                    this._valueLabels[i].Anchor = new vec2(valueSize.X * 0.5f, valueSize.Y * 0.5f);
+                    this._valueLabels[i].Centre = vec2.Lerp(this._valueLabels[i].Centre, new vec2(VALUE_CENTER_X, y), step * (0.5f + staggerFactor));
+
+                    // Left button (<) at fixed position - show text to enable button
+                    this._leftButtons[i].Text = MenuLocalization.UISettingsValueLeft ?? "<";
+                    this._leftButtons[i].Scale = 0.65f;
+                    this._leftButtons[i].Centre = vec2.Lerp(this._leftButtons[i].Centre, new vec2(VALUE_LEFT_X, y), step * (0.5f + staggerFactor));
+
+                    // Right button (>) at fixed position - show text to enable button
+                    this._rightButtons[i].Text = MenuLocalization.UISettingsValueRight ?? ">";
+                    this._rightButtons[i].Scale = 0.65f;
+                    this._rightButtons[i].Centre = vec2.Lerp(this._rightButtons[i].Centre, new vec2(VALUE_RIGHT_X, y), step * (0.5f + staggerFactor));
+                }
+                else if (item is SeparatorItem separator)
+                {
+                    // Separator display (left aligned, under category name) - not interactive
+                    this._rowLabels[i].Text = separator.Name;
+                    this._rowLabels[i].ForceHighlight = false;
+                    this._rowLabels[i].MouseOffTextColor = col.White;
+                    this._rowLabels[i].InteractEnabled = false;
+                    this._rowLabels[i].Scale = 0.65f;
+
+                    // Left alignment - same position as category
+                    vec2 textSize = this._rowLabels[i].Font.MeasureString(separator.Name) * 0.65f;
+                    this._rowLabels[i].Anchor = new vec2(0f, textSize.Y * 0.5f);
+
+                    this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(RIGHT_AREA_START + 40f, y), step * (0.5f + staggerFactor));
+                    this._valueLabels[i].Text = string.Empty;
+                    this._leftButtons[i].Text = string.Empty;
+                    this._rightButtons[i].Text = string.Empty;
+                }
+                else // EmptyItem
+                {
+                    this._rowLabels[i].Text = string.Empty;
+                    this._rowLabels[i].ForceHighlight = false;
+                    this._rowLabels[i].MouseOffTextColor = col.White;
+                    this._rowLabels[i].InteractEnabled = false;
+                    this._rowLabels[i].Scale = 0.65f;
+                    this._valueLabels[i].Text = string.Empty;
+                    this._leftButtons[i].Text = string.Empty;
+                    this._rightButtons[i].Text = string.Empty;
+                    this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(CENTER_X, y), step * (0.5f + staggerFactor));
+                }
+                // Row label clicks are handled centrally in Update; InteractEnabled enables hover effect
+            }
+        }
+
         public void SlideOut(IFrameEventArgs args)
         {
-            // We'll handle this in the Controls class by moving elements back off-screen
             this.InstanceDestroy(args);
-        }
-
-        private void ChangePage(int delta)
-        {
-            this._pageIndex += delta;
-            if (this._pageIndex < 0) this._pageIndex = this._totalPages - 1;
-            if (this._pageIndex >= this._totalPages) this._pageIndex = 0;
-        }
-
-        private void SetPage(int index)
-        {
-            if (index < 0 || index >= this._totalPages) return;
-            this._pageIndex = index;
         }
 
         /// <summary>
         /// Background overlay that draws a gradient semi-transparent black tint on the right 75% of the screen.
-        /// This is symmetrical to SelectWorldPanel's overlay on the left.
         /// </summary>
         private class BackgroundOverlay : GameEntity<UISceneData>
         {
-            /// <summary>
-            /// Alpha value for the overlay animation. 0 = invisible, 1 = fully visible.
-            /// </summary>
             public float OverlayAlpha { get; set; } = 0f;
 
             public override void Update(IFrameEventArgs args)
             {
-                // No update logic needed, alpha is set from parent
             }
 
             public override void Draw(IFrameEventArgs args)
             {
                 AuraSpriteBatch spb = GameStates.Global.SpriteBatch;
 
-                // Draw gradient semi-transparent black overlay on right 75% of screen
-                // This is symmetrical to SelectWorldPanel - gradient fades from right to left
-                // Use integer pixel positions to avoid gaps/overlaps from floating point errors
                 int startX = (int)RIGHT_AREA_START;
                 int totalWidth = (int)RIGHT_AREA_WIDTH;
                 int gradientSteps = 120;
 
                 for (int i = 0; i < gradientSteps; i++)
                 {
-                    // Calculate exact integer pixel boundaries to avoid gaps/overlaps
                     int localX = totalWidth * i / gradientSteps;
                     int nextLocalX = totalWidth * (i + 1) / gradientSteps;
                     int width = nextLocalX - localX;
                     int x = startX + localX;
 
-                    // t goes from 0 (at right edge) to 1 (at left edge of right area)
                     float t = (float)(gradientSteps - 1 - i) / gradientSteps;
-                    // Fade alpha from full on right to less on left
                     float alpha = this.OverlayAlpha * (1f - t * 0.7f);
-                    // Semi-transparent black color
                     col color = new col(0f, 0f, 0f, alpha);
 
                     rect area = new rect(x, 0, width, SCREEN_HEIGHT);
-                    // Draw at depth 0.02 to be on top of background (0.01) but behind text (0.1)
                     spb.Draw(Textures.PixUnit, area, null, color, 0f, vec2.Zero, vec2.One,
                         SpriteEffects.None, 0.02f);
                 }

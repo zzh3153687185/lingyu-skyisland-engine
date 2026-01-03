@@ -391,4 +391,154 @@
   <data name="UIModsNoAuthor" xml:space="preserve">
     <value>-</value>
   </data>
+  <data name="UISettingsCategoryGeneral" xml:space="preserve">
+    <value>常规</value>
+  </data>
+  <data name="UISettingsCategoryAudio" xml:space="preserve">
+    <value>音频</value>
+  </data>
+  <data name="UISettingsCategoryVideo" xml:space="preserve">
+    <value>视频</value>
+  </data>
+  <data name="UISettingsCategoryKeyboard" xml:space="preserve">
+    <value>键盘</value>
+  </data>
+  <data name="UISettingsCategoryOthers" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="UISettingsCategoryControls" xml:space="preserve">
+    <value>控制</value>
+  </data>
+  <data name="UISettingsCategoryGameplay" xml:space="preserve">
+    <value>玩法</value>
+  </data>
+  <data name="UISettingsCategoryAccessibility" xml:space="preserve">
+    <value>辅助功能</value>
+  </data>
+  <data name="UISettingsSeparator" xml:space="preserve">
+    <value>----------------</value>
+  </data>
+  <data name="UISettingsLanguage" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="UISettingsFullscreen" xml:space="preserve">
+    <value>全屏</value>
+  </data>
+  <data name="UISettingsOn" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="UISettingsOff" xml:space="preserve">
+    <value>关</value>
+  </data>
+  <data name="UISettingsValueLeft" xml:space="preserve">
+    <value>&lt;</value>
+  </data>
+  <data name="UISettingsValueRight" xml:space="preserve">
+    <value>&gt;</value>
+  </data>
+  <data name="UISettingsLanguageEnglish" xml:space="preserve">
+    <value>英语</value>
+  </data>
+  <data name="UISettingsLanguageChinese" xml:space="preserve">
+    <value>简体中文</value>
+  </data>
+  <data name="UISettingsAudioPlaceholder1" xml:space="preserve">
+    <value>主音量</value>
+  </data>
+  <data name="UISettingsAudioPlaceholder2" xml:space="preserve">
+    <value>音乐音量</value>
+  </data>
+  <data name="UISettingsAudioPlaceholder3" xml:space="preserve">
+    <value>音效音量</value>
+  </data>
+  <data name="UISettingsVideoPlaceholder1" xml:space="preserve">
+    <value>分辨率</value>
+  </data>
+  <data name="UISettingsVideoPlaceholder2" xml:space="preserve">
+    <value>垂直同步</value>
+  </data>
+  <data name="UISettingsVideoPlaceholder3" xml:space="preserve">
+    <value>抗锯齿</value>
+  </data>
+  <data name="UISettingsKeyboardPlaceholder1" xml:space="preserve">
+    <value>向上移动</value>
+  </data>
+  <data name="UISettingsKeyboardPlaceholder2" xml:space="preserve">
+    <value>向下移动</value>
+  </data>
+  <data name="UISettingsKeyboardPlaceholder3" xml:space="preserve">
+    <value>向左移动</value>
+  </data>
+  <data name="UISettingsOthersPlaceholder1" xml:space="preserve">
+    <value>自动保存</value>
+  </data>
+  <data name="UISettingsOthersPlaceholder2" xml:space="preserve">
+    <value>显示帧率</value>
+  </data>
+  <data name="UISettingsOthersPlaceholder3" xml:space="preserve">
+    <value>调试模式</value>
+  </data>
+  <data name="UISettingsNavUp" xml:space="preserve">
+    <value>^</value>
+  </data>
+  <data name="UISettingsNavDown" xml:space="preserve">
+    <value>v</value>
+  </data>
+  <data name="UISettingsTutorial" xml:space="preserve">
+    <value>教程</value>
+  </data>
+  <data name="UISettingsTooltips" xml:space="preserve">
+    <value>提示</value>
+  </data>
+  <data name="UISettingsAmbientVolume" xml:space="preserve">
+    <value>环境音量</value>
+  </data>
+  <data name="UISettingsVoiceVolume" xml:space="preserve">
+    <value>语音音量</value>
+  </data>
+  <data name="UISettingsShadowQuality" xml:space="preserve">
+    <value>阴影质量</value>
+  </data>
+  <data name="UISettingsDrawDistance" xml:space="preserve">
+    <value>渲染距离</value>
+  </data>
+  <data name="UISettingsMouseSensitivity" xml:space="preserve">
+    <value>鼠标灵敏度</value>
+  </data>
+  <data name="UISettingsInvertYAxis" xml:space="preserve">
+    <value>反转Y轴</value>
+  </data>
+  <data name="UISettingsVibration" xml:space="preserve">
+    <value>振动</value>
+  </data>
+  <data name="UISettingsMoveRight" xml:space="preserve">
+    <value>向右移动</value>
+  </data>
+  <data name="UISettingsJump" xml:space="preserve">
+    <value>跳跃</value>
+  </data>
+  <data name="UISettingsInteract" xml:space="preserve">
+    <value>交互</value>
+  </data>
+  <data name="UISettingsCameraShake" xml:space="preserve">
+    <value>镜头震动</value>
+  </data>
+  <data name="UISettingsScreenFlash" xml:space="preserve">
+    <value>屏幕闪烁</value>
+  </data>
+  <data name="UISettingsHUDScale" xml:space="preserve">
+    <value>界面缩放</value>
+  </data>
+  <data name="UISettingsColorblindMode" xml:space="preserve">
+    <value>色盲模式</value>
+  </data>
+  <data name="UISettingsSubtitles" xml:space="preserve">
+    <value>字幕</value>
+  </data>
+  <data name="UISettingsTextSize" xml:space="preserve">
+    <value>文字大小</value>
+  </data>
+  <data name="UISettingsAnalytics" xml:space="preserve">
+    <value>数据分析</value>
+  </data>
 </root>

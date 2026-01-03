@@ -869,5 +869,455 @@ namespace AuraEngine.AssetLoading {
                 return ResourceManager.GetString("UIDeveloperQA1", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 General 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsCategoryGeneral {
+            get {
+                return ResourceManager.GetString("UISettingsCategoryGeneral", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Audio 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsCategoryAudio {
+            get {
+                return ResourceManager.GetString("UISettingsCategoryAudio", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Video 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsCategoryVideo {
+            get {
+                return ResourceManager.GetString("UISettingsCategoryVideo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Keyboard 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsCategoryKeyboard {
+            get {
+                return ResourceManager.GetString("UISettingsCategoryKeyboard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Others 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsCategoryOthers {
+            get {
+                return ResourceManager.GetString("UISettingsCategoryOthers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 -------- 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsSeparator {
+            get {
+                return ResourceManager.GetString("UISettingsSeparator", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Language 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsLanguage {
+            get {
+                return ResourceManager.GetString("UISettingsLanguage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Fullscreen 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsFullscreen {
+            get {
+                return ResourceManager.GetString("UISettingsFullscreen", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 On 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOn {
+            get {
+                return ResourceManager.GetString("UISettingsOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Off 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOff {
+            get {
+                return ResourceManager.GetString("UISettingsOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 &lt; 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsValueLeft {
+            get {
+                return ResourceManager.GetString("UISettingsValueLeft", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 &gt; 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsValueRight {
+            get {
+                return ResourceManager.GetString("UISettingsValueRight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 English 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsLanguageEnglish {
+            get {
+                return ResourceManager.GetString("UISettingsLanguageEnglish", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Simplified Chinese 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsLanguageChinese {
+            get {
+                return ResourceManager.GetString("UISettingsLanguageChinese", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Master Volume 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsAudioPlaceholder1 {
+            get {
+                return ResourceManager.GetString("UISettingsAudioPlaceholder1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Music Volume 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsAudioPlaceholder2 {
+            get {
+                return ResourceManager.GetString("UISettingsAudioPlaceholder2", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 SFX Volume 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsAudioPlaceholder3 {
+            get {
+                return ResourceManager.GetString("UISettingsAudioPlaceholder3", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Resolution 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsVideoPlaceholder1 {
+            get {
+                return ResourceManager.GetString("UISettingsVideoPlaceholder1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 VSync 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsVideoPlaceholder2 {
+            get {
+                return ResourceManager.GetString("UISettingsVideoPlaceholder2", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Anti-Aliasing 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsVideoPlaceholder3 {
+            get {
+                return ResourceManager.GetString("UISettingsVideoPlaceholder3", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Move Up 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsKeyboardPlaceholder1 {
+            get {
+                return ResourceManager.GetString("UISettingsKeyboardPlaceholder1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Move Down 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsKeyboardPlaceholder2 {
+            get {
+                return ResourceManager.GetString("UISettingsKeyboardPlaceholder2", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Move Left 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsKeyboardPlaceholder3 {
+            get {
+                return ResourceManager.GetString("UISettingsKeyboardPlaceholder3", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Auto-Save 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOthersPlaceholder1 {
+            get {
+                return ResourceManager.GetString("UISettingsOthersPlaceholder1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Show FPS 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOthersPlaceholder2 {
+            get {
+                return ResourceManager.GetString("UISettingsOthersPlaceholder2", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Debug Mode 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsOthersPlaceholder3 {
+            get {
+                return ResourceManager.GetString("UISettingsOthersPlaceholder3", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 ^ 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsNavUp {
+            get {
+                return ResourceManager.GetString("UISettingsNavUp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 v 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsNavDown {
+            get {
+                return ResourceManager.GetString("UISettingsNavDown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Controls 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsCategoryControls {
+            get {
+                return ResourceManager.GetString("UISettingsCategoryControls", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Gameplay 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsCategoryGameplay {
+            get {
+                return ResourceManager.GetString("UISettingsCategoryGameplay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Accessibility 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsCategoryAccessibility {
+            get {
+                return ResourceManager.GetString("UISettingsCategoryAccessibility", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Tutorial 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsTutorial {
+            get {
+                return ResourceManager.GetString("UISettingsTutorial", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Tooltips 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsTooltips {
+            get {
+                return ResourceManager.GetString("UISettingsTooltips", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Ambient Volume 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsAmbientVolume {
+            get {
+                return ResourceManager.GetString("UISettingsAmbientVolume", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Voice Volume 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsVoiceVolume {
+            get {
+                return ResourceManager.GetString("UISettingsVoiceVolume", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Shadow Quality 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsShadowQuality {
+            get {
+                return ResourceManager.GetString("UISettingsShadowQuality", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Draw Distance 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsDrawDistance {
+            get {
+                return ResourceManager.GetString("UISettingsDrawDistance", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Mouse Sensitivity 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsMouseSensitivity {
+            get {
+                return ResourceManager.GetString("UISettingsMouseSensitivity", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Invert Y-Axis 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsInvertYAxis {
+            get {
+                return ResourceManager.GetString("UISettingsInvertYAxis", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Vibration 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsVibration {
+            get {
+                return ResourceManager.GetString("UISettingsVibration", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Move Right 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsMoveRight {
+            get {
+                return ResourceManager.GetString("UISettingsMoveRight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Jump 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsJump {
+            get {
+                return ResourceManager.GetString("UISettingsJump", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Interact 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsInteract {
+            get {
+                return ResourceManager.GetString("UISettingsInteract", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Camera Shake 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsCameraShake {
+            get {
+                return ResourceManager.GetString("UISettingsCameraShake", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Screen Flash 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsScreenFlash {
+            get {
+                return ResourceManager.GetString("UISettingsScreenFlash", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 HUD Scale 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsHUDScale {
+            get {
+                return ResourceManager.GetString("UISettingsHUDScale", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Colorblind Mode 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsColorblindMode {
+            get {
+                return ResourceManager.GetString("UISettingsColorblindMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Subtitles 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsSubtitles {
+            get {
+                return ResourceManager.GetString("UISettingsSubtitles", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Text Size 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsTextSize {
+            get {
+                return ResourceManager.GetString("UISettingsTextSize", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Analytics 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsAnalytics {
+            get {
+                return ResourceManager.GetString("UISettingsAnalytics", resourceCulture);
+            }
+        }
     }
 }
