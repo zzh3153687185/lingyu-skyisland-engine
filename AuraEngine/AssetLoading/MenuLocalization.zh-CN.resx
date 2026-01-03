@@ -376,4 +376,19 @@
   <data name="UIExitConfirm" xml:space="preserve">
     <value>退出</value>
   </data>
+  <data name="UIModsEmpty" xml:space="preserve">
+    <value>没有找到模组</value>
+  </data>
+  <data name="UIModsEnabled" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="UIModsDisabled" xml:space="preserve">
+    <value>关</value>
+  </data>
+  <data name="UIModsNoVersion" xml:space="preserve">
+    <value>-</value>
+  </data>
+  <data name="UIModsNoAuthor" xml:space="preserve">
+    <value>-</value>
+  </data>
 </root>

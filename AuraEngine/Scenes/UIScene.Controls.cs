@@ -480,12 +480,13 @@ namespace AuraEngine.Scenes
 
             private void DeleteMod()
             {
-                // TODO: Delete selected mod
+                // TODO: Add confirmation dialog before deletion
+                this._modPanel?.DeleteSelectedMod();
             }
 
             private void ImportMod()
             {
-                // TODO: Import mod from file
+                // TODO: Open file dialog to import mod from archive
             }
 
             private void OpenDeveloper()

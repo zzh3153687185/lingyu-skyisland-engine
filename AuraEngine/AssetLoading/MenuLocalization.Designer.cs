@@ -754,6 +754,51 @@ namespace AuraEngine.AssetLoading {
         }
 
         /// <summary>
+        ///   查找类似 No mods found 的本地化字符串。
+        /// </summary>
+        internal static string UIModsEmpty {
+            get {
+                return ResourceManager.GetString("UIModsEmpty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 ON 的本地化字符串。
+        /// </summary>
+        internal static string UIModsEnabled {
+            get {
+                return ResourceManager.GetString("UIModsEnabled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 OFF 的本地化字符串。
+        /// </summary>
+        internal static string UIModsDisabled {
+            get {
+                return ResourceManager.GetString("UIModsDisabled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 - 的本地化字符串。
+        /// </summary>
+        internal static string UIModsNoVersion {
+            get {
+                return ResourceManager.GetString("UIModsNoVersion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 - 的本地化字符串。
+        /// </summary>
+        internal static string UIModsNoAuthor {
+            get {
+                return ResourceManager.GetString("UIModsNoAuthor", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似  的本地化字符串。
         /// </summary>
         internal static string UIDeveloperTitle {

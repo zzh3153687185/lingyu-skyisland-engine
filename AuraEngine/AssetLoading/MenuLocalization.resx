@@ -373,4 +373,19 @@
   <data name="UIExitConfirm" xml:space="preserve">
     <value />
   </data>
+  <data name="UIModsEmpty" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsEnabled" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsDisabled" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsNoVersion" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UIModsNoAuthor" xml:space="preserve">
+    <value />
+  </data>
 </root>
