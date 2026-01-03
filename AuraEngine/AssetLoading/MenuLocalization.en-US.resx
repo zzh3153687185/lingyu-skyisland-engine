@@ -493,4 +493,40 @@
   <data name="UISettingsAnalytics" xml:space="preserve">
     <value>Analytics</value>
   </data>
+  <data name="UISettingsPressAnyKey" xml:space="preserve">
+    <value>Press any key...</value>
+  </data>
+  <data name="UISettingsQualityLow" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="UISettingsQualityMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="UISettingsQualityHigh" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="UISettingsQualityUltra" xml:space="preserve">
+    <value>Ultra</value>
+  </data>
+  <data name="UISettingsDistanceNear" xml:space="preserve">
+    <value>Near</value>
+  </data>
+  <data name="UISettingsDistanceFar" xml:space="preserve">
+    <value>Far</value>
+  </data>
+  <data name="UISettingsColorblindDeuteranopia" xml:space="preserve">
+    <value>Deuteranopia</value>
+  </data>
+  <data name="UISettingsColorblindProtanopia" xml:space="preserve">
+    <value>Protanopia</value>
+  </data>
+  <data name="UISettingsColorblindTritanopia" xml:space="preserve">
+    <value>Tritanopia</value>
+  </data>
+  <data name="UISettingsTextSizeSmall" xml:space="preserve">
+    <value>Small</value>
+  </data>
+  <data name="UISettingsTextSizeLarge" xml:space="preserve">
+    <value>Large</value>
+  </data>
 </root>

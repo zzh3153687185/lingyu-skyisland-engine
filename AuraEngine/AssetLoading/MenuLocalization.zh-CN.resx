@@ -541,4 +541,40 @@
   <data name="UISettingsAnalytics" xml:space="preserve">
     <value>数据分析</value>
   </data>
+  <data name="UISettingsPressAnyKey" xml:space="preserve">
+    <value>请按任意键...</value>
+  </data>
+  <data name="UISettingsQualityLow" xml:space="preserve">
+    <value>低</value>
+  </data>
+  <data name="UISettingsQualityMedium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="UISettingsQualityHigh" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="UISettingsQualityUltra" xml:space="preserve">
+    <value>极高</value>
+  </data>
+  <data name="UISettingsDistanceNear" xml:space="preserve">
+    <value>近</value>
+  </data>
+  <data name="UISettingsDistanceFar" xml:space="preserve">
+    <value>远</value>
+  </data>
+  <data name="UISettingsColorblindDeuteranopia" xml:space="preserve">
+    <value>绿色盲</value>
+  </data>
+  <data name="UISettingsColorblindProtanopia" xml:space="preserve">
+    <value>红色盲</value>
+  </data>
+  <data name="UISettingsColorblindTritanopia" xml:space="preserve">
+    <value>蓝色盲</value>
+  </data>
+  <data name="UISettingsTextSizeSmall" xml:space="preserve">
+    <value>小</value>
+  </data>
+  <data name="UISettingsTextSizeLarge" xml:space="preserve">
+    <value>大</value>
+  </data>
 </root>

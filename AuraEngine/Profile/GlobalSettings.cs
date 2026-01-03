@@ -1,4 +1,5 @@
 using AuraEngine.Framework.Initialize;
+using Microsoft.Xna.Framework.Input;
 using System;
 using System.IO;
 using System.Text.Json;
@@ -120,34 +121,34 @@ public class GlobalSettings
     #region Keyboard
 
     /// <summary>
-    /// Move up key index: 0=W, 1=Up Arrow
+    /// Move up key binding
     /// </summary>
-    public int MoveUpKeyIndex { get; set; } = 0;
+    public Keys MoveUpKey { get; set; } = Keys.W;
 
     /// <summary>
-    /// Move down key index: 0=S, 1=Down Arrow
+    /// Move down key binding
     /// </summary>
-    public int MoveDownKeyIndex { get; set; } = 0;
+    public Keys MoveDownKey { get; set; } = Keys.S;
 
     /// <summary>
-    /// Move left key index: 0=A, 1=Left Arrow
+    /// Move left key binding
     /// </summary>
-    public int MoveLeftKeyIndex { get; set; } = 0;
+    public Keys MoveLeftKey { get; set; } = Keys.A;
 
     /// <summary>
-    /// Move right key index: 0=D, 1=Right Arrow
+    /// Move right key binding
     /// </summary>
-    public int MoveRightKeyIndex { get; set; } = 0;
+    public Keys MoveRightKey { get; set; } = Keys.D;
 
     /// <summary>
-    /// Jump key index: 0=Space, 1=E
+    /// Jump key binding
     /// </summary>
-    public int JumpKeyIndex { get; set; } = 0;
+    public Keys JumpKey { get; set; } = Keys.Space;
 
     /// <summary>
-    /// Interact key index: 0=E, 1=F
+    /// Interact key binding
     /// </summary>
-    public int InteractKeyIndex { get; set; } = 0;
+    public Keys InteractKey { get; set; } = Keys.E;
 
     #endregion
 
@@ -296,12 +297,12 @@ public class GlobalSettings
             InvertYAxis = this.InvertYAxis,
             VibrationEnabled = this.VibrationEnabled,
             // Keyboard
-            MoveUpKeyIndex = this.MoveUpKeyIndex,
-            MoveDownKeyIndex = this.MoveDownKeyIndex,
-            MoveLeftKeyIndex = this.MoveLeftKeyIndex,
-            MoveRightKeyIndex = this.MoveRightKeyIndex,
-            JumpKeyIndex = this.JumpKeyIndex,
-            InteractKeyIndex = this.InteractKeyIndex,
+            MoveUpKey = this.MoveUpKey,
+            MoveDownKey = this.MoveDownKey,
+            MoveLeftKey = this.MoveLeftKey,
+            MoveRightKey = this.MoveRightKey,
+            JumpKey = this.JumpKey,
+            InteractKey = this.InteractKey,
             // Gameplay
             CameraShakeEnabled = this.CameraShakeEnabled,
             ScreenFlashEnabled = this.ScreenFlashEnabled,
@@ -345,12 +346,12 @@ public class GlobalSettings
         this.InvertYAxis = other.InvertYAxis;
         this.VibrationEnabled = other.VibrationEnabled;
         // Keyboard
-        this.MoveUpKeyIndex = other.MoveUpKeyIndex;
-        this.MoveDownKeyIndex = other.MoveDownKeyIndex;
-        this.MoveLeftKeyIndex = other.MoveLeftKeyIndex;
-        this.MoveRightKeyIndex = other.MoveRightKeyIndex;
-        this.JumpKeyIndex = other.JumpKeyIndex;
-        this.InteractKeyIndex = other.InteractKeyIndex;
+        this.MoveUpKey = other.MoveUpKey;
+        this.MoveDownKey = other.MoveDownKey;
+        this.MoveLeftKey = other.MoveLeftKey;
+        this.MoveRightKey = other.MoveRightKey;
+        this.JumpKey = other.JumpKey;
+        this.InteractKey = other.InteractKey;
         // Gameplay
         this.CameraShakeEnabled = other.CameraShakeEnabled;
         this.ScreenFlashEnabled = other.ScreenFlashEnabled;

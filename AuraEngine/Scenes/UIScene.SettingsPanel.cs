@@ -39,6 +39,7 @@ public sealed partial class UIScene
         {
             public bool IsExpanded { get; set; } = false;
             public List<OptionItem> Children { get; } = new();
+            public List<KeyBindItem> KeyBindChildren { get; } = new();
             public override bool IsSelectable => true;
         }
 
@@ -49,6 +50,57 @@ public sealed partial class UIScene
             public override bool IsSelectable => true;
 
             public string CurrentValue => Values.Length > 0 ? Values[SelectedValueIndex] : string.Empty;
+        }
+
+        private class KeyBindItem : SettingsItem
+        {
+            public Keys BoundKey { get; set; } = Keys.None;
+            public override bool IsSelectable => true;
+
+            public string CurrentValue => GetKeyDisplayName(BoundKey);
+
+            private static string GetKeyDisplayName(Keys key)
+            {
+                return key switch
+                {
+                    Keys.None => "-",
+                    Keys.Space => "Space",
+                    Keys.Up => "Up Arrow",
+                    Keys.Down => "Down Arrow",
+                    Keys.Left => "Left Arrow",
+                    Keys.Right => "Right Arrow",
+                    Keys.LeftShift => "L-Shift",
+                    Keys.RightShift => "R-Shift",
+                    Keys.LeftControl => "L-Ctrl",
+                    Keys.RightControl => "R-Ctrl",
+                    Keys.LeftAlt => "L-Alt",
+                    Keys.RightAlt => "R-Alt",
+                    Keys.Tab => "Tab",
+                    Keys.Enter => "Enter",
+                    Keys.Escape => "Escape",
+                    Keys.Back => "Backspace",
+                    Keys.Delete => "Delete",
+                    Keys.Insert => "Insert",
+                    Keys.Home => "Home",
+                    Keys.End => "End",
+                    Keys.PageUp => "Page Up",
+                    Keys.PageDown => "Page Down",
+                    Keys.CapsLock => "Caps Lock",
+                    Keys.NumLock => "Num Lock",
+                    Keys.OemTilde => "~",
+                    Keys.OemMinus => "-",
+                    Keys.OemPlus => "+",
+                    Keys.OemOpenBrackets => "[",
+                    Keys.OemCloseBrackets => "]",
+                    Keys.OemPipe => "\\",
+                    Keys.OemSemicolon => ";",
+                    Keys.OemQuotes => "'",
+                    Keys.OemComma => ",",
+                    Keys.OemPeriod => ".",
+                    Keys.OemQuestion => "/",
+                    _ => key.ToString()
+                };
+            }
         }
 
         private class EmptyItem : SettingsItem
@@ -90,6 +142,10 @@ public sealed partial class UIScene
         // Navigation state
         private int _selectedIndex = 0;
         private int _scrollOffset = 0;
+
+        // Key binding listening mode
+        private bool _isListeningForKey = false;
+        private KeyBindItem? _listeningKeyBind = null;
 
         // Pending actions - processed at start of Update to avoid conflicts
         private int _pendingRowClick = -1;
@@ -395,13 +451,26 @@ public sealed partial class UIScene
                         new OptionItem
                         {
                             Name = MenuLocalization.UISettingsShadowQuality ?? "Shadow Quality",
-                            Values = new[] { "Off", "Low", "Medium", "High", "Ultra" },
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsQualityLow ?? "Low",
+                                MenuLocalization.UISettingsQualityMedium ?? "Medium",
+                                MenuLocalization.UISettingsQualityHigh ?? "High",
+                                MenuLocalization.UISettingsQualityUltra ?? "Ultra"
+                            },
                             SelectedValueIndex = 2
                         },
                         new OptionItem
                         {
                             Name = MenuLocalization.UISettingsDrawDistance ?? "Draw Distance",
-                            Values = new[] { "Near", "Medium", "Far", "Ultra" },
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsDistanceNear ?? "Near",
+                                MenuLocalization.UISettingsQualityMedium ?? "Medium",
+                                MenuLocalization.UISettingsDistanceFar ?? "Far",
+                                MenuLocalization.UISettingsQualityUltra ?? "Ultra"
+                            },
                             SelectedValueIndex = 1
                         }
                     }
@@ -444,43 +513,37 @@ public sealed partial class UIScene
                 new CategoryItem
                 {
                     Name = MenuLocalization.UISettingsCategoryKeyboard ?? "Keyboard",
-                    Children =
+                    KeyBindChildren =
                     {
-                        new OptionItem
+                        new KeyBindItem
                         {
                             Name = MenuLocalization.UISettingsKeyboardPlaceholder1 ?? "Move Up",
-                            Values = new[] { "W", "Up Arrow" },
-                            SelectedValueIndex = 0
+                            BoundKey = Keys.W
                         },
-                        new OptionItem
+                        new KeyBindItem
                         {
                             Name = MenuLocalization.UISettingsKeyboardPlaceholder2 ?? "Move Down",
-                            Values = new[] { "S", "Down Arrow" },
-                            SelectedValueIndex = 0
+                            BoundKey = Keys.S
                         },
-                        new OptionItem
+                        new KeyBindItem
                         {
                             Name = MenuLocalization.UISettingsKeyboardPlaceholder3 ?? "Move Left",
-                            Values = new[] { "A", "Left Arrow" },
-                            SelectedValueIndex = 0
+                            BoundKey = Keys.A
                         },
-                        new OptionItem
+                        new KeyBindItem
                         {
                             Name = MenuLocalization.UISettingsMoveRight ?? "Move Right",
-                            Values = new[] { "D", "Right Arrow" },
-                            SelectedValueIndex = 0
+                            BoundKey = Keys.D
                         },
-                        new OptionItem
+                        new KeyBindItem
                         {
                             Name = MenuLocalization.UISettingsJump ?? "Jump",
-                            Values = new[] { "Space", "E" },
-                            SelectedValueIndex = 0
+                            BoundKey = Keys.Space
                         },
-                        new OptionItem
+                        new KeyBindItem
                         {
                             Name = MenuLocalization.UISettingsInteract ?? "Interact",
-                            Values = new[] { "E", "F" },
-                            SelectedValueIndex = 0
+                            BoundKey = Keys.E
                         }
                     }
                 },
@@ -527,7 +590,13 @@ public sealed partial class UIScene
                         new OptionItem
                         {
                             Name = MenuLocalization.UISettingsColorblindMode ?? "Colorblind Mode",
-                            Values = new[] { "Off", "Deuteranopia", "Protanopia", "Tritanopia" },
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsOff ?? "Off",
+                                MenuLocalization.UISettingsColorblindDeuteranopia ?? "Deuteranopia",
+                                MenuLocalization.UISettingsColorblindProtanopia ?? "Protanopia",
+                                MenuLocalization.UISettingsColorblindTritanopia ?? "Tritanopia"
+                            },
                             SelectedValueIndex = 0
                         },
                         new OptionItem
@@ -543,7 +612,12 @@ public sealed partial class UIScene
                         new OptionItem
                         {
                             Name = MenuLocalization.UISettingsTextSize ?? "Text Size",
-                            Values = new[] { "Small", "Medium", "Large" },
+                            Values = new[]
+                            {
+                                MenuLocalization.UISettingsTextSizeSmall ?? "Small",
+                                MenuLocalization.UISettingsQualityMedium ?? "Medium",
+                                MenuLocalization.UISettingsTextSizeLarge ?? "Large"
+                            },
                             SelectedValueIndex = 1
                         }
                     }
@@ -623,10 +697,16 @@ public sealed partial class UIScene
                         Name = MenuLocalization.UISettingsSeparator ?? "----------------"
                     });
 
-                    // Add all children
+                    // Add all children (OptionItems)
                     foreach (OptionItem option in category.Children)
                     {
                         this._flatItems.Add(option);
+                    }
+
+                    // Add all key bind children (KeyBindItems)
+                    foreach (KeyBindItem keyBind in category.KeyBindChildren)
+                    {
+                        this._flatItems.Add(keyBind);
                     }
 
                     // Add empty row after expanded category's children (before next category)
@@ -839,6 +919,35 @@ public sealed partial class UIScene
                 return;
             }
 
+            // Handle key binding listening mode
+            if (this._isListeningForKey && this._listeningKeyBind != null)
+            {
+                // Check for Escape to cancel listening
+                if (GameStates.KeyInput.OnPress(Keys.Escape))
+                {
+                    this._isListeningForKey = false;
+                    this._listeningKeyBind = null;
+                    return;
+                }
+
+                // Capture any key press
+                Keys? pressedKey = GetAnyPressedKey();
+                if (pressedKey.HasValue)
+                {
+                    this._listeningKeyBind.BoundKey = pressedKey.Value;
+                    this._isListeningForKey = false;
+                    this._listeningKeyBind = null;
+                    return;
+                }
+
+                // Skip normal input handling while listening
+                float stepListen = args.TimeElapsed * 0.15f;
+                this._slideProgress = Lerp(this._slideProgress, 1f, stepListen);
+                this._backgroundOverlay.OverlayAlpha = Lerp(this._backgroundOverlay.OverlayAlpha, 0.85f, stepListen);
+                UpdateRowDisplays(stepListen);
+                return;
+            }
+
             // Process pending actions first (from button clicks in previous frame)
             if (this._pendingRowClick >= 0)
             {
@@ -855,7 +964,7 @@ public sealed partial class UIScene
             }
             if (this._pendingToggle)
             {
-                ToggleCategory();
+                HandleToggleOrKeyBind();
                 this._pendingToggle = false;
             }
 
@@ -867,7 +976,7 @@ public sealed partial class UIScene
                 this._pendingNavigate = -1;
             if (GameStates.KeyInput.OnPress(Keys.Down))
                 this._pendingNavigate = 1;
-            if (GameStates.KeyInput.OnPress(Keys.Tab) || GameStates.KeyInput.OnPress(Keys.Enter))
+            if (GameStates.KeyInput.OnPress(Keys.Enter))
                 this._pendingToggle = true;
             if (GameStates.KeyInput.OnPress(Keys.Left))
                 CycleValueForSelected(-1);
@@ -902,6 +1011,40 @@ public sealed partial class UIScene
             this._backButton.Centre = vec2.Lerp(this._backButton.Centre, new vec2(BACK_X, toolbarY), step);
             this._applyButton.Centre = vec2.Lerp(this._applyButton.Centre, new vec2(APPLY_X, toolbarY), step);
             this._resetButton.Centre = vec2.Lerp(this._resetButton.Centre, new vec2(RESET_X, toolbarY), step);
+        }
+
+        private Keys? GetAnyPressedKey()
+        {
+            // Check for any newly pressed key (excluding modifiers used for navigation)
+            Keys[] keysToCheck = (Keys[])Enum.GetValues(typeof(Keys));
+            foreach (Keys key in keysToCheck)
+            {
+                if (key == Keys.None) continue;
+                if (GameStates.KeyInput.OnPress(key))
+                {
+                    return key;
+                }
+            }
+            return null;
+        }
+
+        private void HandleToggleOrKeyBind()
+        {
+            if (this._selectedIndex < 0 || this._selectedIndex >= this._flatItems.Count)
+                return;
+
+            SettingsItem selectedItem = this._flatItems[this._selectedIndex];
+
+            if (selectedItem is CategoryItem)
+            {
+                ToggleCategory();
+            }
+            else if (selectedItem is KeyBindItem keyBind)
+            {
+                // Enter listening mode for key binding
+                this._isListeningForKey = true;
+                this._listeningKeyBind = keyBind;
+            }
         }
 
         private void CycleValueForSelected(int direction)
@@ -1009,6 +1152,37 @@ public sealed partial class UIScene
                     this._rightButtons[i].Scale = 0.65f;
                     this._rightButtons[i].Centre = vec2.Lerp(this._rightButtons[i].Centre, new vec2(VALUE_RIGHT_X, y), step * (0.5f + staggerFactor));
                 }
+                else if (item is KeyBindItem keyBind)
+                {
+                    // Key bind display: name right-aligned at middle split
+                    this._rowLabels[i].Text = keyBind.Name;
+                    this._rowLabels[i].ForceHighlight = false;
+                    this._rowLabels[i].MouseOffTextColor = isSelected ? col.Gold : col.White;
+                    this._rowLabels[i].InteractEnabled = true;
+                    this._rowLabels[i].Scale = 0.65f;
+
+                    // Right alignment - adjust Centre position so right edge is at OPTION_NAME_X
+                    vec2 textSize = this._rowLabels[i].Font.MeasureString(keyBind.Name) * 0.65f;
+                    this._rowLabels[i].Anchor = new vec2(textSize.X * 0.5f, textSize.Y * 0.5f);
+                    float rightAlignedCenterX = OPTION_NAME_X - textSize.X * 0.5f;
+                    this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(rightAlignedCenterX, y), step * (0.5f + staggerFactor));
+
+                    // Value label - show "Press any key..." when listening, otherwise show bound key
+                    bool isListening = this._isListeningForKey && this._listeningKeyBind == keyBind;
+                    string displayValue = isListening
+                        ? (MenuLocalization.UISettingsPressAnyKey ?? "Press any key...")
+                        : keyBind.CurrentValue;
+                    this._valueLabels[i].Text = displayValue;
+                    this._valueLabels[i].Color = isListening ? col.Yellow : (isSelected ? col.Gold : col.White);
+                    this._valueLabels[i].Scale = 0.65f;
+                    vec2 valueSize = this._valueLabels[i].Font.MeasureString(displayValue) * 0.65f;
+                    this._valueLabels[i].Anchor = new vec2(valueSize.X * 0.5f, valueSize.Y * 0.5f);
+                    this._valueLabels[i].Centre = vec2.Lerp(this._valueLabels[i].Centre, new vec2(VALUE_CENTER_X, y), step * (0.5f + staggerFactor));
+
+                    // No < > buttons for key bindings (press Enter to rebind)
+                    this._leftButtons[i].Text = string.Empty;
+                    this._rightButtons[i].Text = string.Empty;
+                }
                 else if (item is SeparatorItem separator)
                 {
                     // Separator display (left aligned, under category name) - not interactive
@@ -1077,12 +1251,12 @@ public sealed partial class UIScene
             this._categories[3].Children[2].SelectedValueIndex = s.VibrationEnabled ? 1 : 0;
 
             // Keyboard (category 4)
-            this._categories[4].Children[0].SelectedValueIndex = s.MoveUpKeyIndex;
-            this._categories[4].Children[1].SelectedValueIndex = s.MoveDownKeyIndex;
-            this._categories[4].Children[2].SelectedValueIndex = s.MoveLeftKeyIndex;
-            this._categories[4].Children[3].SelectedValueIndex = s.MoveRightKeyIndex;
-            this._categories[4].Children[4].SelectedValueIndex = s.JumpKeyIndex;
-            this._categories[4].Children[5].SelectedValueIndex = s.InteractKeyIndex;
+            this._categories[4].KeyBindChildren[0].BoundKey = s.MoveUpKey;
+            this._categories[4].KeyBindChildren[1].BoundKey = s.MoveDownKey;
+            this._categories[4].KeyBindChildren[2].BoundKey = s.MoveLeftKey;
+            this._categories[4].KeyBindChildren[3].BoundKey = s.MoveRightKey;
+            this._categories[4].KeyBindChildren[4].BoundKey = s.JumpKey;
+            this._categories[4].KeyBindChildren[5].BoundKey = s.InteractKey;
 
             // Gameplay (category 5)
             this._categories[5].Children[0].SelectedValueIndex = s.CameraShakeEnabled ? 1 : 0;
@@ -1135,12 +1309,12 @@ public sealed partial class UIScene
             s.VibrationEnabled = this._categories[3].Children[2].SelectedValueIndex == 1;
 
             // Keyboard (category 4)
-            s.MoveUpKeyIndex = this._categories[4].Children[0].SelectedValueIndex;
-            s.MoveDownKeyIndex = this._categories[4].Children[1].SelectedValueIndex;
-            s.MoveLeftKeyIndex = this._categories[4].Children[2].SelectedValueIndex;
-            s.MoveRightKeyIndex = this._categories[4].Children[3].SelectedValueIndex;
-            s.JumpKeyIndex = this._categories[4].Children[4].SelectedValueIndex;
-            s.InteractKeyIndex = this._categories[4].Children[5].SelectedValueIndex;
+            s.MoveUpKey = this._categories[4].KeyBindChildren[0].BoundKey;
+            s.MoveDownKey = this._categories[4].KeyBindChildren[1].BoundKey;
+            s.MoveLeftKey = this._categories[4].KeyBindChildren[2].BoundKey;
+            s.MoveRightKey = this._categories[4].KeyBindChildren[3].BoundKey;
+            s.JumpKey = this._categories[4].KeyBindChildren[4].BoundKey;
+            s.InteractKey = this._categories[4].KeyBindChildren[5].BoundKey;
 
             // Gameplay (category 5)
             s.CameraShakeEnabled = this._categories[5].Children[0].SelectedValueIndex == 1;

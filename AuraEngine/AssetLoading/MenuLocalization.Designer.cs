@@ -1319,5 +1319,113 @@ namespace AuraEngine.AssetLoading {
                 return ResourceManager.GetString("UISettingsAnalytics", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 Press any key... 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsPressAnyKey {
+            get {
+                return ResourceManager.GetString("UISettingsPressAnyKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Low 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsQualityLow {
+            get {
+                return ResourceManager.GetString("UISettingsQualityLow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Medium 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsQualityMedium {
+            get {
+                return ResourceManager.GetString("UISettingsQualityMedium", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 High 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsQualityHigh {
+            get {
+                return ResourceManager.GetString("UISettingsQualityHigh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Ultra 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsQualityUltra {
+            get {
+                return ResourceManager.GetString("UISettingsQualityUltra", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Near 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsDistanceNear {
+            get {
+                return ResourceManager.GetString("UISettingsDistanceNear", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Far 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsDistanceFar {
+            get {
+                return ResourceManager.GetString("UISettingsDistanceFar", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Deuteranopia 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsColorblindDeuteranopia {
+            get {
+                return ResourceManager.GetString("UISettingsColorblindDeuteranopia", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Protanopia 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsColorblindProtanopia {
+            get {
+                return ResourceManager.GetString("UISettingsColorblindProtanopia", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Tritanopia 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsColorblindTritanopia {
+            get {
+                return ResourceManager.GetString("UISettingsColorblindTritanopia", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Small 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsTextSizeSmall {
+            get {
+                return ResourceManager.GetString("UISettingsTextSizeSmall", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Large 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsTextSizeLarge {
+            get {
+                return ResourceManager.GetString("UISettingsTextSizeLarge", resourceCulture);
+            }
+        }
     }
 }
