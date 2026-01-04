@@ -264,6 +264,27 @@
   <data name="EscapeMenuQuests" xml:space="preserve">
     <value>Quests</value>
   </data>
+  <data name="EscapeMenuTasks" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
+  <data name="EscapeMenuBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="EscapeMenuSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="EscapeMenuMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="EscapeMenuSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="EscapeMenuTipsPlaceholder" xml:space="preserve">
+    <value>Tips</value>
+  </data>
+  <data name="EscapeMenuMapPlaceholder" xml:space="preserve">
+    <value>Map</value>
+  </data>
   <data name="UISettingsTitle" xml:space="preserve">
     <value>Setting</value>
   </data>

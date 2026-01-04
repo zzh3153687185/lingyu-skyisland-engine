@@ -185,7 +185,88 @@ namespace AuraEngine.AssetLoading {
                 return ResourceManager.GetString("EscapeMenuTitleTimePause", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   查找类似 Tasks 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuTasks {
+            get {
+                return ResourceManager.GetString("EscapeMenuTasks", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Back 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuBack {
+            get {
+                return ResourceManager.GetString("EscapeMenuBack", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Settings 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuSettings {
+            get {
+                return ResourceManager.GetString("EscapeMenuSettings", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Mod 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuMod {
+            get {
+                return ResourceManager.GetString("EscapeMenuMod", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Save 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuSave {
+            get {
+                return ResourceManager.GetString("EscapeMenuSave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Tips 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuTipsPlaceholder {
+            get {
+                return ResourceManager.GetString("EscapeMenuTipsPlaceholder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Map 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuMapPlaceholder {
+            get {
+                return ResourceManager.GetString("EscapeMenuMapPlaceholder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 在线玩家 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuPlayersPlaceholder {
+            get {
+                return ResourceManager.GetString("EscapeMenuPlayersPlaceholder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 在线玩家 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuOnlinePlayersLabel {
+            get {
+                return ResourceManager.GetString("EscapeMenuOnlinePlayersLabel", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似 Press Any Key to Start! 的本地化字符串。
         /// </summary>

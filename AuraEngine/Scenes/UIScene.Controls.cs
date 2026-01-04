@@ -704,8 +704,8 @@ namespace AuraEngine.Scenes
                 }
                 else
                 {
-                    // Reset keyboard mode when panel is open
-                    this._keyboardActive = false;
+                    // Keep keyboard mode active while panel is open, but hide button highlights
+                    // This preserves navigation state when returning from panels
                     ResetButtonHighlights();
                 }
 

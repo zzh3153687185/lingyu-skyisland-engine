@@ -5,7 +5,8 @@ using static AuraEngine.Scenes.Worlds.WorldScene;
 namespace AuraEngine.Scenes.Worlds;
 
 public interface IWorldSceneData : ISceneData
-{ 
+{
+    World World { get; }
     IPlayerController PlayerController { get; }
     IEscapeMenuController EscapeMenuController { get; }
     

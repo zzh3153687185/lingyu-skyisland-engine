@@ -9,6 +9,7 @@ public partial class WorldScene
     private class WorldSceneData : SceneData<WorldSurfaceManager, WorldComponentManager>, IWorldSceneData
     {
         public World World { get; private init; }
+        World IWorldSceneData.World => this.World;
 
         public PlayStateManager PlayState { get; private init; } = new();
         IPlayStateManager IWorldSceneData.PlayState => PlayState;

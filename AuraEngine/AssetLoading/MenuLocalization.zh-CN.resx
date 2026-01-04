@@ -264,6 +264,33 @@
   <data name="EscapeMenuQuests" xml:space="preserve">
     <value>任务</value>
   </data>
+  <data name="EscapeMenuTasks" xml:space="preserve">
+    <value>任务</value>
+  </data>
+  <data name="EscapeMenuBack" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="EscapeMenuSettings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="EscapeMenuMod" xml:space="preserve">
+    <value>模组</value>
+  </data>
+  <data name="EscapeMenuSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="EscapeMenuTipsPlaceholder" xml:space="preserve">
+    <value>提示</value>
+  </data>
+  <data name="EscapeMenuMapPlaceholder" xml:space="preserve">
+    <value>地图</value>
+  </data>
+  <data name="EscapeMenuPlayersPlaceholder" xml:space="preserve">
+    <value>在线玩家</value>
+  </data>
+  <data name="EscapeMenuOnlinePlayersLabel" xml:space="preserve">
+    <value>在线玩家</value>
+  </data>
   <data name="UISettingsTitle" xml:space="preserve">
     <value>设置</value>
   </data>
