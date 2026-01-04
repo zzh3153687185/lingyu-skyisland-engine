@@ -74,7 +74,7 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         vec2 velocity = data.Location - data.OldLocation;
         if (velocity != vec2.Zero)
         {
-            int dir = velocity.DirectionDeg switch
+            int dir = ((velocity.DirectionDeg + 360.0f) % 360.0f) switch
             {
                 > 45 and < 135 => 1,
                 >= 135 and < 225 => 2,
