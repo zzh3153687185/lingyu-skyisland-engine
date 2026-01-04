@@ -1,6 +1,5 @@
 using AuraEngine.AssetLoading;
 using AuraEngine.Framework;
-using AuraEngine.Framework.Audio;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
 using AuraEngine.Framework.SimpleControls;
@@ -9,7 +8,6 @@ using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
-using System.IO;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -201,30 +199,8 @@ public partial class WorldScene
 
             private void SaveAndQuit()
             {
-                // Dispose world (saves all data)
-                this.SceneData.World.Dispose();
-
-                // Create background music for UIScene
-                string musicPath = Musics.MusicHeavenAwaits ?? Path.Combine("Content", "Musics", "heaven_awaits.ogg");
-                DynamicSongFactory musicFactory = new(musicPath);
-                DynamicSong music = musicFactory.CreateInstance();
-                music.Play();
-
-                // Navigate to UIScene
-                GameStates.ChangeScene(new UIScene(new BackgroundMusicData(music)));
-            }
-
-            /// <summary>
-            /// Simple implementation of IBackgroundMusicData for passing to UIScene.
-            /// </summary>
-            private class BackgroundMusicData : IBackgroundMusicData
-            {
-                public DynamicSong? BackgroundMusic { get; }
-
-                public BackgroundMusicData(DynamicSong music)
-                {
-                    this.BackgroundMusic = music;
-                }
+                // Navigate to saving scene which handles async save and transition to main menu
+                GameStates.ChangeScene(new SavingScene(this.SceneData.World));
             }
 
             private record FrameEventArgs(float SceneTime, float TimeElapsed) : IFrameEventArgs { }
