@@ -63,7 +63,7 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
     public override EntityData CreateEntityData(World world)
     {
         world.WorldTables.Register(this);
-        return new PlayerEntityData(world) { EffectCollection = new()};
+        return new PlayerEntityData(world) { EffectCollection = new() };
     }
 
     public override void UIUpdate(IWorldEntity self, IFrameEventArgs args)
@@ -98,15 +98,19 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
             data.Status = PlayerStatus.Idle;
         }
 
-        data.UITexture = Textures.EntityYunZhu[data.MoveDirection];
+        var uiData = data.UIData;
+        uiData.UITexture = Textures.EntityYunZhu[data.MoveDirection];
         if(data.Status is PlayerStatus.Idle)
         {
-            data.UICoordSource = new RectangleF(0, 0, 32, 64);
+            uiData.UICoordSource = new RectangleF(0, 0, 32, 64);
         }
         else
         {
-            data.UICoordSource = new RectangleF(32f * (1.0f + MathF.Floor(data.MoveFrame % 4.0f)), 0f, 32f, 64f);
+            uiData.UICoordSource = new RectangleF(32f * (1.0f + MathF.Floor(data.MoveFrame % 4.0f)), 0f, 32f, 64f);
         }
+        uiData.UISize = new(1, 2);
+        uiData.UVAnchor = new(0.5f, 1);
+        uiData.ZOffset = -0.32f;
     }
     public override void Behave(IWorldEntity self, World world)
     {

@@ -546,6 +546,7 @@ public class GroupStepTerrainErosion : IRenderGroupStep
     private IWorldSceneData? _data;
     private IReadonlyBlockChunk[]? _chunks;
     private recti _drawAreaLocal;
+    public recti GroupWorldArea { get; private set; }
     public void Initialize(IWorldSceneData data, IReadonlyBlockChunk[] chunk3x3Grid, vec2i groupLocalCoord)
     {
         IReadonlyBlockChunk[] chunks = chunk3x3Grid;
@@ -555,6 +556,7 @@ public class GroupStepTerrainErosion : IRenderGroupStep
             data, chunks,
             this._drawAreaLocal = IRenderGroupStep.ToDrawArea(groupLocalCoord)
         );
+        GroupWorldArea = this._drawAreaLocal + BlockChunk.CHUNK_SIZE * chunks[4].ChunkCoord;
     }
 
     private float _fluidIntensity = 0.0f;

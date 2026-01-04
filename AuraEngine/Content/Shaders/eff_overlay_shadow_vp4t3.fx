@@ -53,7 +53,7 @@ VertexShaderOutput MainVS(in VertexShaderInput input)
 float4 MainPS(VertexShaderOutput input) : COLOR
 {
     if (input.TexCoord.z < 0.0)
-        discard;
+        discard; 
         
     float a = 0.0, tot = 0.0;
     float2 tileId = floor((input.TexCoord.xy - iAtlasOffset) / iTileUVSize);

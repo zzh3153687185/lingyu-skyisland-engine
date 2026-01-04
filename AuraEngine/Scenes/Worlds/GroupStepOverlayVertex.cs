@@ -19,14 +19,17 @@ namespace AuraEngine.Scenes.Worlds;
     )]
 public class GroupStepOverlayVertex : IRenderGroupStep
 {
-    private static MatrixTransformShader _effectVP3t = null!;
+    private static MatrixTransformShader _effectVP3tBlock = null!;
+    private static MatrixTransformShader _effectVP3tEntity = null!;
     public GroupStepOverlayVertex()
     {
-        _effectVP3t ??= MatrixTransformShader.NewVP3T();
-        _effectVP3t.Discard = true;
+        _effectVP3tBlock ??= MatrixTransformShader.NewVP3T();
+        _effectVP3tBlock.Discard = true;
+        _effectVP3tEntity ??= MatrixTransformShader.NewVP3T();
+        _effectVP3tEntity.Discard = true;
     }
 
-    private const int FAR_PLANE_LOC = 32768;
+    private const int FAR_PLANE_LOC = 8192;
     private const int BLOCK_COUNT_MAXIMUM = BlockChunk.GROUP_SIZE * BlockChunk.GROUP_SIZE;
     private class OverlayVertexGroup
     {
@@ -118,17 +121,17 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             device.BlendState = BlendState.AlphaBlend;
             device.SetVertexBuffer(this._dynamicVertexBuffer);
             device.Indices = this._indexBuffer;
-            _effectVP3t.Projection = Matrix.CreateOrthographicOffCenter(
+            _effectVP3tBlock.Projection = Matrix.CreateOrthographicOffCenter(
                 0, width,     // left, right
                 height, 0,    // bottom, top 
                 0, FAR_PLANE_LOC     // near, far
             );
-            _effectVP3t.View = view;
-            _effectVP3t.World = world;
+            _effectVP3tBlock.View = view;
+            _effectVP3tBlock.World = world;
             device.SamplerStates[0] = state;
 
-            _effectVP3t.ApplyParameters();
-            _effectVP3t.ApplyEffect();
+            _effectVP3tBlock.ApplyParameters();
+            _effectVP3tBlock.ApplyEffect();
             device.Textures[0] = texture;
             device.DrawIndexedPrimitives(
                 PrimitiveType.TriangleList,
@@ -249,25 +252,49 @@ public class GroupStepOverlayVertex : IRenderGroupStep
     }
     public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
     {
+        if (entities.Length == 0) return;
+        if (this._data is null) return;
+
+        var worldSurf = this._data.SurfaceManager.World;
+        var size = worldSurf.Size;
+        var chk = this._chunk!;
+        vec2 offset = chk.ChunkCoord * BlockChunk.CHUNK_SIZE;
+        float camY = this._data.Camera.Centre.Y;
+        Matrix worldTransform = Matrix.CreateTranslation(
+            new vec3(vec2.Zero, camY - offset.Y) 
+            + vec3.UnitZ * (FAR_PLANE_LOC * GroupRenderStepLayer.Overlay.Depth)
+            + vec3.UnitZ * FAR_PLANE_LOC / short.MaxValue    
+        );
+
+        _effectVP3tEntity.Projection = Matrix.CreateOrthographicOffCenter(
+            0, size.Width,     // left, right
+            size.Height, 0,    // bottom, top 
+            0, FAR_PLANE_LOC     // near, far
+        );
+        _effectVP3tEntity.View = worldSurf.ViewTransform;
+        _effectVP3tEntity.World = worldTransform;
+        _effectVP3tEntity.ApplyParameters();
         var device = GameStates.Global.Device;
         foreach(IWorldEntity entity in entities)
         {
-            var tex = entity.Data.UITexture;
+            var dat = entity.Data.UIData;
+            var tex = dat.UITexture;
             if (tex is null) continue;
-            rect src = entity.Data.UICoordSource;
-            rect loc = new(entity.Data.Location - src.Size * new vec2(0.5f, 1.0f), src.Size);
-            float z = -entity.Data.Location.Y;
+            rect src = dat.UICoordSource;
+            vec2 sz = src.Size / tex.Size;
+            vec2 origin = src.TopLeft / tex.Size;
+            rect loc = new(entity.Data.Location - dat.UISize * dat.UVAnchor, dat.UISize);
+            float z = -(entity.Data.Location.Y + dat.ZOffset);
 
-            _effectVP3t.ApplyParameters();
-            _effectVP3t.ApplyEffect();
+            _effectVP3tEntity.ApplyEffect();
             device.Textures[0] = tex;
             device.DrawUserIndexedPrimitives<Vp3t>(
                 PrimitiveType.TriangleList,
                 [
-                    new(new(loc[0], z), vec2.Zero),
-                    new(new(loc[1], z), vec2.UnitX),
-                    new(new(loc[2], z), vec2.One),
-                    new(new(loc[3], z), vec2.UnitY),
+                    new(new(loc[0], z), origin + vec2.Zero * sz),
+                    new(new(loc[1], z), origin + vec2.UnitX * sz),
+                    new(new(loc[2], z), origin + vec2.One * sz),
+                    new(new(loc[3], z), origin + vec2.UnitY * sz),
                 ], 0, 4,
                 [0, 1, 2, 0, 2, 3], 0, 2
             );
@@ -277,6 +304,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
     private IWorldSceneData? _data;
     private IReadonlyBlockChunk? _chunk;
     private recti _drawAreaLocal;
+    public recti GroupWorldArea { get; private set; }
     public void Initialize(IWorldSceneData data, IReadonlyBlockChunk[] chunk3x3Grid, vec2i groupLocalCoord)
     {
         IReadonlyBlockChunk chunk = chunk3x3Grid[4];
@@ -286,6 +314,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             data, chunk,
             this._drawAreaLocal = IRenderGroupStep.ToDrawArea(groupLocalCoord)
         );
+        this.GroupWorldArea = _drawAreaLocal + BlockChunk.CHUNK_SIZE * chunk.ChunkCoord;
     }
 
     public void Update(IRenderGroupArgs args)

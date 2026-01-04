@@ -2,6 +2,8 @@
 using AuraEngine.Framework.Objects;
 using AuraEngine.Sandbox;
 using AuraEngine.Sandbox.Entities;
+using System;
+using System.Collections.Generic;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -26,7 +28,12 @@ public partial class WorldScene
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
-            } 
+            }
+
+            public ReadOnlySpan<IWorldEntity> GetIn(recti groupWorldArea)
+            {
+                return _world.DataBuffers.Entities.GetIn(groupWorldArea);
+            }
         }
     }
 }

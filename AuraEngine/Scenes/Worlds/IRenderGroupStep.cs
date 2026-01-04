@@ -31,6 +31,8 @@ public interface IRenderGroupStep : IDisposable
     /// <param name="groupLocalCoord">The group coordinates of the chunk3x3Grid[4]'s render group grid.</param>
     public void Initialize(IWorldSceneData sceneData, IReadonlyBlockChunk[] chunk3x3Grid, vec2i groupLocalCoord);
 
+    public recti GroupWorldArea { get; }
+
     public void Update(IRenderGroupArgs args);
 
     public void DrawBlock();

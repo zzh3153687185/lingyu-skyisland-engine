@@ -149,5 +149,28 @@ public partial class WorldBuffer
                 return ret;
             }
         }
+        private IWorldEntity[] _searchedEntities = new IWorldEntity[4];
+
+        public ReadOnlySpan<IWorldEntity> GetIn(recti groupWorldArea)
+        {
+            // TO DO: implement 2d block data structure to avoid O(N) searches
+            int count = 0;
+            foreach (var v in this._entities.Values)
+            {
+                if (groupWorldArea.Contains(vec2.Floor(v.Data.Location)))
+                {
+                    if(count >= _searchedEntities.Length)
+                    {
+                        var longerArray = new IWorldEntity[count * 2];
+                        Array.Copy(_searchedEntities, longerArray, count);
+                        _searchedEntities = longerArray;
+                    }
+                    _searchedEntities[count] = v;
+                    count++;
+                }
+            }
+            return _searchedEntities.AsSpan(0, count);
+        }
+
     }
 }

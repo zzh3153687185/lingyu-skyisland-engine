@@ -18,6 +18,7 @@ namespace AuraEngine.Scenes.Worlds;
 )]
 public class GroupStepFluidSimulate : IRenderGroupStep
 {
+    public recti GroupWorldArea => _drawAreaGlobal;
     private const int MAXIMUM_BLOCK_CAPACITY = 2048;
 
     public bool Disposed { get; private set; }

@@ -3,6 +3,7 @@ using AuraEngine.Framework.Physics;
 using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
 using AuraEngine.Sandbox.Blocks;
+using AuraEngine.Sandbox.Entities;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -131,6 +132,7 @@ public class GroupStepLightMapGenerate : IRenderGroupStep
     private IWorldSceneData? _data;
     private IReadonlyBlockChunk? _chunk;
     private recti _drawAreaLocal;
+    public recti GroupWorldArea { get; private set; }
     public void Initialize(IWorldSceneData data, IReadonlyBlockChunk[] chunk3x3Grid, vec2i groupLocalCoord)
     {
         IReadonlyBlockChunk chunk = chunk3x3Grid[4];
@@ -140,6 +142,7 @@ public class GroupStepLightMapGenerate : IRenderGroupStep
             data, chunk,
             this._drawAreaLocal = IRenderGroupStep.ToDrawArea(groupLocalCoord)
         );
+        GroupWorldArea = _drawAreaLocal + chunk.ChunkCoord * BlockChunk.CHUNK_SIZE;
     }
 
     public void Update(IRenderGroupArgs args)
@@ -174,5 +177,9 @@ public class GroupStepLightMapGenerate : IRenderGroupStep
 
     public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
     { 
+        foreach(var item in entities)
+        {
+            if (item.Data is not IPlayerEntityData) continue;
+        }
     }
 }
