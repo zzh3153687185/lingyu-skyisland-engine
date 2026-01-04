@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using AuraEngine.Sandbox;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -17,9 +19,9 @@ public partial class WorldScene
             }
             public bool Empty => this._queue.Count == 0;
 
-            public OfflineRenderTask Peek()
+            public OfflineRenderTask Dequeue()
             {
-                return this._queue.Peek();
+                return this._queue.Dequeue();
             }
         }
     }

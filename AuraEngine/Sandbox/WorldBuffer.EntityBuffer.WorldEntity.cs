@@ -2,12 +2,13 @@
 using AuraEngine.Framework;
 using AuraEngine.Profile;
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox;
 
 public partial class WorldBuffer
-{ 
+{
     public const string ENTITY_DAT_DIRECTORY = "Entities";
     public const string ENTITY_DAT_EXTENSION = "dat";
 
@@ -18,7 +19,7 @@ public partial class WorldBuffer
             [JsonConverter(typeof(GuidJsonConverter))]
             public Guid Id { get; private set; } = Guid.NewGuid();
             public vec2 Location => this.Data.Location;
-            public float Rotation => this.Data.Rotation;
+            public float Rotation => this.Data.RotationDeg;
             public EntityTemplate Template { get; private set; }
 
             public bool Disposed { get; private set; }
@@ -40,8 +41,8 @@ public partial class WorldBuffer
                 this._world = world;
                 this._profile = world.Files.Load(this.Path);
                 this.Template = world.WorldTables.GetEntity(data.TemplateId);
-                this._profile.BeforeSave += () => FlushToProfile(false);
-            } 
+                this._profile.BeforeSave += () => this.FlushToProfile(false);
+            }
             public WorldEntity(World world, IDType templateId, Guid entityId)
             {
                 this.Id = entityId;
@@ -49,7 +50,7 @@ public partial class WorldBuffer
                 var type =
                     this._world.WorldTables.GetEntity(templateId).EntityDataType;
                 this._profile = world.Files.Load(this.Path);
-                this._profile.BeforeSave += () => FlushToProfile(false);
+                this._profile.BeforeSave += () => this.FlushToProfile(false);
                 if (this._profile.TryDeseralize(type, out object? d) && d is T data)
                 {
                     this.Data = data;
@@ -61,9 +62,14 @@ public partial class WorldBuffer
                 }
             }
 
-            public void UIUpdate(IFrameEventArgs args)
+            public void UIUpdate(IUIUpdateArgs args)
             {
                 this.Template.UIUpdate(this, args);
+            }
+
+            public void UIPreDraw(IFrameEventArgs args)
+            {
+                this.Template.UIPreDraw(this, args);
             }
 
             public void FlushToProfile(bool writeToFile)
@@ -73,7 +79,7 @@ public partial class WorldBuffer
 
             public void Dispose()
             {
-                if (Disposed) return;
+                if (this.Disposed) return;
                 this.FlushToProfile(true);
                 this._profile.Dispose();
                 this.Disposed = true;
@@ -81,8 +87,8 @@ public partial class WorldBuffer
 
             public void Delete()
             {
-                if (Disposed) return;
-                _world.WorldTables.GetEntity(this.Data.TemplateId).Delete(this);
+                if (this.Disposed) return;
+                this._world.WorldTables.GetEntity(this.Data.TemplateId).Delete(this);
                 this._profile.Delete();
                 this.Disposed = true;
             }

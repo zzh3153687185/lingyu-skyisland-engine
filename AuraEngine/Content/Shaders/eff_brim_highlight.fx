@@ -55,10 +55,9 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     float4 currentColor = SampleTexture(fragCoord);
     float currentAlpha = currentColor.a; 
     
-    // If current pixel is already solid (alpha > 0.5), just return it
     if (currentAlpha > 0.5)
     {
-        return currentColor + float4(iSolidAddition, 0.0);
+        return float4((currentColor.xyz + iSolidAddition) * 0.5, 0.5);
     }
     
     // Calculate one pixel size in UV space

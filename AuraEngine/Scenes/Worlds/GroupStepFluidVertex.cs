@@ -162,6 +162,8 @@ public class GroupStepFluidVertex : IRenderGroupStep
     private IWorldSceneData? _data;
     private IReadonlyBlockChunk? _chunk;
     private recti _drawAreaLocal;
+    public recti GroupWorldArea { get; private set; }
+
     public void Initialize(IWorldSceneData data, IReadonlyBlockChunk[] chunk3x3Grid, vec2i groupLocalCoord)
     {
         IReadonlyBlockChunk chunk = chunk3x3Grid[4];
@@ -171,6 +173,7 @@ public class GroupStepFluidVertex : IRenderGroupStep
             data, chunk,
             this._drawAreaLocal = IRenderGroupStep.ToDrawArea(groupLocalCoord)
         );
+        this.GroupWorldArea = this._drawAreaLocal + (chunk.ChunkCoord * BlockChunk.CHUNK_SIZE);
     }
 
     public void Update(IRenderGroupArgs args)
@@ -183,7 +186,7 @@ public class GroupStepFluidVertex : IRenderGroupStep
     public void BlockChange(vec2i loc, BlockTemplate newBlock)
     {
         if (!newBlock.Config.IsTerrain) return;
-        throw new System.NotImplementedException();
+        throw new NotImplementedException();
     }
 
     public void AcceptMomentum(MomentumDistribution momentum)

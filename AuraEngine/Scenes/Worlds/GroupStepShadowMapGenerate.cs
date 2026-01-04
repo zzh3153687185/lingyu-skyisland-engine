@@ -6,6 +6,7 @@ using AuraEngine.Sandbox.Blocks;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using OpenTK.Graphics.OpenGL4;
 using System;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -19,11 +20,19 @@ namespace AuraEngine.Scenes.Worlds;
     )]
 public class GroupStepShadowMapGenerate : IRenderGroupStep
 {
+    private static OverlayShadowShader _effectOverlayShadowBlock = null!;
+    private static OverlayShadowShader _effectOverlayShadowEntity = null!;
+
+    public GroupStepShadowMapGenerate()
+    {
+        _effectOverlayShadowBlock ??= new OverlayShadowShader();
+        _effectOverlayShadowEntity ??= new OverlayShadowShader();
+    }
+
     private const int FAR_PLANE_LOC = 32768;
     private const int BLOCK_COUNT_MAXIMUM = BlockChunk.GROUP_SIZE * BlockChunk.GROUP_SIZE;
     private class OverlayShadowGroup
     {
-        private static OverlayShadowShader _effectOverlayShadow = null!;
         private DynamicVertexBuffer _dynamicVertexBuffer;
         private IndexBuffer _indexBuffer;
         private int _objectCount;
@@ -48,17 +57,6 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
                 this._dynamicVertexBuffer.SetData(vertices, 0, objectCount * 4);
                 this._indexBuffer.SetData(indices, 0, objectCount * 6);
             }
-
-            _effectOverlayShadow ??= new OverlayShadowShader();
-        } 
-
-        public void SetDrawingParameter(IWorldSceneData data)
-        {
-            var lightDir = data.SyncInteractManager.TimeInteracter.ParallelLightDirection();
-            var lightCol = data.SyncInteractManager.TimeInteracter.ParallelShadowColor();
-            _effectOverlayShadow.LightDirection = lightDir;
-            _effectOverlayShadow.ShadowColor = lightCol.XYZ;
-            _effectOverlayShadow.Intensity = lightCol.W;
         }
 
         public void Update(Vp4t3[] vertices, int[] indices, int objectCount)
@@ -93,15 +91,7 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
 
             this._dynamicVertexBuffer.SetData(vertices, 0, objectCount * 4);
             this._indexBuffer.SetData(indices, 0, objectCount * 6);  
-        }
-
-        private static BlendState _alphaBlendPremultiplied = new()
-        {
-            AlphaSourceBlend = Blend.One,
-            ColorSourceBlend = Blend.SourceAlpha,
-            AlphaDestinationBlend = Blend.InverseSourceAlpha,
-            ColorDestinationBlend = Blend.InverseSourceAlpha
-        };
+        } 
 
         public void ApplyAndDraw(Matrix world, Matrix view, WorldScene.IBlockAtlasSurface atlasSurf, WorldScene.IWorldSurface worldSurf, SamplerState state)
         {
@@ -114,28 +104,27 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
             vec2i atlasSize = new(atlasSurf.Size.Width, atlasSurf.Size.Height);
             int width = renderTargetSize.X, height = renderTargetSize.Y;
             var device = GameStates.Global.Device;
-            device.BlendState = _alphaBlendPremultiplied; 
 
             device.SetVertexBuffer(this._dynamicVertexBuffer);
             device.Indices = this._indexBuffer; 
 
-            _effectOverlayShadow.Projection = Matrix.CreateOrthographicOffCenter(
+            _effectOverlayShadowBlock.Projection = Matrix.CreateOrthographicOffCenter(
                 0, width,     // left, right
                 height, 0,    // bottom, top 
                 0, FAR_PLANE_LOC     // near, far
             );
-            _effectOverlayShadow.AtlasOffset = vec2.Zero;
-            _effectOverlayShadow.AtlasTexel = vec2.One / atlasSize;
-            _effectOverlayShadow.TileUVSize = atlasSurf.BlockTextureSize * 1.0f / atlasSize;
-            _effectOverlayShadow.View = view;
-            _effectOverlayShadow.World = world;
+            _effectOverlayShadowBlock.AtlasOffset = vec2.Zero;
+            _effectOverlayShadowBlock.AtlasTexel = vec2.One / atlasSize;
+            _effectOverlayShadowBlock.TileUVSize = atlasSurf.BlockTextureSize * 1.0f / atlasSize;
+            _effectOverlayShadowBlock.View = view;
+            _effectOverlayShadowBlock.World = world;
             device.SamplerStates[0] = state;
 
-            _effectOverlayShadow.ApplyParameters();
-            _effectOverlayShadow.ApplyEffect();
+            _effectOverlayShadowBlock.ApplyParameters();
+            _effectOverlayShadowBlock.ApplyEffect();
             device.Textures[0] = texture;
             device.DrawIndexedPrimitives(
-                PrimitiveType.TriangleList,
+                Microsoft.Xna.Framework.Graphics.PrimitiveType.TriangleList,
                 0,                          // baseVertex
                 0,                          // startIndex
                 this._objectCount * 2       // primitiveCount 
@@ -242,14 +231,21 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
         Filter = TextureFilter.MinPointMagLinearMipPoint
     };
 
+    private void SetShaderParameter(OverlayShadowShader shader, IWorldSceneData data)
+    {
+        var lightDir = data.SyncInteractManager.TimeInteracter.ParallelLightDirection();
+        var lightCol = data.SyncInteractManager.TimeInteracter.ParallelShadowColor();
+        shader.LightDirection = lightDir;
+        shader.ShadowColor = lightCol.XYZ;
+        shader.Intensity = lightCol.W;
+    }
+
     public void DrawBlock()
     {
         if (this._glResources is null || this._data is null) return;
         var atlas = this._data.SurfaceManager.BlockAtlas;
         var atlasTex = atlas.RenderTarget;
         if (atlasTex is null) return;
-
-        _glResources.SetDrawingParameter(this._data);
 
         float camScale = this._data.Camera.Scale;
         float camY = this._data.Camera.Centre.Y;
@@ -259,6 +255,9 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
         var chk = this._chunk!;
         vec2 offset = chk.ChunkCoord * BlockChunk.CHUNK_SIZE;
         Matrix worldTransform = Matrix.CreateTranslation(new vec3(offset, camY - offset.Y) + vec3.UnitZ * (FAR_PLANE_LOC * GroupRenderStepLayer.SolidShadow.Depth));
+
+        SetShaderParameter(_effectOverlayShadowBlock, this._data);
+
         this._glResources.ApplyAndDraw(
             worldTransform,
             worldSurf.ViewTransform, atlas, worldSurf,
@@ -269,6 +268,7 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
     private IWorldSceneData? _data;
     private IReadonlyBlockChunk? _chunk;
     private recti _drawAreaLocal;
+    public recti GroupWorldArea { get; private set; }
     public void Initialize(IWorldSceneData data, IReadonlyBlockChunk[] chunk3x3Grid, vec2i groupLocalCoord)
     {
         IReadonlyBlockChunk chunk = chunk3x3Grid[4];
@@ -278,6 +278,7 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
             data, chunk,
             this._drawAreaLocal = IRenderGroupStep.ToDrawArea(groupLocalCoord)
         );
+        GroupWorldArea = this._drawAreaLocal + BlockChunk.CHUNK_SIZE * chunk.ChunkCoord;
     }
 
     public void Update(IRenderGroupArgs args)
@@ -311,6 +312,59 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
     }
 
     public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
-    { 
+    {
+        if (entities.Length == 0) return;
+        if (this._data is null) return;
+
+       // string debugGroupName = "shadow marker";
+       // GL.PushDebugGroup(DebugSourceExternal.DebugSourceApplication, 0, debugGroupName.Length, debugGroupName);
+        
+        var worldSurf = this._data.SurfaceManager.World;
+        var size = worldSurf.Size;
+        var chk = this._chunk!;
+        vec2 offset = chk.ChunkCoord * BlockChunk.CHUNK_SIZE;
+        float camY = this._data.Camera.Centre.Y;
+        Matrix worldTransform = Matrix.CreateTranslation(new vec3(vec2.Zero, camY - offset.Y) + vec3.UnitZ * (FAR_PLANE_LOC * GroupRenderStepLayer.SolidShadow.Depth));
+
+        _effectOverlayShadowEntity.Projection = Matrix.CreateOrthographicOffCenter(
+            0, size.Width,     // left, right
+            size.Height, 0,    // bottom, top 
+            0, FAR_PLANE_LOC     // near, far
+        );
+        _effectOverlayShadowEntity.View = worldSurf.ViewTransform;
+        _effectOverlayShadowEntity.World = worldTransform;
+        SetShaderParameter(_effectOverlayShadowEntity, this._data);
+
+        var device = GameStates.Global.Device;
+        foreach (IWorldEntity entity in entities)
+        {
+            var dat = entity.Data.UIData;
+            if (dat.ZMode == ZMode.None) continue;
+            var tex = dat.UITexture;
+            if (tex is null) continue;
+            rect src = dat.UICoordSourceXY;
+            vec2 sz = src.Size / tex.Size;
+            vec2 origin = src.TopLeft / tex.Size;
+            rect loc = new(entity.Data.Location - dat.UISize * dat.UVAnchor, dat.UISize);
+            float z = -(entity.Data.Location.Y + dat.ZOffset);
+            float realY = -z;
+            _effectOverlayShadowEntity.AtlasOffset = vec2.Zero;
+            _effectOverlayShadowEntity.AtlasTexel = vec2.One / tex.Size;
+            _effectOverlayShadowEntity.TileUVSize = sz;
+            _effectOverlayShadowEntity.ApplyParameters();
+            _effectOverlayShadowEntity.ApplyEffect();
+            device.Textures[0] = tex;
+            device.DrawUserIndexedPrimitives<Vp4t3>(
+                Microsoft.Xna.Framework.Graphics.PrimitiveType.TriangleList,
+                [
+                    new(new(loc[0], z, realY), new vec3(origin + vec2.Zero * sz, dat.ZOffset + dat.UISize.Y)),
+                    new(new(loc[1], z, realY), new vec3(origin + vec2.UnitX * sz, dat.ZOffset + dat.UISize.Y)),
+                    new(new(loc[2], z, realY), new vec3(origin + vec2.One * sz, dat.ZOffset)),
+                    new(new(loc[3], z, realY), new vec3(origin + vec2.UnitY * sz, dat.ZOffset)),
+                ], 0, 4,
+                [0, 1, 2, 0, 2, 3], 0, 2
+            );
+        }
+       // GL.PopDebugGroup();
     }
 }

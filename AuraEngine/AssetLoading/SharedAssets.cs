@@ -350,6 +350,9 @@ namespace AuraEngine.AssetLoading
             [Asset(false, "anim_init.fx")]
             public static Effect AnimInit { get; private set; } = null!;
 
+            [Asset(false, "anim_break_magic.fx")]
+            public static Effect AnimBreakMagic { get; internal set; } = null!;
+
             [Asset(false, "anim_initbg.fx")]
             public static Effect AnimInitBack { get; private set; } = null!;
 

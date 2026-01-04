@@ -5,20 +5,34 @@ using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox;
 
-public abstract class EntityData : IEntityData
+public class EntityUIData
 {
-    [JsonConverter(typeof(Vector2JsonConverter))]
-    public vec2 Location { get; set; }
-    public float Rotation { get; set; }
-
-    public IDType TemplateId { get; set; }
-
     [JsonIgnore]
     public Texture2D? UITexture { get; set; }
 
     [JsonIgnore]
-    public rect UICoordSource { get; set; }
+    public rect UICoordSourceXY { get; set; }
 
     [JsonIgnore]
     public Collider2D? Collider { get; set; }
+
+    [JsonIgnore]
+    public vec2 UISize { get; set; }
+
+    [JsonIgnore]
+    public vec2 UVAnchor { get; set; } = new vec2(0.5f, 1.0f);
+
+    public float ZOffset { get; set; }
+    public ZMode ZMode { get; internal set; }
+}
+
+public abstract class EntityData : IEntityData
+{
+    [JsonConverter(typeof(Vector2JsonConverter))]
+    public vec2 Location { get; set; }
+    public float RotationDeg { get; set; }
+    public vec2 Scale { get; set; }
+
+    public IDType TemplateId { get; set; }
+    public EntityUIData UIData { get; set; } = new();
 }

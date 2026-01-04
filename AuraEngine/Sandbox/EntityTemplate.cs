@@ -24,7 +24,8 @@ public abstract class EntityTemplate : ISandboxTemplate
     public abstract void Behave(IWorldEntity self, World world);
 
     public abstract EntityData CreateEntityData(World world);
-    public abstract void UIUpdate(IWorldEntity self, IFrameEventArgs args);
+    public abstract void UIUpdate(IWorldEntity self, IUIUpdateArgs args);
+    public virtual void UIPreDraw(IWorldEntity self, IFrameEventArgs args) { }
 
     public abstract void Delete(IWorldEntity worldEntity);
 }

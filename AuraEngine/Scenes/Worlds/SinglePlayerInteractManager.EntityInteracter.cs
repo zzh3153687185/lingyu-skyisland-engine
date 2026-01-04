@@ -2,6 +2,9 @@
 using AuraEngine.Framework.Objects;
 using AuraEngine.Sandbox;
 using AuraEngine.Sandbox.Entities;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -18,15 +21,48 @@ public partial class WorldScene
                 return _world.DataBuffers.Entities.GetPlayer(token);
             }
 
+            private class UIUpdateArgs : IUIUpdateArgs
+            {
+                public required IFrameEventArgs Args { get; set; }
+                public required IOfflineRenderQueue OfflineRenderQueue { get; set; }
+
+                float IFrameEventArgs.TimeElapsed => Args.TimeElapsed;
+                float IGameEventArgs.SceneTime => Args.SceneTime;
+            }
+
+            UIUpdateArgs? _args;
+
             public override void Update(IFrameEventArgs args)
             {
-                _world.DataBuffers.Entities.UIUpdate(args);
+                _args ??= new UIUpdateArgs
+                {
+                    Args = args,
+                    OfflineRenderQueue = this.SceneData.OfflineRenderQueue
+                };
+
+                _world.DataBuffers.Entities.UIUpdate(_args);
             }
 
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
-            } 
+                GameStates.BeforeDraw += this.GameStates_BeforeDraw;
+                this.Destroy += (_, _) => { GameStates.BeforeDraw -= this.GameStates_BeforeDraw; };
+            }
+
+            FrameEventArgs _args2 = new();
+
+            private void GameStates_BeforeDraw(GameTime obj)
+            {
+                _args2.SceneTime = (float)obj.TotalGameTime.TotalSeconds * 62.5f;
+                _args2.TimeElapsed = (float)obj.ElapsedGameTime.TotalSeconds * 62.5f;
+                _world.DataBuffers.Entities.UIPreDraw(_args2);
+            }
+
+            public ReadOnlySpan<IWorldEntity> GetIn(recti groupWorldArea)
+            {
+                return _world.DataBuffers.Entities.GetIn(groupWorldArea);
+            }
         }
     }
 }

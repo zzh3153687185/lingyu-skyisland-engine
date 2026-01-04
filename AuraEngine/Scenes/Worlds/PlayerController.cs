@@ -61,7 +61,7 @@ public partial class WorldScene
 
         public override void Draw(IFrameEventArgs args)
         {
-            var data = Entity.Data;
+            var data = Entity.Data.UIData;
             if (data.UITexture is null) return;
             var spb = GameStates.Global.SpriteBatch;
         }
@@ -96,7 +96,7 @@ public partial class WorldScene
             if (this._uiSetupTask is not null && this._uiSetupTask.IsCompleted) this.UpdateUI(args);
             if (this.SceneData.PlayState.EnabledController != this) return;
 
-            float speed = 1.0f;
+            float speed = 0.04f;
             if (GameStates.KeyInput.Hold(Keys.Right))
             {
                 this.Entity.Data.Location += vec2.UnitX * speed * args.TimeElapsed;

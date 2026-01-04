@@ -1,16 +1,32 @@
 ﻿using AuraEngine.Sandbox.Blocks;
 using System.Runtime.InteropServices;
 
-
 namespace AuraEngine.Sandbox;
 
-[StructLayout(LayoutKind.Sequential, Pack = 1)]
+[StructLayout(LayoutKind.Explicit, Pack = 1)]
 public struct CellData 
 {
     public static readonly CellData Void = new() { Metadata = 0, Overlay = VoidOverlay.ID, Terrain = VoidTerrain.ID };
-    public required IDType Terrain { get; set; }
-    public required IDType Overlay { get; set; }
-    public int Metadata { get; set; }
+
+    [FieldOffset(0)]
+    public required IDType Terrain;
+
+    [FieldOffset(2)]
+    public required IDType Overlay;
+
+    [FieldOffset(4)]
+    public int Metadata;
+
+    [FieldOffset(4)]
+    public byte InternalX;
+    [FieldOffset(5)]
+    public byte InternalY;
+
+    [FieldOffset(4)]
+    public CellLinkStatus LinkStatus;
+
+    [FieldOffset(6)]
+    public IDType MachineId;
 
     public readonly override string ToString()
     {

@@ -158,5 +158,51 @@ namespace AuraEngine.Framework
         {
             return this.X.GetHashCode() ^ this.Y.GetHashCode() ^ this.Width.GetHashCode() ^ this.Height.GetHashCode();
         }
+
+        public void Rotate(vec2 anchor, float rotationDeg, vec2[] destArray)
+        {
+            if (destArray.Length != 4)
+            {
+                throw new ArgumentException("destArray length must be 4.", nameof(destArray));
+            }
+            if (rotationDeg == 0.0f)
+            {
+                destArray[0] = this.TopLeft;
+                destArray[1] = this.TopRight;
+                destArray[2] = this.BottomRight;
+                destArray[3] = this.BottomLeft;
+                return;
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                vec2 point = this[i];
+                vec2 dir = point - anchor;
+                vec2 rotatedDir = vec2.Rotate(dir, rotationDeg * MathF.PI / 180f);
+                destArray[i] = anchor + rotatedDir;
+            }
+        }
+
+        public void RotateAndScale(vec2 anchor, float rotationDeg, vec2 scale, vec2[] destArray)
+        {
+            if (destArray.Length != 4)
+            {
+                throw new ArgumentException("destArray length must be 4.", nameof(destArray));
+            }
+            if (rotationDeg == 0.0f)
+            {
+                destArray[0] = this.TopLeft;
+                destArray[1] = this.TopRight;
+                destArray[2] = this.BottomRight;
+                destArray[3] = this.BottomLeft;
+                return;
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                vec2 point = this[i];
+                vec2 dir = point - anchor;
+                vec2 rotatedDir = vec2.Rotate(dir, rotationDeg * MathF.PI / 180f);
+                destArray[i] = anchor + rotatedDir * scale;
+            }
+        }
     }
 }
