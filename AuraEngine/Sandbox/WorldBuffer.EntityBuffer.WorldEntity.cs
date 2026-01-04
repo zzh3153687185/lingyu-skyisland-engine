@@ -19,7 +19,7 @@ public partial class WorldBuffer
             [JsonConverter(typeof(GuidJsonConverter))]
             public Guid Id { get; private set; } = Guid.NewGuid();
             public vec2 Location => this.Data.Location;
-            public float Rotation => this.Data.Rotation;
+            public float Rotation => this.Data.RotationDeg;
             public EntityTemplate Template { get; private set; }
 
             public bool Disposed { get; private set; }
@@ -62,9 +62,14 @@ public partial class WorldBuffer
                 }
             }
 
-            public void UIUpdate(IFrameEventArgs args)
+            public void UIUpdate(IUIUpdateArgs args)
             {
                 this.Template.UIUpdate(this, args);
+            }
+
+            public void UIPreDraw(IFrameEventArgs args)
+            {
+                this.Template.UIPreDraw(this, args);
             }
 
             public void FlushToProfile(bool writeToFile)

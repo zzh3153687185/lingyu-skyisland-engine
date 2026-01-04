@@ -25,6 +25,6 @@ public interface IWorldEntity
     /// Permanently remove this entity and related files.
     /// </summary>
     void Dispose();
-
-    void UIUpdate(IFrameEventArgs args);
+    void UIPreDraw(IFrameEventArgs args);
+    void UIUpdate(IUIUpdateArgs args);
 }

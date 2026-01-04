@@ -40,7 +40,7 @@ public class StaticAtlas : IDisposable
         return this._textures.Add(texture);
     }
      
-    public void Build(int padding = 0)
+    public void Build(int padding = 0, bool mipmap = false)
     {
         if (this._isBuilt)
             throw new InvalidOperationException("Atlas has already been built.");
@@ -65,7 +65,7 @@ public class StaticAtlas : IDisposable
                 this._device,
                 totalWidth,
                 maxHeight,
-                false,
+                mipmap,
                 SurfaceFormat.Color,
                 DepthFormat.None
             );
@@ -114,7 +114,25 @@ public class StaticAtlas : IDisposable
         this._isBuilt = true;
     }
      
-    public rect GetUV(Texture2D texture, rect source)
+    public rect GetXY(Texture2D texture, rect sourceXY)
+    {
+        if (!this._isBuilt)
+            throw new InvalidOperationException("Atlas has not been built yet.");
+
+        if (!this._texturePositions.TryGetValue(texture, out rect atlasPosition))
+            throw new ArgumentException("Texture not found in atlas", nameof(texture));
+
+        float atlasX = atlasPosition.X + sourceXY.X;
+        float atlasY = atlasPosition.Y + sourceXY.Y;
+
+        return new rect(
+            atlasX,
+            atlasY,
+            sourceXY.Width,
+            sourceXY.Height
+        );
+    }
+    public rect GetUV(Texture2D texture, rect sourceXY)
     {
         if (!this._isBuilt)
             throw new InvalidOperationException("Atlas has not been built yet.");
@@ -122,10 +140,10 @@ public class StaticAtlas : IDisposable
         if (!this._texturePositions.TryGetValue(texture, out rect atlasPosition))
             throw new ArgumentException("Texture not found in atlas", nameof(texture));
          
-        float atlasX = atlasPosition.X + source.X;
-        float atlasY = atlasPosition.Y + source.Y;
-        float atlasRight = atlasX + source.Width;
-        float atlasBottom = atlasY + source.Height;
+        float atlasX = atlasPosition.X + sourceXY.X;
+        float atlasY = atlasPosition.Y + sourceXY.Y;
+        float atlasRight = atlasX + sourceXY.Width;
+        float atlasBottom = atlasY + sourceXY.Height;
          
         float invWidth = 1.0f / this._atlasTexture!.Width;
         float invHeight = 1.0f / this._atlasTexture.Height;

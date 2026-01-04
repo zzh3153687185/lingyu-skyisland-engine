@@ -78,8 +78,20 @@ public class GroupStepShadowMapGenerateManager : GroupRenderStepManager
 
         RenderProduction.ReleaseBuffer(buffer);
 
+        device.BlendState = _groupBlendState;
+
         return true;
     }
+
+    private static BlendState _groupBlendState = new()
+    {
+        AlphaSourceBlend = Blend.One,
+        ColorSourceBlend = Blend.SourceAlpha,
+        AlphaDestinationBlend = Blend.One,
+        ColorDestinationBlend = Blend.InverseSourceAlpha,
+        AlphaBlendFunction = BlendFunction.Max,
+        ColorBlendFunction = BlendFunction.Add
+    };
 
     public override void EndDraw()
     {

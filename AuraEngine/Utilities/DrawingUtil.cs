@@ -80,6 +80,7 @@ namespace AuraEngine.Utilities
         }
 
         private static MatrixTransformShader? _fullscreenEffect;
+        
         internal static void ClearAndFillWith(RenderTarget2D back)
         {
             int width = back.Width, height = back.Height;
@@ -108,20 +109,46 @@ namespace AuraEngine.Utilities
             device.Textures[0] = back;
             device.DrawUserPrimitives(PrimitiveType.TriangleStrip, vertices, 0, 2);
         }
+        internal static void ClearAndFillWith(IShader shader)
+        { 
+            if (_current is null)
+                throw new InvalidOperationException("You cannot clear screen with a shader");
+
+            var device = GameStates.Global.Device;
+            _fullscreenEffect ??= MatrixTransformShader.NewVP2T();
+            device.Clear(col.Transparent);
+
+            Vp2t[] vertices =
+            [
+                new Vp2t(new(-1, 1), new Vector2(0, 0)),
+                new Vp2t(new(1, 1), new Vector2(1, 0)),
+                new Vp2t(new(-1, -1), new Vector2(0, 1)),
+                new Vp2t(new(1, -1), new Vector2(1, 1))
+            ];
+
+            device.SamplerStates[0] = SamplerState.PointClamp;
+            _fullscreenEffect.Projection = Matrix.CreateOrthographicOffCenter(-1, 1, -1, 1, 0, 1); 
+            _fullscreenEffect.ApplyParameters();
+            _fullscreenEffect.ApplyEffect();
+            shader.ApplyParameters();
+            shader.ApplyEffect();
+            device.Textures[0] = Textures.PixUnit;
+            device.DrawUserPrimitives(PrimitiveType.TriangleStrip, vertices, 0, 2);
+        }
 
         extension(EffectParameter parameter)
         {
             public void SetValue(vec2 v)
             {
-                parameter.SetValue(new Microsoft.Xna.Framework.Vector2(v.X, v.Y));
+                parameter.SetValue(new Vector2(v.X, v.Y));
             } 
             public void SetValue(vec3 v)
             {
-                parameter.SetValue(new Microsoft.Xna.Framework.Vector3(v.X, v.Y, v.Z));
+                parameter.SetValue(new Vector3(v.X, v.Y, v.Z));
             }
             public void SetValue(vec4 v)
             {
-                parameter.SetValue(new Microsoft.Xna.Framework.Vector4(v.X, v.Y, v.Z, v.W));
+                parameter.SetValue(new Vector4(v.X, v.Y, v.Z, v.W));
             }
         }
 

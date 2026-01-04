@@ -12,7 +12,7 @@ namespace AuraEngine.Sandbox;
 
 public partial class WorldBuffer
 {
-    public partial class ContainerBuffer : IDisposable
+    public partial class ContainerBuffer : IDisposable, IContainerBuffer
     {
         private readonly World _world;
         private readonly ReaderWriterLockSlim _rwLock = new(LockRecursionPolicy.NoRecursion);
@@ -396,6 +396,11 @@ public partial class WorldBuffer
             {
                 _rwLock.ExitReadLock();
             }
+        }
+
+        public Task<T> AccessAsync<T>(int inventoryId) where T : ItemContainer 
+        {
+            return Task.Run(() => this.Access<T>(inventoryId));
         }
 
         public class ContainerStats

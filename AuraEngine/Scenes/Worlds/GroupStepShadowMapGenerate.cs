@@ -91,15 +91,7 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
 
             this._dynamicVertexBuffer.SetData(vertices, 0, objectCount * 4);
             this._indexBuffer.SetData(indices, 0, objectCount * 6);  
-        }
-
-        private static BlendState _alphaBlendPremultiplied = new()
-        {
-            AlphaSourceBlend = Blend.One,
-            ColorSourceBlend = Blend.SourceAlpha,
-            AlphaDestinationBlend = Blend.InverseSourceAlpha,
-            ColorDestinationBlend = Blend.InverseSourceAlpha
-        };
+        } 
 
         public void ApplyAndDraw(Matrix world, Matrix view, WorldScene.IBlockAtlasSurface atlasSurf, WorldScene.IWorldSurface worldSurf, SamplerState state)
         {
@@ -112,7 +104,6 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
             vec2i atlasSize = new(atlasSurf.Size.Width, atlasSurf.Size.Height);
             int width = renderTargetSize.X, height = renderTargetSize.Y;
             var device = GameStates.Global.Device;
-            device.BlendState = _alphaBlendPremultiplied; 
 
             device.SetVertexBuffer(this._dynamicVertexBuffer);
             device.Indices = this._indexBuffer; 
@@ -325,8 +316,8 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
         if (entities.Length == 0) return;
         if (this._data is null) return;
 
-        string debugGroupName = "shadow marker";
-        GL.PushDebugGroup(DebugSourceExternal.DebugSourceApplication, 0, debugGroupName.Length, debugGroupName);
+       // string debugGroupName = "shadow marker";
+       // GL.PushDebugGroup(DebugSourceExternal.DebugSourceApplication, 0, debugGroupName.Length, debugGroupName);
         
         var worldSurf = this._data.SurfaceManager.World;
         var size = worldSurf.Size;
@@ -348,9 +339,10 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
         foreach (IWorldEntity entity in entities)
         {
             var dat = entity.Data.UIData;
+            if (dat.ZMode == ZMode.None) continue;
             var tex = dat.UITexture;
             if (tex is null) continue;
-            rect src = dat.UICoordSource;
+            rect src = dat.UICoordSourceXY;
             vec2 sz = src.Size / tex.Size;
             vec2 origin = src.TopLeft / tex.Size;
             rect loc = new(entity.Data.Location - dat.UISize * dat.UVAnchor, dat.UISize);
@@ -373,7 +365,6 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
                 [0, 1, 2, 0, 2, 3], 0, 2
             );
         }
-        GL.PopDebugGroup();
-
+       // GL.PopDebugGroup();
     }
 }

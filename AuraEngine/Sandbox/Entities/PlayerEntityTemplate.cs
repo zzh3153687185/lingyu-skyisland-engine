@@ -1,7 +1,7 @@
-﻿using AuraEngine.AssetLoading;
-using AuraEngine.Framework;
-using AuraEngine.Framework.Input;
+﻿using AuraEngine.Framework;
 using AuraEngine.Sandbox.Slots;
+using AuraEngine.Utilities;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,14 +9,14 @@ using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox.Entities;
 
-public class PlayerEntityTemplate : InitiativeEntityTemplate
+public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
 {
     private enum PlayerStatus
     {
         Idle = 0,
         Walk = 1
     }
-    private class PlayerEntityData : InitiativeEntityData, IPlayerEntityData
+    private sealed class PlayerEntityData : InitiativeEntityData, IPlayerEntityData
     {
         [JsonIgnore]
         public vec2 OldLocation { get; set; }
@@ -25,7 +25,7 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
         [JsonIgnore]
         public float MoveFrame { get; set; } = 0;
         [JsonIgnore]
-        public PlayerStatus Status { get; set; } = PlayerStatus.Idle;   
+        public PlayerStatus Status { get; set; } = PlayerStatus.Idle;
 
         public int InventoryId { get; set; }
         public int EquipmentId { get; set; }
@@ -66,7 +66,7 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
         return new PlayerEntityData(world) { EffectCollection = new() };
     }
 
-    public override void UIUpdate(IWorldEntity self, IFrameEventArgs args)
+    public override void UIUpdate(IWorldEntity self, IUIUpdateArgs args)
     {
         var data = self.Data as PlayerEntityData
             ?? throw new InvalidImplementationException("Player template updated an entity which is not player instance.");
@@ -88,7 +88,7 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
             }
             else
             {
-                data.MoveFrame += args.TimeElapsed * 0.1f;
+                data.MoveFrame += args.TimeElapsed * 0.13f;
             }
             data.OldLocation = data.Location;
             data.Status = PlayerStatus.Walk;
@@ -99,25 +99,47 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
         }
 
         var uiData = data.UIData;
-        uiData.UITexture = Textures.EntityYunZhu[data.MoveDirection];
-        if(data.Status is PlayerStatus.Idle)
+        Texture2D rawTexture = Textures.EntityYunZhu[data.MoveDirection];
+        uiData.UITexture = rawTexture;
+        if (data.Status is PlayerStatus.Idle)
         {
-            uiData.UICoordSource = new RectangleF(0, 0, 32, 64);
+            data.MoveFrame = 0.0f;
+            uiData.UICoordSourceXY = new RectangleF(0, 0, 32, 64);
         }
         else
         {
-            uiData.UICoordSource = new RectangleF(32f * (1.0f + MathF.Floor(data.MoveFrame % 4.0f)), 0f, 32f, 64f);
+            uiData.UICoordSourceXY = new RectangleF(32f + 32f * MathF.Floor(data.MoveFrame % 4.0f), 0f, 32f, 64f);
+        }
+        if (Textures.EntityYunZhu.MipmapAtlasGenerated)
+        {
+            var atlas = Textures.EntityYunZhu.MippedAtlas;
+            uiData.UITexture = atlas.AtlasTexture;
+            uiData.UICoordSourceXY = atlas.GetXY(rawTexture, uiData.UICoordSourceXY);
+        }
+        else
+        {
+            var offlineQueue = args.OfflineRenderQueue;
+            offlineQueue.InsertTaskNoRepeat(this._atlasMipRender ??= CreateRenderTask());
         }
         uiData.UISize = new(1, 2);
         uiData.UVAnchor = new(0.5f, 1);
-        uiData.ZOffset = -0.32f;
+        uiData.ZOffset = -0.33f;
+        uiData.ZMode = ZMode.Vertical;
+    }
+    private OfflineRenderTask? _atlasMipRender;
+    private static OfflineRenderTask CreateRenderTask()
+    {
+        return new OfflineRenderTask(args =>
+        {
+            _ = Textures.EntityYunZhu.MippedAtlas;
+        });
     }
     public override void Behave(IWorldEntity self, World world)
     {
         base.Behave(self, world);
         var data = self.Data as PlayerEntityData
             ?? throw new InvalidImplementationException("Player template updated an entity which is not player instance.");
-    } 
+    }
     public override void Delete(IWorldEntity worldEntity)
     {
         throw new NotImplementedException();
@@ -128,12 +150,12 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
         public const int SLOT_CAPACITY = 256;
 
         public PlayerInventory() : base(REAL_SLOT_COUNT + 1)
-        { 
+        {
             for (int i = 0; i < REAL_SLOT_COUNT; i++)
             {
-                Slots[i] = new SolidItemSlot(0, i, SLOT_CAPACITY);
+                this.Slots[i] = new SolidItemSlot(0, i, SLOT_CAPACITY);
             }
-            Slots[REAL_SLOT_COUNT] = new SolidItemSlot(1, REAL_SLOT_COUNT, SLOT_CAPACITY);
+            this.Slots[REAL_SLOT_COUNT] = new SolidItemSlot(1, REAL_SLOT_COUNT, SLOT_CAPACITY);
         }
     }
     public class PlayerEquipments : ItemContainer

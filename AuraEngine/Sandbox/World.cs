@@ -2,7 +2,7 @@
 
 namespace AuraEngine.Sandbox;
 
-public class World
+public class World : IWorldBufferProvider
 {
     public FileBuffer Files { get; private init; } = new FileBuffer();
 
@@ -48,6 +48,11 @@ public class World
     }
 
     public bool Disposed { get; private set; } = false;
+
+    IIdTable IWorldBufferProvider.IdTable => this.WorldTables;
+    ITimeInteracter IWorldBufferProvider.TimeInteracter => this.GlobalData.TimeManager;
+    IBlockChunkBuffer IWorldBufferProvider.ChunkBuffer => this.DataBuffers.Chunk;
+    IContainerBuffer IWorldBufferProvider.ContainerBuffer => this.DataBuffers.Container;
 
     public void Dispose()
     {

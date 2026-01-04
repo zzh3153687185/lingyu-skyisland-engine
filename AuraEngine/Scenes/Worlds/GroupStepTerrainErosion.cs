@@ -74,7 +74,7 @@ public class GroupStepTerrainErosion : IRenderGroupStep
                 return;
             }
             this._atlas.Add(Textures.BlackUnit);
-            this._atlas.Build();
+            this._atlas.Build(mipmap: true);
             bool[] neighbors = new bool[8];
             bool[] corners = new bool[4];
             bool[] extendedCorners = new bool[4];

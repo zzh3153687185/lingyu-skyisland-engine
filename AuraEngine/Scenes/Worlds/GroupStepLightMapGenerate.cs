@@ -175,11 +175,22 @@ public class GroupStepLightMapGenerate : IRenderGroupStep
         return;
     }
 
+    private static BlendState _blend = new()
+    {
+        ColorSourceBlend = Blend.SourceAlpha,
+        AlphaSourceBlend = Blend.One,
+        ColorDestinationBlend = Blend.InverseSourceAlpha,
+        AlphaDestinationBlend = Blend.InverseSourceAlpha,
+    };
+
     public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
-    { 
+    {
+        var device = GameStates.Global.Device;
+        device.BlendState = _blend;
         foreach(var item in entities)
         {
             if (item.Data is not IPlayerEntityData) continue;
+
         }
     }
 }

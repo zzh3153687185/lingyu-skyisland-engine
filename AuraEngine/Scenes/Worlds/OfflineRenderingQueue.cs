@@ -1,6 +1,9 @@
 ﻿using AuraEngine.Framework;
+using AuraEngine.Sandbox;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -34,12 +37,21 @@ public partial class WorldScene
             while (ms < this._handleBoundMs)
             {
                 if (this._queue.Empty) break;
-                OfflineRenderTask task = this._queue.Peek();
+                OfflineRenderTask task = this._queue.Dequeue();
                 task.Action.Invoke(args);
                 ms = this._timer.ElapsedTicks * 1000f / Stopwatch.Frequency;
             }
             this._handleBoundMs = 2f;
             this._timer.Stop();
+        }
+
+        Dictionary<string, OfflineRenderTask> _existedTasks = []; 
+        public void InsertTaskNoRepeat(OfflineRenderTask task, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string filePath = "")
+        { 
+            string identifier = filePath + ":" + lineNumber;
+            if (this._existedTasks.ContainsKey(identifier)) return;
+            this._existedTasks[identifier] = task;
+            this.InsertTask(task);
         }
     }
 }

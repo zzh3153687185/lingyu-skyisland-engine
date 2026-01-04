@@ -7,7 +7,8 @@ namespace AuraEngine.Sandbox;
 public interface IEntityData
 {
     vec2 Location { get; set; }
-    float Rotation { get; set; }
+    vec2 Scale { get; set; }
+    float RotationDeg { get; set; }
     ushort TemplateId { get; }
     
     EntityUIData UIData { get; }

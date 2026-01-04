@@ -18,9 +18,7 @@ public partial class WorldScene
 
             Task<T> IContainerBuffer.AccessAsync<T>(int inventoryId)
             {
-                return Task.Run(() => {
-                    return _cbuf.Access<T>(inventoryId);
-                });
+                return _cbuf.AccessAsync<T>(inventoryId);
             }
         }
     }

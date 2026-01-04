@@ -85,33 +85,37 @@ public partial class WorldBuffer
             this._profile.Save(this._data, writeFile, EBufProfileDataJsonContext.Default.Options);
         }
 
-        public IWorldEntity<TData> Create<TTemplate, TData>(vec2 location = default, float rotation = 0.0f) where TTemplate : EntityTemplate, new() where TData : IEntityData
+        public IWorldEntity<TData> Create<TTemplate, TData>(vec2 location = default, float rotation = 0.0f, vec2? scale = default) where TTemplate : EntityTemplate, new() where TData : IEntityData
         {
             object src = new TTemplate().CreateEntityData(this._world);
             if (src is not TData data)
                 throw new InvalidOperationException($"The data of template given must is {typeof(TData).Name}");
+            vec2 sc = scale ?? vec2.One;
+            data.Scale = sc;
             data.Location = location;
-            data.Rotation = rotation;
+            data.RotationDeg = rotation;
             WorldEntity<TData> entity = new(this._world, Guid.NewGuid(), data);
             this.Add(entity);
             return entity;
         }
 
-        public IWorldEntity<TData> Create<TData>(EntityTemplate template, vec2 location = default, float rotation = 0.0f) where TData : IEntityData
+        public IWorldEntity<TData> Create<TData>(EntityTemplate template, vec2 location = default, float rotation = 0.0f, vec2? scale = default) where TData : IEntityData
         {
             object src = template.CreateEntityData(this._world);
             if (src is not TData data)
                 throw new InvalidOperationException($"The data of template given must is {typeof(TData).Name}");
+            vec2 sc = scale ?? vec2.One;
+            data.Scale = sc;
             data.Location = location;
-            data.Rotation = rotation;
+            data.RotationDeg = rotation;
             WorldEntity<TData> entity = new(this._world, Guid.NewGuid(), data);
             this.Add(entity);
             return entity;
         }
 
-        public IWorldEntity<TData> Create<TData>(IDType templateId, vec2 location = default, float rotation = 0.0f) where TData : IEntityData, new()
+        public IWorldEntity<TData> Create<TData>(IDType templateId, vec2 location = default, float rotation = 0.0f, vec2? scale = default) where TData : IEntityData, new()
         {
-            return this.Create<TData>(this._world.WorldTables.GetEntity(templateId), location, rotation);
+            return this.Create<TData>(this._world.WorldTables.GetEntity(templateId), location, rotation, scale);
         }
 
         public IWorldEntity<TData> Load<TData>(Guid entityId) where TData : IEntityData
@@ -127,9 +131,14 @@ public partial class WorldBuffer
             this._templateMap.TryAdd(entity.Id, entity.Data.TemplateId);
         }
 
-        public void UIUpdate(IFrameEventArgs args)
+        public void UIUpdate(IUIUpdateArgs args)
         {
             foreach (var entity in this._entities) entity.Value.UIUpdate(args);
+        }
+
+        public void UIPreDraw(IFrameEventArgs args)
+        {
+            foreach (var entity in this._entities) entity.Value.UIPreDraw(args);
         }
 
         private PlayerEntityTemplate _template = new();

@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Initialize;
+using AuraEngine.Framework.Render;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -39,6 +40,27 @@ public sealed class SpriteSet : ILoadableResources, IReadOnlyList<Texture2D>
     private Texture2D[] _textures = null!;
     private int[] _semanticMap = new int[42];
     private rect[] _sources = new rect[42];
+
+    StaticAtlas? _mipmapAtlas;
+     
+    /// <summary>
+    /// Get the atlas with mipmap. First call of this property will load the atlas.
+    /// </summary>
+    public StaticAtlas MippedAtlas
+    {
+        get
+        {
+            if (_mipmapAtlas is not null)
+                return _mipmapAtlas;
+            _mipmapAtlas = new();
+            foreach (var texture in this._textures)
+                _mipmapAtlas.Add(texture);
+            _mipmapAtlas.Build(mipmap: true);
+            return _mipmapAtlas;
+        }
+    }
+
+    public bool MipmapAtlasGenerated => _mipmapAtlas is not null;
 
     public (Texture2D texture, rect source) GetAt(BlockTextureSemantic semantic)
     {
