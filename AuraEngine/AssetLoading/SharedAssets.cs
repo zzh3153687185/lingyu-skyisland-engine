@@ -300,25 +300,28 @@ namespace AuraEngine.AssetLoading
             public static Texture2D[] MainUIBackground { get; internal set; } = null!;
 
             [Asset(true, "over_grass")]
-            public static BlockSprite OverlayGrass { get; internal set; } = null!;
+            public static SpriteSet OverlayGrass { get; internal set; } = null!;
 
             [Asset(true, "over_flower_red")]
-            public static BlockSprite OverlayFlowerRed { get; internal set; } = null!;
+            public static SpriteSet OverlayFlowerRed { get; internal set; } = null!;
 
             [Asset(true, "over_flower_blue")]
-            public static BlockSprite OverlayFlowerBlue { get; internal set; } = null!;
+            public static SpriteSet OverlayFlowerBlue { get; internal set; } = null!;
 
             [Asset(true, "over_flower_pink")]
-            public static BlockSprite OverlayFlowerPink { get; internal set; } = null!;
+            public static SpriteSet OverlayFlowerPink { get; internal set; } = null!;
 
             [Asset(true, "over_flower_yellow")]
-            public static BlockSprite OverlayFlowerYellow { get; internal set; } = null!;
+            public static SpriteSet OverlayFlowerYellow { get; internal set; } = null!;
+
+            [Asset(true, "ent_yun_zhu")]
+            public static SpriteSet EntityYunZhu { get; internal set; } = null!;
 
             [Asset(true, "blk_set1")]
             public static Texture2D BlockSet1 { get; internal set; } = null!;
 
             [Asset(true, "blk_grass")]
-            public static BlockSprite BlockGrass { get; internal set; } = null!;
+            public static SpriteSet BlockGrass { get; internal set; } = null!;
 
             [Asset(true, "blk_dune")]
             public static Texture2D BlockDune { get; internal set; } = null!;

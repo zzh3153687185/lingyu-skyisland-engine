@@ -11,7 +11,7 @@ using System.Linq;
 
 namespace AuraEngine.AssetLoading;
 
-public sealed class BlockSprite : ILoadableResources, IReadOnlyList<Texture2D>
+public sealed class SpriteSet : ILoadableResources, IReadOnlyList<Texture2D>
 {
     private static List<BlockSpriteFormatResolver> _resolvers = [];
 
@@ -133,9 +133,9 @@ public sealed class BlockSprite : ILoadableResources, IReadOnlyList<Texture2D>
         this.NeutralSourceRect = new rect(0, 0, this.NeutralTile.Width, this.NeutralTile.Height);
     }
 
-    private class BlockSpriteEnumerator(BlockSprite blockSprite) : IEnumerator<Texture2D>
+    private class BlockSpriteEnumerator(SpriteSet blockSprite) : IEnumerator<Texture2D>
     {
-        private readonly BlockSprite _blockSprite = blockSprite;
+        private readonly SpriteSet _blockSprite = blockSprite;
         private int _index = -1;
 
         public Texture2D Current => this._blockSprite._textures[this._index];

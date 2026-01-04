@@ -64,22 +64,20 @@ public partial class WorldScene
                  
                 ItemRegistery item = this._handItem;
                 var idt = this.SceneData.SyncInteractManager.IdTable;
-                ItemConfig? itemConfig = idt.TryGetItem(item.ItemId)?.ItemConfig;
-                BlockLeftClickBehave behave =
-                    itemConfig?.BlockLeftClick ??
-                    BlockLeftClickBehave.None;
+                ItemConfig itemConfig = idt.GetItem(item.ItemId).ItemConfig;
+                BlockLeftClickBehave behave = itemConfig.BlockLeftClick;
 
                 if (behave == BlockLeftClickBehave.None)
                 {
                     this.SceneData.BlockDrawer.AcceptMomentum(
-                        new DownwardMomentum(this.WorldPosition, itemConfig?.Mass ?? 0.5f, 0.3f)
+                        new DownwardMomentum(this.WorldPosition, itemConfig.Mass, 0.3f)
                     //      new DownwardMomentum(this.WorldPosition, 2.1f, 0.3f)
                     );
                 }
                 else if(behave == BlockLeftClickBehave.Dig)
                 {
                     this.SceneData.BlockDrawer.AcceptMomentum(
-                        new DownwardMomentum(this.WorldPosition, itemConfig?.Mass ?? 0.5f, 0.3f)
+                        new DownwardMomentum(this.WorldPosition, itemConfig.Mass, 0.3f)
                     //      new DownwardMomentum(this.WorldPosition, 2.1f, 0.3f)
                     );
                     var player = this.SceneData.PlayerController.Entity;
@@ -114,7 +112,7 @@ public partial class WorldScene
                 if (chk is null) return InteractValidityState.Unknown;
 
                 ItemRegistery hand = this._handItem;
-                ItemTemplate? item = this.SceneData.SyncInteractManager.IdTable.TryGetItem(hand.ItemId);
+                ItemTemplate? item = this.SceneData.SyncInteractManager.IdTable.GetItem(hand.ItemId);
                 if (item is null) return InteractValidityState.Unknown; 
 
                 CellData blk = chk[this.LocalCoord]; 

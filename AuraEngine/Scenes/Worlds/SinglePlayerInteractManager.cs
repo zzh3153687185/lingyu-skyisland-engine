@@ -11,7 +11,7 @@ public partial class WorldScene
         private readonly World _world;
         private readonly BlockChunkInteracter _blockChunkInteracter;
         private readonly WorldTableInteracter _blockTableInteracter;
-        private readonly InitiativeInteractManager _initiativeInteractManager;
+        private readonly InitiativeClientInteractManager _initiativeInteractManager;
         private readonly EntityInteracter _entityInteracter;
         private readonly ContainerInteracter _containerInteracter;
         private readonly WorldGlobalData.WorldTimeManager _worldTimeManager;
@@ -23,7 +23,7 @@ public partial class WorldScene
             this._containerInteracter = new ContainerInteracter(world);
             this._blockChunkInteracter = new BlockChunkInteracter(world);
             this._blockTableInteracter = new WorldTableInteracter(world);
-            this._initiativeInteractManager = new InitiativeInteractManager(world);
+            this._initiativeInteractManager = new InitiativeClientInteractManager(world);
             this._entityInteracter = new EntityInteracter(world);
         }
 
@@ -39,7 +39,7 @@ public partial class WorldScene
 
         public SyncServiceState ServiceState { get; set; }
 
-        public IContainerInteracter ContainerBuffer => this._containerInteracter;
+        public IContainerBuffer ContainerBuffer => this._containerInteracter;
         public IBlockChunkBuffer ChunkBuffer => this._blockChunkInteracter;
         public IIdTable IdTable => this._blockTableInteracter;
         public IClientInitiativeInteractManager InitiativeInteracter => this._initiativeInteractManager;

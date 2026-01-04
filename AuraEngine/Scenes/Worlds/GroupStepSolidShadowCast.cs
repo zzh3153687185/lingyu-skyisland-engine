@@ -136,7 +136,7 @@ public class GroupStepSolidShadowCast : IRenderGroupStep
         Filter = TextureFilter.MinPointMagLinearMipPoint
     };
 
-    public void Draw()
+    public void DrawBlock()
     {
         if (this._glResources is null || this._data is null) return;
         var target = this._data.SurfaceManager.World.ShadowMapTarget;
@@ -182,5 +182,9 @@ public class GroupStepSolidShadowCast : IRenderGroupStep
     public void AcceptMomentum(MomentumDistribution momentum)
     {
         return;
+    }
+
+    public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
+    { 
     }
 }

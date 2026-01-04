@@ -33,7 +33,7 @@ public class GroupStepFluidSimulate : IRenderGroupStep
     private Vp2t[] _vertices = new Vp2t[4];
     private Vp2[] _verticesShadow = new Vp2[4];
     private int[] _indices = new int[4];
-    public void Draw()
+    public void DrawBlock()
     {
         if (this._worldSceneData is null || this._chunks is null ||
             _waterShader is null || _fluidShadowShader is null ||
@@ -296,5 +296,9 @@ public class GroupStepFluidSimulate : IRenderGroupStep
                 water.Interact(momentum.Centre, centreIntensity.Length(), momentum.Range);
             }
         }
+    }
+
+    public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
+    { 
     }
 }

@@ -142,7 +142,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
         Filter = TextureFilter.MinPointMagLinearMipPoint
     };
 
-    public void Draw()
+    public void DrawBlock()
     {
         if (this._glResources is null || this._data is null) return;
         var atlas = this._data.SurfaceManager.BlockAtlas;
@@ -189,5 +189,10 @@ public class GroupStepTerrainVertex : IRenderGroupStep
     public void AcceptMomentum(MomentumDistribution momentum)
     {
         return;
+    }
+
+    public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
+    {
+        throw new NotImplementedException();
     }
 }

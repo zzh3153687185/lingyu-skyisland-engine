@@ -297,6 +297,63 @@
   <data name="UISettingsOption8" xml:space="preserve">
     <value>Option 8</value>
   </data>
+  <data name="UIModsTitle" xml:space="preserve">
+    <value>Mods</value>
+  </data>
+  <data name="UIModsDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="UIModsImport" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="UIModsOption1" xml:space="preserve">
+    <value>Mod 1</value>
+  </data>
+  <data name="UIModsOption2" xml:space="preserve">
+    <value>Mod 2</value>
+  </data>
+  <data name="UIModsOption3" xml:space="preserve">
+    <value>Mod 3</value>
+  </data>
+  <data name="UIModsOption4" xml:space="preserve">
+    <value>Mod 4</value>
+  </data>
+  <data name="UIModsOption5" xml:space="preserve">
+    <value>Mod 5</value>
+  </data>
+  <data name="UIModsOption6" xml:space="preserve">
+    <value>Mod 6</value>
+  </data>
+  <data name="UIModsOption7" xml:space="preserve">
+    <value>Mod 7</value>
+  </data>
+  <data name="UIModsOption8" xml:space="preserve">
+    <value>Mod 8</value>
+  </data>
+  <data name="UIDeveloperTitle" xml:space="preserve">
+    <value>Developers</value>
+  </data>
+  <data name="UIDeveloperGithub" xml:space="preserve">
+    <value>Github Page</value>
+  </data>
+  <data name="UIDeveloperProgramming" xml:space="preserve">
+    <value>Programmers</value>
+  </data>
+  <data name="UIDeveloperProgrammer1" xml:space="preserve">
+    <value>T-mas</value>
+  </data>
+  <data name="UIDeveloperGameDesign" xml:space="preserve">
+    <value>Designers</value>
+  </data>
+  <data name="UIDeveloperArtAudio" xml:space="preserve">
+    <value>Artists</value>
+  </data>
+  <data name="UIDeveloperQA" xml:space="preserve">
+    <value>Tests</value>
+  </data>
+  <data name="UIDeveloperQA1" xml:space="preserve">
+    <value>SpadeZ</value>
+  </data>
   <data name="UIContinueDisabled1" xml:space="preserve">
     <value>Embers of long night...
         awaiting dawn...</value>
@@ -319,9 +376,6 @@
   <data name="UIExitConfirm" xml:space="preserve">
     <value>Exit</value>
   </data>
-  <data name="UIModsTitle" xml:space="preserve">
-    <value>Mods</value>
-  </data>
   <data name="UIModsEmpty" xml:space="preserve">
     <value>No mods found</value>
   </data>
@@ -337,11 +391,122 @@
   <data name="UIModsNoAuthor" xml:space="preserve">
     <value>-</value>
   </data>
-  <data name="UIModsDelete" xml:space="preserve">
+  <data name="UISettingsMouseLeft" xml:space="preserve">
+    <value>Mouse Left</value>
+  </data>
+  <data name="UISettingsMouseRight" xml:space="preserve">
+    <value>Mouse Right</value>
+  </data>
+  <data name="UISettingsMouseMiddle" xml:space="preserve">
+    <value>Mouse Middle</value>
+  </data>
+  <data name="UIKeyNone" xml:space="preserve">
+    <value>-</value>
+  </data>
+  <data name="UIKeySpace" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="UIKeyUpArrow" xml:space="preserve">
+    <value>Up Arrow</value>
+  </data>
+  <data name="UIKeyDownArrow" xml:space="preserve">
+    <value>Down Arrow</value>
+  </data>
+  <data name="UIKeyLeftArrow" xml:space="preserve">
+    <value>Left Arrow</value>
+  </data>
+  <data name="UIKeyRightArrow" xml:space="preserve">
+    <value>Right Arrow</value>
+  </data>
+  <data name="UIKeyLeftShift" xml:space="preserve">
+    <value>L-Shift</value>
+  </data>
+  <data name="UIKeyRightShift" xml:space="preserve">
+    <value>R-Shift</value>
+  </data>
+  <data name="UIKeyLeftCtrl" xml:space="preserve">
+    <value>L-Ctrl</value>
+  </data>
+  <data name="UIKeyRightCtrl" xml:space="preserve">
+    <value>R-Ctrl</value>
+  </data>
+  <data name="UIKeyLeftAlt" xml:space="preserve">
+    <value>L-Alt</value>
+  </data>
+  <data name="UIKeyRightAlt" xml:space="preserve">
+    <value>R-Alt</value>
+  </data>
+  <data name="UIKeyTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="UIKeyEnter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="UIKeyEscape" xml:space="preserve">
+    <value>Escape</value>
+  </data>
+  <data name="UIKeyBackspace" xml:space="preserve">
+    <value>Backspace</value>
+  </data>
+  <data name="UIKeyDelete" xml:space="preserve">
     <value>Delete</value>
   </data>
-  <data name="UIModsImport" xml:space="preserve">
-    <value>Import</value>
+  <data name="UIKeyInsert" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="UIKeyHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="UIKeyEnd" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="UIKeyPageUp" xml:space="preserve">
+    <value>Page Up</value>
+  </data>
+  <data name="UIKeyPageDown" xml:space="preserve">
+    <value>Page Down</value>
+  </data>
+  <data name="UIKeyCapsLock" xml:space="preserve">
+    <value>Caps Lock</value>
+  </data>
+  <data name="UIKeyNumLock" xml:space="preserve">
+    <value>Num Lock</value>
+  </data>
+  <data name="UIKeyTilde" xml:space="preserve">
+    <value>~</value>
+  </data>
+  <data name="UIKeyMinus" xml:space="preserve">
+    <value>-</value>
+  </data>
+  <data name="UIKeyPlus" xml:space="preserve">
+    <value>+</value>
+  </data>
+  <data name="UIKeyOpenBracket" xml:space="preserve">
+    <value>[</value>
+  </data>
+  <data name="UIKeyCloseBracket" xml:space="preserve">
+    <value>]</value>
+  </data>
+  <data name="UIKeyBackslash" xml:space="preserve">
+    <value>\</value>
+  </data>
+  <data name="UIKeySemicolon" xml:space="preserve">
+    <value>;</value>
+  </data>
+  <data name="UIKeyQuote" xml:space="preserve">
+    <value>'</value>
+  </data>
+  <data name="UIKeyComma" xml:space="preserve">
+    <value>,</value>
+  </data>
+  <data name="UIKeyPeriod" xml:space="preserve">
+    <value>.</value>
+  </data>
+  <data name="UIKeySlash" xml:space="preserve">
+    <value>/</value>
+  </data>
+  <data name="UIKeyRawFormat" xml:space="preserve">
+    <value>{0}</value>
   </data>
   <data name="UISettingsCategoryGeneral" xml:space="preserve">
     <value>General</value>
@@ -495,123 +660,6 @@
   </data>
   <data name="UISettingsPressAnyKey" xml:space="preserve">
     <value>Press any key...</value>
-  </data>
-  <data name="UISettingsMouseLeft" xml:space="preserve">
-    <value>Mouse Left</value>
-  </data>
-  <data name="UISettingsMouseRight" xml:space="preserve">
-    <value>Mouse Right</value>
-  </data>
-  <data name="UISettingsMouseMiddle" xml:space="preserve">
-    <value>Mouse Middle</value>
-  </data>
-  <data name="UIKeyNone" xml:space="preserve">
-    <value>-</value>
-  </data>
-  <data name="UIKeySpace" xml:space="preserve">
-    <value>Space</value>
-  </data>
-  <data name="UIKeyUpArrow" xml:space="preserve">
-    <value>Up Arrow</value>
-  </data>
-  <data name="UIKeyDownArrow" xml:space="preserve">
-    <value>Down Arrow</value>
-  </data>
-  <data name="UIKeyLeftArrow" xml:space="preserve">
-    <value>Left Arrow</value>
-  </data>
-  <data name="UIKeyRightArrow" xml:space="preserve">
-    <value>Right Arrow</value>
-  </data>
-  <data name="UIKeyLeftShift" xml:space="preserve">
-    <value>L-Shift</value>
-  </data>
-  <data name="UIKeyRightShift" xml:space="preserve">
-    <value>R-Shift</value>
-  </data>
-  <data name="UIKeyLeftCtrl" xml:space="preserve">
-    <value>L-Ctrl</value>
-  </data>
-  <data name="UIKeyRightCtrl" xml:space="preserve">
-    <value>R-Ctrl</value>
-  </data>
-  <data name="UIKeyLeftAlt" xml:space="preserve">
-    <value>L-Alt</value>
-  </data>
-  <data name="UIKeyRightAlt" xml:space="preserve">
-    <value>R-Alt</value>
-  </data>
-  <data name="UIKeyTab" xml:space="preserve">
-    <value>Tab</value>
-  </data>
-  <data name="UIKeyEnter" xml:space="preserve">
-    <value>Enter</value>
-  </data>
-  <data name="UIKeyEscape" xml:space="preserve">
-    <value>Escape</value>
-  </data>
-  <data name="UIKeyBackspace" xml:space="preserve">
-    <value>Backspace</value>
-  </data>
-  <data name="UIKeyDelete" xml:space="preserve">
-    <value>Delete</value>
-  </data>
-  <data name="UIKeyInsert" xml:space="preserve">
-    <value>Insert</value>
-  </data>
-  <data name="UIKeyHome" xml:space="preserve">
-    <value>Home</value>
-  </data>
-  <data name="UIKeyEnd" xml:space="preserve">
-    <value>End</value>
-  </data>
-  <data name="UIKeyPageUp" xml:space="preserve">
-    <value>Page Up</value>
-  </data>
-  <data name="UIKeyPageDown" xml:space="preserve">
-    <value>Page Down</value>
-  </data>
-  <data name="UIKeyCapsLock" xml:space="preserve">
-    <value>Caps Lock</value>
-  </data>
-  <data name="UIKeyNumLock" xml:space="preserve">
-    <value>Num Lock</value>
-  </data>
-  <data name="UIKeyTilde" xml:space="preserve">
-    <value>~</value>
-  </data>
-  <data name="UIKeyMinus" xml:space="preserve">
-    <value>-</value>
-  </data>
-  <data name="UIKeyPlus" xml:space="preserve">
-    <value>+</value>
-  </data>
-  <data name="UIKeyOpenBracket" xml:space="preserve">
-    <value>[</value>
-  </data>
-  <data name="UIKeyCloseBracket" xml:space="preserve">
-    <value>]</value>
-  </data>
-  <data name="UIKeyBackslash" xml:space="preserve">
-    <value>\</value>
-  </data>
-  <data name="UIKeySemicolon" xml:space="preserve">
-    <value>;</value>
-  </data>
-  <data name="UIKeyQuote" xml:space="preserve">
-    <value>'</value>
-  </data>
-  <data name="UIKeyComma" xml:space="preserve">
-    <value>,</value>
-  </data>
-  <data name="UIKeyPeriod" xml:space="preserve">
-    <value>.</value>
-  </data>
-  <data name="UIKeySlash" xml:space="preserve">
-    <value>/</value>
-  </data>
-  <data name="UIKeyRawFormat" xml:space="preserve">
-    <value>{0}</value>
   </data>
   <data name="UISettingsQualityLow" xml:space="preserve">
     <value>Low</value>

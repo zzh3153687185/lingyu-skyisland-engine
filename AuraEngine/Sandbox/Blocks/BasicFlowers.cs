@@ -1,4 +1,7 @@
-﻿namespace AuraEngine.Sandbox.Blocks;
+﻿using AuraEngine.Sandbox.Items;
+using AuraEngine.Sandbox.Lootings;
+
+namespace AuraEngine.Sandbox.Blocks;
 
 public sealed class BasicFlowerRed : OverlayTemplate
 { 
@@ -15,6 +18,7 @@ public sealed class BasicFlowerRed : OverlayTemplate
         }
     )
     {
+        this.LootGenerater = new SingleItemGenerater(new RedFlowerItem());
     }
 }
 
@@ -33,6 +37,7 @@ public sealed class BasicFlowerBlue : OverlayTemplate
         }
     )
     {
+        this.LootGenerater = new SingleItemGenerater(new BlueFlowerItem());
     }
 }
 
@@ -51,6 +56,7 @@ public sealed class BasicFlowerPink : OverlayTemplate
         }
     )
     {
+        this.LootGenerater = new SingleItemGenerater(new PinkFlowerItem());
     }
 }
 
@@ -69,5 +75,6 @@ public sealed class BasicFlowerYellow : OverlayTemplate
         }
     )
     {
+        this.LootGenerater = new SingleItemGenerater(new YellowFlowerItem());
     }
 }

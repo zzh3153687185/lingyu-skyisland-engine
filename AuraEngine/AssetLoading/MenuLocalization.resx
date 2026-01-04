@@ -118,98 +118,98 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="CreateWizardConfirm" xml:space="preserve">
-    <value />
+    <value>创建世界！</value>
   </data>
   <data name="CreateWizardDifficulty" xml:space="preserve">
-    <value />
+    <value>难度规则</value>
   </data>
   <data name="CreateWizardReturn" xml:space="preserve">
-    <value />
+    <value>返回</value>
   </data>
   <data name="CreateWizardNaming" xml:space="preserve">
-    <value />
+    <value>世界之名</value>
   </data>
   <data name="CreateWizardSeed" xml:space="preserve">
-    <value />
+    <value>种子 (可选)</value>
   </data>
   <data name="CreateWizardTitle" xml:space="preserve">
-    <value />
+    <value>开天辟地中...</value>
   </data>
   <data name="GameStartTip" xml:space="preserve">
     <value>Press Any Key to Start!</value>
     <comment>The text showed for player to start game</comment>
   </data>
   <data name="GameTitle" xml:space="preserve">
-    <value />
+    <value>灵械天空岛</value>
   </data>
   <data name="LoadingShaderTip" xml:space="preserve">
-    <value />
+    <value>加载动画与效果</value>
   </data>
   <data name="LoadingSoundTip" xml:space="preserve">
-    <value />
+    <value>加载音效与音乐</value>
   </data>
   <data name="LoadingTextureTip" xml:space="preserve">
-    <value />
+    <value>加载纹理与字体</value>
   </data>
   <data name="LoadingTips0" xml:space="preserve">
-    <value />
+    <value>按空格更换提示</value>
   </data>
   <data name="LoadingTips1" xml:space="preserve">
-    <value />
+    <value>五行相生相克</value>
   </data>
   <data name="LoadingTips2" xml:space="preserve">
-    <value />
+    <value>灵气是仙界的零号元素</value>
   </data>
   <data name="LoadingTips3" xml:space="preserve">
-    <value />
+    <value>对水按左键划划水...?</value>
   </data>
   <data name="LoadingTitle0" xml:space="preserve">
-    <value />
+    <value>仙界静候...</value>
   </data>
   <data name="LoadingTitle1" xml:space="preserve">
-    <value />
+    <value>大道展开...</value>
   </data>
   <data name="LoadingTitle2" xml:space="preserve">
-    <value />
+    <value>仙尊稍等...</value>
   </data>
   <data name="LoadingTitle3" xml:space="preserve">
-    <value />
+    <value>凝聚灵气...</value>
   </data>
   <data name="UIContinue" xml:space="preserve">
-    <value />
+    <value>继续游戏</value>
   </data>
   <data name="UIContributors" xml:space="preserve">
-    <value />
+    <value>开发成员</value>
   </data>
   <data name="UIMods" xml:space="preserve">
-    <value />
+    <value>游戏模组</value>
   </data>
   <data name="UINewWorld" xml:space="preserve">
-    <value />
+    <value>新建世界</value>
   </data>
   <data name="UISettings" xml:space="preserve">
-    <value />
+    <value>游戏设置</value>
   </data>
   <data name="UIBack" xml:space="preserve">
-    <value />
+    <value>返回</value>
   </data>
   <data name="UIWorldsTitle" xml:space="preserve">
-    <value />
+    <value>存档列表</value>
   </data>
   <data name="UIWorldsList" xml:space="preserve">
-    <value />
+    <value>世界列表</value>
   </data>
   <data name="UIWorldsListTitle" xml:space="preserve">
-    <value />
+    <value>灵界溯源中...</value>
   </data>
   <data name="UIWorldsEmpty" xml:space="preserve">
-    <value />
+    <value>没有找到世界</value>
   </data>
   <data name="UIWorldsDelete" xml:space="preserve">
-    <value />
+    <value>删除存档</value>
   </data>
   <data name="UIWorldsLoad" xml:space="preserve">
-    <value />
+    <value>加载存档</value>
   </data>
   <data name="UIWorldsPrevPage" xml:space="preserve">
     <value>^</value>
@@ -230,163 +230,167 @@
     <value>-</value>
   </data>
   <data name="WorldDifficultyBalanced" xml:space="preserve">
-    <value />
+    <value>均衡</value>
   </data>
   <data name="WorldDifficultyChallenger" xml:space="preserve">
-    <value />
+    <value>挑战者</value>
   </data>
   <data name="WorldDifficultyExplorer" xml:space="preserve">
-    <value />
+    <value>探究者</value>
   </data>
   <data name="WorldDifficultyInsane" xml:space="preserve">
-    <value />
+    <value>炼狱</value>
   </data>
   <data name="EscapeMenuTitleTimePause" xml:space="preserve">
-    <value />
+    <value>时间静止</value>
   </data>
   <data name="EscapeMenuTitleTimeFlow" xml:space="preserve">
-    <value />
+    <value>灵魂出窍</value>
   </data>
   <data name="EscapeMenuResume" xml:space="preserve">
-    <value />
+    <value>继续游戏</value>
   </data>
   <data name="EscapeMenuOptions" xml:space="preserve">
-    <value />
+    <value>设置</value>
   </data>
   <data name="EscapeMenuQuitToMenu" xml:space="preserve">
-    <value />
+    <value>回到标题</value>
   </data>
   <data name="EscapeMenuStatistic" xml:space="preserve">
-    <value />
+    <value>统计</value>
   </data>
   <data name="EscapeMenuMap" xml:space="preserve">
-    <value />
+    <value>地图</value>
   </data>
   <data name="EscapeMenuQuests" xml:space="preserve">
-    <value />
+    <value>任务</value>
   </data>
   <data name="UISettingsTitle" xml:space="preserve">
-    <value />
+    <value>设置</value>
   </data>
   <data name="UISettingsApply" xml:space="preserve">
-    <value />
+    <value>应用</value>
   </data>
   <data name="UISettingsReset" xml:space="preserve">
-    <value />
+    <value>重置</value>
   </data>
   <data name="UISettingsOption1" xml:space="preserve">
-    <value />
+    <value>选项 1</value>
   </data>
   <data name="UISettingsOption2" xml:space="preserve">
-    <value />
+    <value>选项 2</value>
   </data>
   <data name="UISettingsOption3" xml:space="preserve">
-    <value />
+    <value>选项 3</value>
   </data>
   <data name="UISettingsOption4" xml:space="preserve">
-    <value />
+    <value>选项 4</value>
   </data>
   <data name="UISettingsOption5" xml:space="preserve">
-    <value />
+    <value>选项 5</value>
   </data>
   <data name="UISettingsOption6" xml:space="preserve">
-    <value />
+    <value>选项 6</value>
   </data>
   <data name="UISettingsOption7" xml:space="preserve">
-    <value />
+    <value>选项 7</value>
   </data>
   <data name="UISettingsOption8" xml:space="preserve">
-    <value />
+    <value>选项 8</value>
   </data>
   <data name="UIModsTitle" xml:space="preserve">
-    <value />
+    <value>模组</value>
   </data>
   <data name="UIModsDelete" xml:space="preserve">
-    <value />
+    <value>删除</value>
   </data>
   <data name="UIModsImport" xml:space="preserve">
-    <value />
+    <value>导入</value>
   </data>
   <data name="UIModsOption1" xml:space="preserve">
-    <value />
+    <value>模组 1</value>
   </data>
   <data name="UIModsOption2" xml:space="preserve">
-    <value />
+    <value>模组 2</value>
   </data>
   <data name="UIModsOption3" xml:space="preserve">
-    <value />
+    <value>模组 3</value>
   </data>
   <data name="UIModsOption4" xml:space="preserve">
-    <value />
+    <value>模组 4</value>
   </data>
   <data name="UIModsOption5" xml:space="preserve">
-    <value />
+    <value>模组 5</value>
   </data>
   <data name="UIModsOption6" xml:space="preserve">
-    <value />
+    <value>模组 6</value>
   </data>
   <data name="UIModsOption7" xml:space="preserve">
-    <value />
+    <value>模组 7</value>
   </data>
   <data name="UIModsOption8" xml:space="preserve">
-    <value />
+    <value>模组 8</value>
   </data>
   <data name="UIDeveloperTitle" xml:space="preserve">
-    <value />
+    <value>开发者</value>
   </data>
   <data name="UIDeveloperGithub" xml:space="preserve">
-    <value />
+    <value>Github 主页</value>
   </data>
   <data name="UIDeveloperProgramming" xml:space="preserve">
     <value />
   </data>
   <data name="UIDeveloperProgrammer1" xml:space="preserve">
-    <value />
+    <value>T-mas</value>
   </data>
   <data name="UIDeveloperGameDesign" xml:space="preserve">
-    <value />
+    <value>策划</value>
   </data>
   <data name="UIDeveloperArtAudio" xml:space="preserve">
-    <value />
+    <value>视听</value>
   </data>
   <data name="UIDeveloperQA" xml:space="preserve">
     <value />
   </data>
   <data name="UIDeveloperQA1" xml:space="preserve">
-    <value />
+    <value>SpadeZ</value>
   </data>
   <data name="UIContinueDisabled1" xml:space="preserve">
-    <value />
+    <value>长夜余烬...
+    静候灵光...</value>
   </data>
   <data name="UIContinueDisabled2" xml:space="preserve">
-    <value />
+    <value>混沌初开...
+    待君执笔...</value>
   </data>
   <data name="UIContinueDisabled3" xml:space="preserve">
-    <value />
+    <value>灵枢沉寂...
+    百械待兴...</value>
   </data>
   <data name="UIContinueDisabled4" xml:space="preserve">
-    <value />
+    <value>乾坤未定...
+    一念初开...</value>
   </data>
   <data name="UIExitCancel" xml:space="preserve">
-    <value />
+    <value>取消</value>
   </data>
   <data name="UIExitConfirm" xml:space="preserve">
-    <value />
+    <value>退出</value>
   </data>
   <data name="UIModsEmpty" xml:space="preserve">
-    <value />
+    <value>没有找到模组</value>
   </data>
   <data name="UIModsEnabled" xml:space="preserve">
-    <value />
+    <value>开</value>
   </data>
   <data name="UIModsDisabled" xml:space="preserve">
-    <value />
+    <value>关</value>
   </data>
   <data name="UIModsNoVersion" xml:space="preserve">
-    <value />
+    <value>-</value>
   </data>
   <data name="UIModsNoAuthor" xml:space="preserve">
-    <value />
+    <value>-</value>
   </data>
   <data name="UISettingsMouseLeft" xml:space="preserve">
     <value>鼠标左键</value>
@@ -504,5 +508,191 @@
   </data>
   <data name="UIKeyRawFormat" xml:space="preserve">
     <value>{0}</value>
+  </data>
+  <data name="UISettingsCategoryGeneral" xml:space="preserve">
+    <value>常规</value>
+  </data>
+  <data name="UISettingsCategoryAudio" xml:space="preserve">
+    <value>音频</value>
+  </data>
+  <data name="UISettingsCategoryVideo" xml:space="preserve">
+    <value>视频</value>
+  </data>
+  <data name="UISettingsCategoryKeyboard" xml:space="preserve">
+    <value>键盘</value>
+  </data>
+  <data name="UISettingsCategoryOthers" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="UISettingsSeparator" xml:space="preserve">
+    <value>----------------</value>
+  </data>
+  <data name="UISettingsLanguage" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="UISettingsFullscreen" xml:space="preserve">
+    <value>全屏</value>
+  </data>
+  <data name="UISettingsOn" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="UISettingsOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="UISettingsValueLeft" xml:space="preserve">
+    <value>&lt;</value>
+  </data>
+  <data name="UISettingsValueRight" xml:space="preserve">
+    <value>&gt;</value>
+  </data>
+  <data name="UISettingsLanguageEnglish" xml:space="preserve">
+    <value>英语</value>
+  </data>
+  <data name="UISettingsLanguageChinese" xml:space="preserve">
+    <value>简体中文</value>
+  </data>
+  <data name="UISettingsAudioPlaceholder1" xml:space="preserve">
+    <value>主音量</value>
+  </data>
+  <data name="UISettingsAudioPlaceholder2" xml:space="preserve">
+    <value>音乐音量</value>
+  </data>
+  <data name="UISettingsAudioPlaceholder3" xml:space="preserve">
+    <value>音效音量</value>
+  </data>
+  <data name="UISettingsVideoPlaceholder1" xml:space="preserve">
+    <value>分辨率</value>
+  </data>
+  <data name="UISettingsVideoPlaceholder2" xml:space="preserve">
+    <value>垂直同步</value>
+  </data>
+  <data name="UISettingsVideoPlaceholder3" xml:space="preserve">
+    <value>抗锯齿</value>
+  </data>
+  <data name="UISettingsKeyboardPlaceholder1" xml:space="preserve">
+    <value>向上移动</value>
+  </data>
+  <data name="UISettingsKeyboardPlaceholder2" xml:space="preserve">
+    <value>向下移动</value>
+  </data>
+  <data name="UISettingsKeyboardPlaceholder3" xml:space="preserve">
+    <value>向左移动</value>
+  </data>
+  <data name="UISettingsOthersPlaceholder1" xml:space="preserve">
+    <value>自动保存</value>
+  </data>
+  <data name="UISettingsOthersPlaceholder2" xml:space="preserve">
+    <value>显示帧率</value>
+  </data>
+  <data name="UISettingsOthersPlaceholder3" xml:space="preserve">
+    <value>调试模式</value>
+  </data>
+  <data name="UISettingsNavUp" xml:space="preserve">
+    <value>^</value>
+  </data>
+  <data name="UISettingsNavDown" xml:space="preserve">
+    <value>v</value>
+  </data>
+  <data name="UISettingsCategoryControls" xml:space="preserve">
+    <value>控制</value>
+  </data>
+  <data name="UISettingsCategoryGameplay" xml:space="preserve">
+    <value>玩法</value>
+  </data>
+  <data name="UISettingsCategoryAccessibility" xml:space="preserve">
+    <value>辅助</value>
+  </data>
+  <data name="UISettingsTutorial" xml:space="preserve">
+    <value>教程</value>
+  </data>
+  <data name="UISettingsTooltips" xml:space="preserve">
+    <value>提示</value>
+  </data>
+  <data name="UISettingsAmbientVolume" xml:space="preserve">
+    <value>环境音量</value>
+  </data>
+  <data name="UISettingsVoiceVolume" xml:space="preserve">
+    <value>语音音量</value>
+  </data>
+  <data name="UISettingsShadowQuality" xml:space="preserve">
+    <value>阴影质量</value>
+  </data>
+  <data name="UISettingsDrawDistance" xml:space="preserve">
+    <value>渲染距离</value>
+  </data>
+  <data name="UISettingsMouseSensitivity" xml:space="preserve">
+    <value>Mouse Sensitivity</value>
+  </data>
+  <data name="UISettingsInvertYAxis" xml:space="preserve">
+    <value>反转Y轴</value>
+  </data>
+  <data name="UISettingsVibration" xml:space="preserve">
+    <value>振动</value>
+  </data>
+  <data name="UISettingsMoveRight" xml:space="preserve">
+    <value>Move Right</value>
+  </data>
+  <data name="UISettingsJump" xml:space="preserve">
+    <value>跳跃</value>
+  </data>
+  <data name="UISettingsInteract" xml:space="preserve">
+    <value>交互</value>
+  </data>
+  <data name="UISettingsCameraShake" xml:space="preserve">
+    <value>镜头震动</value>
+  </data>
+  <data name="UISettingsScreenFlash" xml:space="preserve">
+    <value>屏幕闪烁</value>
+  </data>
+  <data name="UISettingsHUDScale" xml:space="preserve">
+    <value>界面缩放</value>
+  </data>
+  <data name="UISettingsColorblindMode" xml:space="preserve">
+    <value>色盲模式</value>
+  </data>
+  <data name="UISettingsSubtitles" xml:space="preserve">
+    <value>字幕</value>
+  </data>
+  <data name="UISettingsTextSize" xml:space="preserve">
+    <value>文字大小</value>
+  </data>
+  <data name="UISettingsAnalytics" xml:space="preserve">
+    <value>数据分析</value>
+  </data>
+  <data name="UISettingsPressAnyKey" xml:space="preserve">
+    <value>请按任意键...</value>
+  </data>
+  <data name="UISettingsQualityLow" xml:space="preserve">
+    <value>低</value>
+  </data>
+  <data name="UISettingsQualityMedium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="UISettingsQualityHigh" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="UISettingsQualityUltra" xml:space="preserve">
+    <value>极高</value>
+  </data>
+  <data name="UISettingsDistanceNear" xml:space="preserve">
+    <value>近</value>
+  </data>
+  <data name="UISettingsDistanceFar" xml:space="preserve">
+    <value>远</value>
+  </data>
+  <data name="UISettingsColorblindDeuteranopia" xml:space="preserve">
+    <value>绿色盲</value>
+  </data>
+  <data name="UISettingsColorblindProtanopia" xml:space="preserve">
+    <value>红色盲</value>
+  </data>
+  <data name="UISettingsColorblindTritanopia" xml:space="preserve">
+    <value>蓝色盲</value>
+  </data>
+  <data name="UISettingsTextSizeSmall" xml:space="preserve">
+    <value>小</value>
+  </data>
+  <data name="UISettingsTextSizeLarge" xml:space="preserve">
+    <value>大</value>
   </data>
 </root>

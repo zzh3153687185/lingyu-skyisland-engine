@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Input;
+using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
 using AuraEngine.Framework.SimpleControls;
 using AuraEngine.Sandbox;
@@ -7,27 +8,50 @@ using AuraEngine.Sandbox.Slots;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Reflection.Metadata.Ecma335;
 
 namespace AuraEngine.Scenes.Worlds;
 
 public class ContainerView : AuraControl<object, IWorldSceneData>
 {
-    private class SlotView
+    private class SlotView(IWorldSceneData data)
     {
         public IReadonlySlot? Slot { get; set; }
+        public bool Hover { get; set; }
 
         public rect Area { get; set; }
+        private vec3 _col;
+        private IWorldSceneData _data = data;
+        private float _textureAlpha = 0.0f;
 
         public void Update(IFrameEventArgs args)
         {
-
+            _col = vec3.Lerp(_col, Hover ? HoverSlotBackColor.ToVector3() : SlotBackColor.ToVector3(), args.TimeElapsed * 0.2f);
+            if (Slot is not null)
+            {
+                var itemId = Slot.Stored.ItemId;
+                var item = this._data.SyncInteractManager.IdTable.GetItem(itemId);
+                _texture = item.ItemConfig.Icon;
+                _itemCount = Slot.Stored.Count;
+            }
+            else
+            {
+                _texture = null;
+            }
+            _textureAlpha = Lerp(_textureAlpha, _texture is null ? 0.0f : 1.0f, 0.2f * args.TimeElapsed);
         }
 
+        private long _itemCount;
+
+        public float ItemIconMargin { get; set; } = 4.0f;
+        public col HoverSlotBackColor { get; set; } = new(0.35f, 0.5f, 0.8f);
         public col SlotBackColor { get; set; } = new col(0.3f, 0.45f, 0.65f);
         public col SlotBoundColor { get; set; } = new col(0.4f, 0.6f, 1.0f);
         public col SlotBoundShadowColor { get; set; } = new col(0.3f, 0.4f, 0.6f);
         public float SlotBoundWidth { get; set; } = 2f;
         public vec2 SlotBoundShadowOffset = vec2.One;
+
+        private Texture2D? _texture;
 
         public float Depth { get; set; }
 
@@ -37,7 +61,31 @@ public class ContainerView : AuraControl<object, IWorldSceneData>
             var area = this.Area;
             spb.Draw(
                 Textures.PixUnit, area, null,
-                new col(this.SlotBackColor, 0.875f), 0.0f, vec2.Zero, vec2.One, SpriteEffects.None, this.Depth);
+                new col(new col(_col), 0.875f), 0.0f, vec2.Zero, vec2.One, SpriteEffects.None, this.Depth);
+            if (_texture is not null)
+            {
+                spb.Draw(
+                    _texture,
+                    new rect(area.TopLeft + vec2.One * ItemIconMargin, area.Size - vec2.One * 2 * ItemIconMargin),
+                    null, col.White * _textureAlpha, 0.0f, vec2.Zero, vec2.One, SpriteEffects.None,
+                    this.Depth + 0.005f
+                );
+                if(_itemCount > 1)
+                {
+                    FontWrapper unifont = Fonts.Unifont;
+                    string numString = _itemCount.ToString();
+                    float scale = 1.0f;
+                    vec2 sz = unifont.MeasureString(numString) * scale;
+                    spb.DrawString(
+                        unifont, numString, this.Area.BottomRight - sz - vec2.One,
+                        col.White, 0.0f, vec2.Zero, scale, SpriteEffects.None, this.Depth + 0.008f
+                    );
+                    spb.DrawString(
+                        unifont, numString, this.Area.BottomRight - sz + vec2.One,
+                        new col(0.3f, 0.3f, 0.3f), 0.0f, vec2.Zero, scale, SpriteEffects.None, this.Depth + 0.005f
+                    );
+                }
+            }
             for (int i = 0; i < 4; i++)
             {
                 DrawingUtil.DrawLine(
@@ -56,12 +104,17 @@ public class ContainerView : AuraControl<object, IWorldSceneData>
     public ContainerView(int length)
     {
         this._slots = new SlotView[length];
-        for (int i = 0; i < this._slots.Length; i++)
-        {
-            this._slots[i] = new();
-        }
         this.Anchor = vec2.Zero;
         this.Text = string.Empty;
+    }
+
+    public override void Initialize(ISceneData data)
+    {
+        base.Initialize(data);
+        for (int i = 0; i < this._slots.Length; i++)
+        {
+            this._slots[i] = new(this.SceneData);
+        }
     }
 
     public void SetSlots(IItemSlot[] slots)
@@ -163,7 +216,9 @@ public class ContainerView : AuraControl<object, IWorldSceneData>
     }
     protected virtual void AlignSlots()
     {
+        var uiMng = this.SceneData.PlayState.EnabledController.ControlCollection;
         int x = 0, y = 0;
+        bool hover = uiMng.MouseOnTarget == this;
         vec2 offset =
             (this.Area.Size - this.SlotSize) /
             new vec2(Math.Max(1, this.LineCapacity - 1), Math.Max(1, this.LineCount - 1));
@@ -171,6 +226,7 @@ public class ContainerView : AuraControl<object, IWorldSceneData>
         {
             var slot = this._slots[i];
             slot.Area = new rect(this.Area.TopLeft + offset * new vec2(x, y), this.SlotSize);
+            slot.Hover = hover && slot.Area.Contains(MouseSystem.RawPosition);
             x++;
             if (x == this.LineCapacity)
             {

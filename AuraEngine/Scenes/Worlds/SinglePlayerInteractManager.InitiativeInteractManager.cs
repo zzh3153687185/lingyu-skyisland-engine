@@ -5,6 +5,7 @@ using AuraEngine.Sandbox.Blocks;
 using AuraEngine.Sandbox.Entities;
 using AuraEngine.Sandbox.Slots;
 using System;
+using System.Collections.Generic;
 using System.Threading;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -13,7 +14,7 @@ public partial class WorldScene
 {
     private partial class SinglePlayerInteractManager
     {
-        private class InitiativeInteractManager(World world) : IClientInitiativeInteractManager
+        private class InitiativeClientInteractManager(World world) : IClientInitiativeInteractManager
         {
             private readonly World _world = world;
             private readonly BlockBreakingManager _breakMng = new();
@@ -49,8 +50,33 @@ public partial class WorldScene
                 _blockBreakArgs.WorldCoord = worldCoord;
                 vec2i localCoord = worldCoord - chunk.ChunkCoord * BlockChunk.CHUNK_SIZE;
                 _blockBreakArgs.OldBlockId = chunk[localCoord].Overlay;
+                BlockTemplate oldTpl = this._world.WorldTables.GetBlock(_blockBreakArgs.OldBlockId);
                 chunk.SetBlock(localCoord, tpl);
                 this.AfterOverlayBreak?.Invoke(_blockBreakArgs);
+                if (oldTpl.LootGenerater is LootGenerater gen) {
+                    var loot = gen.Generate(_world.WorldTables, breaker);
+                    List<ItemRegistery> notReceived;
+                    if (breaker.Data is IInventoryEntityData dat)
+                    {
+                        notReceived = [];
+                        ItemContainer container = _world.DataBuffers.Container.Access<ItemContainer>(dat.InventoryId);
+                        foreach (var item in loot)
+                        {
+                            ItemRegistery rest = container.Insert(0, item);
+                            if(rest != ItemRegistery.None && rest.Count > 0)
+                                notReceived.Add(rest);
+                        }
+                    }
+                    else
+                    {
+                        notReceived = loot;
+                    }
+                    if (notReceived.Count > 0)
+                    {
+                        // TO DO: we should drop these item to the ground.
+                        throw new NotImplementedException();
+                    }
+                } 
             }
 
             public void SaveWorld()

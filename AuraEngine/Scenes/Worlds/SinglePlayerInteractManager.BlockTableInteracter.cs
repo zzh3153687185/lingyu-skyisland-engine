@@ -12,21 +12,21 @@ public partial class WorldScene
             public WorldTableInteracter(World world)
             {
                 this._idt = world.WorldTables;
-            }
-
-            public BlockTemplate? TryGetBlock(IDType id)
-            {
-                return _idt.TryGetBlock(id);
-            }
+            } 
 
             public BlockTemplate GetBlock(IDType id)
             {
                 return _idt.GetBlock(id);
             }
 
-            public ItemTemplate? TryGetItem(IDType id)
+            public ushort GetIdFor<T>(string namespaceIdentifier)
             {
-                return _idt.TryGetItem(id);
+                return _idt.GetIdFor<T>(namespaceIdentifier);
+            }
+
+            public ItemTemplate? GetItem(IDType id)
+            {
+                return _idt.GetItem(id);
             }
         }
     }

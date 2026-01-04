@@ -1,4 +1,5 @@
 ﻿using AuraEngine.AssetLoading;
+using AuraEngine.Sandbox.Lootings;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Runtime.CompilerServices;
@@ -8,7 +9,8 @@ namespace AuraEngine.Sandbox;
 
 [WorldTemplate]
 public abstract class BlockTemplate : ISandboxTemplate
-{  
+{ 
+    public LootGenerater? LootGenerater { get; init; }
     public BlockConfig Config { get; private init; }  
     public BlockRenderConfig RenderConfig { get; private init; }  
 
@@ -21,7 +23,7 @@ public abstract class BlockTemplate : ISandboxTemplate
     public Texture2D? Texture { get; protected set; }
 
     [JsonIgnore]
-    public BlockSprite? Sprite { get; protected set; }
+    public SpriteSet? Sprite { get; protected set; }
 
     [JsonIgnore]
     public rect SourceRect { get; protected set; }
@@ -40,7 +42,7 @@ public abstract class BlockTemplate : ISandboxTemplate
         AfterReload += this.OnWorldReload;
     }
 
-    public BlockTemplate(BlockSprite sprite, BlockConfig? config = null, BlockRenderConfig? renderConfig = null) 
+    public BlockTemplate(SpriteSet sprite, BlockConfig? config = null, BlockRenderConfig? renderConfig = null) 
     {
         this.Texture = sprite.NeutralTile;
         this.SourceRect = sprite.NeutralSourceRect;

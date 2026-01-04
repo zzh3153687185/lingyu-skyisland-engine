@@ -7,6 +7,7 @@ using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using static AuraEngine.AssetLoading.SharedAssets;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -18,11 +19,17 @@ namespace AuraEngine.Scenes.Worlds;
     )]
 public class GroupStepOverlayVertex : IRenderGroupStep
 {
+    private static MatrixTransformShader _effectVP3t = null!;
+    public GroupStepOverlayVertex()
+    {
+        _effectVP3t ??= MatrixTransformShader.NewVP3T();
+        _effectVP3t.Discard = true;
+    }
+
     private const int FAR_PLANE_LOC = 32768;
     private const int BLOCK_COUNT_MAXIMUM = BlockChunk.GROUP_SIZE * BlockChunk.GROUP_SIZE;
     private class OverlayVertexGroup
     {
-        private static MatrixTransformShader _effectVP3t = null!;
         private DynamicVertexBuffer _dynamicVertexBuffer;
         private IndexBuffer _indexBuffer;
         private int _objectCount;
@@ -47,9 +54,6 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                 this._dynamicVertexBuffer.SetData(vertices, 0, objectCount * 4);
                 this._indexBuffer.SetData(indices, 0, objectCount * 6);
             }
-
-            _effectVP3t ??= MatrixTransformShader.NewVP3T();
-            _effectVP3t.Discard = true;
         }
 
         int[] _zeroTmp = [];
@@ -223,7 +227,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         Filter = TextureFilter.MinPointMagLinearMipPoint
     };
 
-    public void Draw()
+    public void DrawBlock()
     {
         if (this._glResources is null || this._data is null) return;
         var atlas = this._data.SurfaceManager.BlockAtlas;
@@ -242,6 +246,32 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             worldSurf.ViewTransform, new(size.Width, size.Height), atlasTex,
             camScale > 32f ? SamplerState.PointClamp : _scaledSampler
         );
+    }
+    public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
+    {
+        var device = GameStates.Global.Device;
+        foreach(IWorldEntity entity in entities)
+        {
+            var tex = entity.Data.UITexture;
+            if (tex is null) continue;
+            rect src = entity.Data.UICoordSource;
+            rect loc = new(entity.Data.Location - src.Size * new vec2(0.5f, 1.0f), src.Size);
+            float z = -entity.Data.Location.Y;
+
+            _effectVP3t.ApplyParameters();
+            _effectVP3t.ApplyEffect();
+            device.Textures[0] = tex;
+            device.DrawUserIndexedPrimitives<Vp3t>(
+                PrimitiveType.TriangleList,
+                [
+                    new(new(loc[0], z), vec2.Zero),
+                    new(new(loc[1], z), vec2.UnitX),
+                    new(new(loc[2], z), vec2.One),
+                    new(new(loc[3], z), vec2.UnitY),
+                ], 0, 4,
+                [0, 1, 2, 0, 2, 3], 0, 2
+            );
+        }
     }
 
     private IWorldSceneData? _data;

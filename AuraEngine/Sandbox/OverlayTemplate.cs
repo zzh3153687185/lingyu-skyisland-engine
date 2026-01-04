@@ -19,7 +19,7 @@ public abstract class OverlayTemplate : BlockTemplate
     {
     }
     public OverlayTemplate(
-        BlockSprite sprite,
+        SpriteSet sprite,
         BlockConfig? config = null,
         BlockRenderConfig? renderConfig = null
     ) : base(
