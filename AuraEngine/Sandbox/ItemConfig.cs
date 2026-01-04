@@ -1,9 +1,12 @@
 ﻿using AuraEngine.Sandbox.Slots;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace AuraEngine.Sandbox;
 
 public readonly struct ItemConfig
 {
+    public Texture2D? Icon { get; init; }
+
     public float Mass { get; init; }
     public int BreakingLevel { get; init; } 
 

@@ -1,18 +1,35 @@
-﻿using AuraEngine.Framework;
+﻿using AuraEngine.AssetLoading;
+using AuraEngine.Framework;
+using AuraEngine.Framework.Input;
 using AuraEngine.Sandbox.Slots;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox.Entities;
 
 public class PlayerEntityTemplate : InitiativeEntityTemplate
 {
-    private class PlayerEntityData : InitiativeEntityData, IPlayerEntityData, IInventoryEntityData
+    private enum PlayerStatus
     {
+        Idle = 0,
+        Walk = 1
+    }
+    private class PlayerEntityData : InitiativeEntityData, IPlayerEntityData
+    {
+        [JsonIgnore]
+        public vec2 OldLocation { get; set; }
+        [JsonIgnore]
+        public int MoveDirection { get; set; }
+        [JsonIgnore]
+        public float MoveFrame { get; set; } = 0;
+        [JsonIgnore]
+        public PlayerStatus Status { get; set; } = PlayerStatus.Idle;   
+
         public int InventoryId { get; set; }
         public int EquipmentId { get; set; }
-        public int HandSlotId { get; set; }
+        public IDType HandSlotItemId { get; set; }
 
         public PlayerEntityData() { }
 
@@ -31,6 +48,11 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
         {
             return 1.0f;
         }
+
+        public void SetHandSlot(IContainerBuffer containerBuffer, int slotId)
+        {
+            this.HandSlotItemId = containerBuffer.Access<PlayerInventory>(this.InventoryId).Slots[slotId].Stored.ItemId;
+        }
     }
 
     public PlayerEntityTemplate()
@@ -48,14 +70,50 @@ public class PlayerEntityTemplate : InitiativeEntityTemplate
     {
         var data = self.Data as PlayerEntityData
             ?? throw new InvalidImplementationException("Player template updated an entity which is not player instance.");
+
+        vec2 velocity = data.Location - data.OldLocation;
+        if (velocity != vec2.Zero)
+        {
+            int dir = velocity.DirectionDeg switch
+            {
+                > 45 and < 135 => 1,
+                >= 135 and < 225 => 2,
+                >= 225 and < 315 => 3,
+                _ => 0
+            };
+            if (data.MoveDirection != dir)
+            {
+                data.MoveDirection = dir;
+                data.MoveFrame = 0;
+            }
+            else
+            {
+                data.MoveFrame += args.TimeElapsed * 0.1f;
+            }
+            data.OldLocation = data.Location;
+            data.Status = PlayerStatus.Walk;
+        }
+        else
+        {
+            data.Status = PlayerStatus.Idle;
+        }
+
+        data.UITexture = Textures.EntityYunZhu[data.MoveDirection];
+        if(data.Status is PlayerStatus.Idle)
+        {
+            data.UICoordSource = new RectangleF(0, 0, 32, 64);
+        }
+        else
+        {
+            data.UICoordSource = new RectangleF(32f * (1.0f + MathF.Floor(data.MoveFrame % 4.0f)), 0f, 32f, 64f);
+        }
     }
     public override void Behave(IWorldEntity self, World world)
     {
         base.Behave(self, world);
         var data = self.Data as PlayerEntityData
             ?? throw new InvalidImplementationException("Player template updated an entity which is not player instance.");
-    }
-
+    } 
     public override void Delete(IWorldEntity worldEntity)
     {
         throw new NotImplementedException();

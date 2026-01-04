@@ -33,7 +33,7 @@ public interface IRenderGroupStep : IDisposable
 
     public void Update(IRenderGroupArgs args);
 
-    public void Draw();
+    public void DrawBlock();
 
     public void AcceptMomentum(MomentumDistribution momentum);
 
@@ -48,4 +48,5 @@ public interface IRenderGroupStep : IDisposable
     }
 
     void BlockChange(vec2i loc, BlockTemplate newBlock);
+    void DrawEntity(ReadOnlySpan<IWorldEntity> entities);
 }

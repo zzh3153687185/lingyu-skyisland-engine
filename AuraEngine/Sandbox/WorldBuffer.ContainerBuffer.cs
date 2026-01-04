@@ -283,7 +283,7 @@ public partial class WorldBuffer
             return result;
         }
 
-        public T Access<T>(int id) where T : ItemContainer, new()
+        public T Access<T>(int id) where T : ItemContainer 
         {
             try
             { 
@@ -343,7 +343,7 @@ public partial class WorldBuffer
             }
         } 
           
-        public List<T> BatchAccess<T>(List<int> ids) where T : ItemContainer, new()
+        public List<T> BatchAccess<T>(List<int> ids) where T : ItemContainer 
         {
             List<T> result = new(ids.Count);
 

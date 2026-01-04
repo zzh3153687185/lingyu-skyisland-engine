@@ -2,6 +2,6 @@
 
 public interface IInventoryEntityData
 {
-    int HandSlotId { get; }
+    IDType HandSlotItemId { get; }
     int InventoryId { get; }
 }

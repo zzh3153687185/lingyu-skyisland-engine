@@ -63,7 +63,8 @@ public partial class WorldScene
 
         private ISurfaceMixer SurfaceMixer => this.SceneData.SurfaceMixer;
 
-        public UICollection ControlCollection => _trace.Peek();
+        public UICollection ControlCollection => _trace.Count > 0 ? _trace.Peek() : _emptyUICollection;
+        private static UICollection _emptyUICollection = new();
 
         protected void OnEnabled(IFrameEventArgs args)
         {

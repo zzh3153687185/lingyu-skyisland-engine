@@ -112,7 +112,7 @@ public partial class WorldScene
                         if (!_mng.BeginStep(args, i)) continue;
                         foreach (var step in _groupSteps[i])
                         {
-                            step.Draw();
+                            step.DrawBlock();
                         }
                         _mng.EndStep(i);
                     }

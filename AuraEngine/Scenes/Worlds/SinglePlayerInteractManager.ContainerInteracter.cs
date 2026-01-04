@@ -7,16 +7,16 @@ public partial class WorldScene
 {
     private partial class SinglePlayerInteractManager 
     {
-        private class ContainerInteracter(World world) : IContainerInteracter
+        private class ContainerInteracter(World world) : IContainerBuffer
         {
             WorldBuffer.ContainerBuffer _cbuf = world.DataBuffers.Container;
 
-            T IContainerInteracter.Access<T>(int inventoryId)
+            T IContainerBuffer.Access<T>(int inventoryId)
             {
                 return _cbuf.Access<T>(inventoryId);
             }
 
-            Task<T> IContainerInteracter.AccessAsync<T>(int inventoryId)
+            Task<T> IContainerBuffer.AccessAsync<T>(int inventoryId)
             {
                 return Task.Run(() => {
                     return _cbuf.Access<T>(inventoryId);

@@ -56,7 +56,17 @@ public class IdTables : IIdTable
                 this._used++;
             }
         }
-
+        public IDType Find(ISandboxTemplate obj)
+        {
+            return this._namespaceIndex[obj.NamespaceIdentifier];
+        }
+        public IDType Find(string namespaceIdentifier)
+        {
+            IDType ret = this._namespaceIndex[namespaceIdentifier];
+            if (ret >= this._used)
+                throw new InvalidOperationException($"The object {namespaceIdentifier} is not registered in table.");
+            return ret;
+        }
         public (IDType type, bool updated) Register(ISandboxTemplate obj)
         {
             if (this._used >= IDType.MaxValue) throw new InvalidOperationException("No more IDs available in this table.");
@@ -92,7 +102,7 @@ public class IdTables : IIdTable
             Metadatas = [],
         });
 
-    private readonly Dictionary<Type, TemplateTable> _templateTables;
+    private readonly Dictionary<string, TemplateTable> _templateTables; 
     private TemplateTable _blockTable = null!;
     private TemplateTable _itemTable = null!;
     private TemplateTable _entityTable = null!;
@@ -153,7 +163,7 @@ public class IdTables : IIdTable
                 for (int i = 0; i < data.Length; i++) data[i] = Type.GetType(target.TableTypes[i])!
                     ?? throw new InvalidOperationException($"Failed to load type {target.TableTypes[i]}.");
                 var table = new TemplateTable(baseType, data);
-                this._templateTables[baseType] = table;
+                this._templateTables[baseType.Name] = table;
             }
         }
 
@@ -162,19 +172,19 @@ public class IdTables : IIdTable
                      .SelectMany(s => s.GetTypes())
                      .Where(p => p.GetCustomAttribute<WorldTemplateAttribute>() != null))
         {
-            if (this._templateTables.ContainsKey(type))
+            if (this._templateTables.ContainsKey(type.Name))
             {
                 // already loaded by profile
                 continue;
             }
             if (typeof(ISandboxTemplate).IsAssignableFrom(type) && type.IsAbstract)
-                this._templateTables[type] = new(type);
+                this._templateTables[type.Name] = new(type);
             else
                 throw new InvalidImplementationException($"Template Type {type.Name} for table to maintaining must be abstract and implement ISandboxTemplate");
         }
-        this._itemTable = this._templateTables[typeof(ItemTemplate)];
-        this._blockTable = this._templateTables[typeof(BlockTemplate)];
-        this._entityTable = this._templateTables[typeof(EntityTemplate)];
+        this._itemTable = this._templateTables[typeof(ItemTemplate).Name];
+        this._blockTable = this._templateTables[typeof(BlockTemplate).Name];
+        this._entityTable = this._templateTables[typeof(EntityTemplate).Name];
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -194,7 +204,7 @@ public class IdTables : IIdTable
     }
     public IslandTemplate GetIsland(IDType id)
     { 
-        return this._templateTables[typeof(IslandTemplate)][id] as IslandTemplate ?? throw new KeyNotFoundException($"IslandTemplate with ID {id} not found.");
+        return this._templateTables[typeof(IslandTemplate).Name][id] as IslandTemplate ?? throw new KeyNotFoundException($"IslandTemplate with ID {id} not found.");
     }
     public ItemTemplate? TryGetItem(IDType id)
     {
@@ -218,16 +228,23 @@ public class IdTables : IIdTable
         Type? t = info.GetType();
         while (t != null)
         {
-            if (this._templateTables.ContainsKey(t)) break;
+            if (this._templateTables.ContainsKey(t.Name)) break;
             t = t.BaseType;
         }
-        if (t is null) throw new ArgumentException("Info must be derived from a sandbox template abstract type", nameof(info));
+        if (t is null) throw new ArgumentException(nameof(info), "Info must be derived from a sandbox template abstract type");
         lock (this._registerLock)
         {
-            var table = this._templateTables[t];
+            var table = this._templateTables[t.Name];
             (IDType result, bool updated) = table.Register(info);
             this._updated |= updated;
             return result;
         }
+    }
+
+    public IDType GetIdFor<T>(string namespaceIdentifier)
+    { 
+        if (!this._templateTables.TryGetValue(typeof(T).Name, out var table))
+            throw new InvalidOperationException($"type {typeof(T).Name} is not a valid table type");
+        return table.Find(namespaceIdentifier);
     }
 }

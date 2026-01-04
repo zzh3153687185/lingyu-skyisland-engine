@@ -1,10 +1,12 @@
 ﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Input;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Profile;
 using AuraEngine.Sandbox;
 using AuraEngine.Sandbox.Entities;
 using Microsoft.Xna.Framework.Input;
 using System.Threading.Tasks;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -75,6 +77,19 @@ public partial class WorldScene
                 size1
             );
         }
+        private static KeyIdentity[] _switchItemKeys = [
+            KeyIdentity.ItemBar1,
+            KeyIdentity.ItemBar2,
+            KeyIdentity.ItemBar3,
+            KeyIdentity.ItemBar4,
+            KeyIdentity.ItemBar5,
+            KeyIdentity.ItemBar6,
+            KeyIdentity.ItemBar7,
+            KeyIdentity.ItemBar8,
+            KeyIdentity.ItemBar9,
+        ];   
+
+        public int HandSlotId { get; private set;  } = 0;
 
         public override void Update(IFrameEventArgs args)
         {
@@ -97,6 +112,14 @@ public partial class WorldScene
             if (GameStates.KeyInput.Hold(Keys.Up))
             {
                 this.Entity.Data.Location -= vec2.UnitY * speed * args.TimeElapsed;
+            }
+            for (int i = 0; i < _switchItemKeys.Length; i++)
+            {
+                if (GameStates.KeyInput.OnPress(_switchItemKeys[i]))
+                {
+                    HandSlotId = i;
+                    this.Entity.Data.SetHandSlot(this.SceneData.SyncInteractManager.ContainerBuffer, i); 
+                }
             }
         }
 

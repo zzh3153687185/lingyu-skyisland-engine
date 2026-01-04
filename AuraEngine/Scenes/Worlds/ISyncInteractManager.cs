@@ -13,6 +13,6 @@ public partial class WorldScene
         IIdTable IdTable { get; }
         IClientInitiativeInteractManager InitiativeInteracter { get; }
         IEntityInteracter EntityBuffer { get; }
-        IContainerInteracter ContainerBuffer { get; }
+        IContainerBuffer ContainerBuffer { get; }
     }
 }

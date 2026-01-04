@@ -524,7 +524,7 @@ public class GroupStepTerrainErosion : IRenderGroupStep
         this.Disposed = true;
     }
 
-    public void Draw()
+    public void DrawBlock()
     {
         if (this._glResources is null || this._data is null) return;
         float camScale = this._data.Camera.Scale;
@@ -588,5 +588,9 @@ public class GroupStepTerrainErosion : IRenderGroupStep
     public void AcceptMomentum(MomentumDistribution momentum)
     {
         return;
+    }
+
+    public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
+    { 
     }
 }
