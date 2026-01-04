@@ -183,7 +183,7 @@ public class GroupStepTerrainVertex : IRenderGroupStep
     public void BlockChange(vec2i loc, BlockTemplate newBlock)
     {
         if (!newBlock.Config.IsTerrain) return;
-        throw new System.NotImplementedException();
+        throw new NotImplementedException();
     }
 
     public void AcceptMomentum(MomentumDistribution momentum)
@@ -193,6 +193,5 @@ public class GroupStepTerrainVertex : IRenderGroupStep
 
     public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
     {
-        throw new NotImplementedException();
     }
 }
