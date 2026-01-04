@@ -192,6 +192,6 @@ public class GroupStepTerrainVertex : IRenderGroupStep
     }
 
     public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
-    {
+    { 
     }
 }
