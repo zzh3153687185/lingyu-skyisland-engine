@@ -1,21 +1,16 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using AuraEngine.AssetLoading;
 using AuraEngine.Framework;
-using AuraEngine.Framework.Audio;
 using AuraEngine.Framework.Input;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
 using AuraEngine.Framework.SimpleControls;
 using AuraEngine.Profile;
 using AuraEngine.Sandbox;
-using AuraEngine.Scenes.Worlds;
-using AuraEngine.Utilities;
-using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace AuraEngine.Scenes;
 
@@ -29,9 +24,11 @@ public sealed partial class UIScene
     {
         private const float LEFT_AREA_WIDTH = 600f; // 75% of 800
         private const float SCREEN_HEIGHT = 480f;
+        private const float SCREEN_WIDTH = 800f;
         private const int ItemsPerPage = 4;
+        private static readonly col _panelBackground = new(0.12f, 0.08f, 0.06f, 1f);
 
-        private BackgroundOverlay _backgroundOverlay = null!;
+        private BackgroundLeftOverlay _backgroundOverlay = null!;
 
         private TextEntity<UISceneData> _title = null!;
         private TextEntity<UISceneData> _emptyLabel = null!;
@@ -86,7 +83,7 @@ public sealed partial class UIScene
             ISurface surface = this.SceneData.SurfaceManager.Default;
 
             // Create background overlay that draws the gradient
-            this._backgroundOverlay = new BackgroundOverlay
+            this._backgroundOverlay = new BackgroundLeftOverlay(_panelBackground, LEFT_AREA_WIDTH * 1.0f / SCREEN_WIDTH)
             {
                 Surface = surface
             };
@@ -130,7 +127,7 @@ public sealed partial class UIScene
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.245f), // 21% + 3.5%
                 Scale = 0.65f
             };
-            this._firstButton.LeftClick += (_, _) => SetPage(0);
+            this._firstButton.LeftClick += (_, _) => this.SetPage(0);
             this.AddInstance(this._firstButton);
 
             // Row 2 (at 28%): prev button
@@ -140,7 +137,7 @@ public sealed partial class UIScene
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.315f), // 28% + 3.5%
                 Scale = 0.65f
             };
-            this._prevButton.LeftClick += (_, _) => ChangePage(-1);
+            this._prevButton.LeftClick += (_, _) => this.ChangePage(-1);
             this.AddInstance(this._prevButton);
 
             // Row 4 (at 42%): current page index
@@ -184,7 +181,7 @@ public sealed partial class UIScene
                 Centre = new vec2(-300, SCREEN_HEIGHT * 0.665f), // 63% + 3.5%
                 Scale = 0.65f
             };
-            this._nextButton.LeftClick += (_, _) => ChangePage(1);
+            this._nextButton.LeftClick += (_, _) => this.ChangePage(1);
             this.AddInstance(this._nextButton);
 
             // Row 8 (at 70%): last button
@@ -197,7 +194,7 @@ public sealed partial class UIScene
             this._lastButton.LeftClick += (_, _) =>
             {
                 int totalPages = Math.Max(1, (int)Math.Ceiling(this._worlds.Count / (float)ItemsPerPage));
-                SetPage(totalPages - 1);
+                this.SetPage(totalPages - 1);
             };
             this.AddInstance(this._lastButton);
 
@@ -274,7 +271,7 @@ public sealed partial class UIScene
                 Centre = new vec2(-300, toolbarY),
                 Scale = 0.85f
             };
-            this._loadButton.LeftClick += (sender, args) => LoadSelected(sender, args);
+            this._loadButton.LeftClick += (sender, args) => this.LoadSelected(sender, args);
             this.AddInstance(this._loadButton);
 
             // Delete button (right third of 75% = 400-600px, center at 500px)
@@ -284,13 +281,13 @@ public sealed partial class UIScene
                 Centre = new vec2(-300, toolbarY),
                 Scale = 0.85f
             };
-            this._deleteButton.LeftClick += (sender, args) => DeleteSelected();
+            this._deleteButton.LeftClick += (sender, args) => this.DeleteSelected();
             this.AddInstance(this._deleteButton);
 
-            ReloadWorlds();
+            this.ReloadWorlds();
 
             // Auto-select the last played world if it exists, otherwise select first world
-            AutoSelectInitialWorld();
+            this.AutoSelectInitialWorld();
 
             // Set initial visibility of empty label based on loaded worlds
             bool showEmpty = this._worlds.Count == 0;
@@ -354,7 +351,7 @@ public sealed partial class UIScene
             if (this._dirtyRows)
             {
                 this._dirtyRows = false;
-                RefreshRows();
+                this.RefreshRows();
             }
 
             // Update page indicators
@@ -473,7 +470,7 @@ public sealed partial class UIScene
                         mouseLoc.Y >= minY && mouseLoc.Y <= maxY &&
                         MouseSystem.IsLeftClick())
                     {
-                        SelectWorld(worldIndex);
+                        this.SelectWorld(worldIndex);
                         break;
                     }
                 }
@@ -486,24 +483,24 @@ public sealed partial class UIScene
                     {
                         int newIndex = this._selectedIndex - 1;
                         if (newIndex < 0) newIndex = this._worlds.Count - 1;
-                        SelectWorldAndNavigate(newIndex);
+                        this.SelectWorldAndNavigate(newIndex);
                     }
                     // Down arrow: select next world
                     else if (GameStates.KeyInput.OnPress(Keys.Down))
                     {
                         int newIndex = this._selectedIndex + 1;
                         if (newIndex >= this._worlds.Count) newIndex = 0;
-                        SelectWorldAndNavigate(newIndex);
+                        this.SelectWorldAndNavigate(newIndex);
                     }
                     // Enter: load selected world
                     else if (GameStates.KeyInput.OnPress(Keys.Enter) && this._selectedIndex >= 0)
                     {
-                        LoadSelected(this, args);
+                        this.LoadSelected(this, args);
                     }
                     // Delete: delete selected world
                     else if (GameStates.KeyInput.OnPress(Keys.Delete) && this._selectedIndex >= 0)
                     {
-                        DeleteSelected();
+                        this.DeleteSelected();
                     }
                 }
 
@@ -664,7 +661,7 @@ public sealed partial class UIScene
                 LastPlayedWorldDeleted?.Invoke(this, IGameEventArgs.Empty);
             }
 
-            ReloadWorlds();
+            this.ReloadWorlds();
 
             // Auto-select the next world after deletion
             if (this._worlds.Count == 0)
@@ -701,7 +698,7 @@ public sealed partial class UIScene
             if (this._selectedIndex < 0 || this._selectedIndex >= this._worlds.Count) return;
 
             this._interactionLocked = true;
-            DisableAllButtons();
+            this.DisableAllButtons();
 
             WorldSettings settings = this._worlds[this._selectedIndex];
             Sounds.UIMenuTextClick.Play();
@@ -729,52 +726,6 @@ public sealed partial class UIScene
             }
             DateTime utc = new(lastSave.Ticks, DateTimeKind.Utc);
             return utc.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
-        }
-
-        /// <summary>
-        /// Background overlay that draws a gradient earth brown tint on the left 75% of the screen.
-        /// </summary>
-        private class BackgroundOverlay : GameEntity<UISceneData>
-        {
-            /// <summary>
-            /// Alpha value for the overlay animation. 0 = invisible, 1 = fully visible.
-            /// </summary>
-            public float OverlayAlpha { get; set; } = 0f;
-
-
-            public override void Update(IFrameEventArgs args)
-            {
-                // No update logic needed, alpha is set from parent
-            }
-
-            public override void Draw(IFrameEventArgs args)
-            {
-                AuraSpriteBatch spb = GameStates.Global.SpriteBatch;
-
-                // Draw gradient semi-transparent earth brown overlay on left 75% of screen
-                // Use integer pixel positions to avoid gaps/overlaps from floating point errors
-                int totalWidth = (int)LEFT_AREA_WIDTH;
-                int gradientSteps = 120;
-
-                for (int i = 0; i < gradientSteps; i++)
-                {
-                    // Calculate exact integer pixel boundaries to avoid gaps/overlaps
-                    int x = totalWidth * i / gradientSteps;
-                    int nextX = totalWidth * (i + 1) / gradientSteps;
-                    int width = nextX - x;
-
-                    float t = (float)i / gradientSteps;
-                    // Fade alpha from full to zero as we go right
-                    float alpha = this.OverlayAlpha * (1f - t * 0.7f);
-                    // Dark earth brown color with gradient
-                    col color = new col(0.12f, 0.08f, 0.06f, alpha);
-
-                    rect area = new rect(x, 0, width, SCREEN_HEIGHT);
-                    // Draw at depth 0.02 to be on top of background (0.01) but behind text (0.1)
-                    spb.Draw(Textures.PixUnit, area, null, color, 0f, vec2.Zero, vec2.One,
-                        Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0.02f);
-                }
-            }
         }
     }
 }

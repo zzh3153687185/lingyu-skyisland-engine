@@ -27,7 +27,7 @@ public sealed partial class UIScene
         private const float RIGHT_AREA_WIDTH = 600f; // 75% of 800
         private const int ItemsPerPage = 4;
 
-        private BackgroundOverlay _backgroundOverlay = null!;
+        private BackgroundRightOverlay _backgroundOverlay = null!;
 
         private TextEntity<UISceneData> _title = null!;
         private TextEntity<UISceneData> _emptyLabel = null!;
@@ -85,7 +85,7 @@ public sealed partial class UIScene
             ISurface surface = this.SceneData.SurfaceManager.Default;
 
             // Create background overlay that draws the gradient
-            this._backgroundOverlay = new BackgroundOverlay
+            this._backgroundOverlay = new BackgroundRightOverlay(RIGHT_AREA_WIDTH * 1.0f / SCREEN_WIDTH)
             {
                 Surface = surface
             };
@@ -694,43 +694,5 @@ public sealed partial class UIScene
             this._dirtyRows = true;
         }
 
-        /// <summary>
-        /// Background overlay that draws a gradient semi-transparent black tint on the right 75% of the screen.
-        /// </summary>
-        private class BackgroundOverlay : GameEntity<UISceneData>
-        {
-            public float OverlayAlpha { get; set; } = 0f;
-
-            public override void Update(IFrameEventArgs args)
-            {
-            }
-
-            public override void Draw(IFrameEventArgs args)
-            {
-                AuraSpriteBatch spb = GameStates.Global.SpriteBatch;
-
-                int startX = (int)RIGHT_AREA_START;
-                int totalWidth = (int)RIGHT_AREA_WIDTH;
-                int gradientSteps = 120;
-
-                for (int i = 0; i < gradientSteps; i++)
-                {
-                    int localX = totalWidth * i / gradientSteps;
-                    int nextLocalX = totalWidth * (i + 1) / gradientSteps;
-                    int width = nextLocalX - localX;
-                    int x = startX + localX;
-
-                    // t goes from 0 (at left edge of right area) to 1 (at right edge)
-                    float t = (float)i / gradientSteps;
-                    // Fade alpha from less on left to full on right
-                    float alpha = this.OverlayAlpha * (0.3f + t * 0.7f);
-                    col color = new col(0f, 0f, 0f, alpha);
-
-                    rect area = new rect(x, 0, width, SCREEN_HEIGHT);
-                    spb.Draw(Textures.PixUnit, area, null, color, 0f, vec2.Zero, vec2.One,
-                        SpriteEffects.None, 0.02f);
-                }
-            }
-        }
     }
 }

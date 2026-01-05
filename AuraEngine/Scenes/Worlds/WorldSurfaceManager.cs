@@ -31,7 +31,7 @@ public partial class WorldScene
             {
                 Priority = -0.3f,
                 Blend = BlendState.AlphaBlend,
-                Size = SurfaceSize.AspectRatio(800, 480),
+              //  Size = SurfaceSize.AspectRatio(800, 480),
             };
             this.WorldUI = new("WorldUI")
             {
