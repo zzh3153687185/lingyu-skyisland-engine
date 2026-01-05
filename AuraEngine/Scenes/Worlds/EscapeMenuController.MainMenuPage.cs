@@ -63,6 +63,10 @@ public partial class WorldScene
             private LightTextButton<IWorldSceneData> _mod = null!;
             private LightTextButton<IWorldSceneData> _save = null!;
 
+            // Button navigation
+            private LightTextButton<IWorldSceneData>[] _buttons = null!;
+            private int _selectedButtonIndex = 0;
+
             // Map placeholder (middle column)
             private PlaceholderBox _mapPlaceholder = null!;
 
@@ -76,6 +80,7 @@ public partial class WorldScene
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
+                this.DrawWhenNotActive = true; // Keep title and background visible when panels are open
                 ISurface surf = this.SceneData.SurfaceManager.EscapeUI;
 
                 // Background overlay
@@ -195,6 +200,22 @@ public partial class WorldScene
 
                 // Save button saves world and returns to main menu
                 this._save.LeftClick += (_, args) => this.SaveAndQuit();
+
+                // Settings button opens settings page
+                this._settings.LeftClick += (_, args) => this.StartSlideOut(new SettingsPage());
+
+                // Mod button opens mod page
+                this._mod.LeftClick += (_, args) => this.StartSlideOut(new ModPage());
+
+                // Initialize button array for navigation (order: Save, Tasks, Statistics, Settings, Mod, Back)
+                this._buttons = new[] { this._save, this._tasks, this._statistics, this._settings, this._mod, this._back };
+                this._selectedButtonIndex = 0; // Auto-select Save button
+
+                // Initial button highlighting
+                for (int i = 0; i < this._buttons.Length; i++)
+                {
+                    this._buttons[i].MouseOffTextColor = i == this._selectedButtonIndex ? col.Gold : col.White;
+                }
             }
 
             private void SaveAndQuit()
@@ -203,9 +224,50 @@ public partial class WorldScene
                 GameStates.ChangeScene(new SavingScene(this.SceneData.World));
             }
 
+            private void ActivateSelectedButton()
+            {
+                switch (this._selectedButtonIndex)
+                {
+                    case 0: // Save
+                        this.SaveAndQuit();
+                        break;
+                    case 1: // Tasks
+                        // TODO: Implement tasks page
+                        break;
+                    case 2: // Statistics
+                        // TODO: Implement statistics page
+                        break;
+                    case 3: // Settings
+                        this.StartSlideOut(new SettingsPage());
+                        break;
+                    case 4: // Mod
+                        this.StartSlideOut(new ModPage());
+                        break;
+                    case 5: // Back
+                        this.MoveBack(new FrameEventArgs(0f, 0f));
+                        break;
+                }
+            }
+
             private record FrameEventArgs(float SceneTime, float TimeElapsed) : IFrameEventArgs { }
 
             private vec2 _oldResolution = vec2.Zero;
+
+            // Animation state for slide-out (when entering panels)
+            private bool _slidingOut = false;
+            private float _slideOutProgress = 0f;
+            private EscapePage? _pendingNextPage = null;
+
+            // Animation state for slide-in (when returning from panels)
+            private bool _slidingIn = false;
+            private float _slideInProgress = 0f;
+
+            private void StartSlideOut(EscapePage nextPage)
+            {
+                this._slidingOut = true;
+                this._slideOutProgress = 0f;
+                this._pendingNextPage = nextPage;
+            }
 
             private void ResetPage(vec2 resolution)
             {
@@ -270,11 +332,66 @@ public partial class WorldScene
 
             public override void Update(IFrameEventArgs args)
             {
-                // Handle Enter key to save and quit
+                ISurface surf = this.SceneData.SurfaceManager.EscapeUI;
+                vec2 resolution = surf.XY(1f, 1f);
+                if (resolution != this._oldResolution)
+                {
+                    this.ResetPage(resolution);
+                }
+
+                // Handle slide-out animation (when entering panels)
+                if (this._slidingOut)
+                {
+                    float step = args.TimeElapsed * 0.15f;
+                    this._slideOutProgress = Lerp(this._slideOutProgress, 1f, step);
+                    UpdateSlideOutPositions(resolution);
+
+                    if (this._slideOutProgress > 0.95f && this._pendingNextPage != null)
+                    {
+                        this.MoveNext(this._pendingNextPage, args);
+                        this._pendingNextPage = null;
+                        this._slidingOut = false;
+                    }
+                    return;
+                }
+
+                // Handle slide-in animation (when returning from panels)
+                if (this._slidingIn)
+                {
+                    float step = args.TimeElapsed * 0.15f;
+                    this._slideInProgress = Lerp(this._slideInProgress, 1f, step);
+                    UpdateSlideInPositions(resolution);
+
+                    if (this._slideInProgress > 0.95f)
+                    {
+                        this._slidingIn = false;
+                        this.ResetPage(resolution);
+                    }
+                    return;
+                }
+
+                // Handle keyboard navigation
+                if (GameStates.KeyInput.OnPress(Keys.Up))
+                {
+                    this._selectedButtonIndex--;
+                    if (this._selectedButtonIndex < 0)
+                        this._selectedButtonIndex = this._buttons.Length - 1;
+                }
+                if (GameStates.KeyInput.OnPress(Keys.Down))
+                {
+                    this._selectedButtonIndex++;
+                    if (this._selectedButtonIndex >= this._buttons.Length)
+                        this._selectedButtonIndex = 0;
+                }
                 if (GameStates.KeyInput.OnPress(Keys.Enter))
                 {
-                    this.SaveAndQuit();
-                    return;
+                    this.ActivateSelectedButton();
+                }
+
+                // Update button highlighting
+                for (int i = 0; i < this._buttons.Length; i++)
+                {
+                    this._buttons[i].MouseOffTextColor = i == this._selectedButtonIndex ? col.Gold : col.White;
                 }
 
                 // Update title based on time flow state
@@ -287,13 +404,6 @@ public partial class WorldScene
                     ? settings.DirectoryName
                     : settings.DisplayName;
                 this._worldDifficulty.Text = GetDifficultyText(settings.Difficulty);
-
-                ISurface surf = this.SceneData.SurfaceManager.EscapeUI;
-                vec2 resolution = surf.XY(1f, 1f);
-                if (resolution != this._oldResolution)
-                {
-                    this.ResetPage(resolution);
-                }
             }
 
             private static string GetDifficultyText(WorldDifficulty difficulty)
@@ -308,8 +418,96 @@ public partial class WorldScene
                 };
             }
 
+            private void UpdateSlideOutPositions(vec2 resolution)
+            {
+                ISurface surf = this.SceneData.SurfaceManager.EscapeUI;
+                float offsetY = this._slideOutProgress * resolution.Y;
+
+                // Online players label slides down
+                this._labelOnlinePlayers.Centre = surf.XY(COL_LEFT_CENTER, LEFT_PLAYERS_LABEL_Y) + new vec2(0, offsetY);
+
+                // Online players placeholder slides down
+                float playersX = resolution.X * 0.05f;
+                float playersY = resolution.Y * LEFT_PLAYERS_START + offsetY;
+                float playersWidth = resolution.X * 0.20f;
+                float playersHeight = resolution.Y * LEFT_PLAYERS_HEIGHT;
+                this._playersPlaceholder.Bounds = new rect(playersX, playersY, playersWidth, playersHeight);
+
+                // World info slides down
+                float midCenter = COL_MID_START + COL_MID_WIDTH / 2f;
+                this._worldName.Centre = surf.XY(midCenter, MID_WORLD_NAME_Y) + new vec2(0, offsetY);
+                this._worldDifficulty.Centre = surf.XY(midCenter, MID_WORLD_DIFF_Y) + new vec2(0, offsetY);
+
+                // Map placeholder slides down
+                float mapX = resolution.X * COL_MID_START;
+                float mapY = resolution.Y * MID_MAP_START + offsetY;
+                float mapWidth = resolution.X * COL_MID_WIDTH;
+                float mapHeight = resolution.Y * MID_MAP_HEIGHT;
+                this._mapPlaceholder.Bounds = new rect(mapX, mapY, mapWidth, mapHeight);
+
+                // All buttons slide down
+                this._back.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_BACK_Y) + new vec2(0, offsetY);
+                this._tasks.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_TASKS_Y) + new vec2(0, offsetY);
+                this._statistics.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_STATS_Y) + new vec2(0, offsetY);
+                this._settings.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_SETTINGS_Y) + new vec2(0, offsetY);
+                this._mod.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_MOD_Y) + new vec2(0, offsetY);
+                this._save.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_SAVE_Y) + new vec2(0, offsetY);
+
+                // Title stays in place (no offset)
+            }
+
+            private void UpdateSlideInPositions(vec2 resolution)
+            {
+                ISurface surf = this.SceneData.SurfaceManager.EscapeUI;
+                // Elements start off-screen below and slide up
+                float offsetY = (1f - this._slideInProgress) * resolution.Y;
+
+                // Online players label slides up
+                this._labelOnlinePlayers.Centre = surf.XY(COL_LEFT_CENTER, LEFT_PLAYERS_LABEL_Y) + new vec2(0, offsetY);
+
+                // Online players placeholder slides up
+                float playersX = resolution.X * 0.05f;
+                float playersY = resolution.Y * LEFT_PLAYERS_START + offsetY;
+                float playersWidth = resolution.X * 0.20f;
+                float playersHeight = resolution.Y * LEFT_PLAYERS_HEIGHT;
+                this._playersPlaceholder.Bounds = new rect(playersX, playersY, playersWidth, playersHeight);
+
+                // World info slides up
+                float midCenter = COL_MID_START + COL_MID_WIDTH / 2f;
+                this._worldName.Centre = surf.XY(midCenter, MID_WORLD_NAME_Y) + new vec2(0, offsetY);
+                this._worldDifficulty.Centre = surf.XY(midCenter, MID_WORLD_DIFF_Y) + new vec2(0, offsetY);
+
+                // Map placeholder slides up
+                float mapX = resolution.X * COL_MID_START;
+                float mapY = resolution.Y * MID_MAP_START + offsetY;
+                float mapWidth = resolution.X * COL_MID_WIDTH;
+                float mapHeight = resolution.Y * MID_MAP_HEIGHT;
+                this._mapPlaceholder.Bounds = new rect(mapX, mapY, mapWidth, mapHeight);
+
+                // All buttons slide up
+                this._back.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_BACK_Y) + new vec2(0, offsetY);
+                this._tasks.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_TASKS_Y) + new vec2(0, offsetY);
+                this._statistics.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_STATS_Y) + new vec2(0, offsetY);
+                this._settings.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_SETTINGS_Y) + new vec2(0, offsetY);
+                this._mod.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_MOD_Y) + new vec2(0, offsetY);
+                this._save.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_SAVE_Y) + new vec2(0, offsetY);
+
+                // Title stays in place (no offset)
+            }
+
             public override void Activate(IEscapePageActivateArgs args)
             {
+                if (args.ActivateType.HasFlag(EscapePageActivateType.Back))
+                {
+                    // Returning from a panel - start slide-in animation
+                    this._slidingIn = true;
+                    this._slideInProgress = 0f;
+
+                    // Position elements off-screen below
+                    ISurface surf = this.SceneData.SurfaceManager.EscapeUI;
+                    vec2 resolution = surf.XY(1f, 1f);
+                    UpdateSlideInPositions(resolution);
+                }
             }
 
             public override void MoveBack(IFrameEventArgs args)
@@ -344,7 +542,7 @@ public partial class WorldScene
 
                     AuraSpriteBatch spb = GameStates.Global.SpriteBatch;
                     int screenWidth = (int)Resolution.X;
-                    int screenHeight = (int)Resolution.Y;
+                    int screenHeight = (int)MathF.Ceiling(Resolution.Y);
                     int gradientSteps = 100;
 
                     for (int i = 0; i < gradientSteps; i++)
