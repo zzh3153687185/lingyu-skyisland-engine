@@ -3,13 +3,17 @@ using System;
 using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 
 namespace AuraEngine.Framework;
 
 /// <summary>
 /// Describes a 2D-vector using single precision floating-point numbers.
 /// </summary>
-[DebuggerDisplay("{DebugDisplayString,nq}")]
+[
+    DebuggerDisplay("{DebugDisplayString,nq}"), 
+    JsonConverter(typeof(Vector2JsonConverter))
+]
 public readonly struct Vector2f : IEquatable<Vector2f>,
     IEqualityOperators<Vector2f, Vector2f, bool>,
     IAdditionOperators<Vector2f, Vector2f, Vector2f>,

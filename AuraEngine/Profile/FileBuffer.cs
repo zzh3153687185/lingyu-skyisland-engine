@@ -388,11 +388,11 @@ public class FileBuffer
         });
         foreach (var entry in this._profiles.Values.Where(e => e.Dirty))
         {
-            if (!entry.Data.IsEmpty)
+            if (entry.Disposed) disposed.Add(entry.Name);
+            else if (!entry.Data.IsEmpty)
             {
                 entry.SaveBytes();
             }
-            if (entry.Disposed) disposed.Add(entry.Name);
         }
 
         foreach (string path in disposed)

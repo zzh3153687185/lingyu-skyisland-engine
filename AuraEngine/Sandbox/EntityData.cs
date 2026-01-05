@@ -28,9 +28,8 @@ public class EntityUIData
 
 public abstract class EntityData : IEntityData
 {
-    [JsonConverter(typeof(Vector2JsonConverter))]
     public vec2 Location { get; set; }
-    public float RotationDeg { get; set; }
+    public float RotationDeg { get; set; }　
     public vec2 Scale { get; set; }
 
     public required IDType TemplateId { get; init; }

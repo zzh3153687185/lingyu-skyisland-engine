@@ -38,6 +38,7 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         public int InventoryId { get; set; }
         public int EquipmentId { get; set; }
         public IDType HandSlotItemId { get; set; } 
+        public PlayerGamemode Gamemode { get; set; }
 
         public PlayerEntityData() { }
 

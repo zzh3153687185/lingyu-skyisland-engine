@@ -77,7 +77,8 @@ public sealed class BreakMagicTemplate : EntityTemplate
         data.UIData.ZMode = ZMode.None;
         data.UIData.UISize = vec2.One;
         data.UIData.UVAnchor = new(0.0f, 0.5f);
-        if (data.Shader.Time >= 1.3f) self.Delete();
+        if (data.Shader.Time >= 1.3f) 
+            self.Delete();
     }
 
     public override void Behave(IWorldEntity self, World world)
