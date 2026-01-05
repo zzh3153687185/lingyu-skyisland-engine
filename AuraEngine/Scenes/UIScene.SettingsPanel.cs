@@ -880,10 +880,12 @@ public sealed partial class UIScene
                     float categoryScale = category.IsExpanded ? 0.85f : 0.65f;
                     this._rowLabels[i].Scale = categoryScale;
 
-                    vec2 textSize = this._rowLabels[i].Font.MeasureString(category.Name) * categoryScale;
-                    this._rowLabels[i].Anchor = new vec2(textSize.X * 0.5f, textSize.Y * 0.5f);
-
-                    float leftAlignedCenterX = RIGHT_AREA_START + 40f + textSize.X * 0.5f;
+                    // Anchor should be in unscaled coordinates - the Scale property is applied by rendering
+                    vec2 unscaledTextSize = this._rowLabels[i].Font.MeasureString(category.Name);
+                    this._rowLabels[i].Anchor = new vec2(unscaledTextSize.X * 0.5f, unscaledTextSize.Y * 0.5f);
+                    // Position calculation uses scaled size for layout
+                    vec2 scaledTextSize = unscaledTextSize * categoryScale;
+                    float leftAlignedCenterX = RIGHT_AREA_START + 40f + scaledTextSize.X * 0.5f;
                     this._rowLabels[i].Centre = vec2.Lerp(
                         this._rowLabels[i].Centre,
                         new vec2(leftAlignedCenterX, y),
@@ -902,18 +904,21 @@ public sealed partial class UIScene
                     this._rowLabels[i].InteractEnabled = true;
                     this._rowLabels[i].Scale = 0.65f;
 
+                    // Anchor should be in unscaled coordinates
+                    vec2 unscaledTextSize = this._rowLabels[i].Font.MeasureString(option.Name);
+                    this._rowLabels[i].Anchor = new vec2(unscaledTextSize.X * 0.5f, unscaledTextSize.Y * 0.5f);
                     // Right alignment - adjust Centre position so right edge is at OPTION_NAME_X
-                    vec2 textSize = this._rowLabels[i].Font.MeasureString(option.Name) * 0.65f;
-                    this._rowLabels[i].Anchor = new vec2(textSize.X * 0.5f, textSize.Y * 0.5f);
-                    float rightAlignedCenterX = OPTION_NAME_X - textSize.X * 0.5f;
+                    vec2 scaledTextSize = unscaledTextSize * 0.65f;
+                    float rightAlignedCenterX = OPTION_NAME_X - scaledTextSize.X * 0.5f;
                     this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(rightAlignedCenterX, y), step * (0.5f + staggerFactor));
 
                     // Value label at fixed center position (right half)
                     this._valueLabels[i].Text = option.CurrentValue;
                     this._valueLabels[i].Color = isSelected ? col.Gold : col.White;
                     this._valueLabels[i].Scale = 0.65f;
-                    vec2 valueSize = this._valueLabels[i].Font.MeasureString(option.CurrentValue) * 0.65f;
-                    this._valueLabels[i].Anchor = new vec2(valueSize.X * 0.5f, valueSize.Y * 0.5f);
+                    // Anchor should be in unscaled coordinates
+                    vec2 unscaledValueSize = this._valueLabels[i].Font.MeasureString(option.CurrentValue);
+                    this._valueLabels[i].Anchor = new vec2(unscaledValueSize.X * 0.5f, unscaledValueSize.Y * 0.5f);
                     this._valueLabels[i].Centre = vec2.Lerp(this._valueLabels[i].Centre, new vec2(VALUE_CENTER_X, y), step * (0.5f + staggerFactor));
 
                     // Left button (<) at fixed position - show text to enable button
@@ -936,10 +941,12 @@ public sealed partial class UIScene
                     this._rowLabels[i].InteractEnabled = true;
                     this._rowLabels[i].Scale = 0.65f;
 
+                    // Anchor should be in unscaled coordinates
+                    vec2 unscaledTextSize = this._rowLabels[i].Font.MeasureString(keyBind.Name);
+                    this._rowLabels[i].Anchor = new vec2(unscaledTextSize.X * 0.5f, unscaledTextSize.Y * 0.5f);
                     // Right alignment - adjust Centre position so right edge is at OPTION_NAME_X
-                    vec2 textSize = this._rowLabels[i].Font.MeasureString(keyBind.Name) * 0.65f;
-                    this._rowLabels[i].Anchor = new vec2(textSize.X * 0.5f, textSize.Y * 0.5f);
-                    float rightAlignedCenterX = OPTION_NAME_X - textSize.X * 0.5f;
+                    vec2 scaledTextSize = unscaledTextSize * 0.65f;
+                    float rightAlignedCenterX = OPTION_NAME_X - scaledTextSize.X * 0.5f;
                     this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(rightAlignedCenterX, y), step * (0.5f + staggerFactor));
 
                     // Value label - show "Press any key..." when listening, otherwise show bound key
@@ -949,8 +956,10 @@ public sealed partial class UIScene
                     this._valueLabels[i].Text = displayValue;
                     this._valueLabels[i].Color = isListening ? col.Gold : (isSelected ? col.Gold : col.White);
                     this._valueLabels[i].Scale = 0.65f;
-                    vec2 valueSize = this._valueLabels[i].Font.MeasureString(displayValue) * 0.65f;
-                    this._valueLabels[i].Anchor = new vec2(valueSize.X * 0.5f, valueSize.Y * 0.5f);
+                    // Anchor should be in unscaled coordinates
+                    vec2 unscaledValueSize = this._valueLabels[i].Font.MeasureString(displayValue);
+                    this._valueLabels[i].Anchor = new vec2(unscaledValueSize.X * 0.5f, unscaledValueSize.Y * 0.5f);
+                    vec2 scaledValueSize = unscaledValueSize * 0.65f;
                     this._valueLabels[i].Centre = vec2.Lerp(this._valueLabels[i].Centre, new vec2(VALUE_CENTER_X, y), step * (0.5f + staggerFactor));
 
                     // No < > buttons for key bindings (press Enter to rebind)
@@ -959,7 +968,7 @@ public sealed partial class UIScene
 
                     if (!this._isListeningForKey && MouseSystem.IsLeftClick())
                     {
-                        rect valueArea = new rect(this._valueLabels[i].Centre - valueSize / 2f, valueSize);
+                        rect valueArea = new rect(this._valueLabels[i].Centre - scaledValueSize / 2f, scaledValueSize);
                         if (valueArea.Contains(this.SceneData.SurfaceManager.Default.GetMouseXY()))
                         {
                             this._pendingKeyBindClick = itemIndex;
@@ -975,10 +984,11 @@ public sealed partial class UIScene
                     this._rowLabels[i].InteractEnabled = false;
                     this._rowLabels[i].Scale = 0.65f;
 
-                    vec2 textSize = this._rowLabels[i].Font.MeasureString(separator.Name) * 0.65f;
-                    this._rowLabels[i].Anchor = new vec2(textSize.X * 0.5f, textSize.Y * 0.5f);
-
-                    float leftAlignedCenterX = RIGHT_AREA_START + 40f + textSize.X * 0.5f;
+                    // Anchor should be in unscaled coordinates
+                    vec2 unscaledTextSize = this._rowLabels[i].Font.MeasureString(separator.Name);
+                    this._rowLabels[i].Anchor = new vec2(unscaledTextSize.X * 0.5f, unscaledTextSize.Y * 0.5f);
+                    vec2 scaledTextSize = unscaledTextSize * 0.65f;
+                    float leftAlignedCenterX = RIGHT_AREA_START + 40f + scaledTextSize.X * 0.5f;
                     this._rowLabels[i].Centre = vec2.Lerp(
                         this._rowLabels[i].Centre,
                         new vec2(leftAlignedCenterX, y),
