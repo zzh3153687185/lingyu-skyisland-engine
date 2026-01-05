@@ -541,34 +541,56 @@ public partial class WorldScene
                     if (Resolution == vec2.Zero) return;
 
                     AuraSpriteBatch spb = GameStates.Global.SpriteBatch;
-                    int screenWidth = (int)Resolution.X;
-                    int screenHeight = (int)MathF.Ceiling(Resolution.Y);
-                    int gradientSteps = 100;
+                    //int screenWidth = (int)Resolution.X;
+                    //int screenHeight = (int)MathF.Ceiling(Resolution.Y);
+                    //int gradientSteps = 100;
 
-                    for (int i = 0; i < gradientSteps; i++)
-                    {
-                        int x = screenWidth * i / gradientSteps;
-                        int nextX = screenWidth * (i + 1) / gradientSteps;
-                        int width = nextX - x;
+                    float mid = this.Surface.XY(0.5f, 0).X;
+                    float right = mid * 2;
+                    float bottom = this.Surface.XY(0, 1f).Y;
+                    spb.DrawVertex(
+                        Textures.PixUnit, 0.02f, [0,1,2,0,2,3], null,
+                        new Vp3c[] {
+                            new(new vec3(0, 0, 0), new col(BrownR, BrownG, BrownB)),
+                            new(new vec3(0, bottom, 0), new col(BrownR, BrownG, BrownB)),
+                            new(new vec3(mid, bottom, 0), col.Transparent),
+                            new(new vec3(mid, 0, 0), col.Transparent)
+                        }
+                    );
+                    spb.DrawVertex(
+                        Textures.PixUnit, 0.02f, [0,1,2,0,2,3], null,
+                        new Vp3c[] {
+                            new(new vec3(right, 0, 0), col.Black),
+                            new(new vec3(right, bottom, 0), col.Black),
+                            new(new vec3(mid, bottom, 0), col.Transparent),
+                            new(new vec3(mid, 0, 0), col.Transparent)
+                        }
+                    );
 
-                        // t goes from 0 (left edge) to 1 (right edge)
-                        float t = (float)i / gradientSteps;
+                    //for (int i = 0; i < gradientSteps; i++)
+                    //{
+                    //    int x = screenWidth * i / gradientSteps;
+                    //    int nextX = screenWidth * (i + 1) / gradientSteps;
+                    //    int width = nextX - x;
 
-                        // Color interpolates from brown (t=0) to black (t=1)
-                        float r = BrownR * (1f - t);
-                        float g = BrownG * (1f - t);
-                        float b = BrownB * (1f - t);
+                    //    // t goes from 0 (left edge) to 1 (right edge)
+                    //    float t = (float)i / gradientSteps;
 
-                        // Alpha strongest at edges, fading toward center
-                        // |t - 0.5| gives 0.5 at edges, 0 at center
-                        // Multiply by 2 to get 1 at edges, 0 at center
-                        float alpha = BaseAlpha * 2f * MathF.Abs(t - 0.5f);
-                        col color = new col(r, g, b, alpha);
+                    //    // Color interpolates from brown (t=0) to black (t=1)
+                    //    float r = BrownR * (1f - t);
+                    //    float g = BrownG * (1f - t);
+                    //    float b = BrownB * (1f - t);
 
-                        rect area = new rect(x, 0, width, screenHeight);
-                        spb.Draw(Textures.PixUnit, area, null, color, 0f, vec2.Zero, vec2.One,
-                            SpriteEffects.None, 0.02f);
-                    }
+                    //    // Alpha strongest at edges, fading toward center
+                    //    // |t - 0.5| gives 0.5 at edges, 0 at center
+                    //    // Multiply by 2 to get 1 at edges, 0 at center
+                    //    float alpha = BaseAlpha * 2f * MathF.Abs(t - 0.5f);
+                    //    col color = new col(r, g, b, alpha);
+
+                    //    rect area = new rect(x, 0, width, screenHeight);
+                    //    spb.Draw(Textures.PixUnit, area, null, color, 0f, vec2.Zero, vec2.One,
+                    //        SpriteEffects.None, 0.02f);
+                    //}
                 }
             }
 
