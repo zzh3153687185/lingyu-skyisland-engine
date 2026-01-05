@@ -130,6 +130,7 @@ namespace AuraEngine.Utilities
             _fullscreenEffect.Projection = Matrix.CreateOrthographicOffCenter(-1, 1, -1, 1, 0, 1); 
             _fullscreenEffect.ApplyParameters();
             _fullscreenEffect.ApplyEffect();
+            shader["iResolution"]?.SetValue(_current.Size);
             shader.ApplyParameters();
             shader.ApplyEffect();
             device.Textures[0] = Textures.PixUnit;

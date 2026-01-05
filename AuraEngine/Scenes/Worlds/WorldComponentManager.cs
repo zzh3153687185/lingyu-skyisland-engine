@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework.Objects;
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -33,6 +34,22 @@ public partial class WorldScene
                     }
                 }
             }
+
+            this.SortUpdateOrder((a, b) =>
+            {
+                // let IPlayStateManager update first. For other object we don't care.
+                bool aIsPlayStateManager = a is IPlayStateManager;
+                bool bIsPlayStateManager = b is IPlayStateManager;
+                if (aIsPlayStateManager && !bIsPlayStateManager)
+                {
+                    return -1;
+                }
+                else if(!aIsPlayStateManager && bIsPlayStateManager)
+                {
+                    return 1;
+                }
+                return 0;
+            });
 
             this.Initialize(data);
         }

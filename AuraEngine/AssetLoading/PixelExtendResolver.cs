@@ -2,7 +2,7 @@
 
 namespace AuraEngine.AssetLoading;
 
-public class PixelExtendResolver() : BlockSpriteFormatResolver(BlockSpriteFormat.PixelExtend)
+public class PixelExtendResolver() : SpriteSetFormatResolver(SpriteSetFormat.PixelExtend)
 {
     public override bool IsTexturesMatch(Texture2D[] textures)
     {

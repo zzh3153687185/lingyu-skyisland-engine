@@ -5,6 +5,7 @@ using AuraEngine.Framework.Physics;
 using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
+using OpenTK.Graphics.ES11;
 using System;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -76,13 +77,46 @@ public partial class WorldScene
                 }
                 else if(behave == BlockLeftClickBehave.Dig)
                 {
-                    this.SceneData.BlockDrawer.AcceptMomentum(
-                        new DownwardMomentum(this.WorldPosition, itemConfig.Mass, 0.3f)
-                    //      new DownwardMomentum(this.WorldPosition, 2.1f, 0.3f)
-                    );
                     var player = this.SceneData.PlayerController.Entity;
-                    this.SceneData.SyncInteractManager.InitiativeInteracter.Dig(player, vec2.Floor(this.WorldPosition));
+                    var result = this.SceneData.SyncInteractManager.InitiativeInteracter.Dig(player, this.WorldPosition);
+                    if (!result.Success)
+                    {
+                        this.ShowDigFailedInfo(result);
+                    }
+                    else
+                    {
+                        this.SimulateDigUIAffect(itemConfig, result);
+                    }
                 }
+            }
+
+            private void SimulateDigUIAffect(ItemConfig itemConfig, DigActionResult result)
+            {
+                this.RunAfter(result.DelayFr, () =>
+                {
+                    this.SceneData.BlockDrawer.AcceptMomentum(
+                        new DownwardMomentum(this.WorldPosition, itemConfig.Mass, 0.15f) 
+                    );
+                });
+            }
+
+            public void ShowDigFailedInfo(DigActionResult result)
+            {
+                string? err = result.ErrorInfo;
+                if(err.IsNullOrEmpty()) return;
+                TextEntity text = new(err) { Surface = this.SceneData.SurfaceManager.WorldUI };
+                this.AddInstance(text);
+                vec2 loc = MouseSystem.RawPosition;
+                text.Centre = MouseSystem.RawPosition;
+                text.Scale = 0.75f;
+                text.Color = col.Red;
+                var ease = this.SceneData.EasingManager;
+                ease.Create(45.0f, loc, loc - 80.0f * vec2.UnitY, EasingType.EaseOutQuad).Run(
+                    (x) => text.Centre = x
+                );
+                ease.Create(45.0f, 1.0f, 0.0f, EasingType.EaseOutQuad).Run(
+                    (x) => text.Alpha = x    
+                ).RunAfterDestroyed((_, args) => text.InstanceDestroy(args));
             }
 
             public override void Update(IFrameEventArgs args)

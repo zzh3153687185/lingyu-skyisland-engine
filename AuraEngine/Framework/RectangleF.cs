@@ -200,8 +200,9 @@ namespace AuraEngine.Framework
             {
                 vec2 point = this[i];
                 vec2 dir = point - anchor;
+                dir *= scale;
                 vec2 rotatedDir = vec2.Rotate(dir, rotationDeg * MathF.PI / 180f);
-                destArray[i] = anchor + rotatedDir * scale;
+                destArray[i] = anchor + rotatedDir;
             }
         }
     }

@@ -1,9 +1,11 @@
-﻿using AuraEngine.Framework;
+﻿using AuraEngine.AssetLoading;
+using AuraEngine.Framework;
 using AuraEngine.Sandbox.Slots;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text.Json.Serialization;
 
@@ -14,7 +16,9 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
     private enum PlayerStatus
     {
         Idle = 0,
-        Walk = 1
+        Walk = 1,
+        DiggingPrepare = 2,
+        Digging = 3
     }
     private sealed class PlayerEntityData : InitiativeEntityData, IPlayerEntityData
     {
@@ -26,10 +30,14 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         public float MoveFrame { get; set; } = 0;
         [JsonIgnore]
         public PlayerStatus Status { get; set; } = PlayerStatus.Idle;
+        [JsonIgnore]
+        public float DiggingCountdown { get; set; }
+        [JsonIgnore]
+        public vec2 SpellTarget { get; set; }
 
         public int InventoryId { get; set; }
         public int EquipmentId { get; set; }
-        public IDType HandSlotItemId { get; set; }
+        public IDType HandSlotItemId { get; set; } 
 
         public PlayerEntityData() { }
 
@@ -38,16 +46,50 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
             this.InventoryId = world.DataBuffers.Container.Create<PlayerInventory>();
             this.EquipmentId = world.DataBuffers.Container.Create<PlayerEquipments>();
         }
-
-        public bool DigAt(vec2i loc)
+         
+        public vec2 SpellAnimationSource(vec2 tar)
         {
-            return true;
+            if (this.MoveDirection == 1)
+                return Location + new vec2(0.3f * MathF.Sign(tar.X - this.Location.X), -0.63f);
+            else if(this.MoveDirection == 3)
+                return Location + new vec2(0.3f * MathF.Sign(tar.X - this.Location.X), -0.63f);
+            return Location + new vec2(0, -0.63f);
         }
 
-        public float CalcDigIntensity()
+        public DigActionResult DigAt(vec2 tar)
         {
-            return 1.0f;
-        }
+            if(DiggingCountdown > 0)
+            {
+                return new DigActionResult
+                {
+                    Success = false,
+                    Intensity = 0,
+                    DelayFr = 0,
+                    ErrorInfo = GameContentLocalization.SpellCastFailWaitCooldown
+                };
+            }
+            vec2 src = this.Location;
+            vec2 dst = vec2.Floor(tar) + vec2.One * 0.5f;
+            if((src - dst).Length() > 4.0f)
+            {
+                return new DigActionResult
+                {
+                    Success = false,
+                    Intensity = 0,
+                    DelayFr = 0,
+                    ErrorInfo = GameContentLocalization.SpellCastFailDestTooFar
+                };
+            }
+            DiggingCountdown = 20.0f;
+            this.SpellTarget = tar;
+            this.Status = PlayerStatus.DiggingPrepare;
+            return new DigActionResult
+            {
+                Success = true,
+                Intensity = 1.0f,
+                DelayFr = 10.0f
+            };
+        } 
 
         public void SetHandSlot(IContainerBuffer containerBuffer, int slotId)
         {
@@ -63,22 +105,52 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
     public override EntityData CreateEntityData(World world)
     {
         world.WorldTables.Register(this);
-        return new PlayerEntityData(world) { EffectCollection = new() };
+        return new PlayerEntityData(world) { 
+            EffectCollection = new(), 
+            TemplateId = this.GetId(world.WorldTables) 
+        };
     }
 
     public override void UIUpdate(IWorldEntity self, IUIUpdateArgs args)
     {
         var data = self.Data as PlayerEntityData
             ?? throw new InvalidImplementationException("Player template updated an entity which is not player instance.");
-
+         
         vec2 velocity = data.Location - data.OldLocation;
-        if (velocity != vec2.Zero)
+        var entities = args.WorldBufferProvider.EntityBuffer;
+
+        if (data.Status == PlayerStatus.DiggingPrepare)
+        {
+            vec2 end = data.SpellTarget;
+            vec2 start = data.SpellAnimationSource(end);
+            entities.Create<IEntityData>(
+                new BreakMagicTemplate(), 
+                start, 
+                (end - start).DirectionDeg, 
+                new vec2((end - start).Length(), 
+                1.0f)
+            );
+            data.Status = PlayerStatus.Digging;
+        }
+
+        if(data.Status == PlayerStatus.Digging)
+        {
+            data.Location = data.OldLocation;
+            velocity = vec2.Zero;
+            data.DiggingCountdown -= args.TimeElapsed;
+            if(data.DiggingCountdown <= 0)
+            {
+                data.DiggingCountdown = 0;
+                data.Status = PlayerStatus.Idle;
+            }
+        }
+        else if (velocity != vec2.Zero)
         {
             int dir = ((velocity.DirectionDeg + 360.0f) % 360.0f) switch
             {
-                > 45 and < 135 => 1,
-                >= 135 and < 225 => 2,
-                >= 225 and < 315 => 3,
+                > 45.01f and < 134.99f => 1,
+                >= 134.99f and < 225.01f => 2,
+                >= 225.01f and < 314.99f => 3,
                 _ => 0
             };
             if (data.MoveDirection != dir)
@@ -101,7 +173,7 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         var uiData = data.UIData;
         Texture2D rawTexture = Textures.EntityYunZhu[data.MoveDirection];
         uiData.UITexture = rawTexture;
-        if (data.Status is PlayerStatus.Idle)
+        if (data.Status is PlayerStatus.Idle or PlayerStatus.Digging)
         {
             data.MoveFrame = 0.0f;
             uiData.UICoordSourceXY = new RectangleF(0, 0, 32, 64);
@@ -123,9 +195,10 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         }
         uiData.UISize = new(1, 2);
         uiData.UVAnchor = new(0.5f, 1);
-        uiData.ZOffset = -0.33f;
+        uiData.ZOffset = -0.35f;
         uiData.ZMode = ZMode.Vertical;
     }
+
     private OfflineRenderTask? _atlasMipRender;
     private static OfflineRenderTask CreateRenderTask()
     {

@@ -19,7 +19,7 @@ public abstract class EntityTemplate : ISandboxTemplate
     {
         if (_id != IDType.MaxValue) return _id;
         return _id = table.Register(this);
-    }
+    } 
 
     public abstract void Behave(IWorldEntity self, World world);
 
@@ -27,5 +27,6 @@ public abstract class EntityTemplate : ISandboxTemplate
     public abstract void UIUpdate(IWorldEntity self, IUIUpdateArgs args);
     public virtual void UIPreDraw(IWorldEntity self, IFrameEventArgs args) { }
 
-    public abstract void Delete(IWorldEntity worldEntity);
+    public abstract void Delete(IWorldEntity self);
+    public virtual void Dispose(IWorldEntity self) { }
 }

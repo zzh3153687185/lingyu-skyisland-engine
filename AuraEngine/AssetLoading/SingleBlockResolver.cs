@@ -2,7 +2,7 @@
 
 namespace AuraEngine.AssetLoading;
 
-public class SingleBlockResolver() : BlockSpriteFormatResolver(BlockSpriteFormat.SingleBlock)
+public class SingleBlockResolver() : SpriteSetFormatResolver(SpriteSetFormat.SingleBlock)
 { 
     public override bool IsTexturesMatch(Texture2D[] textures)
     {

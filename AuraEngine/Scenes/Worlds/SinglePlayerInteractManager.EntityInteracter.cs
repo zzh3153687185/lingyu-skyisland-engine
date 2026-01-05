@@ -12,7 +12,7 @@ public partial class WorldScene
 {
     private partial class SinglePlayerInteractManager 
     {
-        private class EntityInteracter(World world) : GameObject<IWorldSceneData>, IEntityInteracter
+        private class EntityInteracter(World world) : GameObject<IWorldSceneData>, IEntityBuffer
         {
             private readonly World _world = world;
 
@@ -23,8 +23,9 @@ public partial class WorldScene
 
             private class UIUpdateArgs : IUIUpdateArgs
             {
-                public required IFrameEventArgs Args { get; set; }
-                public required IOfflineRenderQueue OfflineRenderQueue { get; set; }
+                public required IFrameEventArgs Args { get; set; } 
+                public required IOfflineRenderQueue OfflineRenderQueue { get; set; } 
+                public required IWorldBufferProvider WorldBufferProvider { get; set; }
 
                 float IFrameEventArgs.TimeElapsed => Args.TimeElapsed;
                 float IGameEventArgs.SceneTime => Args.SceneTime;
@@ -37,7 +38,8 @@ public partial class WorldScene
                 _args ??= new UIUpdateArgs
                 {
                     Args = args,
-                    OfflineRenderQueue = this.SceneData.OfflineRenderQueue
+                    OfflineRenderQueue = this.SceneData.OfflineRenderQueue,
+                    WorldBufferProvider = _world
                 };
 
                 _world.DataBuffers.Entities.UIUpdate(_args);
@@ -62,6 +64,16 @@ public partial class WorldScene
             public ReadOnlySpan<IWorldEntity> GetIn(recti groupWorldArea)
             {
                 return _world.DataBuffers.Entities.GetIn(groupWorldArea);
+            }
+
+            public IWorldEntity<TData> Create<TData>(EntityTemplate template, vec2 location = default, float rotation = 0, vec2? scale = null) where TData : IEntityData
+            {
+                return _world.DataBuffers.Entities.Create<TData>(template, location, rotation, scale);
+            }
+
+            public IWorldEntity<TData> Create<TData>(ushort templateId, vec2 location = default, float rotation = 0, vec2? scale = null) where TData : IEntityData, new()
+            {
+                return _world.DataBuffers.Entities.Create<TData>(templateId, location, rotation, scale);
             }
         }
     }

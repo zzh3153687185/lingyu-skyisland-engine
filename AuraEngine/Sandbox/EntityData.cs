@@ -33,6 +33,6 @@ public abstract class EntityData : IEntityData
     public float RotationDeg { get; set; }
     public vec2 Scale { get; set; }
 
-    public IDType TemplateId { get; set; }
+    public required IDType TemplateId { get; init; }
     public EntityUIData UIData { get; set; } = new();
 }

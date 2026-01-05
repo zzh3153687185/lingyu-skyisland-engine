@@ -16,7 +16,7 @@ public partial class WorldScene
     {
         event Action<IBlockBreakArgs>? AfterOverlayBreak;
 
-        void Dig(IWorldEntity<IDigAnimator> digger, vec2i loc);
+        DigActionResult Dig(IWorldEntity<IDigAnimator> digger, vec2 loc);
 
         void BreakBlock(IWorldEntity breaker, vec2i loc);
 

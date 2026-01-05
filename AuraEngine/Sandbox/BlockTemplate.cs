@@ -36,7 +36,7 @@ public abstract class BlockTemplate : ISandboxTemplate
     public BlockTemplate(Texture2D? texture, rect? sourceRect, BlockConfig? config = null, BlockRenderConfig? renderConfig = null)
     {
         this.Texture = texture;
-        this.SourceRect = sourceRect ?? BlockSpriteFormat.PixelExtend.SourceRect;
+        this.SourceRect = sourceRect ?? SpriteSetFormat.PixelExtend.SourceRect;
         this.Config = config ?? new BlockConfig();
         this.RenderConfig= renderConfig ?? new BlockRenderConfig();
         AfterReload += this.OnWorldReload;

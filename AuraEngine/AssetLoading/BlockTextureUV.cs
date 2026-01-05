@@ -4,7 +4,7 @@ namespace AuraEngine.AssetLoading;
 
 public static class BlockTextureUV
 {
-    extension(BlockSpriteFormat format)
+    extension(SpriteSetFormat format)
     {
         public rect SourceRect
         {
@@ -12,16 +12,16 @@ public static class BlockTextureUV
             {
                 return format switch
                 {
-                    BlockSpriteFormat.SingleBlock or BlockSpriteFormat.IndependentArray
+                    SpriteSetFormat.SingleBlock or SpriteSetFormat.IndependentArray
                         => _singleBlock,
 
-                    BlockSpriteFormat.PixelExtend
+                    SpriteSetFormat.PixelExtend
                         => _pixelExtend,
 
-                    BlockSpriteFormat.NineCellGrid
+                    SpriteSetFormat.NineCellGrid
                         => _nineCellGrid,
 
-                    BlockSpriteFormat.NineCellArray or BlockSpriteFormat.NineCellArrayExtend
+                    SpriteSetFormat.NineCellArray or SpriteSetFormat.NineCellArrayExtend
                         => _nineCellArray, 
                      
                     _ => throw new NotImplementedException($"SourceRect not implemented for BlockSpriteFormat {format}.")

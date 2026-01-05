@@ -5,13 +5,14 @@ using AuraEngine.Sandbox.Entities;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 namespace AuraEngine.Sandbox;
 
 public partial class WorldBuffer
 {
-    public partial class EntityBuffer
+    public partial class EntityBuffer : IEntityBuffer
     {
         private static readonly string MetadataSaveDirectory = "Metadata";
         private static readonly string MetadataSaveExtension = "dat";
@@ -85,7 +86,7 @@ public partial class WorldBuffer
             this._profile.Save(this._data, writeFile, EBufProfileDataJsonContext.Default.Options);
         }
 
-        public IWorldEntity<TData> Create<TTemplate, TData>(vec2 location = default, float rotation = 0.0f, vec2? scale = default) where TTemplate : EntityTemplate, new() where TData : IEntityData
+        public IWorldEntity<TData> Create<TTemplate, TData>(vec2 location = default, float rotationDeg = 0.0f, vec2? scale = default) where TTemplate : EntityTemplate, new() where TData : IEntityData
         {
             object src = new TTemplate().CreateEntityData(this._world);
             if (src is not TData data)
@@ -93,13 +94,13 @@ public partial class WorldBuffer
             vec2 sc = scale ?? vec2.One;
             data.Scale = sc;
             data.Location = location;
-            data.RotationDeg = rotation;
+            data.RotationDeg = rotationDeg;
             WorldEntity<TData> entity = new(this._world, Guid.NewGuid(), data);
             this.Add(entity);
             return entity;
         }
 
-        public IWorldEntity<TData> Create<TData>(EntityTemplate template, vec2 location = default, float rotation = 0.0f, vec2? scale = default) where TData : IEntityData
+        public IWorldEntity<TData> Create<TData>(EntityTemplate template, vec2 location = default, float rotationDeg = 0.0f, vec2? scale = default) where TData : IEntityData
         {
             object src = template.CreateEntityData(this._world);
             if (src is not TData data)
@@ -107,21 +108,21 @@ public partial class WorldBuffer
             vec2 sc = scale ?? vec2.One;
             data.Scale = sc;
             data.Location = location;
-            data.RotationDeg = rotation;
+            data.RotationDeg = rotationDeg; 
             WorldEntity<TData> entity = new(this._world, Guid.NewGuid(), data);
             this.Add(entity);
             return entity;
         }
 
-        public IWorldEntity<TData> Create<TData>(IDType templateId, vec2 location = default, float rotation = 0.0f, vec2? scale = default) where TData : IEntityData, new()
+        public IWorldEntity<TData> Create<TData>(IDType templateId, vec2 location = default, float rotationDeg = 0.0f, vec2? scale = default) where TData : IEntityData, new()
         {
-            return this.Create<TData>(this._world.WorldTables.GetEntity(templateId), location, rotation, scale);
+            return this.Create<TData>(this._world.WorldTables.GetEntity(templateId), location, rotationDeg, scale);
         }
 
         public IWorldEntity<TData> Load<TData>(Guid entityId) where TData : IEntityData
         {
             var ret = new WorldEntity<TData>(this._world, _templateMap[entityId], entityId);
-            this.Add(ret);
+            this.Add(ret); 
             return ret;
         }
 
@@ -131,9 +132,27 @@ public partial class WorldBuffer
             this._templateMap.TryAdd(entity.Id, entity.Data.TemplateId);
         }
 
+        List<IWorldEntity> _toUpdate = [];
+        List<Guid> _toEvict = [];
+
         public void UIUpdate(IUIUpdateArgs args)
         {
-            foreach (var entity in this._entities) entity.Value.UIUpdate(args);
+            _toUpdate.Clear();
+            _toEvict.Clear(); 
+
+            foreach (var entity in this._entities) 
+                _toUpdate.Add(entity.Value);
+
+            foreach (var entity in this._toUpdate)
+            {
+                entity.UIUpdate(args);
+                if (entity.Disposed)
+                    _toEvict.Add(entity.Id);
+            }
+            foreach(var entity in this._toEvict)
+            {
+                this._entities.Remove(entity);
+            }
         }
 
         public void UIPreDraw(IFrameEventArgs args)

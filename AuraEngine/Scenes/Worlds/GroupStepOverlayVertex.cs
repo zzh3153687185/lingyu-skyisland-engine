@@ -296,10 +296,10 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         var tex = dat.UITexture;
         if (tex is null) return;
 
-        float zFightingOffset = 0.0f;
+        float zFightingOffset = -0.25f;
         vec2 srcLoc1 = entity.Data.Location - dat.UISize * dat.UVAnchor;
         vec2 srcLoc2 = entity.Data.Location + vec2.UnitY * dat.ZOffset;
-        vec2i localCoord = vec2.Floor(srcLoc2 - BlockChunk.CHUNK_SIZE * chk.ChunkCoord);
+        vec2i localCoord = vec2.Floor(srcLoc2 - BlockChunk.CHUNK_SIZE * chk.ChunkCoord - vec2.UnitY * 0.1f);
         vec2i worldCoord = localCoord + BlockChunk.CHUNK_SIZE * chk.ChunkCoord;
         IDType overlayId = chk[localCoord].Overlay;
         if (overlayId != VoidOverlay.ID)
@@ -316,7 +316,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             float entityRealY = srcLoc2.Y;
             if (entityRealY <= overlayRealY)
             {
-                zFightingOffset = 0.5f;
+                zFightingOffset = 0.25f;
             }
         }
         rect src = dat.UICoordSourceXY;

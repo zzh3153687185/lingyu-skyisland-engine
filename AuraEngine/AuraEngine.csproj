@@ -35,6 +35,11 @@
     <PackageReference Include="OpenTK" Version="4.9.4" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Update="AssetLoading\GameContentLocalization.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GameContentLocalization.resx</DependentUpon>
+    </Compile>
     <Compile Update="AssetLoading\MenuLocalization.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
@@ -42,6 +47,10 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Update="AssetLoading\GameContentLocalization.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>GameContentLocalization.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
     <EmbeddedResource Update="AssetLoading\MenuLocalization.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>MenuLocalization.Designer.cs</LastGenOutput>

@@ -2,7 +2,7 @@
 
 namespace AuraEngine.AssetLoading;
 
-public class NineCellGridResolver() : BlockSpriteFormatResolver(BlockSpriteFormat.NineCellGrid)
+public class NineCellGridResolver() : SpriteSetFormatResolver(SpriteSetFormat.NineCellGrid)
 { 
     public override bool IsTexturesMatch(Texture2D[] textures)
     {

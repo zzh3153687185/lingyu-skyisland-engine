@@ -160,7 +160,9 @@ namespace AuraEngine.AssetLoading
             typeof(Effect), typeof(IShader)
         ];
         private static readonly HashSet<Type> _visualTypes = [
-            typeof(Texture), typeof(Texture2D), typeof(Texture3D), typeof(FontWrapper), typeof(SpriteFont)
+            typeof(Texture), typeof(Texture2D), 
+            typeof(Texture3D), typeof(FontWrapper), typeof(SpriteFont),
+            typeof(SpriteSet)
         ];
         private static readonly HashSet<Type> _soundTypes = [
             typeof(SoundEffect), typeof(string)
@@ -466,6 +468,9 @@ namespace AuraEngine.AssetLoading
         {
             [Asset(false, "heaven_awaits")]
             public static string MusicHeavenAwaits { get; private set; } = null!; 
+
+            [Asset(false, "ambient_overworld_rebirth")]
+            public static string AmbientOverworldRebirth { get; private set; } = null!; 
         }
     }
 }

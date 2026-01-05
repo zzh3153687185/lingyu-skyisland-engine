@@ -16,8 +16,8 @@ namespace AuraEngine.Framework.Audio
 
         public float Volume
         {
-            get => this.dynamicSound.Volume;
-            set => this.dynamicSound.Volume = Math.Min(Math.Max(0, value), 1);
+            get => this._dynamicSound.Volume;
+            set => this._dynamicSound.Volume = Math.Min(Math.Max(0, value), 1);
         }
 
         private float _pitch;
@@ -30,7 +30,7 @@ namespace AuraEngine.Framework.Audio
 
         // Private
          
-        private DynamicSoundEffectInstance dynamicSound;
+        private DynamicSoundEffectInstance _dynamicSound;
         private readonly byte[] _byteArray;
         private int _position;
         private readonly int _count;
@@ -46,7 +46,7 @@ namespace AuraEngine.Framework.Audio
 
         public DynamicSong(DynamicSoundEffectInstance dynamicSound, byte[] byteArray, int count, int loopLengthBytes, int loopEndBytes, float bytesOverMilliseconds, float samplerRate)
         {
-            this.dynamicSound = dynamicSound;
+            this._dynamicSound = dynamicSound;
             this._byteArray = byteArray;
             this._count = count;
             this._loopLengthBytes = loopLengthBytes;
@@ -54,56 +54,56 @@ namespace AuraEngine.Framework.Audio
             this._loopEndBytes = loopEndBytes;
             this._bytesOverMilliseconds = bytesOverMilliseconds;
 
-            this.dynamicSound.BufferNeeded += new EventHandler<EventArgs>(this.UpdateBuffer);
+            this._dynamicSound.BufferNeeded += new EventHandler<EventArgs>(this.UpdateBuffer);
         }
 
-        public DynamicSong(DynamicSong ins) : this(ins.dynamicSound, ins._byteArray, ins._count, ins._loopLengthBytes, ins._loopEndBytes, ins._bytesOverMilliseconds, ins._samplerRate)
+        public DynamicSong(DynamicSong ins) : this(ins._dynamicSound, ins._byteArray, ins._count, ins._loopLengthBytes, ins._loopEndBytes, ins._bytesOverMilliseconds, ins._samplerRate)
         {
 
         }
 
         public SongBufferBytes BufferBytes => new(this._byteArray, this._count, this._bytesOverMilliseconds);
 
-        public SoundState State => this.dynamicSound.IsDisposed ? SoundState.Stopped : this.dynamicSound.State;
+        public SoundState State => this._dynamicSound.IsDisposed ? SoundState.Stopped : this._dynamicSound.State;
 
         public void ClearBuffer()
         {
-            int cnt = this.dynamicSound.PendingBufferCount;
-            this.dynamicSound.Stop();
+            int cnt = this._dynamicSound.PendingBufferCount;
+            this._dynamicSound.Stop();
             int a_count = (this._count >> (BIT_OFFS << 1)) << (BIT_OFFS << 1);
             this._position -= cnt * (a_count >> BIT_OFFS);
-            Type type = this.dynamicSound.GetType();
+            Type type = this._dynamicSound.GetType();
             var field = type.GetField("_sampleRate", BindingFlags.NonPublic | BindingFlags.Instance);
-            field!.SetValue(this.dynamicSound, (int)(this.Speed * this._samplerRate));
+            field!.SetValue(this._dynamicSound, (int)(this.Speed * this._samplerRate));
             float adjust = 0f; // MathF.Log2(this.Speed);
-            this.dynamicSound.Pitch = MathHelper.Clamp(this._pitch - adjust, -1f, 1f);
-            this.dynamicSound.Play();
+            this._dynamicSound.Pitch = MathHelper.Clamp(this._pitch - adjust, -1f, 1f);
+            this._dynamicSound.Play();
         }
 
         public void Play()
         {
-            if (this.dynamicSound.State == SoundState.Paused)
+            if (this._dynamicSound.State == SoundState.Paused)
             {
-                this.dynamicSound.Resume();
+                this._dynamicSound.Resume();
                 return;
             }
-            this.dynamicSound.Pitch = 0;
-            this.dynamicSound.Play();
-            Type type = this.dynamicSound.GetType();
+            this._dynamicSound.Pitch = 0;
+            this._dynamicSound.Play();
+            Type type = this._dynamicSound.GetType();
             var field = type.GetField("_sampleRate", BindingFlags.NonPublic | BindingFlags.Instance);
-            field!.SetValue(this.dynamicSound, (int)(MathF.Min(this.Speed * this._samplerRate, int.MaxValue >> 1)));
+            field!.SetValue(this._dynamicSound, (int)(MathF.Min(this.Speed * this._samplerRate, int.MaxValue >> 1)));
         }
 
         public void Pause()
         {
-            this.dynamicSound?.Pause();
+            this._dynamicSound?.Pause();
         }
 
         public void Stop()
         {
-            if (!this.dynamicSound.IsDisposed)
+            if (!this._dynamicSound.IsDisposed)
             {
-                this.dynamicSound?.Stop();
+                this._dynamicSound?.Stop();
             }
             this._position = 0;
         }
@@ -112,14 +112,14 @@ namespace AuraEngine.Framework.Audio
         {
             this._position = (int)Math.Floor(milliseconds * 1.0 * this._bytesOverMilliseconds);
             while (this._position % 8 != 0) this._position -= 1;
-            this.dynamicSound.Stop();
-            this.dynamicSound.Play();
+            this._dynamicSound.Stop();
+            this._dynamicSound.Play();
 
             int cnt = (this._count >> (BIT_OFFS << 1)) << (BIT_OFFS << 1);
             for (int i = 0; i < 8; i++)
             {
                 if (this._position + cnt >= this._byteArray.Length) break;
-                this.dynamicSound.SubmitBuffer(this._byteArray, this._position, cnt >> BIT_OFFS);
+                this._dynamicSound.SubmitBuffer(this._byteArray, this._position, cnt >> BIT_OFFS);
                 this._position += (cnt >> BIT_OFFS);
             }
         }
@@ -130,7 +130,7 @@ namespace AuraEngine.Framework.Audio
         public float GetPosition()
         {
             int a_count = (this._count >> (BIT_OFFS << 1)) << (BIT_OFFS << 1);
-            return (this._position - this.dynamicSound.PendingBufferCount * (a_count >> BIT_OFFS)) / this._bytesOverMilliseconds;
+            return (this._position - this._dynamicSound.PendingBufferCount * (a_count >> BIT_OFFS)) / this._bytesOverMilliseconds;
         }
 
         // Private
@@ -142,7 +142,7 @@ namespace AuraEngine.Framework.Audio
             {
                 if (this._position + (a_count >> BIT_OFFS) >= this._byteArray.Length) return; 
                 var (src, pos, len) = this.GenerateBuffer(this._byteArray, this._position, a_count >> BIT_OFFS);
-                this.dynamicSound.SubmitBuffer(src, pos, len);
+                this._dynamicSound.SubmitBuffer(src, pos, len);
                 this._position += len;
             }
 
@@ -161,19 +161,19 @@ namespace AuraEngine.Framework.Audio
 
         internal void Resume()
         {
-            this.dynamicSound.Resume();
+            this._dynamicSound.Resume();
         }
 
         public void Dispose()
         {
             GC.SuppressFinalize(this);
             this._disposed = true;
-            this.dynamicSound?.Dispose();
+            this._dynamicSound?.Dispose();
         }
 
         internal void TryPushBuffer()
         {
-            if (this.dynamicSound.PendingBufferCount < 32)
+            if (this._dynamicSound.PendingBufferCount < 32)
                 this.UpdateBuffer(null, null!);
         }
 

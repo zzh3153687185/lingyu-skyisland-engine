@@ -17,12 +17,12 @@ public interface IWorldEntity
     IEntityData Data { get; }
 
     /// <summary>
-    /// Unload this entity to file and mark disposed. 
+    /// Permanently remove this entity and related files.
     /// </summary>
     void Delete();
 
     /// <summary>
-    /// Permanently remove this entity and related files.
+    /// Unload this entity to file and mark disposed. 
     /// </summary>
     void Dispose();
     void UIPreDraw(IFrameEventArgs args);

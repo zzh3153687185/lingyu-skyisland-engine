@@ -256,7 +256,7 @@ public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
             0, 15f,
             15f * h / w, 0,
             -1, 1);
-        rect area = BlockSpriteFormat.PixelExtend.SourceRect;
+        rect area = SpriteSetFormat.PixelExtend.SourceRect;
         area = new rect(area.TopLeft + vec2.One * 0.5f, area.Size - vec2.One);
         shader.TileCount = vec2.One * WaterBlock.TILE_COUNT;
         shader.AtlasOffset = area.TopLeft / Textures.BlockWater.Size;
@@ -285,10 +285,10 @@ public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
                     for (int j = 0; j < 4; j++)
                         if (tar.IsWater[i, j])
                             for (int k = 0; k < 4; k++)
-                                _vertices[k + j * 4 + i * 4 * 4] = new(_template[k].Position + new Vector2(i, j), _template[k].TexCoord);
+                                _vertices[k + j * 4 + i * 4 * 4] = new(_template[k].Position + new vec2(i, j), _template[k].TexCoord);
                         else
                             for (int k = 0; k < 4; k++)
-                                _vertices[k + j * 4 + i * 4 * 4] = new(Vector2.Zero   , _template[k].TexCoord);
+                                _vertices[k + j * 4 + i * 4 * 4] = new(vec2.Zero, _template[k].TexCoord);
 
                 device.DrawUserIndexedPrimitives(
                     Microsoft.Xna.Framework.Graphics.PrimitiveType.TriangleList,

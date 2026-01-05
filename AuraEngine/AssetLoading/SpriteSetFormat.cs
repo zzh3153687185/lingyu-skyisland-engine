@@ -2,7 +2,7 @@
 
 namespace AuraEngine.AssetLoading;
 
-public enum BlockSpriteFormat
+public enum SpriteSetFormat
 {
     SingleBlock = 0,
     NineCellGrid = 1,

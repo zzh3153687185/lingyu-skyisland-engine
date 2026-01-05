@@ -4,6 +4,7 @@ using AuraEngine.Sandbox;
 using AuraEngine.Sandbox.Blocks;
 using AuraEngine.Sandbox.Entities;
 using AuraEngine.Sandbox.Slots;
+using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -14,22 +15,32 @@ public partial class WorldScene
 {
     private partial class SinglePlayerInteractManager
     {
-        private class InitiativeClientInteractManager(World world) : IClientInitiativeInteractManager
+        private class InitiativeClientInteractManager(World world) : GameObject<IWorldSceneData>, IClientInitiativeInteractManager
         {
             private readonly World _world = world;
             private readonly BlockBreakingManager _breakMng = new();
 
-            public void Dig(IWorldEntity<IDigAnimator> digger, vec2i worldLoc)
+            public DigActionResult Dig(IWorldEntity<IDigAnimator> digger, vec2 worldLoc)
             {
-                if (!digger.Data.DigAt(worldLoc))
-                    return;
+                var result = digger.Data.DigAt(worldLoc);
+                if (!result.Success)
+                    return result;
+                DoBlockDamage(digger, vec2.Floor(worldLoc), result);
+                return result;
+            }
+
+            private void DoBlockDamage(IWorldEntity<IDigAnimator> digger, vec2i worldLoc, DigActionResult result)
+            {
                 var tables = this._world.WorldTables;
-                float intensity = digger.Data.CalcDigIntensity();
-                bool digFinished = this._breakMng.Dig(tables, this._world.DataBuffers.Chunk, digger, intensity, worldLoc);
-                if (digFinished)
-                {
-                    BreakBlock(digger, worldLoc);
-                }
+                float intensity = result.Intensity;
+
+                this.RunAfter(result.DelayFr, () => {
+                    bool digFinished = this._breakMng.Dig(tables, this._world.DataBuffers.Chunk, digger, intensity, worldLoc);
+                    if (digFinished)
+                    {
+                        BreakBlock(digger, worldLoc);
+                    }
+                });
             }
 
             private class BlockBreakArgs : IGameEventArgs, IBlockBreakArgs
@@ -82,7 +93,11 @@ public partial class WorldScene
             public void SaveWorld()
             {
                 this._world.Files.SaveAll();
-            } 
+            }
+
+            public override void Update(IFrameEventArgs args)
+            { 
+            }
         }
     }
 }

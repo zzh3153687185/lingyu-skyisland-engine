@@ -15,6 +15,22 @@ namespace AuraEngine.Framework.Objects
             this._rootObjects.Add(obj);
         }
 
+        protected void SortUpdateOrder(IComparer<IGameObject> cmp)
+        {
+            IGameObject[] objs = [.. _rootObjects];
+            Array.Sort(objs, cmp);
+            _rootObjects.Clear();
+            _rootObjects.AddRange(objs);
+        }
+
+        protected void SortUpdateOrder(Comparison<IGameObject> cmp)
+        {
+            IGameObject[] objs = [.. _rootObjects];
+            Array.Sort(objs, cmp);
+            _rootObjects.Clear();
+            _rootObjects.AddRange(objs);
+        }
+
         /// <summary>
         /// Use reflect to get all root game objects in data, except the component manager itself.
         /// Override it by manually adding game objects to optimize.

@@ -104,6 +104,15 @@ public readonly struct Vector2f : IEquatable<Vector2f>,
     }
 
     /// <summary>
+    /// Implicit conversion to monogame Vector2f.
+    /// </summary>
+    /// <param name="value">The Vector2f to convert.</param>
+    public static implicit operator Microsoft.Xna.Framework.Vector2(Vector2f value)
+    {
+        return new Microsoft.Xna.Framework.Vector2(value.X, value.Y);
+    }
+
+    /// <summary>
     /// Inverts values in the specified Vector2f.
     /// </summary>
     /// <param name="value">Source Vector2f.</param>

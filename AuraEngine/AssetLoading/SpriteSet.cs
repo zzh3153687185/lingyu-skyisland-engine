@@ -14,23 +14,23 @@ namespace AuraEngine.AssetLoading;
 
 public sealed class SpriteSet : ILoadableResources, IReadOnlyList<Texture2D>
 {
-    private static List<BlockSpriteFormatResolver> _resolvers = [];
+    private static List<SpriteSetFormatResolver> _resolvers = [];
 
     [GameInitializer]
     public static void Initialize()
     {
         foreach (Type spriteResolver in GameStates.InitializeData.LoadedAssemblies!.SelectMany(x => x.GetTypes()))
         {
-            if (!spriteResolver.IsAssignableTo(typeof(BlockSpriteFormatResolver))) continue;
+            if (!spriteResolver.IsAssignableTo(typeof(SpriteSetFormatResolver))) continue;
             if (spriteResolver.IsAbstract) continue;
-            BlockSpriteFormatResolver resolver = Activator.CreateInstance(spriteResolver) as BlockSpriteFormatResolver
+            SpriteSetFormatResolver resolver = Activator.CreateInstance(spriteResolver) as SpriteSetFormatResolver
                 ?? throw new InvalidImplementationException("The BlockSpriteFormatResolver must have parameterless constructor.");
             _resolvers.Add(resolver);
         }
         _resolvers.Sort((x, y) => x.Format - y.Format);
     }
 
-    public BlockSpriteFormat Format { get; private set; }
+    public SpriteSetFormat Format { get; private set; }
 
     public rect NeutralSourceRect { get; private set; }
     public Texture2D NeutralTile { get => field ?? throw new NotInitializeException(); private set; }
@@ -150,7 +150,7 @@ public sealed class SpriteSet : ILoadableResources, IReadOnlyList<Texture2D>
                 return;
             }
         }
-        this.Format = BlockSpriteFormat.IndependentArray;
+        this.Format = SpriteSetFormat.IndependentArray;
         this.NeutralTile = textures[0];
         this.NeutralSourceRect = new rect(0, 0, this.NeutralTile.Width, this.NeutralTile.Height);
     }

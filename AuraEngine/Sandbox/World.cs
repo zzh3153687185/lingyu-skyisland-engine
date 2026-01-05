@@ -52,7 +52,8 @@ public class World : IWorldBufferProvider
     IIdTable IWorldBufferProvider.IdTable => this.WorldTables;
     ITimeInteracter IWorldBufferProvider.TimeInteracter => this.GlobalData.TimeManager;
     IBlockChunkBuffer IWorldBufferProvider.ChunkBuffer => this.DataBuffers.Chunk;
-    IContainerBuffer IWorldBufferProvider.ContainerBuffer => this.DataBuffers.Container;
+    IContainerBuffer IWorldBufferProvider.ContainerBuffer => this.DataBuffers.Container; 
+    IEntityBuffer IWorldBufferProvider.EntityBuffer => this.DataBuffers.Entities;
 
     public void Dispose()
     {

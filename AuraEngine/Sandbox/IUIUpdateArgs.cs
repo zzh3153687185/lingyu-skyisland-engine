@@ -4,5 +4,6 @@ namespace AuraEngine.Sandbox;
 
 public interface IUIUpdateArgs : IFrameEventArgs
 {
-    IOfflineRenderQueue OfflineRenderQueue { get; }
+    IOfflineRenderQueue OfflineRenderQueue { get; } 
+    IWorldBufferProvider WorldBufferProvider { get; }
 }

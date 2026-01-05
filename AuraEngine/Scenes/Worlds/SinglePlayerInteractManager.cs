@@ -30,8 +30,9 @@ public partial class WorldScene
         public override void Initialize(ISceneData data)
         {
             base.Initialize(data);
-            
-            // only entity interacter will be updated by ui thread for entity movement
+
+            // only initiative interacter and entity interacter will be updated by ui thread for entity movement
+            this.AddInstance(_initiativeInteractManager);
             this.AddInstance(_entityInteracter);
         }
 
@@ -43,7 +44,7 @@ public partial class WorldScene
         public IBlockChunkBuffer ChunkBuffer => this._blockChunkInteracter;
         public IIdTable IdTable => this._blockTableInteracter;
         public IClientInitiativeInteractManager InitiativeInteracter => this._initiativeInteractManager;
-        public IEntityInteracter EntityBuffer => this._entityInteracter;
+        public IEntityBuffer EntityBuffer => this._entityInteracter;
         public ITimeInteracter TimeInteracter => this._worldTimeManager;
 
         public override void Update(IFrameEventArgs args)

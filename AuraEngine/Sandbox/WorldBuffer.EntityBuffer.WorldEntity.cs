@@ -80,6 +80,7 @@ public partial class WorldBuffer
             public void Dispose()
             {
                 if (this.Disposed) return;
+                this._world.WorldTables.GetEntity(this.Data.TemplateId).Dispose(this);
                 this.FlushToProfile(true);
                 this._profile.Dispose();
                 this.Disposed = true;
@@ -91,7 +92,7 @@ public partial class WorldBuffer
                 this._world.WorldTables.GetEntity(this.Data.TemplateId).Delete(this);
                 this._profile.Delete();
                 this.Disposed = true;
-            }
+            } 
         }
     }
 }
