@@ -38,7 +38,7 @@ public sealed partial class UIScene
 
         #region Fields
 
-        private BackgroundOverlay _backgroundOverlay = null!;
+        private BackgroundRightOverlay _backgroundOverlay = null!;
         private TextEntity<UISceneData> _title = null!;
 
         // Display items (categories and names)
@@ -88,7 +88,7 @@ public sealed partial class UIScene
             ISurface surface = this.SceneData.SurfaceManager.Default;
 
             // Create background overlay
-            this._backgroundOverlay = new BackgroundOverlay
+            this._backgroundOverlay = new BackgroundRightOverlay(RIGHT_AREA_WIDTH * 1.0f / SCREEN_WIDTH)
             {
                 Surface = surface
             };

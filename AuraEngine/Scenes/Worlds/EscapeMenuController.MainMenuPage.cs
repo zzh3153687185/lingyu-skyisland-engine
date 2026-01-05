@@ -541,34 +541,68 @@ public partial class WorldScene
                     if (Resolution == vec2.Zero) return;
 
                     AuraSpriteBatch spb = GameStates.Global.SpriteBatch;
-                    int screenWidth = (int)Resolution.X;
-                    int screenHeight = (int)MathF.Ceiling(Resolution.Y);
-                    int gradientSteps = 100;
+                    //int screenWidth = (int)Resolution.X;
+                    //int screenHeight = (int)MathF.Ceiling(Resolution.Y); 
 
-                    for (int i = 0; i < gradientSteps; i++)
+                    float bottom = this.Surface.XY(0f, 1f).Y;
+                    float midEnd = COL_MID_START + COL_MID_WIDTH;
+
+                    vec2[] v = [
+                        new(0f, 0.68f), 
+                        new(COL_MID_START - 0.035f, 0.36f), 
+                        new(COL_MID_START + 0.035f, 0.14f), 
+                        new(0.5f, 0.03f),
+                        new(midEnd - 0.035f, 0.14f), 
+                        new(midEnd + 0.035f, 0.33f), 
+                        new(1.0f, 0.61f)
+                    ];
+
+                    col brown = new col(BrownR, BrownG, BrownB);
+                    for (int i = 0; i < v.Length - 1; i++)
                     {
-                        int x = screenWidth * i / gradientSteps;
-                        int nextX = screenWidth * (i + 1) / gradientSteps;
-                        int width = nextX - x;
-
-                        // t goes from 0 (left edge) to 1 (right edge)
-                        float t = (float)i / gradientSteps;
-
-                        // Color interpolates from brown (t=0) to black (t=1)
-                        float r = BrownR * (1f - t);
-                        float g = BrownG * (1f - t);
-                        float b = BrownB * (1f - t);
-
-                        // Alpha strongest at edges, fading toward center
-                        // |t - 0.5| gives 0.5 at edges, 0 at center
-                        // Multiply by 2 to get 1 at edges, 0 at center
-                        float alpha = BaseAlpha * 2f * MathF.Abs(t - 0.5f);
-                        col color = new col(r, g, b, alpha);
-
-                        rect area = new rect(x, 0, width, screenHeight);
-                        spb.Draw(Textures.PixUnit, area, null, color, 0f, vec2.Zero, vec2.One,
-                            SpriteEffects.None, 0.02f);
+                        float x1 = this.Surface.XY(v[i].X, 0.0f).X;
+                        float x2 = this.Surface.XY(v[i + 1].X, 0.0f).X;
+                        col c1 = col.Lerp(brown, col.Black, v[i].X);
+                        col c2 = col.Lerp(brown, col.Black, v[i+ 1].X);
+                        float d1 = v[i].Y;
+                        float d2 = v[i + 1].Y;
+                        c1 *= d1;
+                        c2 *= d2;
+                        spb.DrawVertex(
+                            Textures.PixUnit, 0.02f, [0, 1, 2, 0, 2, 3], null,
+                            new Vp3c[] {
+                                new(new vec3(x1, 0, 0), c1),
+                                new(new vec3(x1, bottom, 0), c1),
+                                new(new vec3(x2, bottom, 0), c2),
+                                new(new vec3(x2, 0, 0), c2)
+                            }
+                        );
                     }
+
+                    //for (int i = 0; i < gradientSteps; i++)
+                    //{
+                    //    int x = screenWidth * i / gradientSteps;
+                    //    int nextX = screenWidth * (i + 1) / gradientSteps;
+                    //    int width = nextX - x;
+
+                    //    // t goes from 0 (left edge) to 1 (right edge)
+                    //    float t = (float)i / gradientSteps;
+
+                    //    // Color interpolates from brown (t=0) to black (t=1)
+                    //    float r = BrownR * (1f - t);
+                    //    float g = BrownG * (1f - t);
+                    //    float b = BrownB * (1f - t);
+
+                    //    // Alpha strongest at edges, fading toward center
+                    //    // |t - 0.5| gives 0.5 at edges, 0 at center
+                    //    // Multiply by 2 to get 1 at edges, 0 at center
+                    //    float alpha = BaseAlpha * 2f * MathF.Abs(t - 0.5f);
+                    //    col color = new col(r, g, b, alpha);
+
+                    //    rect area = new rect(x, 0, width, screenHeight);
+                    //    spb.Draw(Textures.PixUnit, area, null, color, 0f, vec2.Zero, vec2.One,
+                    //        SpriteEffects.None, 0.02f);
+                    //}
                 }
             }
 

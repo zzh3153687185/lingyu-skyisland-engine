@@ -44,6 +44,8 @@ public sealed partial class UIScene
         private const float CONTENT_RIGHT = 560f; // 600 - 40
         private const float INPUT_LEFT = 80f;     // 10% of 800, inputs have extra 5% margin
 
+        private static readonly col _panelBackground = new(0.12f, 0.08f, 0.06f, 1f);
+
         // Vertical layout: same as SelectWorldPanel
         // Title: 0-21%, center at 10.5%
         // Row 1: 21%-28%, center at 24.5% - Name label
@@ -68,7 +70,7 @@ public sealed partial class UIScene
         private const float BACK_X = 100f;    // center of 0-200
         private const float CREATE_X = 400f;  // center of 200-600
 
-        private BackgroundOverlay _backgroundOverlay = null!;
+        private BackgroundLeftOverlay _backgroundOverlay = null!;
 
         private TextEntity<UISceneData> _title = null!;
         private TextEntity<UISceneData> _labelNaming = null!;
@@ -109,7 +111,7 @@ public sealed partial class UIScene
             ISurface surface = this.SceneData.SurfaceManager.Default;
 
             // Create background overlay that draws the gradient
-            this._backgroundOverlay = new BackgroundOverlay
+            this._backgroundOverlay = new BackgroundLeftOverlay(_panelBackground, LEFT_AREA_WIDTH * 1.0f / SCREEN_WIDTH)
             {
                 Surface = surface
             };
