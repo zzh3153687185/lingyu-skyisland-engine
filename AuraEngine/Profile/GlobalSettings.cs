@@ -4,6 +4,9 @@ using System;
 using System.IO;
 using System.Text.Json;
 
+// Category keys for localization
+// Order: General=0, Audio=10, Video=20, Controls=30, Keyboard=40, Gameplay=50, Accessibility=60, Others=70
+
 namespace AuraEngine.Profile;
 
 /// <summary>
@@ -22,16 +25,22 @@ public class GlobalSettings
     /// <summary>
     /// Language index: 0 = English, 1 = Simplified Chinese
     /// </summary>
+    [SettingOption("UISettingsCategoryGeneral", 0, "UISettingsLanguage", 0,
+        new[] { "UISettingsLanguageEnglish", "UISettingsLanguageChinese" })]
     public int LanguageIndex { get; set; } = 0;
 
     /// <summary>
     /// Tutorial enabled: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryGeneral", 0, "UISettingsTutorial", 1,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool TutorialEnabled { get; set; } = true;
 
     /// <summary>
     /// Tooltips enabled: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryGeneral", 0, "UISettingsTooltips", 2,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool TooltipsEnabled { get; set; } = true;
 
     #endregion
@@ -41,26 +50,36 @@ public class GlobalSettings
     /// <summary>
     /// Master volume index: 0=0%, 1=25%, 2=50%, 3=75%, 4=100%
     /// </summary>
+    [SettingOption("UISettingsCategoryAudio", 10, "UISettingsAudioPlaceholder1", 0,
+        new[] { "UISettingsPercent0", "UISettingsPercent25", "UISettingsPercent50", "UISettingsPercent75", "UISettingsPercent100" })]
     public int MasterVolumeIndex { get; set; } = 4;
 
     /// <summary>
     /// Music volume index: 0=0%, 1=25%, 2=50%, 3=75%, 4=100%
     /// </summary>
+    [SettingOption("UISettingsCategoryAudio", 10, "UISettingsAudioPlaceholder2", 1,
+        new[] { "UISettingsPercent0", "UISettingsPercent25", "UISettingsPercent50", "UISettingsPercent75", "UISettingsPercent100" })]
     public int MusicVolumeIndex { get; set; } = 4;
 
     /// <summary>
     /// SFX volume index: 0=0%, 1=25%, 2=50%, 3=75%, 4=100%
     /// </summary>
+    [SettingOption("UISettingsCategoryAudio", 10, "UISettingsAudioPlaceholder3", 2,
+        new[] { "UISettingsPercent0", "UISettingsPercent25", "UISettingsPercent50", "UISettingsPercent75", "UISettingsPercent100" })]
     public int SfxVolumeIndex { get; set; } = 4;
 
     /// <summary>
     /// Ambient volume index: 0=0%, 1=25%, 2=50%, 3=75%, 4=100%
     /// </summary>
+    [SettingOption("UISettingsCategoryAudio", 10, "UISettingsAmbientVolume", 3,
+        new[] { "UISettingsPercent0", "UISettingsPercent25", "UISettingsPercent50", "UISettingsPercent75", "UISettingsPercent100" })]
     public int AmbientVolumeIndex { get; set; } = 4;
 
     /// <summary>
     /// Voice volume index: 0=0%, 1=25%, 2=50%, 3=75%, 4=100%
     /// </summary>
+    [SettingOption("UISettingsCategoryAudio", 10, "UISettingsVoiceVolume", 4,
+        new[] { "UISettingsPercent0", "UISettingsPercent25", "UISettingsPercent50", "UISettingsPercent75", "UISettingsPercent100" })]
     public int VoiceVolumeIndex { get; set; } = 4;
 
     #endregion
@@ -70,31 +89,43 @@ public class GlobalSettings
     /// <summary>
     /// Fullscreen enabled: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryVideo", 20, "UISettingsFullscreen", 0,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool Fullscreen { get; set; } = false;
 
     /// <summary>
     /// Resolution index: 0=800x480, 1=1280x720, 2=1920x1080, 3=2560x1440
     /// </summary>
+    [SettingOption("UISettingsCategoryVideo", 20, "UISettingsVideoPlaceholder1", 1,
+        new[] { "UISettingsResolution800", "UISettingsResolution1280", "UISettingsResolution1920", "UISettingsResolution2560" })]
     public int ResolutionIndex { get; set; } = 0;
 
     /// <summary>
     /// VSync enabled: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryVideo", 20, "UISettingsVideoPlaceholder2", 2,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool VSyncEnabled { get; set; } = true;
 
     /// <summary>
     /// Anti-aliasing index: 0=Off, 1=2x, 2=4x, 3=8x
     /// </summary>
+    [SettingOption("UISettingsCategoryVideo", 20, "UISettingsVideoPlaceholder3", 3,
+        new[] { "UISettingsOff", "UISettingsAA2x", "UISettingsAA4x", "UISettingsAA8x" })]
     public int AntiAliasingIndex { get; set; } = 0;
 
     /// <summary>
     /// Shadow quality index: 0=Off, 1=Low, 2=Medium, 3=High, 4=Ultra
     /// </summary>
+    [SettingOption("UISettingsCategoryVideo", 20, "UISettingsShadowQuality", 4,
+        new[] { "UISettingsOff", "UISettingsQualityLow", "UISettingsQualityMedium", "UISettingsQualityHigh", "UISettingsQualityUltra" })]
     public int ShadowQualityIndex { get; set; } = 2;
 
     /// <summary>
     /// Draw distance index: 0=Near, 1=Medium, 2=Far, 3=Ultra
     /// </summary>
+    [SettingOption("UISettingsCategoryVideo", 20, "UISettingsDrawDistance", 5,
+        new[] { "UISettingsDistanceNear", "UISettingsQualityMedium", "UISettingsDistanceFar", "UISettingsQualityUltra" })]
     public int DrawDistanceIndex { get; set; } = 1;
 
     #endregion
@@ -104,16 +135,22 @@ public class GlobalSettings
     /// <summary>
     /// Mouse sensitivity index: 0-9 corresponding to 1-10
     /// </summary>
+    [SettingOption("UISettingsCategoryControls", 30, "UISettingsMouseSensitivity", 0,
+        new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" })]
     public int MouseSensitivityIndex { get; set; } = 4;
 
     /// <summary>
     /// Invert Y-axis: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryControls", 30, "UISettingsInvertYAxis", 1,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool InvertYAxis { get; set; } = false;
 
     /// <summary>
     /// Vibration enabled: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryControls", 30, "UISettingsVibration", 2,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool VibrationEnabled { get; set; } = true;
 
     #endregion
@@ -123,31 +160,37 @@ public class GlobalSettings
     /// <summary>
     /// Move up key binding
     /// </summary>
+    [SettingKeyBind("UISettingsCategoryKeyboard", 40, "UISettingsKeyboardPlaceholder1", 0)]
     public Keys MoveUpKey { get; set; } = Keys.W;
 
     /// <summary>
     /// Move down key binding
     /// </summary>
+    [SettingKeyBind("UISettingsCategoryKeyboard", 40, "UISettingsKeyboardPlaceholder2", 1)]
     public Keys MoveDownKey { get; set; } = Keys.S;
 
     /// <summary>
     /// Move left key binding
     /// </summary>
+    [SettingKeyBind("UISettingsCategoryKeyboard", 40, "UISettingsKeyboardPlaceholder3", 2)]
     public Keys MoveLeftKey { get; set; } = Keys.A;
 
     /// <summary>
     /// Move right key binding
     /// </summary>
+    [SettingKeyBind("UISettingsCategoryKeyboard", 40, "UISettingsMoveRight", 3)]
     public Keys MoveRightKey { get; set; } = Keys.D;
 
     /// <summary>
     /// Jump key binding
     /// </summary>
+    [SettingKeyBind("UISettingsCategoryKeyboard", 40, "UISettingsJump", 4)]
     public Keys JumpKey { get; set; } = Keys.Space;
 
     /// <summary>
     /// Interact key binding
     /// </summary>
+    [SettingKeyBind("UISettingsCategoryKeyboard", 40, "UISettingsInteract", 5)]
     public Keys InteractKey { get; set; } = Keys.E;
 
     #endregion
@@ -157,16 +200,22 @@ public class GlobalSettings
     /// <summary>
     /// Camera shake enabled: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryGameplay", 50, "UISettingsCameraShake", 0,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool CameraShakeEnabled { get; set; } = true;
 
     /// <summary>
     /// Screen flash enabled: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryGameplay", 50, "UISettingsScreenFlash", 1,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool ScreenFlashEnabled { get; set; } = true;
 
     /// <summary>
     /// HUD scale index: 0=75%, 1=100%, 2=125%, 3=150%
     /// </summary>
+    [SettingOption("UISettingsCategoryGameplay", 50, "UISettingsHUDScale", 2,
+        new[] { "UISettingsPercent75", "UISettingsPercent100", "UISettingsPercent125", "UISettingsPercent150" })]
     public int HudScaleIndex { get; set; } = 1;
 
     #endregion
@@ -176,16 +225,22 @@ public class GlobalSettings
     /// <summary>
     /// Colorblind mode index: 0=Off, 1=Deuteranopia, 2=Protanopia, 3=Tritanopia
     /// </summary>
+    [SettingOption("UISettingsCategoryAccessibility", 60, "UISettingsColorblindMode", 0,
+        new[] { "UISettingsOff", "UISettingsColorblindDeuteranopia", "UISettingsColorblindProtanopia", "UISettingsColorblindTritanopia" })]
     public int ColorblindModeIndex { get; set; } = 0;
 
     /// <summary>
     /// Subtitles enabled: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryAccessibility", 60, "UISettingsSubtitles", 1,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool SubtitlesEnabled { get; set; } = true;
 
     /// <summary>
     /// Text size index: 0=Small, 1=Medium, 2=Large
     /// </summary>
+    [SettingOption("UISettingsCategoryAccessibility", 60, "UISettingsTextSize", 2,
+        new[] { "UISettingsTextSizeSmall", "UISettingsQualityMedium", "UISettingsTextSizeLarge" })]
     public int TextSizeIndex { get; set; } = 1;
 
     #endregion
@@ -195,21 +250,29 @@ public class GlobalSettings
     /// <summary>
     /// Auto-save enabled: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryOthers", 70, "UISettingsOthersPlaceholder1", 0,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool AutoSaveEnabled { get; set; } = true;
 
     /// <summary>
     /// Show FPS enabled: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryOthers", 70, "UISettingsOthersPlaceholder2", 1,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool ShowFpsEnabled { get; set; } = false;
 
     /// <summary>
     /// Debug mode enabled: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryOthers", 70, "UISettingsOthersPlaceholder3", 2,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool DebugModeEnabled { get; set; } = false;
 
     /// <summary>
     /// Analytics enabled: true = On, false = Off
     /// </summary>
+    [SettingOption("UISettingsCategoryOthers", 70, "UISettingsAnalytics", 3,
+        new[] { "UISettingsOff", "UISettingsOn" })]
     public bool AnalyticsEnabled { get; set; } = false;
 
     #endregion
@@ -229,6 +292,7 @@ public class GlobalSettings
                 if (settings != null)
                 {
                     Instance = settings;
+                    SettingsRegistry.RegisterGlobalSettings();
                     return;
                 }
             }
@@ -240,6 +304,7 @@ public class GlobalSettings
 
         // Create default instance if loading failed or file doesn't exist
         Instance = new GlobalSettings();
+        SettingsRegistry.RegisterGlobalSettings();
         SaveInstance();
     }
 
@@ -372,7 +437,7 @@ public class GlobalSettings
     /// </summary>
     public static void ResetToDefaults()
     {
-        Instance = new GlobalSettings();
+        Instance.CopyFrom(new GlobalSettings());
     }
 
     #endregion

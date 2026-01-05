@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using AuraEngine.AssetLoading;
 using AuraEngine.Framework;
 using AuraEngine.Framework.Input;
@@ -48,6 +49,7 @@ public sealed partial class UIScene
             public string[] Values { get; set; } = Array.Empty<string>();
             public int SelectedValueIndex { get; set; } = 0;
             public override bool IsSelectable => true;
+            public SettingOptionInfo? SettingInfo { get; set; }
 
             public string CurrentValue => Values.Length > 0 ? Values[SelectedValueIndex] : string.Empty;
         }
@@ -56,6 +58,7 @@ public sealed partial class UIScene
         {
             public Keys BoundKey { get; set; } = Keys.None;
             public override bool IsSelectable => true;
+            public SettingKeyBindInfo? SettingInfo { get; set; }
 
             public string CurrentValue => GetKeyDisplayName(BoundKey);
 
@@ -350,349 +353,47 @@ public sealed partial class UIScene
 
         private void InitializeCategories()
         {
-            this._categories = new List<CategoryItem>
+            this._categories = new List<CategoryItem>();
+
+            foreach (SettingCategoryInfo categoryInfo in SettingsRegistry.Categories)
             {
-                // General category
-                new CategoryItem
+                CategoryItem category = new CategoryItem
                 {
-                    Name = MenuLocalization.UISettingsCategoryGeneral ?? "General",
-                    Children =
-                    {
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsLanguage ?? "Language",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsLanguageEnglish ?? "English",
-                                MenuLocalization.UISettingsLanguageChinese ?? "Simplified Chinese"
-                            },
-                            SelectedValueIndex = 0
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsTutorial ?? "Tutorial",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 1
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsTooltips ?? "Tooltips",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 1
-                        }
-                    }
-                },
-                // Audio category
-                new CategoryItem
+                    Name = MenuLocalization.ResourceManager.GetString(categoryInfo.CategoryKey)
+                        ?? categoryInfo.CategoryKey
+                };
+
+                // Add option items
+                foreach (SettingOptionInfo optionInfo in categoryInfo.Options)
                 {
-                    Name = MenuLocalization.UISettingsCategoryAudio ?? "Audio",
-                    Children =
+                    string[] values = optionInfo.ValueKeys
+                        .Select(k => MenuLocalization.ResourceManager.GetString(k) ?? k)
+                        .ToArray();
+
+                    category.Children.Add(new OptionItem
                     {
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsAudioPlaceholder1 ?? "Master Volume",
-                            Values = new[] { "0%", "25%", "50%", "75%", "100%" },
-                            SelectedValueIndex = 4
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsAudioPlaceholder2 ?? "Music Volume",
-                            Values = new[] { "0%", "25%", "50%", "75%", "100%" },
-                            SelectedValueIndex = 4
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsAudioPlaceholder3 ?? "SFX Volume",
-                            Values = new[] { "0%", "25%", "50%", "75%", "100%" },
-                            SelectedValueIndex = 4
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsAmbientVolume ?? "Ambient Volume",
-                            Values = new[] { "0%", "25%", "50%", "75%", "100%" },
-                            SelectedValueIndex = 4
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsVoiceVolume ?? "Voice Volume",
-                            Values = new[] { "0%", "25%", "50%", "75%", "100%" },
-                            SelectedValueIndex = 4
-                        }
-                    }
-                },
-                // Video category
-                new CategoryItem
-                {
-                    Name = MenuLocalization.UISettingsCategoryVideo ?? "Video",
-                    Children =
-                    {
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsFullscreen ?? "Fullscreen",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 0
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsVideoPlaceholder1 ?? "Resolution",
-                            Values = new[] { "800x480", "1280x720", "1920x1080", "2560x1440" },
-                            SelectedValueIndex = 0
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsVideoPlaceholder2 ?? "VSync",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 1
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsVideoPlaceholder3 ?? "Anti-Aliasing",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                "2x", "4x", "8x"
-                            },
-                            SelectedValueIndex = 0
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsShadowQuality ?? "Shadow Quality",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsQualityLow ?? "Low",
-                                MenuLocalization.UISettingsQualityMedium ?? "Medium",
-                                MenuLocalization.UISettingsQualityHigh ?? "High",
-                                MenuLocalization.UISettingsQualityUltra ?? "Ultra"
-                            },
-                            SelectedValueIndex = 2
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsDrawDistance ?? "Draw Distance",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsDistanceNear ?? "Near",
-                                MenuLocalization.UISettingsQualityMedium ?? "Medium",
-                                MenuLocalization.UISettingsDistanceFar ?? "Far",
-                                MenuLocalization.UISettingsQualityUltra ?? "Ultra"
-                            },
-                            SelectedValueIndex = 1
-                        }
-                    }
-                },
-                // Controls category
-                new CategoryItem
-                {
-                    Name = MenuLocalization.UISettingsCategoryControls ?? "Controls",
-                    Children =
-                    {
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsMouseSensitivity ?? "Mouse Sensitivity",
-                            Values = new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" },
-                            SelectedValueIndex = 4
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsInvertYAxis ?? "Invert Y-Axis",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 0
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsVibration ?? "Vibration",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 1
-                        }
-                    }
-                },
-                // Keyboard category
-                new CategoryItem
-                {
-                    Name = MenuLocalization.UISettingsCategoryKeyboard ?? "Keyboard",
-                    KeyBindChildren =
-                    {
-                        new KeyBindItem
-                        {
-                            Name = MenuLocalization.UISettingsKeyboardPlaceholder1 ?? "Move Up",
-                            BoundKey = Keys.W
-                        },
-                        new KeyBindItem
-                        {
-                            Name = MenuLocalization.UISettingsKeyboardPlaceholder2 ?? "Move Down",
-                            BoundKey = Keys.S
-                        },
-                        new KeyBindItem
-                        {
-                            Name = MenuLocalization.UISettingsKeyboardPlaceholder3 ?? "Move Left",
-                            BoundKey = Keys.A
-                        },
-                        new KeyBindItem
-                        {
-                            Name = MenuLocalization.UISettingsMoveRight ?? "Move Right",
-                            BoundKey = Keys.D
-                        },
-                        new KeyBindItem
-                        {
-                            Name = MenuLocalization.UISettingsJump ?? "Jump",
-                            BoundKey = Keys.Space
-                        },
-                        new KeyBindItem
-                        {
-                            Name = MenuLocalization.UISettingsInteract ?? "Interact",
-                            BoundKey = Keys.E
-                        }
-                    }
-                },
-                // Gameplay category
-                new CategoryItem
-                {
-                    Name = MenuLocalization.UISettingsCategoryGameplay ?? "Gameplay",
-                    Children =
-                    {
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsCameraShake ?? "Camera Shake",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 1
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsScreenFlash ?? "Screen Flash",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 1
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsHUDScale ?? "HUD Scale",
-                            Values = new[] { "75%", "100%", "125%", "150%" },
-                            SelectedValueIndex = 1
-                        }
-                    }
-                },
-                // Accessibility category
-                new CategoryItem
-                {
-                    Name = MenuLocalization.UISettingsCategoryAccessibility ?? "Accessibility",
-                    Children =
-                    {
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsColorblindMode ?? "Colorblind Mode",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsColorblindDeuteranopia ?? "Deuteranopia",
-                                MenuLocalization.UISettingsColorblindProtanopia ?? "Protanopia",
-                                MenuLocalization.UISettingsColorblindTritanopia ?? "Tritanopia"
-                            },
-                            SelectedValueIndex = 0
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsSubtitles ?? "Subtitles",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 1
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsTextSize ?? "Text Size",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsTextSizeSmall ?? "Small",
-                                MenuLocalization.UISettingsQualityMedium ?? "Medium",
-                                MenuLocalization.UISettingsTextSizeLarge ?? "Large"
-                            },
-                            SelectedValueIndex = 1
-                        }
-                    }
-                },
-                // Others category
-                new CategoryItem
-                {
-                    Name = MenuLocalization.UISettingsCategoryOthers ?? "Others",
-                    Children =
-                    {
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsOthersPlaceholder1 ?? "Auto-Save",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 1
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsOthersPlaceholder2 ?? "Show FPS",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 0
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsOthersPlaceholder3 ?? "Debug Mode",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 0
-                        },
-                        new OptionItem
-                        {
-                            Name = MenuLocalization.UISettingsAnalytics ?? "Analytics",
-                            Values = new[]
-                            {
-                                MenuLocalization.UISettingsOff ?? "Off",
-                                MenuLocalization.UISettingsOn ?? "On"
-                            },
-                            SelectedValueIndex = 0
-                        }
-                    }
+                        Name = MenuLocalization.ResourceManager.GetString(optionInfo.NameKey)
+                            ?? optionInfo.NameKey,
+                        Values = values,
+                        SelectedValueIndex = optionInfo.GetValueIndex(),
+                        SettingInfo = optionInfo
+                    });
                 }
-            };
+
+                // Add key bind items
+                foreach (SettingKeyBindInfo keyBindInfo in categoryInfo.KeyBinds)
+                {
+                    category.KeyBindChildren.Add(new KeyBindItem
+                    {
+                        Name = MenuLocalization.ResourceManager.GetString(keyBindInfo.NameKey)
+                            ?? keyBindInfo.NameKey,
+                        BoundKey = keyBindInfo.GetKey(),
+                        SettingInfo = keyBindInfo
+                    });
+                }
+
+                this._categories.Add(category);
+            }
         }
 
         private void BuildFlatList()
@@ -1308,56 +1009,23 @@ public sealed partial class UIScene
         /// </summary>
         public void SyncFromSettings()
         {
-            GlobalSettings s = this.PendingSettings;
-
-            // General (category 0)
-            this._categories[0].Children[0].SelectedValueIndex = s.LanguageIndex;
-            this._categories[0].Children[1].SelectedValueIndex = s.TutorialEnabled ? 1 : 0;
-            this._categories[0].Children[2].SelectedValueIndex = s.TooltipsEnabled ? 1 : 0;
-
-            // Audio (category 1)
-            this._categories[1].Children[0].SelectedValueIndex = s.MasterVolumeIndex;
-            this._categories[1].Children[1].SelectedValueIndex = s.MusicVolumeIndex;
-            this._categories[1].Children[2].SelectedValueIndex = s.SfxVolumeIndex;
-            this._categories[1].Children[3].SelectedValueIndex = s.AmbientVolumeIndex;
-            this._categories[1].Children[4].SelectedValueIndex = s.VoiceVolumeIndex;
-
-            // Video (category 2)
-            this._categories[2].Children[0].SelectedValueIndex = s.Fullscreen ? 1 : 0;
-            this._categories[2].Children[1].SelectedValueIndex = s.ResolutionIndex;
-            this._categories[2].Children[2].SelectedValueIndex = s.VSyncEnabled ? 1 : 0;
-            this._categories[2].Children[3].SelectedValueIndex = s.AntiAliasingIndex;
-            this._categories[2].Children[4].SelectedValueIndex = s.ShadowQualityIndex;
-            this._categories[2].Children[5].SelectedValueIndex = s.DrawDistanceIndex;
-
-            // Controls (category 3)
-            this._categories[3].Children[0].SelectedValueIndex = s.MouseSensitivityIndex;
-            this._categories[3].Children[1].SelectedValueIndex = s.InvertYAxis ? 1 : 0;
-            this._categories[3].Children[2].SelectedValueIndex = s.VibrationEnabled ? 1 : 0;
-
-            // Keyboard (category 4)
-            this._categories[4].KeyBindChildren[0].BoundKey = s.MoveUpKey;
-            this._categories[4].KeyBindChildren[1].BoundKey = s.MoveDownKey;
-            this._categories[4].KeyBindChildren[2].BoundKey = s.MoveLeftKey;
-            this._categories[4].KeyBindChildren[3].BoundKey = s.MoveRightKey;
-            this._categories[4].KeyBindChildren[4].BoundKey = s.JumpKey;
-            this._categories[4].KeyBindChildren[5].BoundKey = s.InteractKey;
-
-            // Gameplay (category 5)
-            this._categories[5].Children[0].SelectedValueIndex = s.CameraShakeEnabled ? 1 : 0;
-            this._categories[5].Children[1].SelectedValueIndex = s.ScreenFlashEnabled ? 1 : 0;
-            this._categories[5].Children[2].SelectedValueIndex = s.HudScaleIndex;
-
-            // Accessibility (category 6)
-            this._categories[6].Children[0].SelectedValueIndex = s.ColorblindModeIndex;
-            this._categories[6].Children[1].SelectedValueIndex = s.SubtitlesEnabled ? 1 : 0;
-            this._categories[6].Children[2].SelectedValueIndex = s.TextSizeIndex;
-
-            // Others (category 7)
-            this._categories[7].Children[0].SelectedValueIndex = s.AutoSaveEnabled ? 1 : 0;
-            this._categories[7].Children[1].SelectedValueIndex = s.ShowFpsEnabled ? 1 : 0;
-            this._categories[7].Children[2].SelectedValueIndex = s.DebugModeEnabled ? 1 : 0;
-            this._categories[7].Children[3].SelectedValueIndex = s.AnalyticsEnabled ? 1 : 0;
+            foreach (CategoryItem category in this._categories)
+            {
+                foreach (OptionItem option in category.Children)
+                {
+                    if (option.SettingInfo != null)
+                    {
+                        option.SelectedValueIndex = option.SettingInfo.GetValueIndex();
+                    }
+                }
+                foreach (KeyBindItem keyBind in category.KeyBindChildren)
+                {
+                    if (keyBind.SettingInfo != null)
+                    {
+                        keyBind.BoundKey = keyBind.SettingInfo.GetKey();
+                    }
+                }
+            }
         }
 
         /// <summary>
@@ -1366,56 +1034,17 @@ public sealed partial class UIScene
         /// </summary>
         public void SyncToSettings()
         {
-            GlobalSettings s = this.PendingSettings;
-
-            // General (category 0)
-            s.LanguageIndex = this._categories[0].Children[0].SelectedValueIndex;
-            s.TutorialEnabled = this._categories[0].Children[1].SelectedValueIndex == 1;
-            s.TooltipsEnabled = this._categories[0].Children[2].SelectedValueIndex == 1;
-
-            // Audio (category 1)
-            s.MasterVolumeIndex = this._categories[1].Children[0].SelectedValueIndex;
-            s.MusicVolumeIndex = this._categories[1].Children[1].SelectedValueIndex;
-            s.SfxVolumeIndex = this._categories[1].Children[2].SelectedValueIndex;
-            s.AmbientVolumeIndex = this._categories[1].Children[3].SelectedValueIndex;
-            s.VoiceVolumeIndex = this._categories[1].Children[4].SelectedValueIndex;
-
-            // Video (category 2)
-            s.Fullscreen = this._categories[2].Children[0].SelectedValueIndex == 1;
-            s.ResolutionIndex = this._categories[2].Children[1].SelectedValueIndex;
-            s.VSyncEnabled = this._categories[2].Children[2].SelectedValueIndex == 1;
-            s.AntiAliasingIndex = this._categories[2].Children[3].SelectedValueIndex;
-            s.ShadowQualityIndex = this._categories[2].Children[4].SelectedValueIndex;
-            s.DrawDistanceIndex = this._categories[2].Children[5].SelectedValueIndex;
-
-            // Controls (category 3)
-            s.MouseSensitivityIndex = this._categories[3].Children[0].SelectedValueIndex;
-            s.InvertYAxis = this._categories[3].Children[1].SelectedValueIndex == 1;
-            s.VibrationEnabled = this._categories[3].Children[2].SelectedValueIndex == 1;
-
-            // Keyboard (category 4)
-            s.MoveUpKey = this._categories[4].KeyBindChildren[0].BoundKey;
-            s.MoveDownKey = this._categories[4].KeyBindChildren[1].BoundKey;
-            s.MoveLeftKey = this._categories[4].KeyBindChildren[2].BoundKey;
-            s.MoveRightKey = this._categories[4].KeyBindChildren[3].BoundKey;
-            s.JumpKey = this._categories[4].KeyBindChildren[4].BoundKey;
-            s.InteractKey = this._categories[4].KeyBindChildren[5].BoundKey;
-
-            // Gameplay (category 5)
-            s.CameraShakeEnabled = this._categories[5].Children[0].SelectedValueIndex == 1;
-            s.ScreenFlashEnabled = this._categories[5].Children[1].SelectedValueIndex == 1;
-            s.HudScaleIndex = this._categories[5].Children[2].SelectedValueIndex;
-
-            // Accessibility (category 6)
-            s.ColorblindModeIndex = this._categories[6].Children[0].SelectedValueIndex;
-            s.SubtitlesEnabled = this._categories[6].Children[1].SelectedValueIndex == 1;
-            s.TextSizeIndex = this._categories[6].Children[2].SelectedValueIndex;
-
-            // Others (category 7)
-            s.AutoSaveEnabled = this._categories[7].Children[0].SelectedValueIndex == 1;
-            s.ShowFpsEnabled = this._categories[7].Children[1].SelectedValueIndex == 1;
-            s.DebugModeEnabled = this._categories[7].Children[2].SelectedValueIndex == 1;
-            s.AnalyticsEnabled = this._categories[7].Children[3].SelectedValueIndex == 1;
+            foreach (CategoryItem category in this._categories)
+            {
+                foreach (OptionItem option in category.Children)
+                {
+                    option.SettingInfo?.SetValueIndex(option.SelectedValueIndex);
+                }
+                foreach (KeyBindItem keyBind in category.KeyBindChildren)
+                {
+                    keyBind.SettingInfo?.SetKey(keyBind.BoundKey);
+                }
+            }
         }
 
         public void SlideOut(IFrameEventArgs args)

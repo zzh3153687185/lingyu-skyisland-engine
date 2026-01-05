@@ -231,24 +231,21 @@ namespace AuraEngine.Scenes
 
             private void ApplySettings()
             {
-                // Sync UI values to pending settings, then save to disk
+                // Sync UI values to settings, then save to disk
                 if (this._settingsPanel != null)
                 {
                     this._settingsPanel.SyncToSettings();
-                    GlobalSettings pending = this._settingsPanel.PendingSettings;
-                    GlobalSettings.Instance.CopyFrom(pending);
                     GlobalSettings.SaveInstance();
                 }
             }
 
             private void ResetSettings()
             {
-                // Reset pending settings to default values, update UI, and save to file
+                // Reset settings to default values, update UI, and save to file
                 if (this._settingsPanel != null)
                 {
-                    this._settingsPanel.PendingSettings = new GlobalSettings();
+                    GlobalSettings.ResetToDefaults();
                     this._settingsPanel.SyncFromSettings();
-                    GlobalSettings.Instance.CopyFrom(this._settingsPanel.PendingSettings);
                     GlobalSettings.SaveInstance();
                 }
             }

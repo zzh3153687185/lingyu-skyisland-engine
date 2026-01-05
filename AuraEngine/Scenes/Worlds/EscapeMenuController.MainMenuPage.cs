@@ -116,7 +116,7 @@ public partial class WorldScene
                 this.AddInstance(this._labelOnlinePlayers);
 
                 // Right column buttons (6 buttons)
-                this._back = new LightTextButton<IWorldSceneData>(MenuLocalization.EscapeMenuBack)
+                this._back = new LightTextButton<IWorldSceneData>(MenuLocalization.UIBack)
                 {
                     Surface = surf,
                     Scale = BASE_BUTTON_SCALE
@@ -159,7 +159,7 @@ public partial class WorldScene
                 this.AddInstance(this._save);
 
                 // Map placeholder (middle column)
-                this._mapPlaceholder = new PlaceholderBox(MenuLocalization.EscapeMenuMapPlaceholder)
+                this._mapPlaceholder = new PlaceholderBox(MenuLocalization.EscapeMenuMap)
                 {
                     Surface = surf,
                 };
@@ -189,7 +189,7 @@ public partial class WorldScene
                 this.AddInstance(this._worldDifficulty);
 
                 // Online players placeholder (left column)
-                this._playersPlaceholder = new PlaceholderBox(MenuLocalization.EscapeMenuPlayersPlaceholder)
+                this._playersPlaceholder = new PlaceholderBox(MenuLocalization.EscapeMenuOnlinePlayersLabel)
                 {
                     Surface = surf,
                 };
