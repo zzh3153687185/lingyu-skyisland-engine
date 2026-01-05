@@ -469,6 +469,9 @@ public partial class WorldScene
 
                 // Apply scale to title
                 this._title.Scale = 1f * this._scaleFactor;
+                // Update anchor for title (anchor is in unscaled coordinates)
+                vec2 titleSize = this._title.Font.MeasureString(this._title.Text ?? string.Empty);
+                this._title.Anchor = new vec2(titleSize.X, titleSize.Y * 0.5f);
                 this._title.Centre = new vec2(resolution.X * TITLE_X_PCT + offsetX, resolution.Y * 0.105f);
 
                 // Apply scale to empty label

@@ -282,6 +282,9 @@ public partial class WorldScene
 
                 // Update scales for title and buttons
                 this._labelTitle.Scale = BASE_TITLE_SCALE * scaleFactor;
+                // Update anchor for title (anchor is in unscaled coordinates)
+                vec2 titleSize = this._labelTitle.Font.MeasureString(this._labelTitle.Text ?? string.Empty);
+                this._labelTitle.Anchor = new vec2(titleSize.X * 0.5f, titleSize.Y * 0.5f);
                 this._labelOnlinePlayers.Scale = 0.65f * scaleFactor;
                 this._back.Scale = BASE_BUTTON_SCALE * scaleFactor;
                 this._tasks.Scale = BASE_BUTTON_SCALE * scaleFactor;

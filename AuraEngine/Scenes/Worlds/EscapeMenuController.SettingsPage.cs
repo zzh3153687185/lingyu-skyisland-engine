@@ -734,6 +734,9 @@ public partial class WorldScene
 
                 // Apply scale to title
                 this._title.Scale = 1f * this._scaleFactor;
+                // Update anchor for title (anchor is in unscaled coordinates)
+                vec2 titleSize = this._title.Font.MeasureString(this._title.Text ?? string.Empty);
+                this._title.Anchor = new vec2(titleSize.X, titleSize.Y * 0.5f);
                 this._title.Centre = new vec2(resolution.X * TITLE_X_PCT + offsetX, resolution.Y * 0.105f);
 
                 // Apply scale to navigation buttons
@@ -788,9 +791,12 @@ public partial class WorldScene
                         float categoryScale = (category.IsExpanded ? 0.85f : 0.65f) * this._scaleFactor;
                         this._rowLabels[i].Scale = categoryScale;
 
-                        vec2 textSize = this._rowLabels[i].Font.MeasureString(category.Name) * categoryScale;
-                        this._rowLabels[i].Anchor = new vec2(textSize.X * 0.5f, textSize.Y * 0.5f);
-                        float leftAlignedCenterX = resolution.X * RIGHT_AREA_START_PCT + 40f * this._scaleFactor + textSize.X * 0.5f;
+                        // Anchor should be in unscaled coordinates - the Scale property is applied by rendering
+                        vec2 unscaledTextSize = this._rowLabels[i].Font.MeasureString(category.Name);
+                        this._rowLabels[i].Anchor = new vec2(unscaledTextSize.X * 0.5f, unscaledTextSize.Y * 0.5f);
+                        // Position calculation uses scaled size for layout
+                        vec2 scaledTextSize = unscaledTextSize * categoryScale;
+                        float leftAlignedCenterX = resolution.X * RIGHT_AREA_START_PCT + 40f * this._scaleFactor + scaledTextSize.X * 0.5f;
                         this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(leftAlignedCenterX + offsetX, y), step * (0.5f + staggerFactor));
 
                         this._valueLabels[i].Text = string.Empty;
@@ -806,16 +812,19 @@ public partial class WorldScene
                         this._rowLabels[i].InteractEnabled = true;
                         this._rowLabels[i].Scale = optionScale;
 
-                        vec2 textSize = this._rowLabels[i].Font.MeasureString(option.Name) * optionScale;
-                        this._rowLabels[i].Anchor = new vec2(textSize.X * 0.5f, textSize.Y * 0.5f);
-                        float rightAlignedCenterX = resolution.X * OPTION_NAME_X_PCT - textSize.X * 0.5f;
+                        // Anchor should be in unscaled coordinates
+                        vec2 unscaledTextSize = this._rowLabels[i].Font.MeasureString(option.Name);
+                        this._rowLabels[i].Anchor = new vec2(unscaledTextSize.X * 0.5f, unscaledTextSize.Y * 0.5f);
+                        vec2 scaledTextSize = unscaledTextSize * optionScale;
+                        float rightAlignedCenterX = resolution.X * OPTION_NAME_X_PCT - scaledTextSize.X * 0.5f;
                         this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(rightAlignedCenterX + offsetX, y), step * (0.5f + staggerFactor));
 
                         this._valueLabels[i].Text = option.CurrentValue;
                         this._valueLabels[i].Color = isSelected ? col.Gold : col.White;
                         this._valueLabels[i].Scale = optionScale;
-                        vec2 valueSize = this._valueLabels[i].Font.MeasureString(option.CurrentValue) * optionScale;
-                        this._valueLabels[i].Anchor = new vec2(valueSize.X * 0.5f, valueSize.Y * 0.5f);
+                        // Anchor should be in unscaled coordinates
+                        vec2 unscaledValueSize = this._valueLabels[i].Font.MeasureString(option.CurrentValue);
+                        this._valueLabels[i].Anchor = new vec2(unscaledValueSize.X * 0.5f, unscaledValueSize.Y * 0.5f);
                         this._valueLabels[i].Centre = vec2.Lerp(this._valueLabels[i].Centre, new vec2(resolution.X * VALUE_CENTER_X_PCT + offsetX, y), step * (0.5f + staggerFactor));
 
                         this._leftButtons[i].Text = MenuLocalization.UISettingsValueLeft ?? "<";
@@ -836,17 +845,20 @@ public partial class WorldScene
                         this._rowLabels[i].InteractEnabled = true;
                         this._rowLabels[i].Scale = keyBindScale;
 
-                        vec2 textSize = this._rowLabels[i].Font.MeasureString(keyBind.Name) * keyBindScale;
-                        this._rowLabels[i].Anchor = new vec2(textSize.X * 0.5f, textSize.Y * 0.5f);
-                        float rightAlignedCenterX = resolution.X * OPTION_NAME_X_PCT - textSize.X * 0.5f;
+                        // Anchor should be in unscaled coordinates
+                        vec2 unscaledTextSize = this._rowLabels[i].Font.MeasureString(keyBind.Name);
+                        this._rowLabels[i].Anchor = new vec2(unscaledTextSize.X * 0.5f, unscaledTextSize.Y * 0.5f);
+                        vec2 scaledTextSize = unscaledTextSize * keyBindScale;
+                        float rightAlignedCenterX = resolution.X * OPTION_NAME_X_PCT - scaledTextSize.X * 0.5f;
                         this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(rightAlignedCenterX + offsetX, y), step * (0.5f + staggerFactor));
 
                         string displayValue = isListening ? (MenuLocalization.UISettingsPressAnyKey ?? "Press any key...") : keyBind.CurrentValue;
                         this._valueLabels[i].Text = displayValue;
                         this._valueLabels[i].Color = isListening ? col.Gold : (isSelected ? col.Gold : col.White);
                         this._valueLabels[i].Scale = keyBindScale;
-                        vec2 valueSize = this._valueLabels[i].Font.MeasureString(displayValue) * keyBindScale;
-                        this._valueLabels[i].Anchor = new vec2(valueSize.X * 0.5f, valueSize.Y * 0.5f);
+                        // Anchor should be in unscaled coordinates
+                        vec2 unscaledValueSize = this._valueLabels[i].Font.MeasureString(displayValue);
+                        this._valueLabels[i].Anchor = new vec2(unscaledValueSize.X * 0.5f, unscaledValueSize.Y * 0.5f);
                         this._valueLabels[i].Centre = vec2.Lerp(this._valueLabels[i].Centre, new vec2(resolution.X * VALUE_CENTER_X_PCT + offsetX, y), step * (0.5f + staggerFactor));
 
                         this._leftButtons[i].Text = string.Empty;
@@ -861,9 +873,11 @@ public partial class WorldScene
                         this._rowLabels[i].InteractEnabled = false;
                         this._rowLabels[i].Scale = separatorScale;
 
-                        vec2 textSize = this._rowLabels[i].Font.MeasureString(separator.Name) * separatorScale;
-                        this._rowLabels[i].Anchor = new vec2(textSize.X * 0.5f, textSize.Y * 0.5f);
-                        float leftAlignedCenterX = resolution.X * RIGHT_AREA_START_PCT + 40f * this._scaleFactor + textSize.X * 0.5f;
+                        // Anchor should be in unscaled coordinates
+                        vec2 unscaledTextSize = this._rowLabels[i].Font.MeasureString(separator.Name);
+                        this._rowLabels[i].Anchor = new vec2(unscaledTextSize.X * 0.5f, unscaledTextSize.Y * 0.5f);
+                        vec2 scaledTextSize = unscaledTextSize * separatorScale;
+                        float leftAlignedCenterX = resolution.X * RIGHT_AREA_START_PCT + 40f * this._scaleFactor + scaledTextSize.X * 0.5f;
                         this._rowLabels[i].Centre = vec2.Lerp(this._rowLabels[i].Centre, new vec2(leftAlignedCenterX + offsetX, y), step * (0.5f + staggerFactor));
 
                         this._valueLabels[i].Text = string.Empty;
