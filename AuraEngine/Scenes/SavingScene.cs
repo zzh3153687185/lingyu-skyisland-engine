@@ -123,7 +123,7 @@ internal sealed class SavingScene : Scene<ISavingSceneData>
         {
             // Animate dots
             this._dotTimer += args.TimeElapsed;
-            if (this._dotTimer >= 20f) // Change dots every ~20 frames
+            if (this._dotTimer >= 10f) // Change dots every ~10 frames
             {
                 this._dotTimer = 0f;
                 this._dotCount = (this._dotCount + 1) % 4;
