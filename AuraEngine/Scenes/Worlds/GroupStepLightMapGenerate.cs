@@ -8,12 +8,13 @@ using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Drawing;
 
 namespace AuraEngine.Scenes.Worlds;
 
 [RenderGroupStep(
     Layer = GroupRenderStepLayer.Preprocess,
-    MaximumBlockCapacity = 16384,
+    MaximumBlockCapacity = int.MaxValue,
     ManagerType = typeof(GroupStepLightMapGenerateManager),
     Priority = 0f,
     MaxConcurrentGroupCount = 100
@@ -177,20 +178,55 @@ public class GroupStepLightMapGenerate : IRenderGroupStep
 
     private static BlendState _blend = new()
     {
-        ColorSourceBlend = Blend.SourceAlpha,
+        ColorSourceBlend = Blend.One,
         AlphaSourceBlend = Blend.One,
         ColorDestinationBlend = Blend.InverseSourceAlpha,
         AlphaDestinationBlend = Blend.InverseSourceAlpha,
-    };
+        ColorBlendFunction = BlendFunction.Max
+    }; 
+
+    private static LightmapShader? _lightmapShader;
 
     public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
     {
+        if (this._data is null) return;
+        _lightmapShader ??= new LightmapShader();
         var device = GameStates.Global.Device;
         device.BlendState = _blend;
-        foreach(var item in entities)
-        {
-            if (item.Data is not IPlayerEntityData) continue;
+        var worldSurf = this._data.SurfaceManager.World;
+        var size = worldSurf.Size;
 
+        _lightmapShader.World = Matrix.Identity;
+        _lightmapShader.View = worldSurf.ViewTransform;
+        _lightmapShader.Projection = Matrix.CreateOrthographicOffCenter(
+            0, size.Width,     // left, right
+            size.Height, 0,    // bottom, top 
+            0, FAR_PLANE_LOC     // near, far
+        );
+
+        foreach (var item in entities)
+        {
+            if (item.Data is not IPlayerEntityData dat) continue;
+            var loc = dat.Location;
+            float range = 7.5f;
+            rect area = new(loc - range * vec2.One, range * 2 * vec2.One);
+            _lightmapShader.IntensityIn = 0.52f;
+            _lightmapShader.IntensityOut = 0.0f;
+            _lightmapShader.LightColor = new vec3(1.0f, 1.0f, 1.0f);
+            _lightmapShader.ApplyParameters();
+            _lightmapShader.ApplyEffect();
+            device.DrawUserIndexedPrimitives<Vp2t>(
+                PrimitiveType.TriangleList,
+                [
+                    new(area[0], vec2.Zero),
+                    new(area[1], vec2.UnitX),
+                    new(area[2], vec2.One),
+                    new(area[3], vec2.UnitY)
+                ],
+                0, 4,
+                [0, 1, 2, 0, 2, 3],
+                0, 2
+            );
         }
     }
 }

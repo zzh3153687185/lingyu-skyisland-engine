@@ -39,7 +39,10 @@
 /copy:Shaders/eff_brim_highlight.fx
 
 #begin Shaders/eff_col_transform.fx
-/copy:Shaders/eff_col_transform.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Auto
+/build:Shaders/eff_col_transform.fx
 
 #begin Shaders/eff_empty_vp2ct.fx
 /copy:Shaders/eff_empty_vp2ct.fx

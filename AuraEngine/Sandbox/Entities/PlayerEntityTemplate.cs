@@ -50,9 +50,9 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         public vec2 SpellAnimationSource(vec2 tar)
         {
             if (this.MoveDirection == 1)
-                return Location + new vec2(0.3f * MathF.Sign(tar.X - this.Location.X), -0.63f);
+                return Location + new vec2(tar.X > this.Location.X ? 0.3f : -0.3f, -0.63f);
             else if(this.MoveDirection == 3)
-                return Location + new vec2(0.3f * MathF.Sign(tar.X - this.Location.X), -0.63f);
+                return Location + new vec2(tar.X > this.Location.X ? 0.3f : -0.3f, -0.63f);
             return Location + new vec2(0, -0.63f);
         }
 
@@ -197,6 +197,7 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         uiData.UVAnchor = new(0.5f, 1);
         uiData.ZOffset = -0.35f;
         uiData.ZMode = ZMode.Vertical;
+        data.RotationDeg = 0.0f;
     }
 
     private OfflineRenderTask? _atlasMipRender;

@@ -54,7 +54,7 @@ public sealed class BreakMagicTemplate : EntityTemplate
             ?? throw new InvalidImplementationException("Template updated an entity which is not break magic instance.");
         data.RenderTarget ??= new RenderTarget2D(
             GameStates.Global.Device,
-            Math.Max(1, Math.Min(1024, (int)(32 * data.Scale.X))), 32, 
+            Math.Max(1, Math.Min(1024, (int)(48 * data.Scale.X))), 48, 
             false,
             SurfaceFormat.Color,
             DepthFormat.None,

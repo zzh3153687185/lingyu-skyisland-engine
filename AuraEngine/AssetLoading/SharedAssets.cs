@@ -370,6 +370,9 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "eff_atlas_vp2t.fx")]
             public static Effect EffAtlasVP2T { get; private set; } = null!;
 
+            [Asset(true, "eff_lightmap_vp2t.fx")]
+            public static Effect EffLightmapVP2T { get; private set; } = null!;
+
             [Asset(true, "eff_solid_shadow_vp2.fx")]
             public static Effect EffSolidShadowVP2 { get; private set; } = null!;
 

@@ -94,7 +94,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     float delx = abs(xy.x - curx);
     
     float h = smoothstep(0.0, 0.15, xyorigin.x) *
-              smoothstep(sin(uv.x * 3.14159) * 0.03 + 0.05, 0.0, abs(lerp(xyorigin.y, xy.y, 0.5) - 0.5));
+              smoothstep(sin(uv.x * 3.14159) * 0.04 + 0.07, 0.0, abs(lerp(xyorigin.y, xy.y, 0.5) - 0.5));
     float v = smoothstep(iWidth, 0.0, delx);
     float g = v * v * iIntensity;
     
