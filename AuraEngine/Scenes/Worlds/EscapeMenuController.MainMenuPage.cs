@@ -53,15 +53,15 @@ public partial class WorldScene
 
             private BackgroundOverlay _backgroundOverlay = null!;
             private TextEntity<IWorldSceneData> _labelTitle = null!;
-            private TextEntity<IWorldSceneData> _labelOnlinePlayers = null!;
+            private ToggleTextEntity _labelOnlinePlayers = null!;
 
             // Right column buttons (all 6 buttons now in right column)
-            private LightTextButton<IWorldSceneData> _back = null!;
-            private LightTextButton<IWorldSceneData> _tasks = null!;
-            private LightTextButton<IWorldSceneData> _statistics = null!;
-            private LightTextButton<IWorldSceneData> _settings = null!;
-            private LightTextButton<IWorldSceneData> _mod = null!;
-            private LightTextButton<IWorldSceneData> _save = null!;
+            private ToggleLightTextButton _back = null!;
+            private ToggleLightTextButton _tasks = null!;
+            private ToggleLightTextButton _statistics = null!;
+            private ToggleLightTextButton _settings = null!;
+            private ToggleLightTextButton _mod = null!;
+            private ToggleLightTextButton _save = null!;
 
             // Button navigation
             private LightTextButton<IWorldSceneData>[] _buttons = null!;
@@ -71,8 +71,8 @@ public partial class WorldScene
             private PlaceholderBox _mapPlaceholder = null!;
 
             // World info (middle column, above map)
-            private TextEntity<IWorldSceneData> _worldName = null!;
-            private TextEntity<IWorldSceneData> _worldDifficulty = null!;
+            private ToggleTextEntity _worldName = null!;
+            private ToggleTextEntity _worldDifficulty = null!;
 
             // Online players (left column)
             private PlaceholderBox _playersPlaceholder = null!;
@@ -80,7 +80,7 @@ public partial class WorldScene
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
-                this.DrawWhenNotActive = true; // Keep title and background visible when panels are open
+                this.DrawWhenNotActive = true;
                 ISurface surf = this.SceneData.SurfaceManager.EscapeUI;
 
                 // Background overlay
@@ -103,7 +103,7 @@ public partial class WorldScene
                 this.AddInstance(this._labelTitle);
 
                 // Online players label
-                this._labelOnlinePlayers = new TextEntity<IWorldSceneData>
+                this._labelOnlinePlayers = new ToggleTextEntity
                 {
                     Surface = surf,
                     Text = MenuLocalization.EscapeMenuOnlinePlayersLabel,
@@ -116,42 +116,42 @@ public partial class WorldScene
                 this.AddInstance(this._labelOnlinePlayers);
 
                 // Right column buttons (6 buttons)
-                this._back = new LightTextButton<IWorldSceneData>(MenuLocalization.UIBack)
+                this._back = new ToggleLightTextButton(MenuLocalization.UIBack)
                 {
                     Surface = surf,
                     Scale = BASE_BUTTON_SCALE
                 };
                 this.AddInstance(this._back);
 
-                this._tasks = new LightTextButton<IWorldSceneData>(MenuLocalization.EscapeMenuTasks)
+                this._tasks = new ToggleLightTextButton(MenuLocalization.EscapeMenuTasks)
                 {
                     Surface = surf,
                     Scale = BASE_BUTTON_SCALE
                 };
                 this.AddInstance(this._tasks);
 
-                this._statistics = new LightTextButton<IWorldSceneData>(MenuLocalization.EscapeMenuStatistic)
+                this._statistics = new ToggleLightTextButton(MenuLocalization.EscapeMenuStatistic)
                 {
                     Surface = surf,
                     Scale = BASE_BUTTON_SCALE
                 };
                 this.AddInstance(this._statistics);
 
-                this._settings = new LightTextButton<IWorldSceneData>(MenuLocalization.EscapeMenuSettings)
+                this._settings = new ToggleLightTextButton(MenuLocalization.EscapeMenuSettings)
                 {
                     Surface = surf,
                     Scale = BASE_BUTTON_SCALE
                 };
                 this.AddInstance(this._settings);
 
-                this._mod = new LightTextButton<IWorldSceneData>(MenuLocalization.EscapeMenuMod)
+                this._mod = new ToggleLightTextButton(MenuLocalization.EscapeMenuMod)
                 {
                     Surface = surf,
                     Scale = BASE_BUTTON_SCALE
                 };
                 this.AddInstance(this._mod);
 
-                this._save = new LightTextButton<IWorldSceneData>(MenuLocalization.EscapeMenuSave)
+                this._save = new ToggleLightTextButton(MenuLocalization.EscapeMenuSave)
                 {
                     Surface = surf,
                     Scale = BASE_BUTTON_SCALE
@@ -166,7 +166,7 @@ public partial class WorldScene
                 this.AddInstance(this._mapPlaceholder);
 
                 // World info (middle column, above map)
-                this._worldName = new TextEntity<IWorldSceneData>
+                this._worldName = new ToggleTextEntity
                 {
                     Surface = surf,
                     Scale = 0.85f,
@@ -177,7 +177,7 @@ public partial class WorldScene
                 };
                 this.AddInstance(this._worldName);
 
-                this._worldDifficulty = new TextEntity<IWorldSceneData>
+                this._worldDifficulty = new ToggleTextEntity
                 {
                     Surface = surf,
                     Scale = 0.65f,
@@ -216,6 +216,8 @@ public partial class WorldScene
                 {
                     this._buttons[i].MouseOffTextColor = i == this._selectedButtonIndex ? col.Gold : col.White;
                 }
+
+                this.SetContentVisibility(true);
             }
 
             private void SaveAndQuit()
@@ -267,6 +269,25 @@ public partial class WorldScene
                 this._slidingOut = true;
                 this._slideOutProgress = 0f;
                 this._pendingNextPage = nextPage;
+            }
+
+            private void SetContentVisibility(bool visible)
+            {
+                this._labelOnlinePlayers.IsVisible = visible;
+                this._worldName.IsVisible = visible;
+                this._worldDifficulty.IsVisible = visible;
+
+                this._playersPlaceholder.Visible = visible;
+                this._mapPlaceholder.Visible = visible;
+
+                foreach (LightTextButton<IWorldSceneData> button in this._buttons)
+                {
+                    if (button is ToggleLightTextButton toggleButton)
+                    {
+                        toggleButton.IsVisible = visible;
+                        toggleButton.InteractEnabled = visible;
+                    }
+                }
             }
 
             private void ResetPage(vec2 resolution)
@@ -333,6 +354,19 @@ public partial class WorldScene
                 this._save.Centre = surf.XY(COL_RIGHT_CENTER, RIGHT_SAVE_Y);
             }
 
+            public override void OnResolutionChange(vec2 resolution)
+            {
+                this.ResetPage(resolution);
+                if (this._slidingOut)
+                {
+                    this.UpdateSlideOutPositions(resolution);
+                }
+                else if (this._slidingIn)
+                {
+                    this.UpdateSlideInPositions(resolution);
+                }
+            }
+
             public override void Update(IFrameEventArgs args)
             {
                 ISurface surf = this.SceneData.SurfaceManager.EscapeUI;
@@ -351,6 +385,7 @@ public partial class WorldScene
 
                     if (this._slideOutProgress > 0.95f && this._pendingNextPage != null)
                     {
+                        this.SetContentVisibility(false);
                         this.MoveNext(this._pendingNextPage, args);
                         this._pendingNextPage = null;
                         this._slidingOut = false;
@@ -378,7 +413,7 @@ public partial class WorldScene
                 {
                     this._selectedButtonIndex--;
                     if (this._selectedButtonIndex < 0)
-                        this._selectedButtonIndex = this._buttons.Length - 1;
+                    this._selectedButtonIndex = this._buttons.Length - 1;
                 }
                 if (GameStates.KeyInput.OnPress(Keys.Down))
                 {
@@ -502,6 +537,7 @@ public partial class WorldScene
             {
                 if (args.ActivateType.HasFlag(EscapePageActivateType.Back))
                 {
+                    this.SetContentVisibility(true);
                     // Returning from a panel - start slide-in animation
                     this._slidingIn = true;
                     this._slideInProgress = 0f;
@@ -621,6 +657,7 @@ public partial class WorldScene
 
                 public rect Bounds { get; set; }
                 public float ScaleFactor { get; set; } = 1f;
+                public bool Visible { get; set; } = true;
 
                 public PlaceholderBox(string label)
                 {
@@ -634,6 +671,7 @@ public partial class WorldScene
 
                 public override void Draw(IFrameEventArgs args)
                 {
+                    if (!Visible) return;
                     if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
 
                     AuraSpriteBatch spb = GameStates.Global.SpriteBatch;
@@ -663,6 +701,39 @@ public partial class WorldScene
                     vec2 center = new vec2(Bounds.X + Bounds.Width / 2f, Bounds.Y + Bounds.Height / 2f);
                     spb.DrawString(Fonts.Unifont, this._label, center, col.White,
                         0f, Fonts.Unifont.MeasureString(this._label) / 2f, labelScale, SpriteEffects.None, 0.05f);
+                }
+            }
+
+            private class ToggleTextEntity : TextEntity<IWorldSceneData>
+            {
+                public bool IsVisible
+                {
+                    get => this.Visible;
+                    set => this.Visible = value;
+                }
+            }
+
+            private class ToggleLightTextButton : LightTextButton<IWorldSceneData>
+            {
+                public ToggleLightTextButton() { }
+                public ToggleLightTextButton(string text) : base(text) { }
+
+                public bool IsVisible
+                {
+                    get => this.Visible;
+                    set => this.Visible = value;
+                }
+
+                public override void Update(IFrameEventArgs args)
+                {
+                    if (!this.Visible) return;
+                    base.Update(args);
+                }
+
+                public override void Draw(IFrameEventArgs args)
+                {
+                    if (!this.Visible) return;
+                    base.Draw(args);
                 }
             }
         }
