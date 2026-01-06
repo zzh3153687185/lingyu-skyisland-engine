@@ -148,92 +148,34 @@ public sealed partial class UIScene
                 float cornerWidth = CORNER_WIDTH;
                 float cornerHeight = CORNER_HEIGHT;
 
+                float w = 15f;
+                float nw = 8f;
+                float a = 0.7f;
+
                 // Bottom left diagonal corner - triangle from bottom-left
                 // Points: bottom-left, top-left of corner area, bottom-right of corner area
-                vec2[] leftTriangle =
+                Vp3c[] leftTriangle =
                 [
-                    new vec2(0, SCREEN_HEIGHT),                          // Bottom-left of screen
-                    new vec2(0, SCREEN_HEIGHT - cornerHeight),           // Top-left of corner
-                    new vec2(cornerWidth, SCREEN_HEIGHT)                 // Bottom-right of corner
-                ];
-                DrawFilledTriangle(spb, leftTriangle, leftColor, 0.02f);
+                    new Vp3c(new(0, SCREEN_HEIGHT, 0), leftColor),                          // Bottom-left of screen
+                    new Vp3c(new(0, SCREEN_HEIGHT - cornerHeight + nw, 0), leftColor * a),           // Top-left of corner
+                    new Vp3c(new(0, SCREEN_HEIGHT - cornerHeight - w, 0), col.Transparent),      // Top-left of corner
+                    new Vp3c(new(cornerWidth - nw, SCREEN_HEIGHT, 0), leftColor * a),                // Bottom-right of corner
+                    new Vp3c(new(cornerWidth + w, SCREEN_HEIGHT, 0),  col.Transparent)            // Bottom-right of corner
+                ]; 
 
                 // Bottom right diagonal corner - triangle from bottom-right
                 // Points: bottom-right, top-right of corner area, bottom-left of corner area
-                vec2[] rightTriangle =
+                Vp3c[] rightTriangle =
                 [
-                    new vec2(SCREEN_WIDTH, SCREEN_HEIGHT),                       // Bottom-right of screen
-                    new vec2(SCREEN_WIDTH, SCREEN_HEIGHT - cornerHeight),        // Top-right of corner
-                    new vec2(SCREEN_WIDTH - cornerWidth, SCREEN_HEIGHT)          // Bottom-left of corner
+                    new Vp3c(new(SCREEN_WIDTH, SCREEN_HEIGHT, 0), rightColor),                       // Bottom-right of screen
+                    new Vp3c(new(SCREEN_WIDTH, SCREEN_HEIGHT - cornerHeight + nw, 0), rightColor * a),        // Top-right of corner
+                    new Vp3c(new(SCREEN_WIDTH, SCREEN_HEIGHT - cornerHeight - w, 0),  col.Transparent),   // Top-right of corner
+                    new Vp3c(new(SCREEN_WIDTH - cornerWidth + nw, SCREEN_HEIGHT, 0), rightColor * a),         // Bottom-left of corner
+                    new Vp3c(new(SCREEN_WIDTH - cornerWidth - w, SCREEN_HEIGHT, 0),  col.Transparent)     // Bottom-left of corner
                 ];
-                DrawFilledTriangle(spb, rightTriangle, rightColor, 0.02f);
-            }
-
-            private static void DrawFilledTriangle(AuraSpriteBatch spb, vec2[] vertices, col color, float depth)
-            {
-                // Draw triangle using horizontal scanlines
-                // Sort vertices by Y coordinate
-                vec2 v0 = vertices[0], v1 = vertices[1], v2 = vertices[2];
-                if (v0.Y > v1.Y) (v0, v1) = (v1, v0);
-                if (v1.Y > v2.Y) (v1, v2) = (v2, v1);
-                if (v0.Y > v1.Y) (v0, v1) = (v1, v0);
-
-                // Now v0.Y <= v1.Y <= v2.Y
-                float totalHeight = v2.Y - v0.Y;
-                if (totalHeight < 1f) return;
-
-                // Draw scanlines
-                for (float y = v0.Y; y <= v2.Y; y += 1f)
-                {
-                    float t = (y - v0.Y) / totalHeight;
-
-                    // Calculate x bounds for this scanline
-                    float xLeft, xRight;
-
-                    if (y < v1.Y)
-                    {
-                        // Upper segment (v0 to v1)
-                        float segmentHeight = v1.Y - v0.Y;
-                        if (segmentHeight > 0)
-                        {
-                            float tSeg = (y - v0.Y) / segmentHeight;
-                            float x01 = Lerp(v0.X, v1.X, tSeg);
-                            float x02 = Lerp(v0.X, v2.X, t);
-                            xLeft = MathF.Min(x01, x02);
-                            xRight = MathF.Max(x01, x02);
-                        }
-                        else
-                        {
-                            xLeft = xRight = v0.X;
-                        }
-                    }
-                    else
-                    {
-                        // Lower segment (v1 to v2)
-                        float segmentHeight = v2.Y - v1.Y;
-                        if (segmentHeight > 0)
-                        {
-                            float tSeg = (y - v1.Y) / segmentHeight;
-                            float x12 = Lerp(v1.X, v2.X, tSeg);
-                            float x02 = Lerp(v0.X, v2.X, t);
-                            xLeft = MathF.Min(x12, x02);
-                            xRight = MathF.Max(x12, x02);
-                        }
-                        else
-                        {
-                            xLeft = xRight = v2.X;
-                        }
-                    }
-
-                    float width = xRight - xLeft;
-                    if (width > 0)
-                    {
-                        rect area = new rect(xLeft, y, width, 1f);
-                        spb.Draw(Textures.PixUnit, area, null, color, 0f, vec2.Zero, vec2.One,
-                            SpriteEffects.None, depth);
-                    }
-                }
-            }
+                spb.DrawVertex(Textures.PixUnit, 0.02f, [0, 1, 3, 1, 2, 3, 2, 3, 4], null, leftTriangle);
+                spb.DrawVertex(Textures.PixUnit, 0.02f, [0, 1, 3, 1, 2, 3, 2, 3, 4], null, rightTriangle);
+            } 
         }
     }
 }

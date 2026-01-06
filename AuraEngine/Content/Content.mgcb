@@ -92,6 +92,18 @@
 #begin Shaders/Tmp/anim_init.mfgxo
 /copy:Shaders/Tmp/anim_init.mfgxo
 
+#begin Sounds/sndblk_break_leaf.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/sndblk_break_leaf.wav
+
+#begin Sounds/sndui_error.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/sndui_error.wav
+
 #begin Sounds/sndui_menu_into_world.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor

@@ -482,6 +482,12 @@ namespace AuraEngine.AssetLoading
 
             [Asset(false, "sndui_menu_into_world")]
             public static SoundEffect UIMenuIntoWorld { get; private set; } = null!;
+
+            [Asset(false, "sndui_error")]
+            public static SoundEffect UIError { get; private set; } = null!;
+
+            [Asset(false, "sndblk_break_leaf")]
+            public static SoundEffect BlockBreakLeaf { get; private set; } = null!;
         }
 
         [Asset(false, "Musics")]
