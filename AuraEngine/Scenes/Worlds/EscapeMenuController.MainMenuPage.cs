@@ -301,6 +301,10 @@ public partial class WorldScene
                 // Update background overlay resolution
                 this._backgroundOverlay.Resolution = resolution;
 
+                // Set title text before calculating anchor (must happen before MeasureString)
+                this._labelTitle.Text = this.SceneData.SyncInteractManager.TimeInteracter.TimeFlow ?
+                    MenuLocalization.EscapeMenuTitleTimeFlow : MenuLocalization.EscapeMenuTitleTimePause;
+
                 // Update scales for title and buttons
                 this._labelTitle.Scale = BASE_TITLE_SCALE * scaleFactor;
                 // Update anchor for title (anchor is in unscaled coordinates)
@@ -431,10 +435,6 @@ public partial class WorldScene
                 {
                     this._buttons[i].MouseOffTextColor = i == this._selectedButtonIndex ? col.Gold : col.White;
                 }
-
-                // Update title based on time flow state
-                this._labelTitle.Text = this.SceneData.SyncInteractManager.TimeInteracter.TimeFlow ?
-                    MenuLocalization.EscapeMenuTitleTimeFlow : MenuLocalization.EscapeMenuTitleTimePause;
 
                 // Update world info from world settings
                 var settings = this.SceneData.World.Settings;
