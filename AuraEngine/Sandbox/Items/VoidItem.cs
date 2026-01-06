@@ -2,7 +2,7 @@
 
 public sealed class VoidItem: ItemTemplate
 { 
-    public VoidItem() : base(new())
+    public VoidItem() : base()
     {
         this.ItemConfig = new ItemConfig() { Mass = 0.5f, BlockLeftClick = BlockLeftClickBehave.Dig };
     }

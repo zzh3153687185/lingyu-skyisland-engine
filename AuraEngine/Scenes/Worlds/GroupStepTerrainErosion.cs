@@ -38,7 +38,7 @@ public class GroupStepTerrainErosion : IRenderGroupStep
         private readonly int[] _gridDx = [1, 1, 0, -1, -1, -1, 0, 1];
         private readonly int[] _gridDy = [0, 1, 1, 1, 0, -1, -1, -1];
 
-        public ErosionVertexGroup(IWorldSceneData sceneData, IIdTable idt, IDType[,] extendedAreas, vec2i chunkCoord, recti drawAreaLocal)
+        public ErosionVertexGroup(IWorldSceneData sceneData, IIdTables idt, IDType[,] extendedAreas, vec2i chunkCoord, recti drawAreaLocal)
         {
             InitializeEffects();
             this._atlas = new();

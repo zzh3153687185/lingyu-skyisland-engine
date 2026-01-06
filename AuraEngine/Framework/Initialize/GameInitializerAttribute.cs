@@ -13,12 +13,17 @@ namespace AuraEngine.Framework.Initialize
     /// Methods with lower estimated time will be called first.<br/>
     /// </summary>
     [AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
-    internal class GameInitializerAttribute(int estimatedWorkTime = 5) : Attribute
+    internal class GameInitializerAttribute(int estimatedWorkTime = 5, Type? dependency = null) : Attribute
     {
         /// <summary>
         /// Estimated time in milliseconds for the method to complete its work.<br/>
         /// Methods with lower estimated time will be called first.
         /// </summary>
         public int EstimatedWorkTime => estimatedWorkTime;
+
+        /// <summary>
+        /// The method in type which must be initialized earlier.
+        /// </summary>
+        public Type? Dependency => dependency;
     }
 }

@@ -42,7 +42,7 @@ public partial class WorldScene
 
         public IContainerBuffer ContainerBuffer => this._containerInteracter;
         public IBlockChunkBuffer ChunkBuffer => this._blockChunkInteracter;
-        public IIdTable IdTable => this._blockTableInteracter;
+        public IIdTables IdTable => this._blockTableInteracter;
         public IClientInitiativeInteractManager InitiativeInteracter => this._initiativeInteractManager;
         public IEntityBuffer EntityBuffer => this._entityInteracter;
         public ITimeInteracter TimeInteracter => this._worldTimeManager;

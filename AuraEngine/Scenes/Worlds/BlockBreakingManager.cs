@@ -13,7 +13,7 @@ internal class BlockBreakingManager
         public float Progress { get; set; }
     }
     private readonly Dictionary<Guid, EntityEntry> _map = []; 
-    public bool Dig(IIdTable tables, IBlockChunkBuffer buffer, IWorldEntity<IEntityData> source, float intensity, vec2i worldLoc)
+    public bool Dig(IIdTables tables, IBlockChunkBuffer buffer, IWorldEntity<IEntityData> source, float intensity, vec2i worldLoc)
     {
         vec2i chkLoc = vec2.Floor(worldLoc * 1.0f / BlockChunk.CHUNK_SIZE);
         vec2i localCoord = worldLoc - chkLoc * BlockChunk.CHUNK_SIZE;

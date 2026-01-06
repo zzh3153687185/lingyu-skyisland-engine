@@ -9,6 +9,5 @@ public partial class WorldScene
     {
         SyncServiceState ServiceState { get; }
         IClientInitiativeInteractManager InitiativeInteracter { get; }
-        IEntityBuffer EntityBuffer { get; }
     }
 }

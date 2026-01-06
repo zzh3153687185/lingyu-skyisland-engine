@@ -2,6 +2,7 @@
 using AuraEngine.Profile;
 using AuraEngine.Sandbox.Blocks;
 using AuraEngine.Sandbox.Items;
+using OpenTK.Platform.Windows;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,32 +12,44 @@ using System.Threading;
 
 namespace AuraEngine.Sandbox;
 
-public class IdTables : IIdTable
+public class IdTables : IIdTables
 {
     public class TypeMetadata
     {
         public required string TableBaseType { get; set; }
-        public required string[] TableTypes { get; set; }
+        public required string[] TableNamespaceIdentifiers { get; set; }
     }
     private class TemplateTable
     {
+        private readonly ReaderWriterLockSlim _lock = new();
         private readonly Type _baseType;
 
         public TypeMetadata Save()
         {
-            string[] types = new string[this._types.Count];
-            for (int i = 0; i < types.Length; i++) types[i] = this._types.ElementAt(i).Key.AssemblyQualifiedName!;
-            return new()
+            try
             {
-                TableBaseType = this._baseType.AssemblyQualifiedName!,
-                TableTypes = types
-            };
+                this._lock.EnterReadLock();
+                string[] namespaceIdentifiers = new string[this._used];
+                for (int i = 0; i < _used; i++)
+                {
+                    namespaceIdentifiers[i] = _objs[i].NamespaceIdentifier;
+                }
+                return new()
+                {
+                    TableBaseType = this._baseType.AssemblyQualifiedName!,
+                    TableNamespaceIdentifiers = namespaceIdentifiers
+                };
+
+            }
+            finally
+            {
+                this._lock.ExitReadLock();
+            }
         }
 
         private readonly ISandboxTemplate[] _objs = new ISandboxTemplate[IDType.MaxValue];
-
-        private readonly Dictionary<Type, IDType> _types = [];
-        private Dictionary<string, IDType> _namespaceIndex = [];
+         
+        private readonly Dictionary<string, IDType> _namespaceIndex = [];
 
         private IDType _used = 0;
 
@@ -44,13 +57,12 @@ public class IdTables : IIdTable
         {
             this._baseType = baseType;
         }
-        public TemplateTable(Type baseType, Type[] data)
+        public TemplateTable(Type baseType, ISandboxTemplate[] data)
         {
             this._baseType = baseType;
-            foreach (var type in data)
-            {
-                this._types.Add(type, this._used);
-                ISandboxTemplate cur = (ISandboxTemplate)Activator.CreateInstance(type)!;
+            foreach (var obj in data)
+            { 
+                ISandboxTemplate cur = obj;
                 this._objs[this._used] = cur;
                 this._namespaceIndex.Add(cur.NamespaceIdentifier, this._used);
                 this._used++;
@@ -58,29 +70,57 @@ public class IdTables : IIdTable
         }
         public IDType Find(ISandboxTemplate obj)
         {
-            return this._namespaceIndex[obj.NamespaceIdentifier];
+            try
+            {
+                this._lock.EnterReadLock();
+                return this._namespaceIndex[obj.NamespaceIdentifier];
+            }
+            finally
+            {
+                this._lock.ExitReadLock();
+            }
         }
         public IDType Find(string namespaceIdentifier)
         {
-            IDType ret = this._namespaceIndex[namespaceIdentifier];
-            if (ret >= this._used)
-                throw new InvalidOperationException($"The object {namespaceIdentifier} is not registered in table.");
-            return ret;
+            try
+            {
+                this._lock.EnterReadLock();
+                IDType ret = this._namespaceIndex[namespaceIdentifier];
+                if (ret >= this._used)
+                    throw new InvalidOperationException($"The object {namespaceIdentifier} is not registered in table.");
+                return ret;
+            }
+            finally
+            {
+                this._lock.ExitReadLock();
+            }
         }
         public (IDType type, bool updated) Register(ISandboxTemplate obj)
         {
-            if (this._used >= IDType.MaxValue) throw new InvalidOperationException("No more IDs available in this table.");
-            if (this._types.TryGetValue(obj.GetType(), out IDType id))
+            try
             {
-                if (this._objs[id].NamespaceIdentifier != obj.NamespaceIdentifier)
-                    throw new InvalidImplementationException("A template instance must have const namespace identifier");
-                this._objs[id] = obj;
-                return (id, false);
+                this._lock.EnterUpgradeableReadLock();
+                if (this._used >= IDType.MaxValue) throw new InvalidOperationException("No more IDs available in this table.");
+                if (this._namespaceIndex.TryGetValue(obj.NamespaceIdentifier, out IDType id))
+                {
+                    return (id, false);
+                }
+                try
+                {
+                    this._lock.EnterWriteLock();
+                    this._namespaceIndex.Add(obj.NamespaceIdentifier, this._used);
+                    this._objs[this._used] = obj;
+                    return (this._used++, true);
+                }
+                finally
+                {
+                    this._lock.ExitWriteLock();
+                }
             }
-            this._types.Add(obj.GetType(), this._used);
-            this._namespaceIndex.Add(obj.NamespaceIdentifier, this._used);
-            this._objs[this._used] = obj;
-            return (this._used++, true);
+            finally
+            {
+                this._lock.ExitUpgradeableReadLock();
+            }
         }
 
         public object this[int index]
@@ -88,21 +128,28 @@ public class IdTables : IIdTable
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => this._objs[index];
         }
+
+        public IDType TryFind(string namespaceIdentifier)
+        {
+            if (this._namespaceIndex.TryGetValue(namespaceIdentifier, out IDType id))
+                return id;
+            return IDType.MaxValue;
+        }
     }
 
-    private class TableMetadatas
+    private class TableMetadataCollection
     {
         public required TypeMetadata[] Metadatas { get; set; }
     }
     private IProfileEntry? _tableMetadatasProfile;
     private IProfileEntry TableMetadatasProfile => this._tableMetadatasProfile ??= this._world.Files.LoadOrCreate(
         this.Path,
-        () => new TableMetadatas()
+        () => new TableMetadataCollection()
         {
             Metadatas = [],
         });
 
-    private readonly Dictionary<string, TemplateTable> _templateTables; 
+    private readonly Dictionary<string, TemplateTable> _templateTables;
     private TemplateTable _blockTable = null!;
     private TemplateTable _itemTable = null!;
     private TemplateTable _entityTable = null!;
@@ -114,8 +161,8 @@ public class IdTables : IIdTable
         this._templateTables = [];
         this._world = world;
         this.TableMetadatasProfile.BeforeSave = this.Flush;
-        this.Initialize(); 
-        RegisterDefaultIDs();
+        this.Initialize();
+        this.RegisterDefaultIDs();
     }
 
     private void RegisterDefaultIDs()
@@ -138,7 +185,7 @@ public class IdTables : IIdTable
     private void Flush()
     {
         if (!this._updated) return;
-        var metadatas = new TableMetadatas()
+        var metadatas = new TableMetadataCollection()
         {
             Metadatas = [.. this._templateTables.Values.Select(t => t.Save())]
         };
@@ -152,16 +199,16 @@ public class IdTables : IIdTable
     {
         if (this._initialized) return;
         this._initialized = true;
-        if (this.TableMetadatasProfile.TryDeseralize<TableMetadatas>(out var metadatas))
+        if (this.TableMetadatasProfile.TryDeseralize<TableMetadataCollection>(out var metadatas))
         {
             // load existing tables from metadata
             foreach (var target in metadatas.Metadatas)
             {
                 Type baseType = Type.GetType(target.TableBaseType)!
                     ?? throw new InvalidOperationException($"Failed to load base type {target.TableBaseType}.");
-                Type[] data = new Type[target.TableTypes.Length];
-                for (int i = 0; i < data.Length; i++) data[i] = Type.GetType(target.TableTypes[i])!
-                    ?? throw new InvalidOperationException($"Failed to load type {target.TableTypes[i]}.");
+                ISandboxTemplate[] data = new ISandboxTemplate[target.TableNamespaceIdentifiers.Length];
+                for (int i = 0; i < data.Length; i++) data[i] = StaticTable.Find(baseType, target.TableNamespaceIdentifiers[i])!
+                    ?? throw new InvalidOperationException($"Failed to load type {target.TableNamespaceIdentifiers[i]}.");
                 var table = new TemplateTable(baseType, data);
                 this._templateTables[baseType.Name] = table;
             }
@@ -189,60 +236,57 @@ public class IdTables : IIdTable
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public BlockTemplate GetBlock(IDType id)
-    { 
+    {
         return this._blockTable[id] as BlockTemplate ?? throw new KeyNotFoundException($"BlockTemplate with ID {id} not found.");
     } 
-    /// <summary>
-    /// Attempts to retrieve the block template associated with the specified identifier.
-    /// </summary>
-    /// <param name="id">The identifier of the block to retrieve.</param>
-    /// <returns>The block template corresponding to the specified id, or <c>null</c> if block is not registered.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public BlockTemplate? TryGetBlock(IDType id)
-    {
-        return this._blockTable[id] as BlockTemplate;
-    }
     public IslandTemplate GetIsland(IDType id)
-    { 
-        return this._templateTables[typeof(IslandTemplate).Name][id] as IslandTemplate ?? throw new KeyNotFoundException($"IslandTemplate with ID {id} not found.");
-    }
-    public ItemTemplate? TryGetItem(IDType id)
     {
-        return this._itemTable[id] as ItemTemplate;
-    }
+        return this._templateTables[typeof(IslandTemplate).Name][id] as IslandTemplate ?? throw new KeyNotFoundException($"IslandTemplate with ID {id} not found.");
+    } 
     public ItemTemplate GetItem(IDType id)
     {
         return this._itemTable[id] as ItemTemplate ?? throw new KeyNotFoundException($"ItemTemplate with ID {id} not found.");
-    } 
+    }
 
     public EntityTemplate GetEntity(IDType id)
     {
         return this._entityTable[id] as EntityTemplate ?? throw new KeyNotFoundException($"EntityTemplate with ID {id} not found.");
     }
-
-    private readonly object _registerLock = new();
+     
     private bool _updated = false;
 
     internal IDType Register(ISandboxTemplate info)
     {
-        Type? t = info.GetType();
+        Type t = this.FindInfoTable(info.GetType()) ?? throw new ArgumentException("Info must be derived from a sandbox template abstract type", nameof(info));
+        var table = this._templateTables[t.Name];
+        (IDType result, bool updated) = table.Register(info);
+        this._updated |= updated;
+        return result;
+    }
+
+    private Type? FindInfoTable(Type type)
+    {
+        Type? t = type;
         while (t != null)
         {
             if (this._templateTables.ContainsKey(t.Name)) break;
             t = t.BaseType;
         }
-        if (t is null) throw new ArgumentException(nameof(info), "Info must be derived from a sandbox template abstract type");
-        lock (this._registerLock)
-        {
-            var table = this._templateTables[t.Name];
-            (IDType result, bool updated) = table.Register(info);
-            this._updated |= updated;
-            return result;
-        }
+
+        return t;
+    }
+
+    public IDType GetIdForItem(string itemNamespaceIdentifier)
+    {
+        return this._itemTable.Find(itemNamespaceIdentifier);
+    }
+    public IDType TryGetIdForItem(string itemNamespaceIdentifier)
+    {
+        return this._itemTable.TryFind(itemNamespaceIdentifier);
     }
 
     public IDType GetIdFor<T>(string namespaceIdentifier)
-    { 
+    {
         if (!this._templateTables.TryGetValue(typeof(T).Name, out var table))
             throw new InvalidOperationException($"type {typeof(T).Name} is not a valid table type");
         return table.Find(namespaceIdentifier);

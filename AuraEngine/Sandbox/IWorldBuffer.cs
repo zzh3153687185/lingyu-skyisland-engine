@@ -2,7 +2,7 @@
 
 public interface IWorldBufferProvider
 {
-    IIdTable IdTable { get; }
+    IIdTables IdTable { get; }
     ITimeInteracter TimeInteracter { get; }
     IBlockChunkBuffer ChunkBuffer { get; }
     IContainerBuffer ContainerBuffer { get; }
