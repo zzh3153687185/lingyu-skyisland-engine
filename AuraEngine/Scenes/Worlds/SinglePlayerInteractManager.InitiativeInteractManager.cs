@@ -65,7 +65,7 @@ public partial class WorldScene
                 chunk.SetBlock(localCoord, tpl);
                 this.AfterOverlayBreak?.Invoke(_blockBreakArgs);
                 if (oldTpl.LootGenerater is LootGenerater gen) {
-                    var loot = gen.Generate(_world.WorldTables, breaker);
+                    var loot = gen.Generate(_world, breaker);
                     List<ItemRegistery> notReceived;
                     if (breaker.Data is IInventoryEntityData dat)
                     {

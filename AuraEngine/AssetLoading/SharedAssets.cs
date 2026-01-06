@@ -326,19 +326,37 @@ namespace AuraEngine.AssetLoading
             public static SpriteSet BlockGrass { get; internal set; } = null!;
 
             [Asset(true, "blk_dune")]
-            public static Texture2D BlockDune { get; internal set; } = null!;
+            public static SpriteSet BlockDune { get; internal set; } = null!;
 
             [Asset(true, "blk_dunetop")]
-            public static Texture2D BlockDuneTop { get; internal set; } = null!;
+            public static SpriteSet BlockDuneTop { get; internal set; } = null!;
 
             [Asset(true, "blk_sand")]
-            public static Texture2D BlockSand { get; internal set; } = null!;
+            public static SpriteSet BlockSand { get; internal set; } = null!;
 
             [Asset(true, "blk_sandstone")]
-            public static Texture2D BlockSandstone { get; internal set; } = null!;
+            public static SpriteSet BlockSandstone { get; internal set; } = null!;
 
             [Asset(true, "blk_water")]
-            public static Texture2D BlockWater { get; internal set; } = null!;
+            public static SpriteSet BlockWater { get; internal set; } = null!;
+
+            [Asset(true, "item_flower_yellow")]
+            public static Texture2D ItemFlowerYellow { get; internal set; } = null!;
+
+            [Asset(true, "item_flower_pink")]
+            public static Texture2D ItemFlowerPink { get; internal set; } = null!;
+
+            [Asset(true, "item_flower_blue")]
+            public static Texture2D ItemFlowerBlue { get; internal set; } = null!;
+
+            [Asset(true, "item_flower_red")]
+            public static Texture2D ItemFlowerRed { get; internal set; } = null!;
+
+            [Asset(true, "item_fiber")]
+            public static Texture2D ItemFiber { get; internal set; } = null!;
+
+            [Asset(true, "item_spatial_ring")]
+            public static Texture2D ItemSpatialRing { get; internal set; } = null!;
         }
 
         /// <summary>

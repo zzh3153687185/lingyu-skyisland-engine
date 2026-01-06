@@ -1,12 +1,13 @@
-﻿using AuraEngine.Utilities;
+﻿using AuraEngine.Sandbox.Items;
+using AuraEngine.Sandbox.Lootings;
+using AuraEngine.Utilities;
 
 namespace AuraEngine.Sandbox.Blocks;
 
 public sealed class GrassOverlayA : OverlayTemplate
 { 
     public GrassOverlayA() : base(
-        Textures.OverlayGrass[0], 
-        new(vec2.Zero, Textures.OverlayGrass[0].Size),
+        Textures.OverlayGrass,  
         new()
         {
             BreakLevel = 0,
@@ -14,9 +15,11 @@ public sealed class GrassOverlayA : OverlayTemplate
         new()
         { 
             WorldOffsetRange = 0.1f,
-            ShadowOffset = -0.145f
+            ShadowOffset = -0.145f,
+            SpriteSetIndex = 0
         }
     )
     {
+        LootGenerater = new ProbableItemGenerater(new FiberItem(), 0.1f);
     }
 }

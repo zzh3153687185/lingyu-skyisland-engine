@@ -3,10 +3,13 @@ using AuraEngine.Framework.Physics;
 using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
 using AuraEngine.Sandbox.Blocks;
+using AuraEngine.Sandbox.Entities;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Buffers;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -21,12 +24,15 @@ public class GroupStepOverlayVertex : IRenderGroupStep
 {
     private static MatrixTransformShader _effectVP3tBlock = null!;
     private static MatrixTransformShader _effectVP3tEntity = null!;
+    private static MatrixTransformShader _effectVP3ctEntity = null!;
     public GroupStepOverlayVertex()
     {
         _effectVP3tBlock ??= MatrixTransformShader.NewVP3T();
         _effectVP3tBlock.Discard = true;
         _effectVP3tEntity ??= MatrixTransformShader.NewVP3T();
         _effectVP3tEntity.Discard = true;
+        _effectVP3ctEntity ??= MatrixTransformShader.NewVP3CT();
+        _effectVP3ctEntity.Discard = true;
     }
 
     private const int FAR_PLANE_LOC = 16384;
@@ -37,9 +43,11 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         private IndexBuffer _indexBuffer;
         private int _objectCount;
         private int _capacity;
+        private StaticAtlas? _atlas;
 
-        public OverlayVertexGroup(Vp3t[] vertices, int[] indices, int objectCount)
+        public OverlayVertexGroup(Vp3t[] vertices, int[] indices, int objectCount, StaticAtlas? atlas = null)
         {
+            this._atlas = atlas;
             this._objectCount = objectCount;
             var device = GameStates.Global.Device;
 
@@ -58,31 +66,20 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                 this._indexBuffer.SetData(indices, 0, objectCount * 6);
             }
         }
-
-        private int[] _zeroTmp = [];
-        private int[] GenZeroBuffer(int count)
+         
+        public void Update(Vp3t[] vertices, int[] indices, int objectCount, StaticAtlas? atlas = null)
         {
-            if (count > this._zeroTmp.Length)
-            {
-                this._zeroTmp = new int[count * 2];
-            }
-            return this._zeroTmp;
-        }
-
-        public void Update(Vp3t[] vertices, int[] indices, int objectCount)
-        {
+            this._atlas?.Dispose();
+            this._atlas = atlas;
             int oldCount = this._objectCount;
 
             this._objectCount = objectCount;
 
             if (objectCount == 0)
                 return;
-
-            bool needWriteZero = oldCount < objectCount;
-
+              
             if (objectCount > this._capacity)
-            {
-                needWriteZero = false;
+            { 
                 int newCapacity = Math.Min(objectCount * 2, BLOCK_COUNT_MAXIMUM);
 
                 this._dynamicVertexBuffer.Dispose();
@@ -106,16 +103,13 @@ public class GroupStepOverlayVertex : IRenderGroupStep
 
             this._dynamicVertexBuffer.SetData(vertices, 0, objectCount * 4);
             this._indexBuffer.SetData(indices, 0, objectCount * 6);
-            if (needWriteZero)
-            {
-                int zeroLength = oldCount - objectCount;
-                this._indexBuffer.SetData(objectCount * 6 * sizeof(int), this.GenZeroBuffer(zeroLength), 0, zeroLength);
-            }
         }
 
-        public void ApplyAndDraw(Matrix world, Matrix view, vec2i renderTargetSize, Texture2D texture, SamplerState state)
+        public void ApplyAndDraw(Matrix world, Matrix view, vec2i renderTargetSize, Texture2D? texture, SamplerState state)
         {
             if (this._objectCount == 0) return;
+            texture ??= this._atlas?.AtlasTexture;
+
             int width = renderTargetSize.X, height = renderTargetSize.Y;
             var device = GameStates.Global.Device;
             device.BlendState = BlendState.AlphaBlend;
@@ -145,10 +139,11 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         {
             this._dynamicVertexBuffer.Dispose();
             this._indexBuffer.Dispose();
+            this._atlas?.Dispose();
         }
     }
 
-    private OverlayVertexGroup? Generate(IWorldSceneData data, IReadonlyBlockChunk chk, recti drawArea)
+    private OverlayVertexGroup[]? Generate(IWorldSceneData data, IReadonlyBlockChunk chk, recti drawArea)
     {
         var surf = data.SurfaceManager.BlockAtlas;
         if (surf.RenderTarget is null) return null;
@@ -161,11 +156,20 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         int s = chk.ChunkCoord.X, t = chk.ChunkCoord.Y;
 
         int len = (drawArea.Width + 1) * (drawArea.Height + 1) * 4;
+        StaticAtlas? atlas2 = null;
 
-        Vp3t[] vertices = new Vp3t[len * 4];
-        int[] indices = new int[len * 6];
+        Vp3t[] vertices = ArrayPool<Vp3t>.Shared.Rent(len * 4);
+        Vp3t[] verticesLargeObj = ArrayPool<Vp3t>.Shared.Rent(len * 4);
+        int[] indices = ArrayPool<int>.Shared.Rent(len * 6);
+        int[] indicesLargeObj = ArrayPool<int>.Shared.Rent(len * 6);
+
+        List<vec2i> unsolved = [];
+
         int idxV = 0, idxI = 0;
+        int idxV2 = 0, idxI2 = 0;
+
         int dx = s * BlockChunk.CHUNK_SIZE, dy = t * BlockChunk.CHUNK_SIZE;
+        vec2i bts = surf.BlockTextureSize;
         for (int x = drawArea.Left; x <= drawArea.Right; x++)
         {
             for (int y = drawArea.Top; y <= drawArea.Bottom; y++)
@@ -173,42 +177,101 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                 IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Overlay;
                 if (blkId == VoidOverlay.ID) continue;
                 var blk = idt.GetBlock(blkId);
-                int blkTexId = atlas.TryGetIndex(blkId);
-                if (blkTexId == 0) blkTexId = atlas.Insert(blkId);
-                rect blkTexUV = surf.Read(blkTexId);
                 var config = blk.RenderConfig;
-                vec3 offset = vec3.Zero;
-                if (config.WorldOffsetRange > 0.0f)
+                int idx = config.SpriteSetIndex;
+                if (idx >= 0 && blk.Sprite is not null && blk.Sprite[idx].SizeI != bts)
                 {
-                    vec2i loc = new(x + dx, y + dy);
-                    offset = new vec3(config.GetOffset(loc), 0.0f);
+                    atlas2 ??= new();
+                    atlas2.Add(blk.Sprite[idx]);
+                    unsolved.Add(new(x, y));
                 }
+                else
+                {
+                    int blkTexId = atlas.TryGetIndex(blkId);
+                    if (blkTexId == 0) blkTexId = atlas.Insert(blkId);
+                    rect blkTexUV = surf.Read(blkTexId);
+                    vec3 offset = vec3.Zero;
+                    if (config.WorldOffsetRange > 0.0f)
+                    {
+                        vec2i loc = new(x + dx, y + dy);
+                        offset = new vec3(config.GetOffset(loc), 0.0f);
+                    }
 
-                float z = -(y + 1 + config.ShadowOffset);
-                vertices[idxV + 0] = new(new vec3(x, y, z) + offset, blkTexUV.TopLeft + halfTexelSize * vec2.Quadrant1);
-                vertices[idxV + 1] = new(new vec3(x + 1, y, z) + offset, blkTexUV.TopRight + halfTexelSize * vec2.Quadrant2);
-                vertices[idxV + 2] = new(new vec3(x + 1, y + 1, z) + offset, blkTexUV.BottomRight + halfTexelSize * vec2.Quadrant3);
-                vertices[idxV + 3] = new(new vec3(x, y + 1, z) + offset, blkTexUV.BottomLeft + halfTexelSize * vec2.Quadrant4);
-                indices[idxI + 0] = idxV + 0;
-                indices[idxI + 1] = idxV + 1;
-                indices[idxI + 2] = idxV + 2;
-                indices[idxI + 3] = idxV + 0;
-                indices[idxI + 4] = idxV + 2;
-                indices[idxI + 5] = idxV + 3;
-                idxV += 4;
-                idxI += 6;
+                    float z = -(y + 1 + config.ShadowOffset);
+                    vertices[idxV + 0] = new(new vec3(x, y, z) + offset, blkTexUV.TopLeft + halfTexelSize * vec2.Quadrant1);
+                    vertices[idxV + 1] = new(new vec3(x + 1, y, z) + offset, blkTexUV.TopRight + halfTexelSize * vec2.Quadrant2);
+                    vertices[idxV + 2] = new(new vec3(x + 1, y + 1, z) + offset, blkTexUV.BottomRight + halfTexelSize * vec2.Quadrant3);
+                    vertices[idxV + 3] = new(new vec3(x, y + 1, z) + offset, blkTexUV.BottomLeft + halfTexelSize * vec2.Quadrant4);
+                    indices[idxI + 0] = idxV + 0;
+                    indices[idxI + 1] = idxV + 1;
+                    indices[idxI + 2] = idxV + 2;
+                    indices[idxI + 3] = idxV + 0;
+                    indices[idxI + 4] = idxV + 2;
+                    indices[idxI + 5] = idxV + 3;
+                    idxV += 4;
+                    idxI += 6;
+                }
             }
         }
-        if (this._glResources != null)
+
+        if(atlas2 is not null)
         {
-            this._glResources.Update(vertices, indices, idxV / 4);
-            return this._glResources;
+            atlas2.Build(mipmap: true);
+            vec2 halfTexelSize2 = new vec2(0.05f, 0.05f) / atlas2.AtlasTexture.Size;
+            foreach (var loc in unsolved)
+            {
+                int x = loc.X, y = loc.Y;
+                IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Overlay;
+                var blk = idt.GetBlock(blkId);
+                var config = blk.RenderConfig;
+                int idx = config.SpriteSetIndex;
+                var tex = blk.Sprite![idx];
+                rect src = atlas2.GetUV(tex);
+
+                float z = -(y + 1 + config.ShadowOffset);
+                vec3 offset = vec3.Zero;
+                if (config.WorldOffsetRange > 0.0f)
+                { 
+                    offset = new vec3(config.GetOffset(new(x + dx, y + dy)), 0.0f);
+                }
+                verticesLargeObj[idxV2 + 0] = new(new vec3(x, y, z) + offset, src.TopLeft + halfTexelSize2 * vec2.Quadrant1);
+                verticesLargeObj[idxV2 + 1] = new(new vec3(x + 1, y, z) + offset, src.TopRight + halfTexelSize2 * vec2.Quadrant2);
+                verticesLargeObj[idxV2 + 2] = new(new vec3(x + 1, y + 1, z) + offset, src.BottomRight + halfTexelSize2 * vec2.Quadrant3);
+                verticesLargeObj[idxV2 + 3] = new(new vec3(x, y + 1, z) + offset, src.BottomLeft + halfTexelSize2 * vec2.Quadrant4);
+                indicesLargeObj[idxI2 + 0] = idxV2 + 0;
+                indicesLargeObj[idxI2 + 1] = idxV2 + 1;
+                indicesLargeObj[idxI2 + 2] = idxV2 + 2;
+                indicesLargeObj[idxI2 + 3] = idxV2 + 0;
+                indicesLargeObj[idxI2 + 4] = idxV2 + 2;
+                indicesLargeObj[idxI2 + 5] = idxV2 + 3;
+                idxV2 += 4;
+                idxI2 += 6;
+            }
         }
-        OverlayVertexGroup ans = new(vertices, indices, idxV / 4);
-        return ans;
+
+        try
+        {
+            if (this._glResources != null)
+            {
+                this._glResources[0].Update(vertices, indices, idxV / 4);
+                this._glResources[1].Update(verticesLargeObj, indicesLargeObj, idxV2 / 4, atlas2);
+                return this._glResources;
+            }
+            OverlayVertexGroup ans1 = new(vertices, indices, idxV / 4);
+            OverlayVertexGroup ans2 = new(verticesLargeObj, indicesLargeObj, idxV2 / 4, atlas2);
+            return [ans1, ans2];
+        }
+        finally
+        {
+            // return arrays
+            ArrayPool<Vp3t>.Shared.Return(vertices);
+            ArrayPool<Vp3t>.Shared.Return(verticesLargeObj);
+            ArrayPool<int>.Shared.Return(indices);
+            ArrayPool<int>.Shared.Return(indicesLargeObj);
+        }
     }
 
-    private OverlayVertexGroup? _glResources = null!;
+    private OverlayVertexGroup[]? _glResources = null!;
     private readonly vec3[] _momentums = new vec3
         [(1 << (2 * BlockChunk.CHUNK_SIZE_BIT)) >> (2 * BlockChunk.RENDER_SPLIT_SIZE_BIT)];
 
@@ -218,7 +281,8 @@ public class GroupStepOverlayVertex : IRenderGroupStep
     {
         if (this.Disposed) return;
         GC.SuppressFinalize(this);
-        this._glResources?.Dispose();
+        this._glResources?[0].Dispose();
+        this._glResources?[1].Dispose();
         this.Disposed = true;
     }
 
@@ -244,11 +308,12 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         var chk = this._chunk!;
         vec2 offset = chk.ChunkCoord * BlockChunk.CHUNK_SIZE;
         Matrix worldTransform = Matrix.CreateTranslation(new vec3(offset, camY - offset.Y) + vec3.UnitZ * (FAR_PLANE_LOC * GroupRenderStepLayer.Overlay.Depth));
-        this._glResources.ApplyAndDraw(
-            worldTransform,
-            worldSurf.ViewTransform, new(size.Width, size.Height), atlasTex,
-            camScale > 32f ? SamplerState.PointClamp : _scaledSampler
-        );
+        for(int i = 0; i < 2; i++)
+            this._glResources[i].ApplyAndDraw(
+                worldTransform,
+                worldSurf.ViewTransform, new(size.Width, size.Height), atlasTex,
+                camScale > 32f ? SamplerState.PointClamp : _scaledSampler
+            );
     }
     private readonly vec2[] _entityVertexArray = new vec2[4];
     public void DrawEntity(ReadOnlySpan<IWorldEntity> entities)
@@ -263,7 +328,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         float camY = this._data.Camera.Centre.Y;
 
         Matrix worldTransform = Matrix.CreateTranslation(
-            new vec3(vec2.Zero, camY - offset.Y)
+            new vec3(vec2.Zero, camY)
             + vec3.UnitZ * (FAR_PLANE_LOC * GroupRenderStepLayer.Overlay.Depth)
         );
 
@@ -287,6 +352,24 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             }
             else 
                 this.DrawNoZ(chk, device, entity);
+        }
+        bool firstEntity = true;
+        foreach (IWorldEntity entity in entities)
+        {
+            if (entity.Data is not IPlayerEntityData) continue;
+            if (firstEntity)
+            {
+                firstEntity = false;
+                _effectVP3ctEntity.Projection = Matrix.CreateOrthographicOffCenter(
+                    0, size.Width,     // left, right
+                    size.Height, 0,    // bottom, top 
+                    0, FAR_PLANE_LOC     // near, far
+                );
+                _effectVP3ctEntity.View = worldSurf.ViewTransform;
+                _effectVP3ctEntity.World = worldTransform;
+                _effectVP3ctEntity.ApplyParameters();
+            }
+            this.DrawLowZTint(chk, device, entity); 
         }
     }
 
@@ -339,6 +422,61 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                     new(new(this._entityVertexArray[1], z), origin + vec2.UnitX * sz),
                     new(new(this._entityVertexArray[2], z), origin + vec2.One * sz),
                     new(new(this._entityVertexArray[3], z), origin + vec2.UnitY * sz),
+            ], 0, 4,
+            [0, 1, 2, 0, 2, 3], 0, 2
+        );
+    }
+
+    private void DrawLowZTint(IReadonlyBlockChunk chk, GraphicsDevice device, IWorldEntity entity)
+    { 
+        var dat = entity.Data.UIData;
+        var tex = dat.UITexture;
+        if (tex is null) return;
+
+        vec2 srcLoc1 = entity.Data.Location - dat.UISize * dat.UVAnchor;
+        vec2 srcLoc2 = entity.Data.Location + vec2.UnitY * dat.ZOffset;
+        vec2i localCoord = vec2.Floor(srcLoc2 - BlockChunk.CHUNK_SIZE * chk.ChunkCoord - vec2.UnitY * 0.1f);
+        vec2i worldCoord = localCoord + BlockChunk.CHUNK_SIZE * chk.ChunkCoord;
+        IDType overlayId = chk[localCoord].Overlay;
+        float intensity = 0.25f;
+        if (overlayId != VoidOverlay.ID)
+        {
+            var overlayBlock = this._data!.SyncInteractManager.IdTable.GetBlock(overlayId);
+            var config = overlayBlock.RenderConfig;
+            float overlayRealY =
+                1.0f + config.ShadowOffset +
+                worldCoord.Y;
+            if (config.WorldOffsetRange > 0.0f)
+            {
+                overlayRealY += config.GetOffset(worldCoord).Y;
+            }
+            float entityRealY = srcLoc2.Y;
+            if (entityRealY <= overlayRealY)
+            {
+                intensity = MathF.Max(0.2f, 0.7f - (overlayRealY - entityRealY) * 3f);
+            }
+        }
+        rect src = dat.UICoordSourceXY;
+        vec2 sz = src.Size / tex.Size;
+        vec2 origin = src.TopLeft / tex.Size;
+        rect loc = new(srcLoc1, dat.UISize);
+        loc.RotateAndScale(
+            entity.Data.Location,
+            entity.Data.RotationDeg, entity.Data.Scale,
+            this._entityVertexArray
+        );
+        float z = -(entity.Data.Location.Y + dat.ZOffset) - 15.0f;
+
+        _effectVP3ctEntity.ApplyEffect();
+        device.Textures[0] = tex;
+        col c = col.White * intensity;
+        device.DrawUserIndexedPrimitives<Vp3ct>(
+            PrimitiveType.TriangleList,
+            [
+                new(new(this._entityVertexArray[0], z), c, origin + vec2.Zero * sz),
+                new(new(this._entityVertexArray[1], z), c, origin + vec2.UnitX * sz),
+                new(new(this._entityVertexArray[2], z), c, origin + vec2.One * sz),
+                new(new(this._entityVertexArray[3], z), c, origin + vec2.UnitY * sz),
             ], 0, 4,
             [0, 1, 2, 0, 2, 3], 0, 2
         );
@@ -400,7 +538,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             if (this._dirty)
             {
                 var newResources = this.Generate(this._data!, this._chunk!, this._drawAreaLocal);
-                if (this._glResources != newResources) this._glResources?.Dispose();
+                if (this._glResources != newResources) this._glResources?.Foreach(x => x.Dispose());
                 this._glResources = newResources;
                 this._dirty = false;
             }

@@ -18,34 +18,18 @@ public abstract class BlockTemplate : ISandboxTemplate
     /// The ID of the block. Only set this when loading the world id table.
     /// </summary>
     private IDType _blockId { get; set; } = IDType.MaxValue;
-
-    [JsonIgnore]
-    public Texture2D? Texture { get; protected set; }
-
+     
     [JsonIgnore]
     public SpriteSet? Sprite { get; protected set; }
-
-    [JsonIgnore]
-    public rect SourceRect { get; protected set; }
-
+     
     public string NamespaceIdentifier { 
         get => field ??= this.GetType().SandboxName!; 
         protected set => field = value; 
     }
+     
 
-    public BlockTemplate(Texture2D? texture, rect? sourceRect, BlockConfig? config = null, BlockRenderConfig? renderConfig = null)
-    {
-        this.Texture = texture;
-        this.SourceRect = sourceRect ?? SpriteSetFormat.PixelExtend.SourceRect;
-        this.Config = config ?? new BlockConfig();
-        this.RenderConfig= renderConfig ?? new BlockRenderConfig();
-        AfterReload += this.OnWorldReload;
-    }
-
-    public BlockTemplate(SpriteSet sprite, BlockConfig? config = null, BlockRenderConfig? renderConfig = null) 
-    {
-        this.Texture = sprite.NeutralTile;
-        this.SourceRect = sprite.NeutralSourceRect;
+    public BlockTemplate(SpriteSet? sprite, BlockConfig? config = null, BlockRenderConfig? renderConfig = null) 
+    { 
         this.Sprite = sprite;
         this.Config = config ?? new BlockConfig();
         this.RenderConfig = renderConfig ?? new BlockRenderConfig();
@@ -55,9 +39,7 @@ public abstract class BlockTemplate : ISandboxTemplate
     protected virtual void OnWorldReload()
     {
         var ins = (BlockTemplate)Activator.CreateInstance(this.GetType())!;
-        if (this.Texture != ins.Texture)
-            this.Texture?.Dispose();
-        this.Texture = ins.Texture;
+        this.Sprite = ins.Sprite;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

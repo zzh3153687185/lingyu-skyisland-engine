@@ -171,6 +171,11 @@ namespace AuraEngine.Utilities
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 get => tex.Bounds.Size.ToVector2();
             }
+            public vec2i SizeI
+            {
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                get => tex.Bounds.Size;
+            }
             public void Dump()
             {
                 string folder = "Dump";

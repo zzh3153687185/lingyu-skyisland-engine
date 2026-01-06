@@ -57,8 +57,6 @@ public class GroupStepTerrainErosion : IRenderGroupStep
                     IDType blkId = extendedAreas[x + 1, y + 1];
                     if (blkId == VoidTerrain.ID) continue;
                     var template = idt.GetBlock(blkId);
-                    if (template.Texture is not null)
-                        this._atlas.Add(template.Texture);
                     var sprite = template.Sprite;
                     if (sprite is null) continue;
                     if (usedId.Contains(blkId)) continue;
@@ -92,6 +90,11 @@ public class GroupStepTerrainErosion : IRenderGroupStep
                     var template = idt.GetBlock(blkId);
                     var sprite = template.Sprite;
                     if (sprite is null) continue;
+                    if (
+                        sprite.Format != SpriteSetFormat.NineCellGrid &&
+                        sprite.Format != SpriteSetFormat.NineCellArray &&
+                        sprite.Format != SpriteSetFormat.NineCellArrayExtend)
+                        continue;
                     bool exist = false;
                     for (int k = 0; k < 8; k++)
                     {
@@ -216,17 +219,16 @@ public class GroupStepTerrainErosion : IRenderGroupStep
                             baseIndexFluid += 3;
                         }
                         else
-                        {
-                            var texture2 = template2.Texture;
+                        { 
                             rect src;
-                            if (texture2 is null)
+                            if (template2.Sprite is null)
                             {
-                                texture2 = Textures.BlackUnit;
+                                var texture2 = Textures.BlackUnit;
                                 src = this._atlas.GetUV(texture2);
                             }
                             else
                             {
-                                src = this._atlas.GetUV(texture2, template2.SourceRect);
+                                src = this._atlas.GetUV(template2.Sprite.NeutralTile, template2.Sprite.NeutralSourceRect);
                             }
 
                             vertices.Add(new(new vec3(offset + new vec2(x, y) + p1, dep1), src.Lerp(p1)));

@@ -9,7 +9,7 @@ public sealed class BlueFlowerItem : ItemTemplate
         this.ItemConfig = new ItemConfig()
         {
             Mass = 0.5f,
-            Icon = Textures.OverlayFlowerBlue.NeutralTile,
+            Icon = Textures.ItemFlowerBlue,
             BlockLeftClick = BlockLeftClickBehave.Dig,
             BlockRightClick = BlockRightClickBehave.Place,
         };

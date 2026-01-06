@@ -4,5 +4,5 @@ namespace AuraEngine.Sandbox;
 
 public abstract class LootGenerater
 {
-    public abstract List<ItemRegistery> Generate(IdTables table, IWorldEntity entity);
+    public abstract List<ItemRegistery> Generate(World world, IWorldEntity entity);
 }
