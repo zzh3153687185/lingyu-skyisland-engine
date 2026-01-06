@@ -742,4 +742,43 @@
   <data name="UISettingsAA8x" xml:space="preserve">
     <value>8x</value>
   </data>
+  <data name="UISynthesisTitle" xml:space="preserve">
+    <value>合成</value>
+  </data>
+  <data name="UISynthesisMaterials" xml:space="preserve">
+    <value>原料</value>
+  </data>
+  <data name="UISynthesisProducts" xml:space="preserve">
+    <value>产物</value>
+  </data>
+  <data name="UISynthesisRecipes" xml:space="preserve">
+    <value>配方</value>
+  </data>
+  <data name="UISynthesisAllRecipes" xml:space="preserve">
+    <value>全部配方</value>
+  </data>
+  <data name="UISynthesisAvailableOnly" xml:space="preserve">
+    <value>可合成</value>
+  </data>
+  <data name="UISynthesisCraft" xml:space="preserve">
+    <value>合成</value>
+  </data>
+  <data name="UISynthesisClose" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="UISynthesisNoRecipes" xml:space="preserve">
+    <value>没有匹配的配方</value>
+  </data>
+  <data name="UISynthesisPageFormat" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="UISynthesisArrow" xml:space="preserve">
+    <value>&gt;</value>
+  </data>
+  <data name="UISynthesisMaterial" xml:space="preserve">
+    <value>原料</value>
+  </data>
+  <data name="UISynthesisProduct" xml:space="preserve">
+    <value>产物</value>
+  </data>
 </root>

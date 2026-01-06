@@ -742,4 +742,43 @@
   <data name="UISettingsAA8x" xml:space="preserve">
     <value>8x</value>
   </data>
+  <data name="UISynthesisTitle" xml:space="preserve">
+    <value>Synthesis</value>
+  </data>
+  <data name="UISynthesisMaterials" xml:space="preserve">
+    <value>Materials</value>
+  </data>
+  <data name="UISynthesisProducts" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="UISynthesisRecipes" xml:space="preserve">
+    <value>Recipes</value>
+  </data>
+  <data name="UISynthesisAllRecipes" xml:space="preserve">
+    <value>All Recipes</value>
+  </data>
+  <data name="UISynthesisAvailableOnly" xml:space="preserve">
+    <value>Available Only</value>
+  </data>
+  <data name="UISynthesisCraft" xml:space="preserve">
+    <value>Craft</value>
+  </data>
+  <data name="UISynthesisClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="UISynthesisNoRecipes" xml:space="preserve">
+    <value>No matching recipes</value>
+  </data>
+  <data name="UISynthesisPageFormat" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="UISynthesisArrow" xml:space="preserve">
+    <value>&gt;</value>
+  </data>
+  <data name="UISynthesisMaterial" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="UISynthesisProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
 </root>

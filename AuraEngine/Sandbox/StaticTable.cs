@@ -31,6 +31,11 @@ public static class StaticTable
         {
             _info.Add(ins.NamespaceIdentifier, ins);
         }
+
+        internal IEnumerable<ISandboxTemplate> GetAll()
+        {
+            return _info.Values;
+        }
     }
     private class RecipeManager : IRecipeManager
     {
@@ -173,5 +178,12 @@ public static class StaticTable
         if (!_templateTables.TryGetValue(baseType.Name, out var result))
             throw new ArgumentException($"Type {baseType.Name} is not a valid world template type");
         return result.Find(namespaceIdentifier);
+    }
+
+    public static IEnumerable<T> GetAllTemplates<T>() where T : ISandboxTemplate
+    {
+        if (!_templateTables.TryGetValue(typeof(T).Name, out var result))
+            return [];
+        return result.GetAll().OfType<T>();
     }
 }

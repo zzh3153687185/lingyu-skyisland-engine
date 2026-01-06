@@ -12,7 +12,7 @@ public class InputBox : AuraControl<object, ISceneData>
     protected vec2 CursorPlace { get; private set; }
     public int CursorIndex1 { get; private set; } = 0;
     public int CursorIndex2 { get; private set; } = 0;
-    public rect Bound { get; init; }
+    public rect Bound { get; set; }
     public col DefaultBoundColor { get; set; } = new col(0.35f, 0.35f, 0.35f);
     public col MouseOnBoundColor = new col(0.5f, 0.5f, 0.5f);
     public col FocusOnBoundColor = new col(0.7f, 0.6f, 0.4f);
@@ -153,12 +153,6 @@ public class InputBox : AuraControl<object, ISceneData>
         if (!this.Visible) return;
         var spb = GameStates.Global.SpriteBatch;
         base.Draw(args);
-        // back
-        spb.Draw(
-            Textures.PixUnit, this.Bound, null,
-            col.Black, 0f, vec2.Zero, vec2.One,
-            SpriteEffects.None, 0.0f
-        );
         // bound
         col boundCol = col.Lerp(col.Lerp(this.DefaultBoundColor, this.MouseOnBoundColor, this._mouseOnDegree), this.FocusOnBoundColor, this._focusOnDegree);
         var vertexs = this.Bound.GetVertexs();
