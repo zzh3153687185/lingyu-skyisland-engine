@@ -4,9 +4,9 @@ using AuraEngine.Sandbox.Slots;
 namespace AuraEngine.Sandbox;
 
 [WorldTemplate]
-public abstract class ItemTemplate(ItemPropertyTag defaultTag) : ISandboxTemplate
+public abstract class ItemTemplate() : ISandboxTemplate
 {
-    public ItemPropertyTag DefaultTag { get; private init; } = defaultTag;
+    public ItemPropertyTag DefaultTag { get; private init; } = ItemPropertyTag.None;
 
     public string NamespaceIdentifier
     {
@@ -26,7 +26,7 @@ public abstract class ItemTemplate(ItemPropertyTag defaultTag) : ISandboxTemplat
     {
     }
 
-    public virtual InteractValidityState LeftInteractState(IIdTable tables, CellData data)
+    public virtual InteractValidityState LeftInteractState(IIdTables tables, CellData data)
     {
         var overlayId = data.Overlay;
         var overlay = tables.GetBlock(overlayId); 

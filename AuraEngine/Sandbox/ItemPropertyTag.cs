@@ -6,13 +6,15 @@ using System.Text.Json.Serialization;
 namespace AuraEngine.Sandbox;
 
 public class ItemPropertyTag : IEquatable<ItemPropertyTag>, IEqualityOperators<ItemPropertyTag, ItemPropertyTag, bool>
-{ 
+{
+    public static ItemPropertyTag None { get; } = new();
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EntityModifierCollection? Modifiers { get; init; } = null;
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? ContainerId { get; init; } = null;
-      
+
     public bool Equals(ItemPropertyTag? other)
     {
         if (ReferenceEquals(this, other)) return true;

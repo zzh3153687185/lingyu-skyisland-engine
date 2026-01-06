@@ -49,7 +49,7 @@ public class World : IWorldBufferProvider
 
     public bool Disposed { get; private set; } = false;
 
-    IIdTable IWorldBufferProvider.IdTable => this.WorldTables;
+    IIdTables IWorldBufferProvider.IdTable => this.WorldTables;
     ITimeInteracter IWorldBufferProvider.TimeInteracter => this.GlobalData.TimeManager;
     IBlockChunkBuffer IWorldBufferProvider.ChunkBuffer => this.DataBuffers.Chunk;
     IContainerBuffer IWorldBufferProvider.ContainerBuffer => this.DataBuffers.Container; 

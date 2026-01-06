@@ -50,7 +50,7 @@ public partial class WorldScene
             }
 
             private readonly ushort[] _atlaIds = new ushort[IDType.MaxValue];
-            private IIdTable _idt = null!; 
+            private IIdTables _idt = null!; 
 
             /// <summary>
             /// Get the index of the block in the atlas, or 0 if the block is not in the atlas.
@@ -78,7 +78,7 @@ public partial class WorldScene
                     // This block exist in the atlas.
                     return old;
                 }
-                IIdTable idt = this._idt;
+                IIdTables idt = this._idt;
                 var blk = idt.GetBlock(blkId);
                 // TO DO: this algorithm to evict old block is not good.
                 // We should implement a better dispatching algorithm

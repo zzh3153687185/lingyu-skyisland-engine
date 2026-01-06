@@ -4,7 +4,7 @@ namespace AuraEngine.Sandbox.Items;
 
 public sealed class YellowFlowerItem : ItemTemplate
 {
-    public YellowFlowerItem() : base(new())
+    public YellowFlowerItem() : base()
     {
         this.ItemConfig = new ItemConfig()
         {

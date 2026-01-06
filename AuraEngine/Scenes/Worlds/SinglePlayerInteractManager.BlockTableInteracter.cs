@@ -6,7 +6,7 @@ public partial class WorldScene
 {
     private partial class SinglePlayerInteractManager
     {
-        private class WorldTableInteracter : IIdTable
+        private class WorldTableInteracter : IIdTables
         {
             private readonly IdTables _idt;
             public WorldTableInteracter(World world)
@@ -24,9 +24,19 @@ public partial class WorldScene
                 return _idt.GetIdFor<T>(namespaceIdentifier);
             }
 
-            public ItemTemplate? GetItem(IDType id)
+            public ushort GetIdForItem(string itemNamespaceIdentifier)
+            {
+                return this._idt.GetIdForItem(itemNamespaceIdentifier);
+            }
+
+            public ItemTemplate GetItem(IDType id)
             {
                 return _idt.GetItem(id);
+            }
+
+            public ushort TryGetIdForItem(string itemNamespaceIdentifier)
+            {
+                return this._idt.TryGetIdForItem(itemNamespaceIdentifier);
             }
         }
     }

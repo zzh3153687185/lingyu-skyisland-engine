@@ -112,6 +112,8 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         };
     }
 
+    private BreakMagicTemplate template = new BreakMagicTemplate();
+
     public override void UIUpdate(IWorldEntity self, IUIUpdateArgs args)
     {
         var data = self.Data as PlayerEntityData
@@ -125,7 +127,7 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
             vec2 end = data.SpellTarget;
             vec2 start = data.SpellAnimationSource(end);
             entities.Create<IEntityData>(
-                new BreakMagicTemplate(), 
+                template, 
                 start, 
                 (end - start).DirectionDeg, 
                 new vec2((end - start).Length(), 

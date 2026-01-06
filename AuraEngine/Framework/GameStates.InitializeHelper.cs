@@ -54,6 +54,10 @@ namespace AuraEngine.Framework
                 // If method is not static, it will not be called, and we should log to warn and continue.
 
                 List<(MethodInfo method, int timeMs)> initializeMethods = [];
+                Dictionary<Type, List<MethodInfo>> methodInType = [];
+                Dictionary<MethodInfo, List<MethodInfo>> edges = [];
+                Dictionary<MethodInfo, int> degrees = [];
+
                 foreach (Assembly assembly in loadedAssemblies)
                 {
                     Type[] types = assembly.GetTypes();
@@ -67,6 +71,10 @@ namespace AuraEngine.Framework
                             if (method.IsStatic && method.ReturnType == typeof(void))
                             {
                                 initializeMethods.Add((method, attr.EstimatedWorkTime));
+                                if (methodInType.TryGetValue(type, out var list))
+                                    list.Add(method);
+                                else
+                                    methodInType[type] = [method];
                             }
                             else
                             {
@@ -75,10 +83,35 @@ namespace AuraEngine.Framework
                         }
                     }
                 }
-                initializeMethods.Sort((x, y) => x.timeMs.CompareTo(y.timeMs));
-                _initializeData.InitializeMethods = initializeMethods;
-                foreach (var (method, _) in initializeMethods)
+                foreach(var (method, _) in initializeMethods)
                 {
+                    edges.Add(method, []);
+                    degrees.Add(method, 0);
+                }
+                foreach(var (method, _) in initializeMethods)
+                { 
+                    var attr = method.GetCustomAttribute<GameInitializerAttribute>();
+                    var type = attr?.Dependency;
+                    if (type is not null && methodInType.TryGetValue(type, out var list))
+                    {
+                        foreach (var src in list)
+                            edges[src].Add(method);
+                        degrees[method] += list.Count;
+                    }
+                }
+                PriorityQueue<MethodInfo, int> queue = new();
+                foreach (var kvp in degrees)
+                {
+                    if (kvp.Value == 0)
+                    {
+                        var attr = kvp.Key.GetCustomAttribute<GameInitializerAttribute>()!;
+                        queue.Enqueue(kvp.Key, attr.EstimatedWorkTime);
+                    }
+                }
+                _initializeData.InitializeMethods = initializeMethods;
+                while (queue.Count > 0)
+                {
+                    var method = queue.Dequeue();
                     try
                     {
                         method.Invoke(null, null);
@@ -88,7 +121,17 @@ namespace AuraEngine.Framework
                         Console.WriteLine($"Error invoking initializer method {method.Name} in {method.DeclaringType?.FullName ?? "Global"}: {ex.Message}");
                     }
                     Interlocked.Increment(ref _initializeData.initializedMethodCount);
-                }
+                    foreach(var to in edges[method])
+                    {
+                        int g = degrees[to] - 1;
+                        degrees[to] = g;
+                        if(g == 0)
+                        {
+                            var attr = to.GetCustomAttribute<GameInitializerAttribute>()!;
+                            queue.Enqueue(to, attr.EstimatedWorkTime);
+                        }
+                    }
+                } 
             }
 
             public static Assembly[] LoadAssemblies()
