@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Objects;
+using AuraEngine.Utilities;
 using System;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -32,5 +33,9 @@ public partial class WorldScene
         /// </summary>
         /// <param name="args"></param>
         public abstract void Activate(IEscapePageActivateArgs args);
+
+        public virtual void OnResolutionChange(vec2 resolution)
+        {
+        }
     }
 }

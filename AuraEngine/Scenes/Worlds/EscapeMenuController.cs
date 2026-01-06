@@ -1,5 +1,7 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Objects;
+using AuraEngine.Framework.Render;
+using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
@@ -57,6 +59,7 @@ public partial class WorldScene
         private bool _enabled = false;
 
         private readonly Stack<EscapePage> _trace = [];
+        private vec2 _lastResolution = vec2.Zero;
         public event GameEventHandler<IFrameEventArgs>? Enabled;
         public event GameEventHandler<IFrameEventArgs>? Disabled;
         private List<IGameObject> _fadeEasing = [];
@@ -164,6 +167,7 @@ public partial class WorldScene
                 this.OnEnabled(args);
             }
 
+            this.RefreshResolution();
             this.HandleBack(args);
 
             if (GameStates.KeyInput.OnPress(Keys.Escape) && _enabledTotalTime >= 2.0f)
@@ -180,6 +184,19 @@ public partial class WorldScene
             this._tracePeekElements.Clear();
             this._trace.Peek().Extract(this._tracePeekElements);
             foreach (var s in this._tracePeekElements) s.Update(args);
+        }
+
+        private void RefreshResolution()
+        {
+            ISurface surf = this.SceneData.SurfaceManager.EscapeUI;
+            vec2 resolution = surf.XY(1f, 1f);
+            if (resolution == this._lastResolution) return;
+
+            this._lastResolution = resolution;
+            foreach (EscapePage page in this._trace)
+            {
+                page.OnResolutionChange(resolution);
+            }
         }
 
         public override void Draw(IFrameEventArgs args)
