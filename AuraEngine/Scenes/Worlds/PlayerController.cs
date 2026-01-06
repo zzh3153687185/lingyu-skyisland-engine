@@ -76,6 +76,13 @@ public partial class WorldScene
                 new vec2(surf.Size.Width * 0.5f, surf.Size.Height - 15f) - size1 * new vec2(0.5f, 1.0f),
                 size1
             );
+            for (int i = 0; i < 9; i++)
+            {
+                playerInventory.SetSlotDisplay(
+                    i,
+                    i == HandSlotId ? SlotDisplayState.Highlight : SlotDisplayState.Normal
+                );
+            }
         }
         private static KeyIdentity[] _switchItemKeys = [
             KeyIdentity.ItemBar1,

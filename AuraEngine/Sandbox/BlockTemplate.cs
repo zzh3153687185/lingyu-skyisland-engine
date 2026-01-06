@@ -13,6 +13,7 @@ public abstract class BlockTemplate : ISandboxTemplate
     public LootGenerater? LootGenerater { get; init; }
     public BlockConfig Config { get; private init; }  
     public BlockRenderConfig RenderConfig { get; private init; }  
+    public BlockBreakConfig BreakConfig { get; private init; }
 
     /// <summary>
     /// The ID of the block. Only set this when loading the world id table.
@@ -28,11 +29,12 @@ public abstract class BlockTemplate : ISandboxTemplate
     }
      
 
-    public BlockTemplate(SpriteSet? sprite, BlockConfig? config = null, BlockRenderConfig? renderConfig = null) 
+    public BlockTemplate(SpriteSet? sprite, BlockConfig? config = null, BlockRenderConfig? renderConfig = null, BlockBreakConfig? breakConfig = null) 
     { 
         this.Sprite = sprite;
         this.Config = config ?? new BlockConfig();
         this.RenderConfig = renderConfig ?? new BlockRenderConfig();
+        this.BreakConfig = breakConfig ?? new BlockBreakConfig();
         AfterReload += this.OnWorldReload;
     }
 

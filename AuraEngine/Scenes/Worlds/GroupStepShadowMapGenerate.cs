@@ -162,11 +162,12 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
             {
                 IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Overlay;
                 if (blkId == VoidOverlay.ID) continue;
-                var blk = idt.GetBlock(blkId); 
+                var blk = idt.GetBlock(blkId);
+                var config = blk.RenderConfig;
+                if (config.ZMode != ZMode.Vertical) continue;
                 int blkTexId = atlas.TryGetIndex(blkId);
                 if (blkTexId == 0) blkTexId = atlas.Insert(blkId);
                 rect blkTexUV = surf.Read(blkTexId);
-                var config = blk.RenderConfig;
                 vec3 offset = vec3.Zero;
                 if(config.WorldOffsetRange > 0.0f)
                 {

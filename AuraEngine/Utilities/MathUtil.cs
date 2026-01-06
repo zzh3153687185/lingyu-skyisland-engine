@@ -327,6 +327,18 @@ namespace AuraEngine.Utilities
         /// <param name="y"></param>
         /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int GetRandom(RandomDevice rander, int x, int y)
+        {
+            SeedType s = rander.Next();
+            return ((int)(s & 0x7FFFFFFF) % (y - x + 1) + x);
+        }
+        /// <summary>
+        /// Get a random integer in the range [x, y]. <br/>
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
+        /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetRandom(int x, int y)
         {
             return rander.Next(x, y + 1);

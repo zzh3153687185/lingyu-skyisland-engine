@@ -17,9 +17,15 @@ public sealed class GrassOverlayA : OverlayTemplate
             WorldOffsetRange = 0.1f,
             ShadowOffset = -0.145f,
             SpriteSetIndex = 0
+        },
+        new()
+        {
+            BreakSound = Sounds.BlockBreakLeaf,
+            BreakSoundPitchHigh = 1.5f,
+            BreakSoundPitchLow = 0.75f
         }
     )
     {
-        LootGenerater = new ProbableItemGenerater(new FiberItem(), 0.1f);
+        LootGenerater = new ProbableItemGenerater(new FiberItem(), 0.3f);
     }
 }

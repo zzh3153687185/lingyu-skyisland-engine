@@ -3,6 +3,7 @@ using AuraEngine.Framework.Objects;
 using AuraEngine.Sandbox;
 using AuraEngine.Sandbox.Entities;
 using AuraEngine.Sandbox.Slots;
+using System;
 using System.Threading.Tasks;
 
 namespace AuraEngine.Scenes.Worlds;

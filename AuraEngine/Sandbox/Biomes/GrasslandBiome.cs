@@ -9,6 +9,8 @@ public class GrasslandBiome : IslandBiome
     private readonly BlockTemplate _block = new GrassBlock();
     private readonly BlockTemplate _grass0 = new GrassOverlayA();
     private readonly BlockTemplate _grass1 = new GrassOverlayB();
+    private readonly BlockTemplate _gravel1 = new GravelOverlayA();
+    private readonly BlockTemplate _gravel2 = new GravelOverlayB();
     private IDType[] _flowers = [];
 
     public override void Prepare(IdTables tables, ReadOnlySpan<CellData> map)
@@ -30,8 +32,10 @@ public class GrasslandBiome : IslandBiome
         float flowerIntensity =
             TerrainUtil.PerlinNoise2D(distortedUV * 0.1f + new vec2(-7.89f, 4.56f)) * 0.65f +
             TerrainUtil.PerlinNoise2D(distortedUV * 0.2f + new vec2(3.21f, 8.34f)) * 0.35f;
-
+         
         IDType overlay;
+        float g = GetRandom(seed ^ 0x7654321ABCDEF098UL, 0.0f, 1.0f);
+
         if (GetRandom(seed ^ 0xABCDEF0987654321UL, 0.0f, 1.0f) > intensity * intensity)
         {
             // no overlay.
@@ -42,9 +46,14 @@ public class GrasslandBiome : IslandBiome
             // generate flower
             overlay = RandIn(seed ^ 0x2345601789FEDCBAUL, this._flowers);
         }
+        else if(g <= 0.0125f)
+        {
+            overlay = RandIn(seed ^ 0x2345601789FEDCBAUL,
+                _gravel1.GetId(tables), _gravel2.GetId(tables)
+            );
+        }
         else
         {
-            // generate grass
             overlay = RandIn(seed ^ 0x12345678ABCDEF09UL,
                 this._grass0.GetId(tables),
                 this._grass1.GetId(tables)

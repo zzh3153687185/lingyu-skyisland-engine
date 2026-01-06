@@ -48,12 +48,14 @@ public class ContainerView : AuraControl<object, IWorldSceneData>
         public col SlotBackColor { get; set; } = new col(0.3f, 0.45f, 0.65f);
         public col SlotBoundColor { get; set; } = new col(0.4f, 0.6f, 1.0f);
         public col SlotBoundShadowColor { get; set; } = new col(0.3f, 0.4f, 0.6f);
+        public col HighlightColor { get; set; } = new col(0.9f, 0.8f, 0.6f);
         public float SlotBoundWidth { get; set; } = 2f;
         public vec2 SlotBoundShadowOffset = vec2.One;
 
         private Texture2D? _texture;
 
         public float Depth { get; set; }
+        public SlotDisplayState DisplayState { get; internal set; }
 
         public void Draw(IFrameEventArgs args)
         {
@@ -96,6 +98,16 @@ public class ContainerView : AuraControl<object, IWorldSceneData>
                     area[i] + this.SlotBoundShadowOffset, area[i + 3] + this.SlotBoundShadowOffset,
                     this.SlotBoundWidth, this.SlotBoundShadowColor, this.Depth + 0.011f, Textures.PixUnit);
             }
+            if (this.DisplayState == SlotDisplayState.Highlight)
+            {
+                rect area2 = new(area.TopLeft - vec2.One * 2f, area.Size + vec2.One * 4f);
+                for (int i = 0; i < 4; i++)
+                {
+                    DrawingUtil.DrawLine(
+                        area2[i], area2[i + 3],
+                        this.SlotBoundWidth, this.HighlightColor, this.Depth + 0.013f, Textures.PixUnit);
+                }
+            }
         }
     }
 
@@ -123,6 +135,11 @@ public class ContainerView : AuraControl<object, IWorldSceneData>
         {
             this._slots[i].Slot = slots[i];
         }
+    }
+
+    public void SetSlotDisplay(int i, SlotDisplayState state)
+    {
+        this._slots[i].DisplayState = state;
     }
 
     public IReadonlySlot? this[int id]

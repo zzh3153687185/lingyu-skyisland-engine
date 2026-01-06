@@ -1,21 +1,19 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
 
 namespace AuraEngine.Sandbox.Lootings;
 
-public sealed class ProbableItemGenerater(ItemTemplate template, float probablity) : LootGenerater
+public sealed class SingleItemGenerater(ItemTemplate template) : LootGenerater
 {
-    private IDType _id = IDType.MaxValue;
+    IDType _id = IDType.MaxValue;
     public override List<ItemRegistery> Generate(World world, IWorldEntity entity)
     {
         var table = world.WorldTables;
-        if (this._id == IDType.MaxValue)
+        if(_id == IDType.MaxValue)
         {
-            this._id = table.Register(template);
+            _id = table.Register(template);
         }
-        float x = GetRandom(world.GlobalData.LootingRNG, 0.0f, 1.0f);
-        if (x < probablity)
-            return [new ItemRegistery(this._id, 1, table.GetItem(this._id).DefaultTag)];
-        else
-            return [];
+        return [new ItemRegistery(_id, 1, table.GetItem(_id).DefaultTag)];
     }
 }

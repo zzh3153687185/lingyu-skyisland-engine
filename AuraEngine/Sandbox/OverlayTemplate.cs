@@ -8,11 +8,13 @@ public abstract class OverlayTemplate : BlockTemplate
     public OverlayTemplate(
         SpriteSet sprite,
         BlockConfig? config = null,
-        BlockRenderConfig? renderConfig = null
+        BlockRenderConfig? renderConfig = null,
+        BlockBreakConfig? breakConfig = null
     ) : base(
         sprite,
-        config ?? new BlockConfig() { IsTerrain = false, BreakLevel = 0 },
-        renderConfig
+        config ?? new BlockConfig() { IsTerrain = false },
+        renderConfig,
+        breakConfig
     )
     {
     }

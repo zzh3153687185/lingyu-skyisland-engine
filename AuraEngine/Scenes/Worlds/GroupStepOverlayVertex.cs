@@ -198,6 +198,10 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                     }
 
                     float z = -(y + 1 + config.ShadowOffset);
+
+                    if (config.ZMode != ZMode.Vertical)
+                        z += 6.0f;
+                    
                     vertices[idxV + 0] = new(new vec3(x, y, z) + offset, blkTexUV.TopLeft + halfTexelSize * vec2.Quadrant1);
                     vertices[idxV + 1] = new(new vec3(x + 1, y, z) + offset, blkTexUV.TopRight + halfTexelSize * vec2.Quadrant2);
                     vertices[idxV + 2] = new(new vec3(x + 1, y + 1, z) + offset, blkTexUV.BottomRight + halfTexelSize * vec2.Quadrant3);
@@ -229,6 +233,10 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                 rect src = atlas2.GetUV(tex);
 
                 float z = -(y + 1 + config.ShadowOffset);
+
+                if (config.ZMode != ZMode.Vertical)
+                    z += 6.0f;
+
                 vec3 offset = vec3.Zero;
                 if (config.WorldOffsetRange > 0.0f)
                 { 

@@ -14,6 +14,7 @@ public readonly struct BlockRenderConfig
     public float Mass { get; init; } = 0.5f;
     public int SpriteSetIndex { get; init; } = -1;
     public BlockSpriteAlign Align { get; init; } = BlockSpriteAlign.Bottom;
+    public ZMode ZMode { get; init; } = ZMode.Vertical;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public vec2 GetOffset(vec2i worldCoord)

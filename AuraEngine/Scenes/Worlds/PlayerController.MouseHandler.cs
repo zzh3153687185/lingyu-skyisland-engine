@@ -82,12 +82,20 @@ public partial class WorldScene
                     if (!result.Success)
                     {
                         this.ShowDigFailedInfo(result);
+                        this.PlayFailedSound();
                     }
                     else
                     {
                         this.SimulateDigUIAffect(itemConfig, result);
                     }
                 }
+            }
+
+            private void PlayFailedSound()
+            {
+                var sound = Sounds.UIError;
+                var ins = sound.CreateInstance();
+                ins.Play();
             }
 
             private void SimulateDigUIAffect(ItemConfig itemConfig, DigActionResult result)

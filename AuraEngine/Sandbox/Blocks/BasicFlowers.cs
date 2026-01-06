@@ -15,6 +15,12 @@ public sealed class BasicFlowerRed : OverlayTemplate
         { 
             WorldOffsetRange = 0.1f,
             ShadowOffset = -0.05f
+        },
+        new()
+        {
+            BreakSound = Sounds.BlockBreakLeaf,
+            BreakSoundPitchHigh = 2.25f,
+            BreakSoundPitchLow = 1.5f
         }
     )
     {
@@ -34,6 +40,12 @@ public sealed class BasicFlowerBlue : OverlayTemplate
         { 
             WorldOffsetRange = 0.1f,
             ShadowOffset = -0.05f
+        },
+        new()
+        {
+            BreakSound = Sounds.BlockBreakLeaf,
+            BreakSoundPitchHigh = 2.25f,
+            BreakSoundPitchLow = 1.5f
         }
     )
     {
@@ -53,6 +65,12 @@ public sealed class BasicFlowerPink : OverlayTemplate
         { 
             WorldOffsetRange = 0.1f,
             ShadowOffset = -0.05f
+        },
+        new()
+        {
+            BreakSound = Sounds.BlockBreakLeaf,
+            BreakSoundPitchHigh = 2.25f,
+            BreakSoundPitchLow = 1.5f
         }
     )
     {
@@ -72,6 +90,12 @@ public sealed class BasicFlowerYellow : OverlayTemplate
         { 
             WorldOffsetRange = 0.1f,
             ShadowOffset = -0.05f
+        },
+        new()
+        {
+            BreakSound = Sounds.BlockBreakLeaf,
+            BreakSoundPitchHigh = 2.25f,
+            BreakSoundPitchLow = 1.5f
         }
     )
     {

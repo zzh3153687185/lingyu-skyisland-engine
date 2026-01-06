@@ -316,6 +316,12 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "over_flower_yellow")]
             public static SpriteSet OverlayFlowerYellow { get; internal set; } = null!;
 
+            [Asset(true, "over_gravel")]
+            public static SpriteSet OverlayGravel { get; internal set; } = null!;
+
+            [Asset(true, "over_charcoal_shard")]
+            public static SpriteSet OverlayCharcoalShard { get; internal set; } = null!;
+
             [Asset(true, "ent_yun_zhu")]
             public static SpriteSet EntityYunZhu { get; internal set; } = null!;
 
@@ -338,7 +344,13 @@ namespace AuraEngine.AssetLoading
             public static SpriteSet BlockSandstone { get; internal set; } = null!;
 
             [Asset(true, "blk_water")]
-            public static SpriteSet BlockWater { get; internal set; } = null!;
+            public static SpriteSet BlockWater { get; internal set; } = null!; 
+
+            [Asset(true, "item_gravel")]
+            public static Texture2D ItemGravel { get; internal set; } = null!;
+
+            [Asset(true, "item_charcoal_shard")]
+            public static Texture2D ItemCharcoalShard { get; internal set; } = null!;
 
             [Asset(true, "item_flower_yellow")]
             public static Texture2D ItemFlowerYellow { get; internal set; } = null!;
