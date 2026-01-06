@@ -9,7 +9,7 @@ public sealed class PinkFlowerItem : ItemTemplate
         this.ItemConfig = new ItemConfig()
         {
             Mass = 0.5f,
-            Icon = Textures.OverlayFlowerPink.NeutralTile,
+            Icon = Textures.ItemFlowerPink,
             BlockLeftClick = BlockLeftClickBehave.Dig,
             BlockRightClick = BlockRightClickBehave.Place, 
         };

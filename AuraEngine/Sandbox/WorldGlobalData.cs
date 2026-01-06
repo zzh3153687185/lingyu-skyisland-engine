@@ -18,12 +18,14 @@ public class WorldGlobalData
         this._world = world;
         this.Initialize();
         this.TimeManager = new(this);
+        this.LootingRNG = new(world.Settings.Seeds.LootSeed);
     }
     [Obsolete("For json serialize only")]
     public WorldGlobalData()
     {
         this._world = null!;
         this.TimeManager = new(this);
+        this.LootingRNG = new(42);
     }
 
     private void Initialize()
@@ -106,6 +108,8 @@ public class WorldGlobalData
 
     [JsonIgnore]
     public bool TimeFlow { get; set; } = true;
+
+    public RandomDevice LootingRNG { get; internal set; }
 
     private void WorldTimeUpdate(IWorldEventArgs args)
     {

@@ -259,8 +259,9 @@ public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
         rect area = SpriteSetFormat.PixelExtend.SourceRect;
         area = new rect(area.TopLeft + vec2.One * 0.5f, area.Size - vec2.One);
         shader.TileCount = vec2.One * WaterBlock.TILE_COUNT;
-        shader.AtlasOffset = area.TopLeft / Textures.BlockWater.Size;
-        shader.TileUVSize = (area.BottomRight - area.TopLeft) / Textures.BlockWater.Size;
+        var tex = Textures.BlockWater.NeutralTile;
+        shader.AtlasOffset = area.TopLeft / tex.Size;
+        shader.TileUVSize = (area.BottomRight - area.TopLeft) / tex.Size;
 
         this._result = RenderProduction.GetBuffer(w, h);
         this._result.UseRenderTarget();
@@ -274,13 +275,13 @@ public class WaterBenchmarkScene : Scene<WaterBenchmarkScene.WaterSceneData>
                 shader.WaterInfo = tar.WaterParticle;
                 shader.ApplyParameters();
                 shader.ApplyEffect();
-                device.Textures[0] = Textures.BlockWater;
+                device.Textures[0] = tex;
                 shader.ApplyTextures(1);
 
-                _template[0] = new Vp2t(tar.BlockCoord + vec2.Zero, area[0] / Textures.BlockWater.Size);
-                _template[1] = new Vp2t(tar.BlockCoord + vec2.UnitX, area[1] / Textures.BlockWater.Size);
-                _template[2] = new Vp2t(tar.BlockCoord + vec2.One, area[2] / Textures.BlockWater.Size);
-                _template[3] = new Vp2t(tar.BlockCoord + vec2.UnitY, area[3] / Textures.BlockWater.Size);
+                _template[0] = new Vp2t(tar.BlockCoord + vec2.Zero, area[0] / tex.Size);
+                _template[1] = new Vp2t(tar.BlockCoord + vec2.UnitX, area[1] / tex.Size);
+                _template[2] = new Vp2t(tar.BlockCoord + vec2.One, area[2] / tex.Size);
+                _template[3] = new Vp2t(tar.BlockCoord + vec2.UnitY, area[3] / tex.Size);
                 for (int i = 0; i < 4; i++)
                     for (int j = 0; j < 4; j++)
                         if (tar.IsWater[i, j])

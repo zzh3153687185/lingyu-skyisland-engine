@@ -12,6 +12,8 @@ public readonly struct BlockRenderConfig
     public float ShadowOffset { get; init; }
     public float FluidErodableProportion { get; init; }
     public float Mass { get; init; } = 0.5f;
+    public int SpriteSetIndex { get; init; } = -1;
+    public BlockSpriteAlign Align { get; init; } = BlockSpriteAlign.Bottom;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public vec2 GetOffset(vec2i worldCoord)

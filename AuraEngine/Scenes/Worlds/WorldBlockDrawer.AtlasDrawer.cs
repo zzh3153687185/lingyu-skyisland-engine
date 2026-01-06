@@ -1,7 +1,10 @@
 ﻿using AuraEngine.Framework;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Sandbox;
+using AuraEngine.Utilities;
+using Microsoft.Xna.Framework.Graphics;
 using OpenTK.Graphics.ES11;
+using System;
 using System.Collections.Generic;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -32,8 +35,26 @@ public partial class WorldScene
                 foreach (IDType blkId in this._atlasManager.FetchDirtyBlockIds())
                 {
                     var template = this._blockTableInteracter.GetBlock(blkId); 
-                    if (template.Texture is null) continue;
-                    surf.Write(template.Texture, template.SourceRect, this._atlasManager.TryGetIndex(blkId));
+                    var sprite = template.Sprite;
+                    if (sprite is null) continue;
+                    Texture2D tex;
+                    rect src;
+                    int idx = template.RenderConfig.SpriteSetIndex;
+                    if (idx < 0)
+                    {
+                        tex = sprite.NeutralTile;
+                        src = sprite.NeutralSourceRect;
+                    }
+                    else
+                    {
+                        tex = sprite[idx];
+                        if(tex.Size != surf.BlockTextureSize)
+                        {
+                            throw new NotImplementedException();
+                        }
+                        src = new(vec2.Zero, surf.BlockTextureSize);
+                    }
+                    surf.Write(tex, src, this._atlasManager.TryGetIndex(blkId));
                 }
             }
 

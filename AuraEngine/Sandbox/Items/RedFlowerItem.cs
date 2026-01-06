@@ -9,7 +9,7 @@ public sealed class RedFlowerItem : ItemTemplate
         this.ItemConfig = new ItemConfig()
         {
             Mass = 0.5f,
-            Icon = Textures.OverlayFlowerRed.NeutralTile,
+            Icon = Textures.ItemFlowerRed,
             BlockLeftClick = BlockLeftClickBehave.Dig,
             BlockRightClick = BlockRightClickBehave.Place, 
         };
