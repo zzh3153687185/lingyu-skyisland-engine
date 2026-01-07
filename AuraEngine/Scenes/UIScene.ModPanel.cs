@@ -53,7 +53,7 @@ public sealed partial class UIScene
         private LightTextButton<UISceneData> _backButton = null!;
 
         // Data and state
-        private readonly List<ModSettings> _mods = [];
+        private readonly List<ModConfig> _mods = [];
         private int _pageIndex;
         private int _selectedIndex = -1;
         private bool _dirtyRows = true;
@@ -506,7 +506,7 @@ public sealed partial class UIScene
         private void ReloadMods()
         {
             this._mods.Clear();
-            this._mods.AddRange(ModSettings.GetAllModSettings());
+            this._mods.AddRange(ModConfig.GetAllModConfigs());
             int maxPageIndex = Math.Max(0, (int)Math.Ceiling(this._mods.Count / (float)ItemsPerPage) - 1);
             this._pageIndex = Math.Min(this._pageIndex, maxPageIndex);
             this._dirtyRows = true;
@@ -520,7 +520,7 @@ public sealed partial class UIScene
                 int modIndex = startIndex + i;
                 if (modIndex < this._mods.Count)
                 {
-                    ModSettings mod = this._mods[modIndex];
+                    ModConfig mod = this._mods[modIndex];
                     string name = string.IsNullOrWhiteSpace(mod.DisplayName)
                         ? mod.DirectoryName
                         : mod.DisplayName;
@@ -602,11 +602,11 @@ public sealed partial class UIScene
             this._selectedIndex = modIndex;
 
             // Toggle enabled state
-            ModSettings mod = this._mods[modIndex];
+            ModConfig mod = this._mods[modIndex];
             mod.Enabled = !mod.Enabled;
 
             // Save the change (TODO: implement persistence)
-            ModSettings.SaveModEnabled(mod.DirectoryName, mod.Enabled);
+            ModConfig.SaveModEnabled(mod.DirectoryName, mod.Enabled);
 
             // Refresh display
             this._dirtyRows = true;
@@ -627,7 +627,7 @@ public sealed partial class UIScene
         /// <summary>
         /// Gets the currently selected mod, or null if none selected.
         /// </summary>
-        public ModSettings? GetSelectedMod()
+        public ModConfig? GetSelectedMod()
         {
             if (this._selectedIndex < 0 || this._selectedIndex >= this._mods.Count)
                 return null;
@@ -642,10 +642,10 @@ public sealed partial class UIScene
             if (this._selectedIndex < 0 || this._selectedIndex >= this._mods.Count) return;
 
             int deletedIndex = this._selectedIndex;
-            ModSettings mod = this._mods[this._selectedIndex];
+            ModConfig mod = this._mods[this._selectedIndex];
 
             // Delete the mod (TODO: implement actual deletion)
-            if (!ModSettings.DeleteMod(mod.DirectoryName)) return;
+            if (!ModConfig.DeleteMod(mod.DirectoryName)) return;
 
             // Reload mods
             ReloadMods();

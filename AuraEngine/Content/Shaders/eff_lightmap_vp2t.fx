@@ -39,7 +39,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     float2 uv = input.TexCoord;
     float len = length(uv - 0.5.xx);
     float g = smoothstep(1., 0., len * 2.);
-    float i = lerp(iOutIntensity, iInIntensity, g * g);
+    float i = lerp(iOutIntensity, iInIntensity, g);
     return float4(iColor * i, i);
 }
 

@@ -8,9 +8,9 @@ namespace AuraEngine.Profile;
 /// <summary>
 /// Data structure for individual mod information.
 /// </summary>
-public class ModSettings
+public class ModConfig
 {
-    public const string ModDirectory = "Mods";
+    private const string ModDirectory = "Mods";
     private const string ModSettingsFileName = "mod.json";
 
     /// <summary>
@@ -52,12 +52,12 @@ public class ModSettings
     }
 
     /// <summary>
-    /// Gets all mod settings from disk.
+    /// Gets all mod configs from disk.
     /// </summary>
     /// <returns>List of all available mods.</returns>
-    public static List<ModSettings> GetAllModSettings()
+    public static List<ModConfig> GetAllModConfigs()
     {
-        List<ModSettings> mods = [];
+        List<ModConfig> mods = [];
         string modsPath = GetModsPath();
 
         if (!Directory.Exists(modsPath))
@@ -76,7 +76,7 @@ public class ModSettings
             try
             {
                 string json = File.ReadAllText(settingsPath);
-                ModSettings? mod = JsonSerializer.Deserialize<ModSettings>(json);
+                ModConfig? mod = JsonSerializer.Deserialize<ModConfig>(json);
                 if (mod != null)
                 {
                     mod.DirectoryName = Path.GetFileName(modDir);
@@ -112,7 +112,7 @@ public class ModSettings
         try
         {
             string json = File.ReadAllText(settingsPath);
-            ModSettings? mod = JsonSerializer.Deserialize<ModSettings>(json);
+            ModConfig? mod = JsonSerializer.Deserialize<ModConfig>(json);
             if (mod != null)
             {
                 mod.Enabled = enabled;
@@ -162,7 +162,7 @@ public class ModSettings
         string modPath = Path.Combine(modsPath, directoryName);
         Directory.CreateDirectory(modPath);
 
-        ModSettings mod = new()
+        ModConfig mod = new()
         {
             DirectoryName = directoryName,
             DisplayName = displayName,

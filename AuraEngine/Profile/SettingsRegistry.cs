@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
+using AuraEngine.Framework;
 using AuraEngine.Framework.Initialize;
 using Microsoft.Xna.Framework.Input;
 
@@ -150,7 +151,6 @@ public static class SettingsRegistry
     [GameInitializer(3)]
     public static void Initialize()
     {
-        _categories.Clear();
         // GlobalSettings.Instance may not exist yet, so we pass null initially
         // and update the instance reference after GlobalSettings.Initialize
     }
@@ -270,7 +270,7 @@ public static class SettingsRegistry
             {
                 if (property.PropertyType != typeof(Keys))
                 {
-                    throw new InvalidOperationException(
+                    throw new InvalidImplementationException(
                         $"Property {property.Name} has SettingKeyBindAttribute but is not of type Keys");
                 }
 

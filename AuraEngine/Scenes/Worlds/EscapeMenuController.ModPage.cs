@@ -53,7 +53,7 @@ public partial class WorldScene
             private LightTextButton<IWorldSceneData> _backButton = null!;
 
             // Data and state
-            private readonly List<ModSettings> _mods = [];
+            private readonly List<ModConfig> _mods = [];
             private int _pageIndex;
             private int _selectedIndex = -1;
             private bool _dirtyRows = true;
@@ -299,7 +299,7 @@ public partial class WorldScene
             private void ReloadMods()
             {
                 this._mods.Clear();
-                this._mods.AddRange(ModSettings.GetAllModSettings());
+                this._mods.AddRange(ModConfig.GetAllModConfigs());
                 int maxPageIndex = Math.Max(0, (int)Math.Ceiling(this._mods.Count / (float)ItemsPerPage) - 1);
                 this._pageIndex = Math.Min(this._pageIndex, maxPageIndex);
                 this._dirtyRows = true;
@@ -313,7 +313,7 @@ public partial class WorldScene
                     int modIndex = startIndex + i;
                     if (modIndex < this._mods.Count)
                     {
-                        ModSettings mod = this._mods[modIndex];
+                        ModConfig mod = this._mods[modIndex];
                         string name = string.IsNullOrWhiteSpace(mod.DisplayName) ? mod.DirectoryName : mod.DisplayName;
                         string version = string.IsNullOrWhiteSpace(mod.Version) ? (MenuLocalization.UIModsNoVersion ?? "-") : mod.Version;
                         string author = string.IsNullOrWhiteSpace(mod.Author) ? (MenuLocalization.UIModsNoAuthor ?? "-") : mod.Author;
@@ -353,17 +353,17 @@ public partial class WorldScene
                 if (modIndex < 0 || modIndex >= this._mods.Count) return;
 
                 this._selectedIndex = modIndex;
-                ModSettings mod = this._mods[modIndex];
+                ModConfig mod = this._mods[modIndex];
                 mod.Enabled = !mod.Enabled;
-                ModSettings.SaveModEnabled(mod.DirectoryName, mod.Enabled);
+                ModConfig.SaveModEnabled(mod.DirectoryName, mod.Enabled);
                 this._dirtyRows = true;
             }
 
             private void DeleteSelectedMod()
             {
                 if (this._selectedIndex < 0 || this._selectedIndex >= this._mods.Count) return;
-                ModSettings mod = this._mods[this._selectedIndex];
-                if (!ModSettings.DeleteMod(mod.DirectoryName)) return;
+                ModConfig mod = this._mods[this._selectedIndex];
+                if (!ModConfig.DeleteMod(mod.DirectoryName)) return;
                 int deletedIndex = this._selectedIndex;
                 ReloadMods();
                 if (this._mods.Count == 0) this._selectedIndex = -1;

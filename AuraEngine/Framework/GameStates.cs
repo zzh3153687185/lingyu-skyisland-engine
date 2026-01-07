@@ -94,7 +94,7 @@ namespace AuraEngine.Framework
             };
             InitializeOpenTK();
 
-            // force load all the assemblies from dlls in the root directory.
+            // force load all the assemblies from dlls in the root and mod directory.
             Assembly[] assemblies = InitializeHelper.LoadAssemblies();
 
             List<Assembly> loadedAssemblies = [];
@@ -125,6 +125,7 @@ namespace AuraEngine.Framework
         private static IScene? _sceneChangeTarget;
         public static void ChangeScene(IScene target)
         {
+            BeforeSceneChanged?.Invoke();
             if (_sceneChangeTarget != null)
             {
                 // scene is changing. Throw an exception
@@ -132,6 +133,8 @@ namespace AuraEngine.Framework
             }
             _sceneChangeTarget = target;
         }
+        public static event Action? BeforeSceneChanged;
+        public static event Action? AfterSceneChanged;
         public static event Action<GameTime>? BeforeUpdate;
         public static event Action<GameTime>? AfterUpdate;
         public static event Action<GameTime>? BeforeDraw;
@@ -144,6 +147,7 @@ namespace AuraEngine.Framework
                 CurrentScene?.Leave();
                 CurrentScene = _sceneChangeTarget;
                 _sceneChangeTarget = null;
+                AfterSceneChanged?.Invoke();
             }
             BeforeUpdate?.Invoke(time);
             CurrentScene.Update(time);

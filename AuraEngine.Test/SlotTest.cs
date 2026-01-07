@@ -13,9 +13,9 @@ namespace AuraEngine.Test;
 [TestClass]
 public sealed class SlotTest
 {
-    public class ItemA() : ItemTemplate(new ItemPropertyTag() { })
+    public class ItemA() : ItemTemplate( )
     { }
-    public class ItemB() : ItemTemplate(new ItemPropertyTag() { })
+    public class ItemB() : ItemTemplate( )
     { }
 
     /// <summary>

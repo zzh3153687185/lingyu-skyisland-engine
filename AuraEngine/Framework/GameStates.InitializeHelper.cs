@@ -1,5 +1,6 @@
 ﻿using AuraEngine.Framework.Initialize;
 using AuraEngine.Framework.Objects;
+using AuraEngine.Profile;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -139,7 +140,15 @@ namespace AuraEngine.Framework
                 string directoryPath = AppDomain.CurrentDomain.BaseDirectory;
                 var assemblies = new List<Assembly>();
 
-                foreach (string dllPath in Directory.GetFiles(directoryPath, "*.dll"))
+                List<string> paths = [.. Directory.GetFiles(directoryPath, "*.dll")];
+                // recursively find mods in ModConfig.GetModsPath()
+                string modRoot = ModConfig.GetModsPath();
+                if(Directory.Exists(modRoot))
+                    foreach (var path in Directory.GetDirectories(modRoot)) {
+                        paths.AddRange(Directory.GetFiles(path, "*.dll"));
+                    }
+
+                foreach (string dllPath in paths)
                 {
                     try
                     {
