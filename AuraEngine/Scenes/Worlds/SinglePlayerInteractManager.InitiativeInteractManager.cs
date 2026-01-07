@@ -7,6 +7,7 @@ using AuraEngine.Sandbox.Slots;
 using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -93,6 +94,35 @@ public partial class WorldScene
             public void SaveWorld()
             {
                 this._world.Files.SaveAll();
+            }
+
+            public void RunCraftRecipe(IRecipeInfo currentRecipe, IPlayerEntityData entityData)
+            {
+                var recipeExecuter = currentRecipe.Executer;
+                var buf = this.SceneData.SyncInteractManager;
+                var inventory = buf.ContainerBuffer.Access<ItemContainer>(entityData.InventoryId);
+                ItemRegistery[] items = new ItemRegistery[currentRecipe.Materials.Count];
+                for (int i = 0; i < items.Length; i++)
+                {
+                    var mat = currentRecipe.Materials[i];
+                    items[i] = inventory.Fetch(0, buf.IdTable.GetIdForItem(mat.ItemNamespaceIdentifier), mat.Tag, mat.Count);
+                }
+                foreach(var item in currentRecipe.Results)
+                {
+                    this._world.WorldTables.Register(StaticTable.Find(typeof(ItemTemplate), item.ItemNamespaceIdentifier));
+                }
+                var results = recipeExecuter.Execute(buf.IdTable, items);
+                List<ItemRegistery> rests = [];
+                foreach (var item in results)
+                {
+                    var rest = inventory.Insert(0, item);
+                    if (rest != ItemRegistery.None && rest.Count > 0)
+                        rests.Add(rest);
+                }
+                if (rests.Count > 0)
+                {
+                    throw new NotImplementedException();
+                }
             }
 
             public override void Update(IFrameEventArgs args)

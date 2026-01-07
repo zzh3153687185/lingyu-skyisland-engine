@@ -437,8 +437,8 @@ public partial class WorldScene
                     return;
 
                 IRecipeInfo currentRecipe = this._filteredRecipes[this._recipePage];
-                // TODO: Execute the recipe using currentRecipe.Executer
-                // For now, just log or provide feedback that the recipe was applied
+                var entityData = this.SceneData.PlayerController.Entity.Data;
+                this.SceneData.SyncInteractManager.InitiativeInteracter.RunCraftRecipe(currentRecipe, entityData);
             }
 
             private int CalculateCraftableCount(IRecipeInfo recipe)

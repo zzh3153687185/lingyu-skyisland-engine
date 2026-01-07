@@ -1,5 +1,6 @@
 ﻿
 using AuraEngine.Sandbox;
+using AuraEngine.Sandbox.Entities;
 using System;
 
 namespace AuraEngine.Scenes.Worlds;
@@ -25,5 +26,7 @@ public partial class WorldScene
         /// For client which does not have world data, save cache or do nothing.
         /// </summary>
         void SaveWorld();
+
+        void RunCraftRecipe(IRecipeInfo currentRecipe, IPlayerEntityData entityData);
     }
 }

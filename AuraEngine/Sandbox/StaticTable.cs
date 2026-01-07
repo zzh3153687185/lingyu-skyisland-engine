@@ -78,6 +78,7 @@ public static class StaticTable
                 Results = results.ToArray(),
             };
             var execHandler = execSource.Create(recipe);
+            recipe.Executer = execHandler;
             _recipes.Add(recipe);
             foreach(var obj in materials)
             {
