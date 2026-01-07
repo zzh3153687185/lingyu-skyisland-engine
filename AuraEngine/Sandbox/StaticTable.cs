@@ -105,6 +105,7 @@ public static class StaticTable
         if (!_recipes.TryGetValue(typeName, out RecipeManager? recipes))
         {
             RecipeManager recipeManager = new(typeName);
+            _recipes[typeName] = recipeManager;
             return recipeManager;
         }
         return recipes;
@@ -114,6 +115,7 @@ public static class StaticTable
         if (!_recipes.TryGetValue(typeName, out RecipeManager? recipes))
         {
             RecipeManager recipeManager = new(typeName);
+            _recipes[typeName] = recipeManager;
             return recipeManager;
         }
         return recipes;
