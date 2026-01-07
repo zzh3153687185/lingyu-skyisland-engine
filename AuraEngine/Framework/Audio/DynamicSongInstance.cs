@@ -108,7 +108,7 @@ namespace AuraEngine.Framework.Audio
             this._position = 0;
         }
 
-        public void SetPosition(float milliseconds)
+        public void SetPositionMs(float milliseconds)
         {
             this._position = (int)Math.Floor(milliseconds * 1.0 * this._bytesOverMilliseconds);
             while (this._position % 8 != 0) this._position -= 1;
@@ -124,10 +124,11 @@ namespace AuraEngine.Framework.Audio
             }
         }
         private const int BIT_OFFS = 3;
+
         /// <summary>
         /// Total milliseconds elapsed in this song.
         /// </summary>
-        public float GetPosition()
+        public float GetPositionMs()
         {
             int a_count = (this._count >> (BIT_OFFS << 1)) << (BIT_OFFS << 1);
             return (this._position - this._dynamicSound.PendingBufferCount * (a_count >> BIT_OFFS)) / this._bytesOverMilliseconds;
@@ -179,6 +180,7 @@ namespace AuraEngine.Framework.Audio
 
         public bool Disposed => this._disposed;
 
-        public float Length => this._byteArray.Length / this._bytesOverMilliseconds * 1e-3f;
+        public float LengthSec => this._byteArray.Length / this._bytesOverMilliseconds * 1e-3f;
+        public float LengthMs => this._byteArray.Length / this._bytesOverMilliseconds;
     }
 }

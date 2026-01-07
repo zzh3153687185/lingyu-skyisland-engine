@@ -45,7 +45,7 @@ public partial class WorldScene
                             return;
                         }
                     }
-                    this._handItem = view.HandSlot?.Stored ?? ItemRegistery.None;
+                    this._handItem = view.GetSlot(_controller.HandSlotId)?.Stored ?? ItemRegistery.None;
                 }
 
                 if (this._controller.ControlCollection.MouseOnTarget != null)

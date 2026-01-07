@@ -96,7 +96,7 @@ public partial class WorldScene
             KeyIdentity.ItemBar9,
         ];   
 
-        public int HandSlotId { get; private set;  } = 0;
+        public int HandSlotId { get; private set; } = 0;
 
         public override void Update(IFrameEventArgs args)
         {

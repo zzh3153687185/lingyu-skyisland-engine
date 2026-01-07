@@ -11,11 +11,11 @@ namespace AuraEngine.Framework.Audio
         float Volume { get; set; }
 
         void Dispose();
-        float GetPosition();
-        float Length { get; }
+        float GetPositionMs();
+        float LengthSec { get; }
         void Pause();
         void Play();
-        void SetPosition(float milliseconds);
+        void SetPositionMs(float milliseconds);
         void Stop();
     }
 }

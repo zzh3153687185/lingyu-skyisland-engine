@@ -177,7 +177,7 @@ internal sealed partial class LoadingScene : Scene<ILoadingSceneData>
                     });
                     if (this.SceneData.BackgroundMusic is DynamicSong s)
                     {
-                        s.SetPosition(41180f);
+                        s.SetPositionMs(41180f);
                     }
                     this.RunAfter(55f, () =>
                     {

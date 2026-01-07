@@ -26,7 +26,9 @@ namespace AuraEngine
         {
             this._graphicsDeviceManager = new GraphicsDeviceManager(this);
             _graphicsDeviceManager.GraphicsProfile = GraphicsProfile.Reach;
-          //  _graphicsDeviceManager.SynchronizeWithVerticalRetrace = false;
+            _graphicsDeviceManager.PreferMultiSampling = false;
+            _graphicsDeviceManager.PreferHalfPixelOffset = false;
+            //  _graphicsDeviceManager.SynchronizeWithVerticalRetrace = false;
             this.Window.AllowUserResizing = true;
             this.IsMouseVisible = true;
 

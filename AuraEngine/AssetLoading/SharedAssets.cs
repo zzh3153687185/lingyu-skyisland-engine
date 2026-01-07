@@ -210,8 +210,8 @@ namespace AuraEngine.AssetLoading
                 if (containerType == typeof(Musics))
                 {
                     // Try loading music path
-                    string xnbPath = Path.Combine(loader.RootDirectory, Path.GetFileNameWithoutExtension(path));
-                    string oggPath = xnbPath + ".ogg";
+                    string pathNoExtension = Path.Combine(loader.RootDirectory, Path.GetFileNameWithoutExtension(path));
+                    string oggPath = pathNoExtension + ".ogg";
                     if (File.Exists(oggPath))
                         return oggPath;
                     throw new ContentLoadException($"Could not match music file from path {path}");

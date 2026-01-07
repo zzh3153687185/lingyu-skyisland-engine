@@ -41,8 +41,5 @@ public class PlayerInventoryView(IWorldEntity<IPlayerEntityData> entity) : Conta
         this._inventory = null;
     }
 
-    private int _index = 0;
-
     public IItemSlot? ExtraSlot { get; private set; }
-    public IReadonlySlot? HandSlot => this[_index];
 }

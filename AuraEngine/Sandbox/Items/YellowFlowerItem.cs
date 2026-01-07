@@ -8,7 +8,7 @@ public sealed class YellowFlowerItem : ItemTemplate
     {
         this.ItemConfig = new ItemConfig()
         {
-            Mass = 0.5f,
+            Mass = 0.25f,
             Icon = Textures.ItemFlowerYellow,
             BlockLeftClick = BlockLeftClickBehave.Dig,
             BlockRightClick = BlockRightClickBehave.Place,

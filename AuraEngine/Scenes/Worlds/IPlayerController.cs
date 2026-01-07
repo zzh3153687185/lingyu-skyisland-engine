@@ -10,5 +10,6 @@ public partial class WorldScene
         IWorldEntity<IPlayerEntityData> Entity { get; }
         PlayerInventoryView? InventoryView { get; }
         IWorldMouseHandler MouseHandler { get; }
+        int HandSlotId { get; }
     }
 }
