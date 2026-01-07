@@ -7,7 +7,7 @@ public sealed class SimpleSpearItem : ItemTemplate
         this.ItemConfig = new ItemConfig()
         {
             Mass = 1.0f,
-            Icon = Textures.ItemOakLog,
+            Icon = Textures.ItemSimpleSpear,
             BlockLeftClick = BlockLeftClickBehave.Dig,
             BlockRightClick = BlockRightClickBehave.Inspect,
             IsLightSource = true,
