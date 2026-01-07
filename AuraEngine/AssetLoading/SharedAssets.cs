@@ -352,6 +352,9 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "item_gravel")]
             public static Texture2D ItemGravel { get; internal set; } = null!;
 
+            [Asset(true, "item_wood_stick")]
+            public static Texture2D ItemWoodStick { get; internal set; } = null!;
+
             [Asset(true, "item_charcoal_shard")]
             public static Texture2D ItemCharcoalShard { get; internal set; } = null!;
 
