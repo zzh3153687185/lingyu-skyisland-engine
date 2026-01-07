@@ -14,18 +14,29 @@ public static class TestRecipe
     public static void AddTestRecipe()
     {
         var defaultMode = new DefaultExecuterFactory();
-        var redFlower = new RedFlowerItem();
-        var blueFlower = new BlueFlowerItem();
+        var charcoal = new CharcoalShardItem();
+        var log = new OakLogItem();
+        var stick = new WoodStickItem();
+        var gravel = new GravelItem();
+        var torch = new TorchItem();
+        var spear = new SimpleSpearItem();
+        var fiber = new FiberItem();
         StaticTable.RegisterRecipe(
             RecipeType.CraftingTable,
-            [new(redFlower, 1), new(blueFlower, 1)],
-            [new(redFlower, 2)],
+            [new(log, 1)],
+            [new(stick, 4)],
             defaultMode
         );
         StaticTable.RegisterRecipe(
             RecipeType.CraftingTable,
-            [new(redFlower, 1), new(blueFlower, 1)],
-            [new(blueFlower, 2)],
+            [new(stick, 1), new(charcoal, 1)],
+            [new(torch, 1)],
+            defaultMode
+        );
+        StaticTable.RegisterRecipe(
+            RecipeType.CraftingTable,
+            [new(stick, 3), new(gravel, 1), new(fiber, 2)],
+            [new(spear, 1)],
             defaultMode
         );
     }

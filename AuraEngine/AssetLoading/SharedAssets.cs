@@ -376,6 +376,9 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "item_torch")]
             public static Texture2D ItemTorch { get; internal set; } = null!;
 
+            [Asset(true, "item_simple_spear")]
+            public static Texture2D ItemSimpleSpear { get; internal set; } = null!;
+
             [Asset(true, "item_oak_log")]
             public static Texture2D ItemOakLog { get; internal set; } = null!;
 

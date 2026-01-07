@@ -6,6 +6,12 @@ namespace AuraEngine.Sandbox;
 
 public class EntityModifierCollection : IEquatable<EntityModifierCollection>
 {
+    public EntityModifierCollection() { }
+    public EntityModifierCollection(IEnumerable<AttributeModifier> modifiers)
+    {
+        this.Modifiers.AddRange(modifiers);
+    }
+
     [JsonPropertyName("M")]
     public List<AttributeModifier> Modifiers { get; set; } = [];
 

@@ -6,7 +6,7 @@ namespace AuraEngine.Sandbox;
 [WorldTemplate]
 public abstract class ItemTemplate() : ISandboxTemplate
 {
-    public ItemPropertyTag DefaultTag { get; private init; } = ItemPropertyTag.None;
+    public ItemPropertyTag DefaultTag { get; protected init; } = ItemPropertyTag.None;
 
     public string NamespaceIdentifier
     {
