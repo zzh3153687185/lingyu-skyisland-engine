@@ -34,6 +34,25 @@ public partial class WorldScene
             public float SceneTime => this._args.SceneTime;
         }
 
+        private Func<EscapePage>? _initialPageFactory = null;
+
+        /// <summary>
+        /// Sets a custom initial page to open instead of MainMenuPage.
+        /// Call this before the controller is enabled.
+        /// </summary>
+        public void SetInitialPage<T>() where T : EscapePage, new()
+        {
+            this._initialPageFactory = () => new T();
+        }
+
+        /// <summary>
+        /// Resets to default behavior (opens MainMenuPage).
+        /// </summary>
+        public void ResetInitialPage()
+        {
+            this._initialPageFactory = null;
+        }
+
         public override void AddInstance(IGameObject subObject)
         {
             base.AddInstance(subObject);
@@ -77,7 +96,11 @@ public partial class WorldScene
                 this._trace.Peek().InstanceDestroy(args);
                 this._trace.Pop();
             }
-            this.IntoNextPage(new MainMenuPage(), args);
+
+            // Use custom initial page if set, otherwise default to MainMenuPage
+            EscapePage initialPage = this._initialPageFactory?.Invoke() ?? new MainMenuPage();
+            this._initialPageFactory = null; // Reset after use
+            this.IntoNextPage(initialPage, args);
 
             this._fadeEasing.ForEach(s => s.InstanceDestroy(args));
             this._fadeEasing.Clear();

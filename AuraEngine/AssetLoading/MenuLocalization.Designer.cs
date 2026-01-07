@@ -1863,5 +1863,122 @@ namespace AuraEngine.AssetLoading {
                 return ResourceManager.GetString("WorldDifficultyInsane", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 Synthesis 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisTitle {
+            get {
+                return ResourceManager.GetString("UISynthesisTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Materials 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisMaterials {
+            get {
+                return ResourceManager.GetString("UISynthesisMaterials", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Products 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisProducts {
+            get {
+                return ResourceManager.GetString("UISynthesisProducts", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Recipes 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisRecipes {
+            get {
+                return ResourceManager.GetString("UISynthesisRecipes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 All Recipes 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisAllRecipes {
+            get {
+                return ResourceManager.GetString("UISynthesisAllRecipes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Available Only 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisAvailableOnly {
+            get {
+                return ResourceManager.GetString("UISynthesisAvailableOnly", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Craft 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisCraft {
+            get {
+                return ResourceManager.GetString("UISynthesisCraft", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Close 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisClose {
+            get {
+                return ResourceManager.GetString("UISynthesisClose", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 No matching recipes 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisNoRecipes {
+            get {
+                return ResourceManager.GetString("UISynthesisNoRecipes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0}/{1} 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisPageFormat {
+            get {
+                return ResourceManager.GetString("UISynthesisPageFormat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 > 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisArrow {
+            get {
+                return ResourceManager.GetString("UISynthesisArrow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Material 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisMaterial {
+            get {
+                return ResourceManager.GetString("UISynthesisMaterial", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Product 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisProduct {
+            get {
+                return ResourceManager.GetString("UISynthesisProduct", resourceCulture);
+            }
+        }
     }
 }

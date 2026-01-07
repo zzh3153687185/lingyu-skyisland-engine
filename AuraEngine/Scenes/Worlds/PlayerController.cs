@@ -43,6 +43,7 @@ public partial class WorldScene
         private PlayerInventoryView? _playerInventoryView;
         private MouseHandler? _mouseHandler;
         private OverlayHighlight? _overlayHighlight;
+        private SynthesisOverlay? _synthesisOverlay;
 
         IWorldMouseHandler IPlayerController.MouseHandler => _mouseHandler ?? throw new NotInitializeException();
 
@@ -52,9 +53,16 @@ public partial class WorldScene
             var surfaces = this.SceneData.SurfaceManager;
 
             this._uiCollection.AddInstance(
-                this._playerInventoryView = new PlayerInventoryView(this.Entity) 
-                { 
-                    Surface = surfaces.WorldUI 
+                this._playerInventoryView = new PlayerInventoryView(this.Entity)
+                {
+                    Surface = surfaces.WorldUI
+                }
+            );
+
+            this._uiCollection.AddInstance(
+                this._synthesisOverlay = new SynthesisOverlay(this.Entity)
+                {
+                    Surface = surfaces.WorldUI
                 }
             );
         }
@@ -72,8 +80,19 @@ public partial class WorldScene
             var playerInventory = this._playerInventoryView!;
             int count = PlayerEntityTemplate.PlayerInventory.REAL_SLOT_COUNT;
             vec2 size1 = playerInventory.SlotSize * new vec2(count, 1) + new vec2(9, 0) * (count - 1);
+
+            // Calculate inventory position - slide DOWN out of screen when synthesis is visible
+            float slideOffset = 0f;
+            if (this._synthesisOverlay != null)
+            {
+                // Use slide progress to smoothly animate inventory down
+                // When synthesis is fully visible, inventory should be completely off screen
+                float inventoryHeight = size1.Y + 30f; // slot height + margins
+                slideOffset = inventoryHeight * this._synthesisOverlay.SlideProgress;
+            }
+
             playerInventory.Area = new(
-                new vec2(surf.Size.Width * 0.5f, surf.Size.Height - 15f) - size1 * new vec2(0.5f, 1.0f),
+                new vec2(surf.Size.Width * 0.5f, surf.Size.Height - 15f + slideOffset) - size1 * new vec2(0.5f, 1.0f),
                 size1
             );
             for (int i = 0; i < 9; i++)
@@ -135,6 +154,14 @@ public partial class WorldScene
             if (GameStates.KeyInput.OnPress(Keys.Escape))
             {
                 return this.SceneData.EscapeMenuController;
+            }
+            if (GameStates.KeyInput.OnPress(Keys.Enter))
+            {
+                // Toggle synthesis overlay
+                if (this._synthesisOverlay != null)
+                {
+                    this._synthesisOverlay.IsVisible = !this._synthesisOverlay.IsVisible;
+                }
             }
             return null;
         }
