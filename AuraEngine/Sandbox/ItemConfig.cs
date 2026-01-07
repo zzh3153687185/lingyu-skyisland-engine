@@ -17,5 +17,8 @@ public readonly struct ItemConfig
     public BlockLeftClickBehave BlockLeftClick { get; init; }
     public BlockRightClickBehave BlockRightClick { get; init; }
      
-    public bool HasDeleteAction { get; init; } 
+    public bool HasDeleteAction { get; init; }
+    public bool IsLightSource { get; init; } = false;
+
+    public ItemConfig() { }
 }

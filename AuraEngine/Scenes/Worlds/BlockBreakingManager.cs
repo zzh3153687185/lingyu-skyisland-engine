@@ -28,6 +28,7 @@ internal class BlockBreakingManager
         {
             if (entry.Target != worldLoc)
             {
+                entry.Target = worldLoc;
                 entry.Progress = 0.0f;
             }
             entry.Progress += progress;

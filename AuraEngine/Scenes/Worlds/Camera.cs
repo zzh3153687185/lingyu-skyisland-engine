@@ -1,10 +1,9 @@
-﻿using AuraEngine.Framework.Input;
+﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Input;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
 using System;
-using AuraEngine.Framework;
-using AuraEngine.Sandbox;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -28,7 +27,7 @@ public partial class WorldScene
         {
             this._state = state;
         }
-         
+
         public vec2 Centre { get; private set; } = vec2.Zero;
         public float Rotation { get; private set; } = 0.0f;
         public float Scale { get; private set; } = 64.0f;
@@ -42,21 +41,25 @@ public partial class WorldScene
                 return
                     Matrix.CreateTranslation(-this.Centre.X, -this.Centre.Y, 0.0f) *
                     Matrix.CreateRotationZ(-this.Rotation) *
-                    Matrix.CreateScale(this.Scale, this.Scale, -1.0f); 
+                    Matrix.CreateScale(this.Scale, this.Scale, -1.0f);
                 //     Matrix.CreateTranslation(surf.Size.Width * 0.5f, surf.Size.Height * 0.5f, 0.0f);
             }
         }
 
-        float _mouseWheelChanged = 0.0f;
+        private float _mouseWheelChanged = 0.0f;
         private void FollowPlayer(IFrameEventArgs args)
         {
             var player = this.SceneData.PlayerController;
             this.Centre = vec2.Lerp(this.Centre, player.Entity.Data.Location, 0.1f * args.TimeElapsed);
-            float mouseWheel = MouseSystem.MouseWheelDelta;
-            _mouseWheelChanged += mouseWheel;
-            if (MathF.Abs(_mouseWheelChanged) > 1e-2f)
+
+            if (this.SceneData.PlayerController.MouseHandler.MouseState != WorldMouseState.OnUI)
             {
-                float cost = _mouseWheelChanged * args.TimeElapsed * 0.15f;
+                float mouseWheel = MouseSystem.MouseWheelDelta;
+                this._mouseWheelChanged += mouseWheel;
+            }
+            if (MathF.Abs(this._mouseWheelChanged) > 1e-2f)
+            {
+                float cost = this._mouseWheelChanged * args.TimeElapsed * 0.15f;
                 this.Scale *= MathF.Pow(1.003f, cost);
                 this._mouseWheelChanged -= cost;
             }
@@ -66,11 +69,14 @@ public partial class WorldScene
         private const float MAX_SCALE = 512f;
 
         public override void Update(IFrameEventArgs args)
-        {
-            if (_state == CameraState.Follower) this.FollowPlayer(args);
-            else this.FollowPlayer(args);
+        { 
+            if (this.SceneData.PlayState.EnabledController != this.SceneData.PlayerController)
+                return;
 
             this.Scale = MathUtil.Clamp(MIN_SCALE, this.Scale, MAX_SCALE);
+
+            if (this._state == CameraState.Follower) this.FollowPlayer(args);
+            else this.FollowPlayer(args);
         }
     }
 }

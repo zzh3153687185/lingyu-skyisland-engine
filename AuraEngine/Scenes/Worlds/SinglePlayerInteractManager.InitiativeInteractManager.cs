@@ -64,15 +64,6 @@ public partial class WorldScene
                 BlockTemplate oldTpl = this._world.WorldTables.GetBlock(_blockBreakArgs.OldBlockId);
                 chunk.SetBlock(localCoord, tpl);
                 this.AfterOverlayBreak?.Invoke(_blockBreakArgs);
-                var breakConfig = oldTpl.BreakConfig;
-                if (breakConfig.BreakSound is not null)
-                {
-                    float l = breakConfig.BreakSoundPitchLow, r = breakConfig.BreakSoundPitchHigh, pitch = l;
-                    if (l != r) pitch = GetRandom(l, r);
-                    var ins = breakConfig.BreakSound.CreateInstance();
-                    ins.Pitch = pitch;
-                    ins.Play();
-                }
                 if (oldTpl.LootGenerater is LootGenerater gen) {
                     var loot = gen.Generate(_world, breaker);
                     List<ItemRegistery> notReceived;

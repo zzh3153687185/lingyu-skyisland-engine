@@ -4,6 +4,7 @@ using AuraEngine.Framework.Objects;
 using AuraEngine.Profile;
 using AuraEngine.Sandbox;
 using AuraEngine.Sandbox.Entities;
+using AuraEngine.Sandbox.Items;
 using Microsoft.Xna.Framework.Input;
 using System.Threading.Tasks;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -27,6 +28,7 @@ public partial class WorldScene
             base.Initialize(data);
 
             this.Entity = this.SceneData.SyncInteractManager.EntityBuffer.GetPlayer(new() { Name = GlobalProfile.Instance.PlayerName ?? string.Empty });
+            this.Entity.Data.SetHandSlot(this.SceneData.SyncInteractManager.ContainerBuffer, 0); 
             this.AddInstance(this._uiCollection);
 
             this._mouseHandler = new(this) { Surface = this.SceneData.SurfaceManager.WorldUI };
@@ -121,6 +123,8 @@ public partial class WorldScene
         {
             if (this._uiSetupTask is not null && this._uiSetupTask.IsCompleted) this.UpdateUI(args);
             if (this.SceneData.PlayState.EnabledController != this) return;
+
+            var playerInventory = this._playerInventoryView!;
 
             float speed = 0.04f;
             if (GameStates.KeyInput.Hold(Keys.Right))

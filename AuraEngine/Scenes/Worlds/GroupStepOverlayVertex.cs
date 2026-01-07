@@ -108,7 +108,8 @@ public class GroupStepOverlayVertex : IRenderGroupStep
         public void ApplyAndDraw(Matrix world, Matrix view, vec2i renderTargetSize, Texture2D? texture, SamplerState state)
         {
             if (this._objectCount == 0) return;
-            texture ??= this._atlas?.AtlasTexture;
+            if (this._atlas?.AtlasTexture is Texture2D tex)
+                texture = tex;
 
             int width = renderTargetSize.X, height = renderTargetSize.Y;
             var device = GameStates.Global.Device;
@@ -179,10 +180,10 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                 var blk = idt.GetBlock(blkId);
                 var config = blk.RenderConfig;
                 int idx = config.SpriteSetIndex;
-                if (idx >= 0 && blk.Sprite is not null && blk.Sprite[idx].SizeI != bts)
+                if (blk.Sprite is not null && blk.Sprite[Math.Max(0, idx)].SizeI != bts)
                 {
                     atlas2 ??= new();
-                    atlas2.Add(blk.Sprite[idx]);
+                    atlas2.Add(blk.Sprite[Math.Max(0, idx)]);
                     unsolved.Add(new(x, y));
                 }
                 else
@@ -201,7 +202,7 @@ public class GroupStepOverlayVertex : IRenderGroupStep
 
                     if (config.ZMode != ZMode.Vertical)
                         z += 6.0f;
-                    
+
                     vertices[idxV + 0] = new(new vec3(x, y, z) + offset, blkTexUV.TopLeft + halfTexelSize * vec2.Quadrant1);
                     vertices[idxV + 1] = new(new vec3(x + 1, y, z) + offset, blkTexUV.TopRight + halfTexelSize * vec2.Quadrant2);
                     vertices[idxV + 2] = new(new vec3(x + 1, y + 1, z) + offset, blkTexUV.BottomRight + halfTexelSize * vec2.Quadrant3);
@@ -223,13 +224,14 @@ public class GroupStepOverlayVertex : IRenderGroupStep
             atlas2.Build(mipmap: true);
             vec2 halfTexelSize2 = new vec2(0.05f, 0.05f) / atlas2.AtlasTexture.Size;
             foreach (var loc in unsolved)
-            {
+            { 
                 int x = loc.X, y = loc.Y;
                 IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Overlay;
                 var blk = idt.GetBlock(blkId);
                 var config = blk.RenderConfig;
                 int idx = config.SpriteSetIndex;
-                var tex = blk.Sprite![idx];
+                var tex = blk.Sprite![Math.Max(0, idx)];
+                float w = tex.Width / 32f, h = tex.Height / 32f;
                 rect src = atlas2.GetUV(tex);
 
                 float z = -(y + 1 + config.ShadowOffset);
@@ -242,10 +244,11 @@ public class GroupStepOverlayVertex : IRenderGroupStep
                 { 
                     offset = new vec3(config.GetOffset(new(x + dx, y + dy)), 0.0f);
                 }
-                verticesLargeObj[idxV2 + 0] = new(new vec3(x, y, z) + offset, src.TopLeft + halfTexelSize2 * vec2.Quadrant1);
-                verticesLargeObj[idxV2 + 1] = new(new vec3(x + 1, y, z) + offset, src.TopRight + halfTexelSize2 * vec2.Quadrant2);
-                verticesLargeObj[idxV2 + 2] = new(new vec3(x + 1, y + 1, z) + offset, src.BottomRight + halfTexelSize2 * vec2.Quadrant3);
-                verticesLargeObj[idxV2 + 3] = new(new vec3(x, y + 1, z) + offset, src.BottomLeft + halfTexelSize2 * vec2.Quadrant4);
+                float l = x + 0.5f - w * 0.5f, r = x + 0.5f + w * 0.5f, tp = y + 1 - h, b = y + 1;
+                verticesLargeObj[idxV2 + 0] = new(new vec3(l, tp, z) + offset, src.TopLeft + halfTexelSize2 * vec2.Quadrant1);
+                verticesLargeObj[idxV2 + 1] = new(new vec3(r, tp, z) + offset, src.TopRight + halfTexelSize2 * vec2.Quadrant2);
+                verticesLargeObj[idxV2 + 2] = new(new vec3(r, b, z) + offset, src.BottomRight + halfTexelSize2 * vec2.Quadrant3);
+                verticesLargeObj[idxV2 + 3] = new(new vec3(l, b, z) + offset, src.BottomLeft + halfTexelSize2 * vec2.Quadrant4);
                 indicesLargeObj[idxI2 + 0] = idxV2 + 0;
                 indicesLargeObj[idxI2 + 1] = idxV2 + 1;
                 indicesLargeObj[idxI2 + 2] = idxV2 + 2;

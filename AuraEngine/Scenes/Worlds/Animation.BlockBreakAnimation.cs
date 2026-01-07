@@ -3,7 +3,9 @@ using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
 using AuraEngine.Sandbox;
 using AuraEngine.Utilities;
+using Microsoft.Xna.Framework.Graphics;
 using OpenTK.Graphics.ES11;
+using System;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -36,32 +38,39 @@ public partial class WorldScene
             }
 
             public override void Draw(IFrameEventArgs args)
-            {
-                var atlasSurf = SceneData.SurfaceManager.BlockAtlas;
-                var texture = atlasSurf.RenderTarget;
-                if (texture is null) return;
+            { 
+                if (_texture is null) return;
                 var spb = GameStates.Global.SpriteBatch;
                 spb.Draw(
-                    texture, new rect(this._worldCoord + _offset, vec2.One), new rect(_srcArea.TopLeft * texture.Size, _srcArea.Size * texture.Size),
-                    col.White, 0.0f, vec2.Zero, vec2.One, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0.0f,
+                    _texture,_area + _offset, new rect(vec2.Zero, _texture.Size),
+                    col.White, 0.0f, vec2.Zero, vec2.One, SpriteEffects.None, 0.0f,
                     _shader
                 );
             }
 
-            rect _srcArea;
+            rect _area;
             vec2 _offset = vec2.Zero;
+            Texture2D? _texture;
 
             public override void Update(IFrameEventArgs args)
-            {
-                var atlasSurf = SceneData.SurfaceManager.BlockAtlas;
-                var atlasMng = this.SceneData.BlockDrawer.BlockAtlasManager;
-                rect area = atlasSurf.Read(atlasMng.TryGetIndex(_blkId));
-                _shader.CoordTL = area.TopLeft;
-                _shader.CoordBR = area.BottomRight;
-                _srcArea = area;
+            {  
+                _shader.CoordTL = vec2.Zero;
+                _shader.CoordBR = vec2.One;
+                _area = new(this._worldCoord, vec2.One);
                 BlockTemplate template = SceneData.SyncInteractManager.IdTable.GetBlock(_blkId); 
                 var config = template.RenderConfig;
                 _offset = config.GetOffset(_worldCoord);
+                _texture = template.Sprite?[Math.Max(0, config.SpriteSetIndex)];
+                if(_texture is not null)
+                { 
+                    if (_texture.Size.X > 32.5f || _texture.Size.Y > 32.5f)
+                    {
+                        float w = _texture.Size.X / 32f, h = _texture.Size.Y / 32f;
+                        _area = new(
+                            _area.X + 0.5f - w * 0.5f, _area.Y + 1f - h, w, h
+                        );
+                    }
+                }
             }
         }
     }

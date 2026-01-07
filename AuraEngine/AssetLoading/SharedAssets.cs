@@ -322,6 +322,9 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "over_charcoal_shard")]
             public static SpriteSet OverlayCharcoalShard { get; internal set; } = null!;
 
+            [Asset(true, "over_oak_tree")]
+            public static SpriteSet OverlayOakTree { get; internal set; } = null!;
+
             [Asset(true, "ent_yun_zhu")]
             public static SpriteSet EntityYunZhu { get; internal set; } = null!;
 
@@ -366,6 +369,12 @@ namespace AuraEngine.AssetLoading
 
             [Asset(true, "item_fiber")]
             public static Texture2D ItemFiber { get; internal set; } = null!;
+
+            [Asset(true, "item_torch")]
+            public static Texture2D ItemTorch { get; internal set; } = null!;
+
+            [Asset(true, "item_oak_log")]
+            public static Texture2D ItemOakLog { get; internal set; } = null!;
 
             [Asset(true, "item_spatial_ring")]
             public static Texture2D ItemSpatialRing { get; internal set; } = null!;

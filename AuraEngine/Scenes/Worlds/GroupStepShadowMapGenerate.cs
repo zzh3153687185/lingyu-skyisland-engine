@@ -164,6 +164,14 @@ public class GroupStepShadowMapGenerate : IRenderGroupStep
                 if (blkId == VoidOverlay.ID) continue;
                 var blk = idt.GetBlock(blkId);
                 var config = blk.RenderConfig;
+                int idx = config.SpriteSetIndex;
+                if (blk.Sprite is not null && blk.Sprite[Math.Max(0, idx)].SizeI != new vec2i(32, 32))
+                {
+                    continue;
+                    //atlas2 ??= new();
+                    //atlas2.Add(blk.Sprite[idx]);
+                    //unsolved.Add(new(x, y));
+                }
                 if (config.ZMode != ZMode.Vertical) continue;
                 int blkTexId = atlas.TryGetIndex(blkId);
                 if (blkTexId == 0) blkTexId = atlas.Insert(blkId);

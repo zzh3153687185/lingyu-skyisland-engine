@@ -5,6 +5,8 @@ using AuraEngine.Sandbox;
 using AuraEngine.Sandbox.Blocks;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
+using System;
+using System.Reflection.Metadata.Ecma335;
 
 namespace AuraEngine.Scenes.Worlds;
 
@@ -43,12 +45,7 @@ public partial class WorldScene
                 }
                 else
                 {
-                    var atlasMng = this.SceneData.BlockDrawer.BlockAtlasManager;
-                    IDType atlasIdx = atlasMng.TryGetIndex(blk.Overlay);
-                    if (atlasIdx == 0) return;
-                    var atlasSurf = this.SceneData.SurfaceManager.BlockAtlas;
-                    if (atlasSurf.RenderTarget is not Texture2D texture) return;
-                    rect atlasSrc = atlasSurf.Read(atlasIdx);
+                    var atlasMng = this.SceneData.BlockDrawer.BlockAtlasManager; 
                     var template = this.SceneData.SyncInteractManager.IdTable.GetBlock(blk.Overlay);
                     vec2 offset = template.RenderConfig.GetOffset(vec2.Floor(mouseHandler.WorldPosition));
                     _shader.HighlightColor = mouseHandler.LeftClickValidity switch { 
@@ -57,12 +54,24 @@ public partial class WorldScene
                         InteractValidityState.NoEffect => col.Silver,
                         _ => col.Transparent
                     };
+                    var spr = template.Sprite;
+                    if (spr is null) return;
+                    var config = template.RenderConfig;
+                    var texture = spr[Math.Max(0, config.SpriteSetIndex)];
+                    var src = new rect(vec2.Zero, texture.Size);
                     _shader.SolidAddition = new vec3(0.0f, 0.0f, 0.2f);
                     _shader.TexelSize = vec2.One / texture.Size;
-                    _shader.SourceArea = atlasSrc;
+                    _shader.SourceArea = new(src.TopLeft / texture.Size, src.Size / texture.Size);
+                    if (src.Size.X > 32.5f || src.Size.Y > 32.5f) {
+                        float w = src.Size.X / 32f, h = src.Size.Y / 32f;
+                        area = new(
+                            area.X + 0.5f - w * 0.5f, area.Y + 1f - h, w, h
+                        );
+                    }
+
                     // use shader to highlight the overlay
                     spb.Draw(
-                        texture, offset + area, new(atlasSrc.TopLeft * texture.Size, atlasSrc.Size * texture.Size), 
+                        texture, offset + area, src, 
                         col.White, 0.0f, vec2.Zero, vec2.One, 
                         SpriteEffects.None, 0.0f, _shader
                     );

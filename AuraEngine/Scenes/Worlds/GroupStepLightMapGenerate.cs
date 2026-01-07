@@ -59,24 +59,24 @@ public class GroupStepLightMapGenerate : IRenderGroupStep
         {
             for (int y = drawAreaLocal.Top; y <= drawAreaLocal.Bottom; y++)
             {
-                IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Overlay;
-                if (blkId == VoidOverlay.ID) continue;
-                var blk = idt.GetBlock(blkId); 
-                int blkTexId = atlas.TryGetIndex(blkId);
-                if (blkTexId == 0) blkTexId = atlas.Insert(blkId);
-                rect blkTexUV = surf.Read(blkTexId);
-                var config = blk.RenderConfig;
-                vec3 offset = vec3.Zero;
-                if(config.WorldOffsetRange > 0.0f)
-                {
-                    vec2i loc = new(x + dx, y + dy);
-                    offset = new vec3(config.GetOffset(loc), 0.0f);
-                }
-                float shadowOffset = config.ShadowOffset;
+                //IDType blkId = chk[x & (BlockChunk.CHUNK_SIZE - 1), y & (BlockChunk.CHUNK_SIZE - 1)].Overlay;
+                //if (blkId == VoidOverlay.ID) continue;
+                //var blk = idt.GetBlock(blkId); 
+                //int blkTexId = atlas.TryGetIndex(blkId);
+                //if (blkTexId == 0) blkTexId = atlas.Insert(blkId);
+                //rect blkTexUV = surf.Read(blkTexId);
+                //var config = blk.RenderConfig;
+                //vec3 offset = vec3.Zero;
+                //if(config.WorldOffsetRange > 0.0f)
+                //{
+                //    vec2i loc = new(x + dx, y + dy);
+                //    offset = new vec3(config.GetOffset(loc), 0.0f);
+                //}
+                //float shadowOffset = config.ShadowOffset;
 
-                int z = -y;
-                idxV += 4;
-                idxI += 6;
+                //int z = -y;
+                //idxV += 4;
+                //idxI += 6;
             }
         }
         if(_glResources != null)
@@ -204,11 +204,17 @@ public class GroupStepLightMapGenerate : IRenderGroupStep
             0, FAR_PLANE_LOC     // near, far
         );
 
-        foreach (var item in entities)
+        foreach (var obj in entities)
         {
-            if (item.Data is not IPlayerEntityData dat) continue;
+            if (obj.Data is not IInventoryEntityData dat) continue;
+            var hand = dat.HandSlotItemId;
+            var item = this._data.SyncInteractManager.IdTable.GetItem(hand);
+            if (!item.ItemConfig.IsLightSource)
+            {
+                ;
+            }
             var loc = dat.Location;
-            float range = 7.5f;
+            float range = 4.5f;
             rect area = new(loc - range * vec2.One, range * 2 * vec2.One);
             _lightmapShader.IntensityIn = 0.52f;
             _lightmapShader.IntensityOut = 0.0f;

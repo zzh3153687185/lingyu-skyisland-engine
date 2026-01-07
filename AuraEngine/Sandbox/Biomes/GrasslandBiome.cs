@@ -11,6 +11,7 @@ public class GrasslandBiome : IslandBiome
     private readonly BlockTemplate _grass1 = new GrassOverlayB();
     private readonly BlockTemplate _gravel1 = new GravelOverlayA();
     private readonly BlockTemplate _gravel2 = new GravelOverlayB();
+    private readonly BlockTemplate _oakTree = new OakTreeOverlay();
     private IDType[] _flowers = [];
 
     public override void Prepare(IdTables tables, ReadOnlySpan<CellData> map)
@@ -51,6 +52,10 @@ public class GrasslandBiome : IslandBiome
             overlay = RandIn(seed ^ 0x2345601789FEDCBAUL,
                 _gravel1.GetId(tables), _gravel2.GetId(tables)
             );
+        }
+        else if(g >= 0.9875f)
+        {
+            overlay = _oakTree.GetId(tables);
         }
         else
         {

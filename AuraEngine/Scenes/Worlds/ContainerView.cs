@@ -127,12 +127,7 @@ public class ContainerView : AuraControl<object, IWorldSceneData>
         {
             this._slots[i] = new(this.SceneData);
         }
-    }
-
-    public IReadonlySlot? GetSlot(int id)
-    {
-        return this._slots[id].Slot;
-    }
+    } 
 
     public void SetSlots(IItemSlot[] slots)
     {
