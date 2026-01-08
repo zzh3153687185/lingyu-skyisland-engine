@@ -527,6 +527,9 @@ public partial class WorldScene
                 }
                 UpdateSlotBars();
                 RefreshRecipes();
+                // Update linked selection in recipe material slot bar
+                this._recipeMaterialSlotBar.SetLinkedSelection(this._selectedMaterial?.NamespaceIdentifier);
+                this._recipeProductSlotBar.SetLinkedSelection(null);
             }
 
             private void OnProductItemClicked(ItemEntry item)
@@ -544,6 +547,9 @@ public partial class WorldScene
                 }
                 UpdateSlotBars();
                 RefreshRecipes();
+                // Update linked selection in recipe product slot bar
+                this._recipeProductSlotBar.SetLinkedSelection(this._selectedProduct?.NamespaceIdentifier);
+                this._recipeMaterialSlotBar.SetLinkedSelection(null);
             }
 
             private void OnItemHovered(ItemEntry? item)
@@ -1144,6 +1150,7 @@ public partial class WorldScene
                     public int RequiredCount { get; set; }
                     public long CurrentCount { get; set; }
                     public bool Hover { get; set; }
+                    public bool LinkedSelected { get; set; } // Highlighted when matching item selected in slot bar below
                     public rect Area { get; set; }
                     public bool ShowRatioFormat { get; set; } = true; // True shows "required/current", false shows just count
                     private vec3 _col;
@@ -1154,6 +1161,7 @@ public partial class WorldScene
                     public col SlotBackColor { get; set; } = new col(0.7f, 0.6f, 0.2f); // Yellow background
                     public col SlotBoundColor { get; set; } = new col(0.9f, 0.8f, 0.4f);
                     public col SlotBoundShadowColor { get; set; } = new col(0.5f, 0.45f, 0.2f);
+                    public col HighlightColor { get; set; } = new col(0.4f, 0.6f, 1.0f); // Blue highlight border for linked selection
                     public float SlotBoundWidth { get; set; } = 2f;
                     public vec2 SlotBoundShadowOffset = vec2.One;
                     public float Depth { get; set; }
@@ -1230,6 +1238,18 @@ public partial class WorldScene
                                 area[i] + this.SlotBoundShadowOffset, area[i + 3] + this.SlotBoundShadowOffset,
                                 this.SlotBoundWidth, this.SlotBoundShadowColor, this.Depth + 0.011f, Textures.PixUnit);
                         }
+
+                        // Highlight border for linked selection (when matching item selected below)
+                        if (this.LinkedSelected)
+                        {
+                            rect area2 = new(area.TopLeft - vec2.One * 2f, area.Size + vec2.One * 4f);
+                            for (int i = 0; i < 4; i++)
+                            {
+                                DrawingUtil.DrawLine(
+                                    area2[i], area2[i + 3],
+                                    this.SlotBoundWidth, this.HighlightColor, this.Depth + 0.013f, Textures.PixUnit);
+                            }
+                        }
                     }
                 }
 
@@ -1239,6 +1259,7 @@ public partial class WorldScene
                 private IIdTables? _idTable;
                 private int _currentPage = 0;
                 private int _totalPages = 1;
+                private string? _linkedSelectionId = null; // Namespace identifier of linked selected item
 
                 // Shadow items for previous/next recipes
                 private IReadOnlyList<StaticItemRegistery> _prevItems = [];
@@ -1359,6 +1380,9 @@ public partial class WorldScene
                             // Get item icon
                             var template = StaticTable.Find(typeof(ItemTemplate), item.ItemNamespaceIdentifier) as ItemTemplate;
                             this._slots[i].Icon = template?.ItemConfig.Icon;
+                            // Update linked selection state
+                            this._slots[i].LinkedSelected = this._linkedSelectionId is not null &&
+                                item.ItemNamespaceIdentifier == this._linkedSelectionId;
                         }
                         else
                         {
@@ -1366,6 +1390,7 @@ public partial class WorldScene
                             this._slots[i].Icon = null;
                             this._slots[i].RequiredCount = 0;
                             this._slots[i].CurrentCount = 0;
+                            this._slots[i].LinkedSelected = false;
                         }
                     }
                 }
@@ -1388,6 +1413,19 @@ public partial class WorldScene
                 {
                     this._currentPage = currentPage;
                     this._totalPages = totalPages;
+                }
+
+                public void SetLinkedSelection(string? namespaceIdentifier)
+                {
+                    this._linkedSelectionId = namespaceIdentifier;
+                    // Update linked selection state for all slots
+                    for (int i = 0; i < this._slotCount; i++)
+                    {
+                        StaticItemRegistery? item = this._slots[i].Item;
+                        this._slots[i].LinkedSelected = item is not null &&
+                            namespaceIdentifier is not null &&
+                            item.Value.ItemNamespaceIdentifier == namespaceIdentifier;
+                    }
                 }
 
                 public void SetShadowItems(IReadOnlyList<StaticItemRegistery> prevItems, IReadOnlyList<StaticItemRegistery> nextItems)
