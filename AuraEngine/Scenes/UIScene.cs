@@ -183,7 +183,7 @@ namespace AuraEngine.Scenes
                 float luminance = 1.0f;
                 for (int i = backs.Length - 1; i >= 0; i--)
                 {
-                    vec2 position = this.Surface.XY(0.5f, 0.5f) + new vec2(MathF.Sin(args.SceneTime * 0.003f) * intensity, 0.0f) + this._currentOffset;
+                    vec2 position = this.Surface.XY(0.5f, 0.5f) + new vec2((MathF.Sin(args.SceneTime * 0.003f) + this._currentOffset.X / 150f) * intensity, 0.0f);
                     spb.Draw(
                         backs[i], position,
                         null, col.Lerp(col.Black, col.White, luminance), 0.0f, new vec2(backs[i].Width / 2f, backs[i].Height / 2f),

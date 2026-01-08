@@ -407,11 +407,29 @@ namespace AuraEngine.AssetLoading {
         }
         
         /// <summary>
+        ///   查找类似 美术 的本地化字符串。
+        /// </summary>
+        internal static string UIDeveloperArt {
+            get {
+                return ResourceManager.GetString("UIDeveloperArt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 视听 的本地化字符串。
         /// </summary>
         internal static string UIDeveloperArtAudio {
             get {
                 return ResourceManager.GetString("UIDeveloperArtAudio", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 音乐 的本地化字符串。
+        /// </summary>
+        internal static string UIDeveloperAudio {
+            get {
+                return ResourceManager.GetString("UIDeveloperAudio", resourceCulture);
             }
         }
         

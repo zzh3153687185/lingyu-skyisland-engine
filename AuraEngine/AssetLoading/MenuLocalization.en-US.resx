@@ -354,6 +354,12 @@
   <data name="UIDeveloperArtAudio" xml:space="preserve">
     <value>Artists</value>
   </data>
+  <data name="UIDeveloperArt" xml:space="preserve">
+    <value>Pixel Artists</value>
+  </data>
+  <data name="UIDeveloperAudio" xml:space="preserve">
+    <value>Musics</value>
+  </data>
   <data name="UIDeveloperQA" xml:space="preserve">
     <value>Tests</value>
   </data>

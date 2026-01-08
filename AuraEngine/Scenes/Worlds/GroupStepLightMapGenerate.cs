@@ -211,7 +211,7 @@ public class GroupStepLightMapGenerate : IRenderGroupStep
             var item = this._data.SyncInteractManager.IdTable.GetItem(hand);
             if (!item.ItemConfig.IsLightSource)
             {
-                ;
+                continue;
             }
             var loc = dat.Location;
             float range = 4.5f;

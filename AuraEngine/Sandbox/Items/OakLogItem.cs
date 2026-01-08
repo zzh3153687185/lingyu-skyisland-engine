@@ -10,7 +10,7 @@ public sealed class OakLogItem : ItemTemplate
             Icon = Textures.ItemOakLog,
             BlockLeftClick = BlockLeftClickBehave.Dig,
             BlockRightClick = BlockRightClickBehave.Inspect,
-            IsLightSource = true
+            IsLightSource = false
         };
     }
 }

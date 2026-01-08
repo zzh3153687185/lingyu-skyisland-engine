@@ -361,6 +361,12 @@
   <data name="UIDeveloperArtAudio" xml:space="preserve">
     <value>视听</value>
   </data>
+  <data name="UIDeveloperArt" xml:space="preserve">
+    <value>美术</value>
+  </data>
+  <data name="UIDeveloperAudio" xml:space="preserve">
+    <value>音乐</value>
+  </data>
   <data name="UIDeveloperQA" xml:space="preserve">
     <value>测试</value>
   </data>

@@ -191,11 +191,7 @@ public sealed partial class UIScene
                 new DisplayItem
                 {
                     Text = MenuLocalization.UIDeveloperProgrammer1 ?? "T-mas"
-                },
-                new DisplayItem
-                {
-                    Text = "Placeholder Programmer"
-                },
+                }, 
 
                 // Game Design category
                 new DisplayItem
@@ -205,29 +201,29 @@ public sealed partial class UIScene
                 },
                 new DisplayItem
                 {
-                    Text = "Placeholder Designer"
+                    Text = "\r\nzzh3153687185"
                 },
 
                 // Art category
                 new DisplayItem
                 {
-                    Text = "Art",
+                    Text = MenuLocalization.UIDeveloperArt,
                     IsCategory = true
                 },
                 new DisplayItem
                 {
-                    Text = "Placeholder Artist"
+                    Text = "∑Ôœ…"
                 },
 
                 // Audio category
                 new DisplayItem
                 {
-                    Text = "Audio",
+                    Text = MenuLocalization.UIDeveloperAudio,
                     IsCategory = true
                 },
                 new DisplayItem
                 {
-                    Text = "Placeholder Musician"
+                    Text = "Ice Wind"
                 },
 
                 // Quality Assurance category
@@ -239,11 +235,7 @@ public sealed partial class UIScene
                 new DisplayItem
                 {
                     Text = MenuLocalization.UIDeveloperQA1 ?? "SpadeZ"
-                },
-                new DisplayItem
-                {
-                    Text = "Placeholder Tester"
-                },
+                }, 
 
                 // Special Thanks category
                 new DisplayItem

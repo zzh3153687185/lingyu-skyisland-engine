@@ -36,12 +36,32 @@ public partial class WorldScene
                 float intensity = result.Intensity;
 
                 this.RunAfter(result.DelayFr, () => {
+                    PlayBreakSound(digger, worldLoc);
                     bool digFinished = this._breakMng.Dig(tables, this._world.DataBuffers.Chunk, digger, intensity, worldLoc);
                     if (digFinished)
                     {
                         BreakBlock(digger, worldLoc);
                     }
                 });
+            }
+
+            private void PlayBreakSound(IWorldEntity<IDigAnimator> digger, vec2i worldLoc)
+            {
+                var chunk = this._world.DataBuffers.Chunk.GetChunkAt(vec2.Floor(worldLoc * 1.0f / BlockChunk.CHUNK_SIZE));
+                if (chunk is not null)
+                {
+                    vec2i localCoord = worldLoc - chunk.ChunkCoord * BlockChunk.CHUNK_SIZE;
+                    var id = chunk[localCoord].Overlay;
+                    var config = this._world.WorldTables.GetBlock(id);
+                    if (config.BreakConfig.BreakSound is not null)
+                    {
+                        var brk = config.BreakConfig;
+                        float pitch = GetRandom(brk.BreakSoundPitchLow, brk.BreakSoundPitchHigh);
+                        var ins = brk.BreakSound.CreateInstance();
+                        ins.Pitch = pitch;
+                        ins.Play();
+                    }
+                }
             }
 
             private class BlockBreakArgs : IGameEventArgs, IBlockBreakArgs
