@@ -350,7 +350,7 @@
     <value>Github 主页</value>
   </data>
   <data name="UIDeveloperProgramming" xml:space="preserve">
-    <value />
+    <value>程序</value>
   </data>
   <data name="UIDeveloperProgrammer1" xml:space="preserve">
     <value>T-mas</value>
@@ -362,7 +362,7 @@
     <value>视听</value>
   </data>
   <data name="UIDeveloperQA" xml:space="preserve">
-    <value />
+    <value>测试</value>
   </data>
   <data name="UIDeveloperQA1" xml:space="preserve">
     <value>SpadeZ</value>
@@ -706,5 +706,86 @@
   </data>
   <data name="UISettingsTextSizeLarge" xml:space="preserve">
     <value>大</value>
+  </data>
+  <data name="UISettingsPercent0" xml:space="preserve">
+    <value>0%</value>
+  </data>
+  <data name="UISettingsPercent25" xml:space="preserve">
+    <value>25%</value>
+  </data>
+  <data name="UISettingsPercent50" xml:space="preserve">
+    <value>50%</value>
+  </data>
+  <data name="UISettingsPercent75" xml:space="preserve">
+    <value>75%</value>
+  </data>
+  <data name="UISettingsPercent100" xml:space="preserve">
+    <value>100%</value>
+  </data>
+  <data name="UISettingsPercent125" xml:space="preserve">
+    <value>125%</value>
+  </data>
+  <data name="UISettingsPercent150" xml:space="preserve">
+    <value>150%</value>
+  </data>
+  <data name="UISettingsResolution800" xml:space="preserve">
+    <value>800x480</value>
+  </data>
+  <data name="UISettingsResolution1280" xml:space="preserve">
+    <value>1280x720</value>
+  </data>
+  <data name="UISettingsResolution1920" xml:space="preserve">
+    <value>1920x1080</value>
+  </data>
+  <data name="UISettingsResolution2560" xml:space="preserve">
+    <value>2560x1440</value>
+  </data>
+  <data name="UISettingsAA2x" xml:space="preserve">
+    <value>2x</value>
+  </data>
+  <data name="UISettingsAA4x" xml:space="preserve">
+    <value>4x</value>
+  </data>
+  <data name="UISettingsAA8x" xml:space="preserve">
+    <value>8x</value>
+  </data>
+  <data name="UISynthesisTitle" xml:space="preserve">
+    <value>合成</value>
+  </data>
+  <data name="UISynthesisMaterials" xml:space="preserve">
+    <value>原料</value>
+  </data>
+  <data name="UISynthesisProducts" xml:space="preserve">
+    <value>产物</value>
+  </data>
+  <data name="UISynthesisRecipes" xml:space="preserve">
+    <value>配方</value>
+  </data>
+  <data name="UISynthesisAllRecipes" xml:space="preserve">
+    <value>全部配方</value>
+  </data>
+  <data name="UISynthesisAvailableOnly" xml:space="preserve">
+    <value>可合成</value>
+  </data>
+  <data name="UISynthesisCraft" xml:space="preserve">
+    <value>合成</value>
+  </data>
+  <data name="UISynthesisClose" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="UISynthesisNoRecipes" xml:space="preserve">
+    <value>没有匹配的配方</value>
+  </data>
+  <data name="UISynthesisPageFormat" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="UISynthesisArrow" xml:space="preserve">
+    <value>&gt;</value>
+  </data>
+  <data name="UISynthesisMaterial" xml:space="preserve">
+    <value>原料</value>
+  </data>
+  <data name="UISynthesisProduct" xml:space="preserve">
+    <value>产物</value>
   </data>
 </root>

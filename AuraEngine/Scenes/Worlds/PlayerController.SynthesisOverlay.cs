@@ -1601,7 +1601,7 @@ public partial class WorldScene
                         float prevAlpha = Lerp(1f, 0f, easeT);
                         col prevExitColor = new col(this.BackColor * 0.4f, this.ShadowAlpha * 0.6f * prevAlpha);
                         rect prevExitRect = new rect(panelBaseX, prevExitY - shadowPanelMargin, shadowPanelWidth, shadowPanelHeight);
-                        DrawRowPanel(spb, prevExitRect, prevExitColor, shadowBoundColor * prevAlpha, shadowDepth - 0.006f);
+                        DrawRowPanel(spb, prevExitRect, prevExitColor * prevAlpha, shadowBoundColor * prevAlpha, shadowDepth - 0.006f);
 
                         // Old main panel: shrinks and moves up to prev position
                         float mainToY = Lerp(mainY, prevY, easeT);
@@ -1637,7 +1637,7 @@ public partial class WorldScene
                         float nextAlpha = Lerp(1f, 0f, easeT);
                         col nextExitColor = new col(this.BackColor * 0.4f, this.ShadowAlpha * 0.6f * nextAlpha);
                         rect nextExitRect = new rect(panelBaseX, nextExitY - shadowPanelMargin, shadowPanelWidth, shadowPanelHeight);
-                        DrawRowPanel(spb, nextExitRect, nextExitColor, shadowBoundColor * nextAlpha, shadowDepth - 0.006f);
+                        DrawRowPanel(spb, nextExitRect, nextExitColor * nextAlpha, shadowBoundColor * nextAlpha, shadowDepth - 0.006f);
 
                         // Old main panel: shrinks and moves down to next position
                         float mainToY = Lerp(mainY, nextY, easeT);

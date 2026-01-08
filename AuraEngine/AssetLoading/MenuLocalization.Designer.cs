@@ -124,38 +124,56 @@ namespace AuraEngine.AssetLoading {
         }
         
         /// <summary>
+        ///   查找类似 地图 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuMapPlaceholder {
+            get {
+                return ResourceManager.GetString("EscapeMenuMapPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 模组 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuMod {
+            get {
+                return ResourceManager.GetString("EscapeMenuMod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 在线玩家 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuOnlinePlayersLabel {
+            get {
+                return ResourceManager.GetString("EscapeMenuOnlinePlayersLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 在线玩家 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuPlayersPlaceholder {
+            get {
+                return ResourceManager.GetString("EscapeMenuPlayersPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 保存 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuSave {
+            get {
+                return ResourceManager.GetString("EscapeMenuSave", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 设置 的本地化字符串。
         /// </summary>
-        internal static string EscapeMenuOptions {
+        internal static string EscapeMenuSettings {
             get {
-                return ResourceManager.GetString("EscapeMenuOptions", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 任务 的本地化字符串。
-        /// </summary>
-        internal static string EscapeMenuQuests {
-            get {
-                return ResourceManager.GetString("EscapeMenuQuests", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 回到标题 的本地化字符串。
-        /// </summary>
-        internal static string EscapeMenuQuitToMenu {
-            get {
-                return ResourceManager.GetString("EscapeMenuQuitToMenu", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 继续游戏 的本地化字符串。
-        /// </summary>
-        internal static string EscapeMenuResume {
-            get {
-                return ResourceManager.GetString("EscapeMenuResume", resourceCulture);
+                return ResourceManager.GetString("EscapeMenuSettings", resourceCulture);
             }
         }
         
@@ -165,6 +183,24 @@ namespace AuraEngine.AssetLoading {
         internal static string EscapeMenuStatistic {
             get {
                 return ResourceManager.GetString("EscapeMenuStatistic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 任务 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuTasks {
+            get {
+                return ResourceManager.GetString("EscapeMenuTasks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 提示 的本地化字符串。
+        /// </summary>
+        internal static string EscapeMenuTipsPlaceholder {
+            get {
+                return ResourceManager.GetString("EscapeMenuTipsPlaceholder", resourceCulture);
             }
         }
         
@@ -185,88 +221,7 @@ namespace AuraEngine.AssetLoading {
                 return ResourceManager.GetString("EscapeMenuTitleTimePause", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   查找类似 Tasks 的本地化字符串。
-        /// </summary>
-        internal static string EscapeMenuTasks {
-            get {
-                return ResourceManager.GetString("EscapeMenuTasks", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Back 的本地化字符串。
-        /// </summary>
-        internal static string EscapeMenuBack {
-            get {
-                return ResourceManager.GetString("EscapeMenuBack", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Settings 的本地化字符串。
-        /// </summary>
-        internal static string EscapeMenuSettings {
-            get {
-                return ResourceManager.GetString("EscapeMenuSettings", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Mod 的本地化字符串。
-        /// </summary>
-        internal static string EscapeMenuMod {
-            get {
-                return ResourceManager.GetString("EscapeMenuMod", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Save 的本地化字符串。
-        /// </summary>
-        internal static string EscapeMenuSave {
-            get {
-                return ResourceManager.GetString("EscapeMenuSave", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Tips 的本地化字符串。
-        /// </summary>
-        internal static string EscapeMenuTipsPlaceholder {
-            get {
-                return ResourceManager.GetString("EscapeMenuTipsPlaceholder", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Map 的本地化字符串。
-        /// </summary>
-        internal static string EscapeMenuMapPlaceholder {
-            get {
-                return ResourceManager.GetString("EscapeMenuMapPlaceholder", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 在线玩家 的本地化字符串。
-        /// </summary>
-        internal static string EscapeMenuPlayersPlaceholder {
-            get {
-                return ResourceManager.GetString("EscapeMenuPlayersPlaceholder", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 在线玩家 的本地化字符串。
-        /// </summary>
-        internal static string EscapeMenuOnlinePlayersLabel {
-            get {
-                return ResourceManager.GetString("EscapeMenuOnlinePlayersLabel", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   查找类似 Press Any Key to Start! 的本地化字符串。
         /// </summary>
@@ -488,7 +443,7 @@ namespace AuraEngine.AssetLoading {
         }
         
         /// <summary>
-        ///   查找类似  的本地化字符串。
+        ///   查找类似 程序 的本地化字符串。
         /// </summary>
         internal static string UIDeveloperProgramming {
             get {
@@ -497,7 +452,7 @@ namespace AuraEngine.AssetLoading {
         }
         
         /// <summary>
-        ///   查找类似  的本地化字符串。
+        ///   查找类似 测试 的本地化字符串。
         /// </summary>
         internal static string UIDeveloperQA {
             get {
@@ -1037,6 +992,33 @@ namespace AuraEngine.AssetLoading {
         }
         
         /// <summary>
+        ///   查找类似 2x 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsAA2x {
+            get {
+                return ResourceManager.GetString("UISettingsAA2x", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 4x 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsAA4x {
+            get {
+                return ResourceManager.GetString("UISettingsAA4x", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 8x 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsAA8x {
+            get {
+                return ResourceManager.GetString("UISettingsAA8x", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 环境音量 的本地化字符串。
         /// </summary>
         internal static string UISettingsAmbientVolume {
@@ -1514,6 +1496,69 @@ namespace AuraEngine.AssetLoading {
         }
         
         /// <summary>
+        ///   查找类似 0% 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsPercent0 {
+            get {
+                return ResourceManager.GetString("UISettingsPercent0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 100% 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsPercent100 {
+            get {
+                return ResourceManager.GetString("UISettingsPercent100", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 125% 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsPercent125 {
+            get {
+                return ResourceManager.GetString("UISettingsPercent125", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 150% 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsPercent150 {
+            get {
+                return ResourceManager.GetString("UISettingsPercent150", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 25% 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsPercent25 {
+            get {
+                return ResourceManager.GetString("UISettingsPercent25", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 50% 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsPercent50 {
+            get {
+                return ResourceManager.GetString("UISettingsPercent50", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 75% 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsPercent75 {
+            get {
+                return ResourceManager.GetString("UISettingsPercent75", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 请按任意键... 的本地化字符串。
         /// </summary>
         internal static string UISettingsPressAnyKey {
@@ -1564,6 +1609,42 @@ namespace AuraEngine.AssetLoading {
         internal static string UISettingsReset {
             get {
                 return ResourceManager.GetString("UISettingsReset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 1280x720 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsResolution1280 {
+            get {
+                return ResourceManager.GetString("UISettingsResolution1280", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 1920x1080 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsResolution1920 {
+            get {
+                return ResourceManager.GetString("UISettingsResolution1920", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 2560x1440 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsResolution2560 {
+            get {
+                return ResourceManager.GetString("UISettingsResolution2560", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 800x480 的本地化字符串。
+        /// </summary>
+        internal static string UISettingsResolution800 {
+            get {
+                return ResourceManager.GetString("UISettingsResolution800", resourceCulture);
             }
         }
         
@@ -1721,6 +1802,123 @@ namespace AuraEngine.AssetLoading {
         }
         
         /// <summary>
+        ///   查找类似 全部配方 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisAllRecipes {
+            get {
+                return ResourceManager.GetString("UISynthesisAllRecipes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 &gt; 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisArrow {
+            get {
+                return ResourceManager.GetString("UISynthesisArrow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 可合成 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisAvailableOnly {
+            get {
+                return ResourceManager.GetString("UISynthesisAvailableOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 关闭 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisClose {
+            get {
+                return ResourceManager.GetString("UISynthesisClose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 合成 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisCraft {
+            get {
+                return ResourceManager.GetString("UISynthesisCraft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 原料 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisMaterial {
+            get {
+                return ResourceManager.GetString("UISynthesisMaterial", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 原料 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisMaterials {
+            get {
+                return ResourceManager.GetString("UISynthesisMaterials", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 没有匹配的配方 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisNoRecipes {
+            get {
+                return ResourceManager.GetString("UISynthesisNoRecipes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 {0}/{1} 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisPageFormat {
+            get {
+                return ResourceManager.GetString("UISynthesisPageFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 产物 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisProduct {
+            get {
+                return ResourceManager.GetString("UISynthesisProduct", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 产物 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisProducts {
+            get {
+                return ResourceManager.GetString("UISynthesisProducts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 配方 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisRecipes {
+            get {
+                return ResourceManager.GetString("UISynthesisRecipes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 合成 的本地化字符串。
+        /// </summary>
+        internal static string UISynthesisTitle {
+            get {
+                return ResourceManager.GetString("UISynthesisTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 删除存档 的本地化字符串。
         /// </summary>
         internal static string UIWorldsDelete {
@@ -1861,123 +2059,6 @@ namespace AuraEngine.AssetLoading {
         internal static string WorldDifficultyInsane {
             get {
                 return ResourceManager.GetString("WorldDifficultyInsane", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Synthesis 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisTitle {
-            get {
-                return ResourceManager.GetString("UISynthesisTitle", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Materials 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisMaterials {
-            get {
-                return ResourceManager.GetString("UISynthesisMaterials", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Products 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisProducts {
-            get {
-                return ResourceManager.GetString("UISynthesisProducts", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Recipes 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisRecipes {
-            get {
-                return ResourceManager.GetString("UISynthesisRecipes", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 All Recipes 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisAllRecipes {
-            get {
-                return ResourceManager.GetString("UISynthesisAllRecipes", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Available Only 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisAvailableOnly {
-            get {
-                return ResourceManager.GetString("UISynthesisAvailableOnly", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Craft 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisCraft {
-            get {
-                return ResourceManager.GetString("UISynthesisCraft", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Close 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisClose {
-            get {
-                return ResourceManager.GetString("UISynthesisClose", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 No matching recipes 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisNoRecipes {
-            get {
-                return ResourceManager.GetString("UISynthesisNoRecipes", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 {0}/{1} 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisPageFormat {
-            get {
-                return ResourceManager.GetString("UISynthesisPageFormat", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 > 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisArrow {
-            get {
-                return ResourceManager.GetString("UISynthesisArrow", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Material 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisMaterial {
-            get {
-                return ResourceManager.GetString("UISynthesisMaterial", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Product 的本地化字符串。
-        /// </summary>
-        internal static string UISynthesisProduct {
-            get {
-                return ResourceManager.GetString("UISynthesisProduct", resourceCulture);
             }
         }
     }
