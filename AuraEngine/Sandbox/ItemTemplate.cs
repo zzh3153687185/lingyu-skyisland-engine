@@ -13,7 +13,8 @@ public abstract class ItemTemplate() : ISandboxTemplate
         get => field ??= this.GetType().SandboxName;
         protected set => field = value;
     }
-    public ItemConfig ItemConfig { get; internal set; }
+    public ItemConfig ItemConfig { get; internal set; } = new();
+    public HoldDisplayConfig HoldDisplayConfig { get; internal set; } = new();
 
     private IDType _id = IDType.MaxValue;
     public ushort GetId(IdTables table)

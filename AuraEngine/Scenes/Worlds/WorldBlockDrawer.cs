@@ -122,7 +122,7 @@ public partial class WorldScene
                         // spb.Draw(Textures.PixUnit, area, null, col.Silver * ((s + t & 1) * 0.25f + 0.25f), 0.0f, vec2.Zero, vec2.One, SpriteEffects.None, 0.0f);
                         for (int i = 0; i < 4; i++)
                         {
-                            DrawingUtil.DrawLine(area[i], area[i + 1], 0.1f, col.Red, 0.5f, Textures.PixUnit);
+                            DrawingUtil.DrawLine(area[i], area[i + 1], 0.3f, col.Red, 0.5f, Textures.PixUnit);
                         }
                         var centre = area.Centre;
                         string text = $"({s}, {t})";

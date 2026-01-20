@@ -75,7 +75,7 @@ namespace AuraEngine.AssetLoading
                 // to test the loading scene async we sleep in the loading thread.
                 if (heavy)
                 {
-                    Thread.Sleep(100 * 1);
+                    Thread.Sleep(500 * 1);
 
                     solved++;
                     AssetLoadingStates.HeavyLoadingProgress = solved * 1.0f / assetContainers.Count;

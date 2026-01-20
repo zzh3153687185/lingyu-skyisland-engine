@@ -13,7 +13,7 @@ namespace AuraEngine.Sandbox.Entities;
 
 public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
 {
-    private enum PlayerStatus
+    public enum PlayerStatus
     {
         Idle = 0,
         Walk = 1,

@@ -73,7 +73,7 @@ public partial class WorldScene
             if (this.SceneData.PlayState.EnabledController != this.SceneData.PlayerController)
                 return;
 
-            this.Scale = MathUtil.Clamp(MIN_SCALE, this.Scale, MAX_SCALE);
+            this.Scale = MathUtil.Clamp(MIN_SCALE / 2, this.Scale, MAX_SCALE);
 
             if (this._state == CameraState.Follower) this.FollowPlayer(args);
             else this.FollowPlayer(args);

@@ -14,5 +14,9 @@ public sealed class TorchItem : ItemTemplate
             BlockRightClick = BlockRightClickBehave.Place,
             IsLightSource = true
         };
+        this.HoldDisplayConfig = new()
+        {
+            Offset = new(0.0f, -0.1f)
+        };
     }
 }
