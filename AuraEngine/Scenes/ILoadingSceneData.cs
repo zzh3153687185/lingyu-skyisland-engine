@@ -5,10 +5,9 @@ using AuraEngine.Utilities;
 namespace AuraEngine.Scenes
 {
     public interface ILoadingSceneData : ISceneData, IBackgroundMusicData
-    {
-        int LoadPhase { get; }
-        int LoadTotal { get; } 
+    { 
         ILoadingProgressBar ProgressBar { get; }
-        InputMethodManager IMM { get; } 
+        InputMethodManager IMM { get; }
+        bool IsCompletedLoading { get; }
     }
 }

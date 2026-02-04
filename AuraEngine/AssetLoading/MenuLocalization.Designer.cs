@@ -241,6 +241,24 @@ namespace AuraEngine.AssetLoading {
         }
         
         /// <summary>
+        ///   查找类似 未知方法 的本地化字符串。
+        /// </summary>
+        internal static string LoadingMethodDefault {
+            get {
+                return ResourceManager.GetString("LoadingMethodDefault", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 执行初始化工具 {0} 的本地化字符串。
+        /// </summary>
+        internal static string LoadingMethodFormat {
+            get {
+                return ResourceManager.GetString("LoadingMethodFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 加载动画与效果 的本地化字符串。
         /// </summary>
         internal static string LoadingShaderTip {

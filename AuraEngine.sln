@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.3.11312.210 d18.3
+VisualStudioVersion = 18.3.11312.210
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuraEngine", "AuraEngine\AuraEngine.csproj", "{91FF086E-6CD7-41E7-B11B-26A938EB20BE}"
 EndProject
@@ -10,6 +10,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuraEngine.Test", "AuraEngine.Test\AuraEngine.Test.csproj", "{8CDB78DE-388A-4F65-B842-8659421411C2}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuraEngine.ExampleMod", "AuraEngine.ExampleMod\AuraEngine.ExampleMod.csproj", "{BAD5B302-718D-4F52-B46C-DA931FB9120D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuraEngine.ConfigurationTable", "AuraEngine.ConfigurationTable\AuraEngine.ConfigurationTable.csproj", "{5C37277D-778E-A4C9-1C03-8AFBE1CF969A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,6 +35,10 @@ Global
 		{BAD5B302-718D-4F52-B46C-DA931FB9120D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BAD5B302-718D-4F52-B46C-DA931FB9120D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BAD5B302-718D-4F52-B46C-DA931FB9120D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5C37277D-778E-A4C9-1C03-8AFBE1CF969A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5C37277D-778E-A4C9-1C03-8AFBE1CF969A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5C37277D-778E-A4C9-1C03-8AFBE1CF969A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5C37277D-778E-A4C9-1C03-8AFBE1CF969A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

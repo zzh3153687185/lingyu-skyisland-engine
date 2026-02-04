@@ -787,4 +787,10 @@
   <data name="UISynthesisProduct" xml:space="preserve">
     <value>产物</value>
   </data>
+  <data name="LoadingMethodFormat" xml:space="preserve">
+    <value>执行初始化工具 {0}</value>
+  </data>
+  <data name="LoadingMethodDefault" xml:space="preserve">
+    <value>未知方法</value>
+  </data>
 </root>

@@ -25,14 +25,18 @@ namespace AuraEngine.AssetLoading
          
         public class AssetLoadingStates
         {
-            public static string LoadingInfo { get; internal set; }
+            /// <summary>
+            /// Indicates the resource type that is currently being loaded. <br/>
+            /// Returns null if no resource is being loaded.
+            /// </summary>
+            public static string? LoadingInfo { get; internal set; }
             public static bool HeavyContentLoaded { get; internal set; } = false;
             public static bool LightContentLoaded { get; internal set; } = false;
             public static float HeavyLoadingProgress { get; internal set; } = 0.0f;
 
             static AssetLoadingStates()
             {
-                LoadingInfo = MenuLocalization.GameStartTip;
+                LoadingInfo = null;
             }
         }
         [GameInitializer(estimatedWorkTime: 100)]
@@ -81,6 +85,7 @@ namespace AuraEngine.AssetLoading
                     AssetLoadingStates.HeavyLoadingProgress = solved * 1.0f / assetContainers.Count;
                 }
             }
+            AssetLoadingStates.LoadingInfo = null;
         }
 
         private static List<(Type, AssetAttribute)> GetLoadTargets(bool heavy)

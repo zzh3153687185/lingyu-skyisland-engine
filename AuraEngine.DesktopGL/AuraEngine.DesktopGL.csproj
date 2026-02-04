@@ -27,6 +27,7 @@
     <PackageReference Include="MonoGame.Library.SDL" Version="2.32.10.1" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\AuraEngine.ConfigurationTable\AuraEngine.ConfigurationTable.csproj" />
     <ProjectReference Include="..\AuraEngine\AuraEngine.csproj" />
   </ItemGroup>
 </Project>

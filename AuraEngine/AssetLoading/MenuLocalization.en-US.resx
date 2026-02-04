@@ -787,4 +787,10 @@
   <data name="UISynthesisProduct" xml:space="preserve">
     <value>Product</value>
   </data>
+  <data name="LoadingMethodFormat" xml:space="preserve">
+    <value>Running Initialization Tools {0}</value>
+  </data>
+  <data name="LoadingMethodDefault" xml:space="preserve">
+    <value>Unknown Method</value>
+  </data>
 </root>

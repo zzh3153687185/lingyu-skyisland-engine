@@ -18,6 +18,7 @@ namespace AuraEngine.Framework
             /// The method that is not initialized will not be counted. <br/>
             /// </summary>
             int InitializedMethodCount { get; }
+            MethodInfo? ExecutingMethod { get; }
         }
         private class InitializeDataSource : IInitializeData
         {
@@ -25,6 +26,8 @@ namespace AuraEngine.Framework
             public IReadOnlyList<(MethodInfo method, int timeMs)>? InitializeMethods { get; internal set; }
 
             public int InitializedMethodCount => initializedMethodCount;
+
+            public MethodInfo? ExecutingMethod { get; internal set; }
 
             public volatile int initializedMethodCount = 0;
         }

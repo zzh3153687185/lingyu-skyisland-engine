@@ -1,0 +1,23 @@
+﻿/*
+ *  ████████╗   ███╗   ███╗ █████╗ ███████╗
+ *  ╚══██╔══╝   ████╗ ████║██╔══██╗██╔════╝
+ *     ██║█████╗██╔████╔██║███████║███████╗
+ *     ██║╚════╝██║╚██╔╝██║██╔══██║╚════██║
+ *     ██║      ██║ ╚═╝ ██║██║  ██║███████║
+ *     ╚═╝      ╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝
+ */
+
+#pragma warning disable CS8981 // 该类型名称仅包含小写 ascii 字符。此类名称可能会成为该语言的保留值。
+global using col = Microsoft.Xna.Framework.Color;
+global using rect = AuraEngine.Framework.RectangleF;
+#pragma warning restore CS8981 // 该类型名称仅包含小写 ascii 字符。此类名称可能会成为该语言的保留值。
+
+global using vec2 = Microsoft.Xna.Framework.Vector2;
+global using vec3 = Microsoft.Xna.Framework.Vector3;
+global using vec4 = Microsoft.Xna.Framework.Vector4;
+global using vec2i = Microsoft.Xna.Framework.Point;
+global using static AuraEngine.Utilities.MathUtil;
+global using static AuraEngine.AssetLoading.SharedAssets;
+global using IDType = ushort;
+global using SeedType = long;
+global using CsvHelper;

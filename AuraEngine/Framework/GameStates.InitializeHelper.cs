@@ -113,6 +113,7 @@ namespace AuraEngine.Framework
                 while (queue.Count > 0)
                 {
                     var method = queue.Dequeue();
+                    _initializeData.ExecutingMethod = method;
                     try
                     {
                         method.Invoke(null, null);

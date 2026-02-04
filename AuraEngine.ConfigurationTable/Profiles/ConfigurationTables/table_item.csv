@@ -1,0 +1,78 @@
+item_table_id	item_type	namespace_identifier	item_display_chinese	maximum_stack	durability	rarity	base_price	usage	discription_chinese	can_place_block	block_namespace_identifier	fetch_source	tag	extra
+1	1	wood	木材	100		1	2		随处可见的良木。	否		伐木	biomass	1
+2	1	blossom	花簇	100		1	1		随处可见的花朵。	否		种植或采摘	biomass	
+3	1	cobblestone	石材	100		1	2		随处可见的石材。	否		挖掘		
+4	1	grassfiber	杂草纤维	100		1	1		收集路边的杂草制成的。	否		种植或采摘		
+5	1	basic_fertilizer	基础肥料	100		2	5		最基础的肥料，用于富田。	否		合成		
+6	4	primitive_mill	原始石磨	20		2	10	打开gui	用于磨制物品，受材料原因，能力有限。	是		合成		
+7	4	primitive_furnace	原始熔炉	20		2	10	打开gui	熔炼物品必备的机器。	是		合成		
+8	1	original_charcoal	原炭	100		1	2		从生炭矿脉上挖掘的炭块。	否		挖掘	ore	
+9	1	darksteel_ore	玄铁矿石	100		1	3		从铁钰矿脉上挖掘的铁原矿。	否		挖掘	ore	
+10	1	faded_jade_ore	褐玉矿石	100		1	3		从铁钰矿脉上挖掘的钰原矿。	否		挖掘	ore	
+11	5	travel_robe	远行道袍	1	384	2	20		远行必备。	否		合成		
+12	5	travel_boots	远行长靴	1	384	2	20		远行必备。	否		合成		
+13	5	travel_hat	远行帽	1	384	2	20		远行必备。	否		合成		
+14	2	raw_meat	生兽肉	100		1	3	恢复1点饱食度	杀死野兽后掉落的肉，难以食用。	否		狩猎	food	
+15	2	ripe_meat	熟兽肉	100		1	4	恢复5点饱食度	经烹饪后的野兽的肉，味道鲜美。	否		熔炼	food	
+16	5	hard_woodsword	硬木剑	1	256	2	10		全村最好的剑。	否		合成		
+17	3	stonefloor_1	石地砖①	999		1	0		用于铺设，美化地块。	是	stonefloor_1	合成		
+18	3	stonefloor_2	石地砖②	999		1	0		用于铺设，美化地块。	是	stonefloor_2	合成		
+19	3	stonefloor_3	石地砖③	999		1	0		用于铺设，美化地块。	是	stonefloor_3	合成		
+20	3	woodenfloor_1	木地砖①	999		1	0		用于铺设，美化地块。	是	woodenfloor_1	合成		
+21	3	woodenfloor_2	木地砖②	999		1	0		用于铺设，美化地块。	是	woodenfloor_2	合成		
+22	3	woodenfloor_3	木地砖③	999		1	0		用于铺设，美化地块。	是	woodenfloor_3	合成		
+23	1	stick	木棍	100		1	0		或许可以拿来把玩。	否		合成		
+24	1	broken_stone	碎石块	100		1	0		更碎的石块。	否		磨制		
+25	1	carbon_grass_mixture	炭草混合物	100		1	0		将炭粉和纤维粉混合后，它们的燃烧能力显著上升了。	否		合成		
+26	4	primitive_thermal_reactor	原始热能反应炉	20		2	20	打开gui	利用燃烧的热能使得物质融合为其他形态。	是		合成		
+27	2	bucket	桶	20		1	5	盛装液体	液体容器，或许可以用来装些什么......	否		合成		
+28	2	water_bucket	水桶	20		1	5		装了水的桶。	否		用桶和水交互		
+29	3	torch	火把	100		1	2		不知道为什么会一直燃烧的照明物。	是		合成		
+30	4	sleeping_bag	睡袋	1	14	2	20	休息	度过黑夜。	是		合成		
+31	4	primitive_boat_core(?)	原始仙台核心	100		2	300	打开仙台控制器	仙台的大脑。	是		合成		
+32	1	primitive_breaking_core	原始破坏阵盘	100		2	100		雕刻了破坏阵法的白钰阵板。	否		合成		
+33	1	primitive_collecting_core	原始聚能阵盘	100		2	100		雕刻了聚能阵法的白钰阵板。	否		合成		
+34	1	primitive_maintainning_core	原始稳态阵盘	100		2	100		雕刻了稳态阵法的白钰阵板。	否		合成		
+35	1	primitive_actuating_core	原始驱动阵盘	100		2	100		雕刻了驱动阵法的白钰阵板。	否		合成		
+36	3	boat_platform	仙台平台	100		2	0		仙台的身体。	是		合成		
+37	1	primitive_magical_knot	原始灵结	100		2	0		阵盘的基本结构之一。	否		合成		
+38	1	white_jaded_plate	白钰阵板	100		2	0		阵盘的基本结构之一。	否		合成		
+39	1	seed_of_tree	树种	100		1	1		树的种子。	否		合成		
+40	1	seed_of_flowers	花种	100		1	1		花的种子。	否		合成		
+41	1	basic_feed	基础饲料	100		2	5		很受野兽欢迎。	否		合成		
+42	1	feces	粪便	100		1	0		令人作呕，但可以拿来施肥。	否		动物排泄		
+43	5	wooden_fisher	木鱼竿	100	128	2	5	开始钓鱼	钓鱼的工具。	否		合成		
+44	1	common_bait	普通鱼饵	100		2	0		没有它就难以钓鱼。	否		合成		
+45	1		鲤鱼	100		1	20			否		钓鱼		
+46	1		青花鱼	100		1	20			否		钓鱼		
+47	1		草鱼	100		1	20			否		钓鱼		
+48	1	exquisite_magical_stone	精致灵石	2.1B		1	1		通用货币，没有什么是灵石解决不了的，如果有，那就是还不够。	否		贸易		
+49	4	wooden_chest	木箱	20		2	8	打开gui	小型存储站。	是		合成		
+50	4	iron_chest	铁箱	20		2	20	打开gui	更大一点的存储站。	是		合成		
+51	1	pig_iron_ingot	生铁锭	100		1	5		含碳量++......	否		熔炼		
+52	1	yellow_jaded_ingot	黄钰锭	100		1	5		像明黄色的水晶。	否		熔炼		
+53	1	white_jaded_ingot	白钰锭	100		1	5		脆，但导能性很不错的材料。	否		熔炼		
+54	1	carbon_dust	碳粉	100		1	0		很细腻。	否		磨制		
+55	1	fiber_dust	纤维粉	100		1	0		放在手上很痒。	否		磨制		
+56	1	wheat	小麦	100		1	2		金黄色的麦穗。	是		种植	biomass	
+57	2	bread	面包	100		1	4	恢复4点饱食度	好吃不贵。	否		合成	food	
+58	1	[material]_gear	[材料]齿轮	100		[材料]	[材料]*2			否		合成/压制	gear,[material]	
+59	1	[material]_rod	[材料]杆	100		[材料]	[材料]*0.5			否		合成/压制	rod,[material]	
+60	1	[material]_board	[材料]板	100		[材料]	[材料]*1			否		合成/压制	board,[material]	
+61	1	[material]_ball	[材料]球	100		[材料]	[材料]*2			否		合成/压制	ball,[material]	
+62	1	[material]_screw	[材料]螺丝	100		[材料]	[材料]*0.2			否		合成/压制	screw,[material]	
+63	1	[material]_dust	[材料]粉	100		[材料]	[材料]*1			否		磨制	dust,[material]	
+64	1	[material]_chain	[材料]链	100		[材料]	[材料]*0.5			否		合成/压制	chain,[material]	
+65		[material]_ingot	[材料]锭	100		[材料]	[材料]*1			否		熔炼	ingot,[material]	
+66										否				
+67										否				
+68										否				
+69										否				
+70										否				
+71										否				
+72										否				
+73										否				
+74										否				
+75										否				
+76										否				
+77										否				
