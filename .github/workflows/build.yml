@@ -19,3 +19,6 @@ jobs:
       - name: Restore and build
         shell: pwsh
         run: ./scripts/verify-build.ps1 -Configuration Release
+      - name: Run stable tests
+        shell: pwsh
+        run: ./scripts/verify-tests.ps1 -Configuration Release
