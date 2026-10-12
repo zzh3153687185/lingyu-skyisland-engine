@@ -51,6 +51,8 @@ function Assert-GameClosed {
 }
 
 function Ensure-Profile {
+    Assert-ChildPath $runDir $devRoot
+    Assert-ChildPath $profileDir $runDir
     New-Item -ItemType Directory -Path $runDir, $snapshotRoot, $historyRoot -Force | Out-Null
     if (-not (Test-Path -LiteralPath $profileDir)) {
         New-Item -ItemType Directory -Path $profileDir | Out-Null
@@ -59,6 +61,7 @@ function Ensure-Profile {
 
 function Sync-Tables {
     $tables = Join-Path $profileDir 'ConfigurationTables'
+    Assert-ChildPath $tables $profileDir
     $bundled = Join-Path $outputDir 'Profiles/ConfigurationTables'
     if (-not (Test-Path -LiteralPath $bundled)) {
         throw 'Bundled configuration tables are missing. Build the project first.'
@@ -102,6 +105,10 @@ function Restore-Snapshot([string]$Name) {
     }
     Write-Host "Restored $Name. Previous development profile: $backup"
 }
+
+Assert-ChildPath $runDir $devRoot
+Assert-ChildPath $snapshotRoot $devRoot
+Assert-ChildPath $historyRoot $devRoot
 
 switch ($Action) {
     'List' {
