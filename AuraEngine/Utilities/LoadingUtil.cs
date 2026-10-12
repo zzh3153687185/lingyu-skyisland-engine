@@ -27,14 +27,19 @@ namespace AuraEngine.Utilities
                 }
 
                 // Build the command-line arguments
-                string arguments = $"\"{fxFilePath}\" \"{outputFilePath}\" /Profile:OpenGL";
+                string? pinnedCompiler = Environment.GetEnvironmentVariable("AURA_MGFXC_DLL");
+                if (pinnedCompiler is not null && !File.Exists(pinnedCompiler))
+                    return new FileNotFoundException("Pinned mgfxc was not found.", pinnedCompiler);
+                string arguments = pinnedCompiler is null
+                    ? $"\"{fxFilePath}\" \"{outputFilePath}\" /Profile:OpenGL"
+                    : $"\"{pinnedCompiler}\" \"{fxFilePath}\" \"{outputFilePath}\" /Profile:OpenGL";
 
                 // Set up the process to execute mgfxc
                 Process process = new()
                 {
                     StartInfo = new ProcessStartInfo()
                     {
-                        FileName = mgfxcPath,
+                        FileName = pinnedCompiler is null ? mgfxcPath : "dotnet",
                         Arguments = arguments,
                         RedirectStandardOutput = true,
                         RedirectStandardError = true,
@@ -50,6 +55,8 @@ namespace AuraEngine.Utilities
                 }
                 catch (Exception)
                 {
+                    if (pinnedCompiler is not null)
+                        return new InvalidOperationException("Could not start the pinned mgfxc compiler.");
                     // cannot start process. try download mgfxc.
                     try
                     {
@@ -147,7 +154,8 @@ namespace AuraEngine.Utilities
             string hashPath = Path.GetFullPath(Path.Combine(_shaderFolder, hashName));
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? throw new FileNotFoundException($"The directory of file {outputPath} does not exist"));
 
-            string currentHash = GetFileHash(path);
+            string? pinnedCompiler = Environment.GetEnvironmentVariable("AURA_MGFXC_DLL");
+            string currentHash = GetFileHash(path) + (pinnedCompiler is null ? ":global" : ":" + GetFileHash(pinnedCompiler));
             string? previousHash = ReadPreviousHash(hashPath);
 
             if (currentHash == previousHash)

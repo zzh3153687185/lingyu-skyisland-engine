@@ -365,3 +365,4 @@ FodyWeavers.xsd
 # Runtime player profiles at the repository root only. Do not hide
 # AuraEngine.ConfigurationTable/Profiles, which contains tracked CSV data.
 /Profiles/
+/.dev-preview/
