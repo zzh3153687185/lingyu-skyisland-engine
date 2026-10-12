@@ -342,7 +342,7 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "blk_dune")]
             public static SpriteSet BlockDune { get; internal set; } = null!;
 
-            [Asset(true, "blk_dunetop")]
+            [Asset(true, "blk_dune_top")]
             public static SpriteSet BlockDuneTop { get; internal set; } = null!;
 
             [Asset(true, "blk_sand")]
