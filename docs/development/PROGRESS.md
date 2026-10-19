@@ -1,6 +1,6 @@
 # 开发工作台与晨岛持续任务记录
 
-更新：2026-10-19。用户已在当前 Goal 明确批准自主实施两个任务；本文件是恢复入口，不代表验收通过。
+更新：2026-10-20。用户已在当前 Goal 明确批准自主实施两个任务；最新状态见文末检查点，较早等待句柄为历史记录，不应据此重启等待。本文件是恢复入口，不代表验收通过。
 
 ## 目标和边界
 
@@ -63,3 +63,15 @@
 持久提交：Studio fa74c27（草稿引擎PR #10，关联Issue #9，远端CI上次pending）；Demo WIP 79f8859（关联Issue #11，明确Simulation尚不可编译）；协调设计 dade6cb（草稿协调PR #5）。两PR均已attach到当前对话。
 
 下一窗口将减少并行数量并更频繁按实际用量收尾，以免本轮多Agent消耗使剩15%阈值被跨过。先完成WPF运行QA、将新工具项目接入sln与Core快照测试，再统一编译最后runtime小补丁；此后恢复dawn_engine_map的Simulation补完和真实WorldScene接入。所有源文件仍可继续编辑，无主线合并。
+
+## 2026-10-20 01:54 工具收尾检查点
+
+- 已确认五小时额度重置；最新读数已用74%、周40%。若继续并行先复查真实额度，85%附近收尾。旧等待进程不再是当前依赖。
+- 工作台及Core已纳入 solution；统一 Debug 构建0错误、最后一次12个既有测试 nullable警告。CI40/40通过。
+- 工具实际UI完成构建启动、来源标识、真实World、保存停止、同一27文件副本两次恢复均哈希一致、快速重启、原生窗口关闭保存、异常文件行号以及游戏两种尺寸检查。详见 `QA_STUDIO_20261020.md`，历史 runtime QA 的“待GUI验证”已由本轮部分补齐。
+- 修复UTF-8中文日志、失败状态被自动刷回就绪、游戏构建覆盖运行中工作台的文件锁问题。`verify-game.ps1`只构建游戏；`verify-build.ps1`默认仍构建完整solution。
+- 构建来源 `studio-build.json` 及每次 `launch.json` 保存真实commit、dirty和源码指纹；指纹包含构建脚本。
+- Dawn恢复完整副本时才写新session的 `Profiles/dawn-resume.flag`，内容 `snapshot-resume-v1`。Dawn模块负责读取并继续 `Dawn/developer/journey.json`；新资料或进程内节点切换仍按检查点夹具处理，尚待Demo分支实测。
+- 全部GUI QA游戏和工作台进程已正常退出，桌面UI可交给root继续。
+- 尚未完成：Dawn展示级内容与美术、Demo完整QA；工具Release包/干净clone/另一GPU和DPI/最小尺寸/日志压力、人工Review。主线未合并。
+- root在 `C:\AuraEngineDawn` 继续世界接入。工具提交可供该功能分支merge；不要重新恢复原脏引擎树或废弃Demo。

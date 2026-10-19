@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [ValidateSet('Debug', 'Release')]
-    [string]$Configuration = 'Release'
+    [string]$Configuration = 'Release',
+    [switch]$GameOnly
 )
 
 Set-StrictMode -Version Latest
@@ -14,7 +15,8 @@ if ($repoRoot -match '[^\x00-\x7F]') {
 
 Push-Location $repoRoot
 try {
-    dotnet restore AuraEngine.sln
+    $buildTarget = if ($GameOnly) { 'AuraEngine.DesktopGL/AuraEngine.DesktopGL.csproj' } else { 'AuraEngine.sln' }
+    dotnet restore $buildTarget
     if ($LASTEXITCODE -ne 0) { throw "Solution restore failed ($LASTEXITCODE)." }
 
     $manifestPath = Join-Path $repoRoot 'AuraEngine/.config/dotnet-tools.json'
@@ -28,7 +30,7 @@ try {
     $mgcbDll = Get-ChildItem -LiteralPath $mgcbTools -Filter mgcb.dll -File -Recurse -ErrorAction Stop | Select-Object -First 1 -ExpandProperty FullName
     if (-not $mgcbDll) { throw "MGCB $mgcbVersion was restored but mgcb.dll was not found." }
 
-    dotnet build AuraEngine.sln --configuration $Configuration --no-restore --nologo -p:AutoRestoreMGCBTool=false "-p:MGCBCommand=$mgcbDll"
+    dotnet build $buildTarget --configuration $Configuration --no-restore --nologo -p:AutoRestoreMGCBTool=false "-p:MGCBCommand=$mgcbDll"
     if ($LASTEXITCODE -ne 0) { throw "Solution build failed ($LASTEXITCODE)." }
 }
 finally {

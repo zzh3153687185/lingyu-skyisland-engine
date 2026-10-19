@@ -72,4 +72,11 @@
   <data name="Status_crashed" xml:space="preserve"><value>发生异常 · 查看错误页</value></data>
   <data name="Status_exited" xml:space="preserve"><value>正常退出</value></data>
   <data name="Status_terminated" xml:space="preserve"><value>已终止</value></data>
+  <data name="Status_starting" xml:space="preserve"><value>正在启动诊断</value></data>
+  <data name="SnapshotWarning" xml:space="preserve"><value>已跳过无效的副本资料：</value></data>
+  <data name="NormalExitRequired" xml:space="preserve"><value>仅可捕获正常退出并完成保存的会话。请先检查退出错误。</value></data>
+  <data name="UnknownBuild" xml:space="preserve"><value>未记录构建来源</value></data>
+  <data name="DirtyBuild" xml:space="preserve"><value> + 本地修改</value></data>
+  <data name="StaleBuildWarning" xml:space="preserve"><value>警告：当前产物的来源未记录，或源码已变化。请启用启动前构建，再进行版本验收。</value></data>
+  <data name="SourceChangedDuringBuild" xml:space="preserve"><value>构建期间源码发生变化，本次未启动游戏。请等待编辑完成后重新构建。</value></data>
 </root>

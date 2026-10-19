@@ -18,6 +18,7 @@ internal sealed class StudioApp : Application
         var index = Array.IndexOf(args, "--repo");
         var root = index >= 0 && index + 1 < args.Length ? args[index + 1] : Environment.CurrentDirectory;
         var app = new StudioApp();
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/AuraEngine.DevStudio;component/Theme.xaml", UriKind.Relative) });
         app.DispatcherUnhandledException += (_, e) =>
         {
             MessageBox.Show(e.Exception.ToString(), StudioText.Get("Error"));
