@@ -14,7 +14,9 @@
 .\scripts\verify-build.ps1 -Configuration Release
 ```
 
-脚本依次恢复解决方案、恢复清单固定版本的 MGCB，并构建五个工程；任何一步失败都会返回错误。`Debug` 可用作本机调试配置。桌面程序位于 `AuraEngine.DesktopGL/bin/<配置>/net10.0/`，但“构建成功”不等于界面、存档或玩法验收成功。
+脚本依次恢复解决方案、恢复清单固定版本的 MGCB，并构建解决方案内全部工程（包含开发工作台及其 Core）；任何一步失败都会返回错误。`Debug` 可用作本机调试配置。桌面程序位于 `AuraEngine.DesktopGL/bin/<配置>/net10.0/`，但“构建成功”不等于界面、存档或玩法验收成功。
+
+日常通过 [开发工作台](development/DEV_STUDIO.md) 启动和复现测试点。工作台使用 `scripts/verify-game.ps1 -Configuration Debug`，共享同一固定 MGCB 构建过程，但只构建游戏工程，避免覆盖正在运行的工作台。完整 CI 仍使用默认的解决方案构建；修改工作台自身后先关闭它，再运行 `Start-DevStudio.cmd` 重建工具。
 
 构建后运行经过筛选的自动测试：
 
@@ -22,7 +24,7 @@
 .\scripts\verify-tests.ps1 -Configuration Release
 ```
 
-CI 在 Windows 上先运行构建脚本，再运行同一测试脚本。当前只执行标记为 `CI` 的无图形、无文件写入的测试；[测试清单](TESTS.md)列出了原有测试为何不进入自动门禁。不要直接把全量 `AuraEngine.Test` 的结果当作当前项目质量结论。
+CI 在 Windows 上先运行构建脚本，再运行同一测试脚本。只执行标记为 `CI` 的无图形测试；快照测试使用每例独立的临时目录并清理，不读写普通玩家存档。[测试清单](TESTS.md)列出了原有测试为何不进入自动门禁。不要直接把全量 `AuraEngine.Test` 的结果当作当前项目质量结论。
 
 2026-09-26 已从本仓独立 clone 到英文路径运行该脚本并通过；线上 Windows 构建也通过。桌面程序仅做了 8 秒启动存活检查，尚未人工检查画面、交互或存档。
 

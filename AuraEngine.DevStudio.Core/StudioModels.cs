@@ -58,8 +58,8 @@ public static class StudioPaths
             name.All(c => c == '.' || c == '-'))
             throw new ArgumentException("Use 1-80 ASCII letters, digits, underscores or hyphens.", nameof(name));
         var stem = name.Split('.')[0];
-        if (new[] { "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "LPT1", "LPT2", "LPT3" }
-            .Contains(stem, StringComparer.OrdinalIgnoreCase))
+        if (new[] { "CON", "PRN", "AUX", "NUL" }.Contains(stem, StringComparer.OrdinalIgnoreCase) ||
+            (stem.Length == 4 && (stem.StartsWith("COM", StringComparison.OrdinalIgnoreCase) || stem.StartsWith("LPT", StringComparison.OrdinalIgnoreCase)) && char.IsAsciiDigit(stem[3])))
             throw new ArgumentException("Reserved Windows name.", nameof(name));
     }
 
@@ -87,6 +87,8 @@ public static class StudioPaths
         if (!Directory.Exists(source)) throw new DirectoryNotFoundException(source);
         if ((File.GetAttributes(source) & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Refusing to copy linked state.");
+        if (Path.Exists(target) && (File.GetAttributes(target) & FileAttributes.ReparsePoint) != 0)
+            throw new IOException("Refusing to write through a linked directory.");
         Directory.CreateDirectory(target);
         foreach (var entry in Directory.EnumerateFileSystemEntries(source))
         {
@@ -101,7 +103,7 @@ public static class StudioPaths
 
 public sealed class SnapshotStore(string developmentRoot)
 {
-    public IReadOnlyList<SnapshotInfo> List(string version)
+    public IReadOnlyList<SnapshotInfo> List(string version, Action<string>? reportWarning = null)
     {
         StudioPaths.ValidateName(version);
         var root = StudioPaths.Child(developmentRoot, "snapshots", version);
@@ -109,11 +111,21 @@ public sealed class SnapshotStore(string developmentRoot)
         var results = new List<SnapshotInfo>();
         foreach (var directory in Directory.EnumerateDirectories(root))
         {
-            StudioPaths.Child(root, Path.GetFileName(directory));
-            var metadata = Path.Combine(directory, "snapshot.json");
-            if (!File.Exists(metadata)) continue;
-            var item = JsonSerializer.Deserialize<SnapshotInfo>(File.ReadAllText(metadata), StudioManifest.JsonOptions);
-            if (item is not null && item.Version == version) results.Add(item);
+            if (Path.GetFileName(directory).StartsWith('.')) continue;
+            try
+            {
+                StudioPaths.ValidateName(Path.GetFileName(directory));
+                StudioPaths.Child(root, Path.GetFileName(directory));
+                var metadata = Path.Combine(directory, "snapshot.json");
+                var item = JsonSerializer.Deserialize<SnapshotInfo>(File.ReadAllText(metadata), StudioManifest.JsonOptions);
+                if (item is null || item.Version != version || item.Name != Path.GetFileName(directory))
+                    throw new InvalidDataException("Snapshot identity does not match its directory.");
+                results.Add(item);
+            }
+            catch (Exception error) when (error is IOException or JsonException or ArgumentException)
+            {
+                reportWarning?.Invoke(directory + ": " + error.Message);
+            }
         }
         return results.OrderByDescending(s => s.CapturedAt).ToArray();
     }
@@ -123,7 +135,10 @@ public sealed class SnapshotStore(string developmentRoot)
         StudioPaths.ValidateName(version);
         StudioPaths.ValidateName(name);
         // Only a completed session profile inside this studio may become a snapshot.
-        var profile = StudioPaths.Child(developmentRoot, Path.GetRelativePath(developmentRoot, profilePath));
+        var sessionsRoot = StudioPaths.Child(developmentRoot, "sessions");
+        var profile = StudioPaths.Child(sessionsRoot, Path.GetRelativePath(sessionsRoot, profilePath));
+        if (Path.GetFileName(profile) != "Profiles" || Path.GetFileName(Path.GetDirectoryName(profile)) != "runtime")
+            throw new IOException("Capture requires a completed session runtime/Profiles directory.");
         var parent = StudioPaths.Child(developmentRoot, "snapshots", version);
         var target = StudioPaths.Child(developmentRoot, "snapshots", version, name);
         if (Directory.Exists(target)) throw new IOException("Snapshot already exists; choose another name.");

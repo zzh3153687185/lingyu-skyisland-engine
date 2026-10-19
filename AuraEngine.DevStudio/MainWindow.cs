@@ -34,6 +34,7 @@ internal sealed class MainWindow : Window
     private readonly HashSet<string> _seenErrors = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private bool _busy;
+    private bool _operationFailed;
     private bool _closingAfterStop;
     private string? _observedSession;
     private long _logPosition;
@@ -170,7 +171,7 @@ internal sealed class MainWindow : Window
         var node = SelectedNode();
         var snapshot = (_snapshots.SelectedItem as SnapshotChoice)?.Name;
         await _controller.LaunchAsync(version, node, _buildBefore.IsChecked == true, snapshot);
-        _identity.Text = version.Title + "\n" + _controller.Commit[..Math.Min(12, _controller.Commit.Length)] + "\n" + _controller.SourceDirectory;
+        _identity.Text = version.Title + "\n" + _controller.BuildDescription + "\n" + _controller.SourceDirectory;
     }
 
     private async Task Restart()
@@ -204,7 +205,7 @@ internal sealed class MainWindow : Window
     {
         if (_versions.SelectedItem is not StudioVersion version) return;
         var choices = new List<SnapshotChoice> { new(null, T("FreshState")) };
-        choices.AddRange(new SnapshotStore(_controller.DataRoot).List(version.Id).Select(s => new SnapshotChoice(s.Name, s.Name + " · " + s.CapturedAt.ToLocalTime().ToString("MM-dd HH:mm"))));
+        choices.AddRange(new SnapshotStore(_controller.DataRoot).List(version.Id, warning => _lines.Enqueue(T("SnapshotWarning") + " " + warning)).Select(s => new SnapshotChoice(s.Name, s.Name + " · " + s.CapturedAt.ToLocalTime().ToString("MM-dd HH:mm"))));
         _snapshots.ItemsSource = choices; _snapshots.SelectedIndex = 0;
     }
 
@@ -218,7 +219,7 @@ internal sealed class MainWindow : Window
             foreach (var button in _liveButtons) button.IsEnabled = !_busy && running;
             _versions.IsEnabled = !_busy && !running; _snapshots.IsEnabled = !_busy && !running;
             _nodes.IsEnabled = !_busy;
-            _status.Text = _busy ? T("Working") : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
+            _status.Text = _busy ? T("Working") : _operationFailed ? T("OperationFailed") : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
             while (_lines.TryDequeue(out var line)) _log.AppendText(line + Environment.NewLine);
             if (_log.Text.Length > 200_000) _log.Text = _log.Text[^150_000..];
             _log.ScrollToEnd();
@@ -238,7 +239,7 @@ internal sealed class MainWindow : Window
                 _fps.Text = value.TryGetProperty("fps", out var fps) ? fps.GetDouble().ToString("F1") : "—";
                 _memory.Text = value.TryGetProperty("managedMemoryBytes", out var memory) ? (memory.GetDouble() / 1048576).ToString("F0") + " MB" : "—";
                 _scene.Text = value.TryGetProperty("scene", out var scene) ? scene.ToString() : "—";
-                if (running && !_busy && value.TryGetProperty("status", out var status)) _status.Text = T("Status_" + status.GetString());
+                if (running && !_busy && !_operationFailed && value.TryGetProperty("status", out var status)) _status.Text = T("Status_" + status.GetString());
             }
             else _data.Text = _controller.ActiveVersion?.DevelopmentProtocol == false ? T("NoProtocol") : T("WaitingData");
             ReadErrors(session);
@@ -295,10 +296,12 @@ internal sealed class MainWindow : Window
     private async Task Guard(Func<Task> action)
     {
         if (_busy) return;
+        _operationFailed = false;
         _busy = true; Refresh();
         try { await action(); }
         catch (Exception error)
         {
+            _operationFailed = true;
             _lines.Enqueue(error.ToString()); AddError(new(T("OperationFailed"), error.ToString(), null, 0));
             _status.Text = T("OperationFailed");
         }

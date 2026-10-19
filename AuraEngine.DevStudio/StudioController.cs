@@ -16,6 +16,7 @@ internal sealed class StudioController(string repositoryRoot)
     public string? SourceDirectory { get; private set; }
     public StudioVersion? ActiveVersion { get; private set; }
     public string Commit { get; private set; } = "";
+    public string BuildDescription { get; private set; } = "";
     public int? ExitCode { get; private set; }
     public bool IsRunning => _game is not null && !_game.HasExited;
     public event Action<string>? Output;
@@ -54,7 +55,9 @@ internal sealed class StudioController(string repositoryRoot)
 
     private async Task BuildSourceAsync(string source)
     {
-        var script = Path.Combine(source, "scripts", "verify-build.ps1");
+        var fingerprintBefore = BuildProvenance.Fingerprint(source);
+        var gameScript = Path.Combine(source, "scripts", "verify-game.ps1");
+        var script = File.Exists(gameScript) ? gameScript : Path.Combine(source, "scripts", "verify-build.ps1");
         if (File.Exists(script))
             await RunCommandAsync(PowerShellPath(), source, ["-NoProfile", "-NonInteractive", "-File", script, "-Configuration", "Debug"]);
         else
@@ -65,6 +68,14 @@ internal sealed class StudioController(string repositoryRoot)
             var mgcb = FindCompiler(source, "mgcb.dll");
             await RunCommandAsync("dotnet", source, ["build", "AuraEngine.DesktopGL/AuraEngine.DesktopGL.csproj", "-c", "Debug", "--nologo", "-p:AutoRestoreMGCBTool=false", "-p:MGCBCommand=" + mgcb]);
         }
+        var fingerprintAfter = BuildProvenance.Fingerprint(source);
+        if (fingerprintBefore != fingerprintAfter) throw new IOException(StudioText.Get("SourceChangedDuringBuild"));
+        var commit = (await RunCommandAsync("git", source, ["rev-parse", "HEAD"], false)).Trim();
+        var dirty = !string.IsNullOrWhiteSpace(await RunCommandAsync("git", source, ["status", "--porcelain"], false));
+        var stamp = new BuildProvenance(commit, fingerprintAfter, DateTimeOffset.UtcNow, dirty);
+        var target = Path.Combine(source, "AuraEngine.DesktopGL", "bin", "Debug", "net10.0", "studio-build.json");
+        await File.WriteAllTextAsync(target + ".tmp", JsonSerializer.Serialize(stamp, StudioManifest.JsonOptions));
+        File.Move(target + ".tmp", target, true);
     }
 
     public async Task LaunchAsync(StudioVersion version, StudioNode node, bool build, string? snapshot)
@@ -75,7 +86,14 @@ internal sealed class StudioController(string repositoryRoot)
         var output = Path.Combine(source, "AuraEngine.DesktopGL", "bin", "Debug", "net10.0");
         var executable = Path.Combine(output, "AuraEngine.DesktopGL.exe");
         if (!File.Exists(executable)) throw new FileNotFoundException(StudioText.Get("BuildFirst"), executable);
-        Commit = (await RunCommandAsync("git", source, ["rev-parse", "HEAD"], false)).Trim();
+        var sourceCommit = (await RunCommandAsync("git", source, ["rev-parse", "HEAD"], false)).Trim();
+        BuildProvenance? provenance = null;
+        var stampPath = Path.Combine(output, "studio-build.json");
+        if (File.Exists(stampPath)) provenance = JsonSerializer.Deserialize<BuildProvenance>(await File.ReadAllTextAsync(stampPath), StudioManifest.JsonOptions);
+        Commit = provenance?.Commit ?? "unknown-build";
+        BuildDescription = provenance is null ? StudioText.Get("UnknownBuild") : provenance.Commit[..Math.Min(12, provenance.Commit.Length)] + (provenance.DirtySource ? StudioText.Get("DirtyBuild") : "");
+        if (provenance is null || provenance.SourceFingerprint != BuildProvenance.Fingerprint(source))
+            Report(StudioText.Get("StaleBuildWarning"));
         var session = StudioPaths.Child(DataRoot, "sessions", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N"));
         var runtime = StudioPaths.Child(session, "runtime");
         Directory.CreateDirectory(runtime);
@@ -84,6 +102,8 @@ internal sealed class StudioController(string repositoryRoot)
         if (snapshot is not null)
         {
             var info = new SnapshotStore(DataRoot).Restore(version.Id, snapshot, profile);
+            // Dawn distinguishes a complete restored save from a newly selected checkpoint fixture.
+            if (version.Id == "dawn") await File.WriteAllTextAsync(Path.Combine(profile, "dawn-resume.flag"), "snapshot-resume-v1");
             if (info.Commit != Commit) Report(StudioText.Get("SnapshotVersionWarning") + " " + info.Commit);
         }
         else
@@ -92,7 +112,7 @@ internal sealed class StudioController(string repositoryRoot)
             var tables = Path.Combine(output, "Profiles", "ConfigurationTables");
             if (Directory.Exists(tables)) StudioPaths.CopyTree(tables, Path.Combine(profile, "ConfigurationTables"));
         }
-        var launchInfo = new { version = version.Id, node = node.Id, commit = Commit, sourceDirectory = source, snapshot, createdAtUtc = DateTimeOffset.UtcNow };
+        var launchInfo = new { version = version.Id, node = node.Id, commit = Commit, sourceCommit, build = provenance, sourceDirectory = source, snapshot, createdAtUtc = DateTimeOffset.UtcNow };
         File.WriteAllText(Path.Combine(session, "launch.json"), JsonSerializer.Serialize(launchInfo, StudioManifest.JsonOptions));
         var start = new ProcessStartInfo(executable)
         {
@@ -100,6 +120,8 @@ internal sealed class StudioController(string repositoryRoot)
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
             CreateNoWindow = true
         };
         start.Environment["AURA_MGFXC_DLL"] = FindCompiler(source, "mgfxc.dll");
@@ -198,6 +220,8 @@ internal sealed class StudioController(string repositoryRoot)
     public SnapshotInfo Capture(string name)
     {
         if (IsRunning) throw new InvalidOperationException(StudioText.Get("StopBeforeSnapshot"));
+        UpdateExitCode();
+        if (ExitCode != 0) throw new InvalidOperationException(StudioText.Get("NormalExitRequired"));
         if (SessionDirectory is null || ActiveVersion is null) throw new InvalidOperationException(StudioText.Get("NoSession"));
         return new SnapshotStore(DataRoot).Capture(ActiveVersion.Id, name, Path.Combine(SessionDirectory, "runtime", "Profiles"), Commit);
     }
@@ -225,10 +249,21 @@ internal sealed class StudioController(string repositoryRoot)
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
             CreateNoWindow = true
         };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
         if (report) Report("> " + file + " " + string.Join(" ", arguments));
+        string? commandLog = null;
+        if (report)
+        {
+            var logDirectory = StudioPaths.Child(DataRoot, "logs");
+            Directory.CreateDirectory(logDirectory);
+            commandLog = Path.Combine(logDirectory, "command-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N") + ".log");
+            File.WriteAllText(commandLog, file + " " + string.Join(" ", arguments) + Environment.NewLine, Encoding.UTF8);
+            Report(commandLog);
+        }
         using var process = new Process { StartInfo = start };
         process.Start();
         var result = new StringBuilder();
@@ -236,7 +271,12 @@ internal sealed class StudioController(string repositoryRoot)
         {
             while (await reader.ReadLineAsync() is { } line)
             {
-                lock (result) if (result.Length < 1024 * 1024) result.AppendLine(line);
+                lock (result)
+                {
+                    if (result.Length < 1024 * 1024) result.AppendLine(line);
+                    if (commandLog is not null && new FileInfo(commandLog).Length < 8 * 1024 * 1024)
+                        File.AppendAllText(commandLog, line + Environment.NewLine, Encoding.UTF8);
+                }
                 if (report) Report(line);
             }
         }
