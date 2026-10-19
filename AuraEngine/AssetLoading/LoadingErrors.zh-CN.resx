@@ -14,4 +14,5 @@
   <data name="InitializerFailed" xml:space="preserve"><value>引擎初始化方法失败：{0}.{1}。已停止初始化，后续依赖系统未启动。</value></data>
   <data name="InitializerCycle" xml:space="preserve"><value>引擎初始化依赖无法全部解析，已完成 {0}/{1} 个方法。</value></data>
   <data name="IntroMusicFailed" xml:space="preserve"><value>必需的启动音乐加载失败：{0}</value></data>
+  <data name="AssemblyLoadFailed" xml:space="preserve"><value>引擎或 Mod 程序集无法检查或加载：{0}。原始错误见内部异常。</value></data>
 </root>

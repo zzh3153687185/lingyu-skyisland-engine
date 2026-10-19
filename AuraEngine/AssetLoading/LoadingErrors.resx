@@ -14,4 +14,5 @@
   <data name="InitializerFailed" xml:space="preserve"><value>Engine initializer failed: {0}.{1}. Initialization stopped; dependent systems were not started.</value></data>
   <data name="InitializerCycle" xml:space="preserve"><value>Engine initialization could not resolve all dependencies. Completed {0} of {1} methods.</value></data>
   <data name="IntroMusicFailed" xml:space="preserve"><value>Required startup music could not be loaded: {0}</value></data>
+  <data name="AssemblyLoadFailed" xml:space="preserve"><value>Engine or Mod assembly could not be inspected or loaded: {0}. See the inner exception for the original failure.</value></data>
 </root>

@@ -9,6 +9,7 @@
 - 必需资源缺失不再仅警告后继续；SharedAssets 的 ContentManager 根目录在 finally 中复原，含失败路径。
 - initializer 反射异常保留原始内部异常并中止依赖链；未解析的依赖也明确失败。普通玩家 LoadingScene 同样主动观察后台初始化任务故障，避免后续空引用掩盖首个错误。
 - 移除用于演示加载动画的每容器 500ms 人工等待。缺失启动音乐同样进入可定位失败。
+- 程序集扫描先用 PE 元数据区分原生库与托管库，正常的 SDL2、OpenAL、运行时原生 DLL 不再产生误报。实际损坏或无法加载的引擎／Mod DLL 保留完整路径和原始异常并停止初始化。
 
 ## 构建与静态包检查
 
@@ -24,8 +25,12 @@
 
 打包日志保留于本机 `%TEMP%/dawn-package.log`；首轮 Debug 与 CI 日志为 `%TEMP%/dawn-loading-build.log`、`dawn-loading-tests.log`。新增打包入口拒绝覆盖旧输出目录，生成 package-info.json 及启动说明。
 
+普通构建与打包现已复用 `scripts/compile-shaders.ps1`。Debug 游戏构建成功（0 错误、6 个并行模块警告），在运行前生成 31 个缓存；立即再次调用共用脚本，31 个全部命中、0 个重新编译。随后从该 Debug 输出加载实际 AuraEngine 程序集调用运行时校验器，31/31 缓存有效，指纹与脚本一致。记录位于 `%TEMP%/dawn-shader-prebuild.log`。共用脚本接入后的最终发布包须随源码冻结重新生成，未覆盖首轮运行诊断包。
+
+原生 DLL 分类修复后，再次完整 Debug 构建通过（0 错误、20 个其他模块警告），缓存 31 个全部命中。新增实际 MonoGame SDL2 原生库跳过／托管 AuraEngine 库正常返回，以及损坏 DLL 保留路径和 BadImageFormatException 的 2 项回归；最终 CI 110/110 通过。日志为 `%TEMP%/dawn-loader-final-build.log` 与 `dawn-loader-final-tests.log`。
+
 ## 仍需真实运行验证
 
-Root 独占 UI 后，从该包的 Start-Dawn.cmd（清除 AURA_MGFXC_DLL）验证正常玩家入口、保存退出和完整错误日志；发布代码不调用全局 mgfxc。静态自包含检查不替代实际无 SDK／无环境变量启动。
+Root 已从首轮包清除 AURA_MGFXC_DLL 实际启动，31 个预编译着色器和初始化通过并到达 DawnTitle。随后命中 UI 把已编译 XNB 资源当原始 PNG 读取的问题；Root 已在自己的 UI 文件修复，尚需重新打包复测。此结果验证无需显式编译器即可完成着色器加载，不代表已在卸载 SDK 的独立机器验证。
 
 最终包需要在源码与素材冻结后重新生成，再在独立解压目录完成完整游戏流程、重开存档、分辨率、声音及结束反馈 QA。当前没有把首轮 smoke 包标成最终版，没有上传或公开发布。

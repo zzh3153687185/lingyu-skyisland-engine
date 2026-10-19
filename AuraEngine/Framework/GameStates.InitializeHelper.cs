@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Reflection.PortableExecutable;
 using System.Threading;
 
 namespace AuraEngine.Framework
@@ -158,18 +159,28 @@ namespace AuraEngine.Framework
 
                 foreach (string dllPath in paths)
                 {
-                    try
-                    {
-                        Assembly assembly = Assembly.LoadFrom(dllPath);
-                        assemblies.Add(assembly);
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Cannot load {Path.GetFileName(dllPath)}: {ex.Message}");
-                    }
+                    Assembly? assembly = LoadManagedAssembly(dllPath);
+                    if (assembly is not null) assemblies.Add(assembly);
                 }
 
                 return [.. assemblies];
+            }
+
+            private static Assembly? LoadManagedAssembly(string dllPath)
+            {
+                try
+                {
+                    // Self-contained output also contains native PE libraries. They are not
+                    // initializer candidates; a damaged managed assembly must still fail visibly.
+                    using FileStream stream = File.OpenRead(dllPath);
+                    using PEReader reader = new(stream);
+                    if (!reader.HasMetadata) return null;
+                    return Assembly.LoadFrom(dllPath);
+                }
+                catch (Exception exception)
+                {
+                    throw new ResourceFaultException(LoadingErrors.Format("AssemblyLoadFailed", Path.GetFullPath(dllPath)), exception);
+                }
             }
         }
     }

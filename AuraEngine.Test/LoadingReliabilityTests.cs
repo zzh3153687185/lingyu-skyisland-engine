@@ -85,6 +85,30 @@ public sealed class LoadingReliabilityTests
         StringAssert.Contains(wrapper.InnerException.ToString(), nameof(FailingInitializer));
     }
 
+    [TestMethod]
+    public void NativeLibraryIsSkippedButManagedAssemblyIsReturned()
+    {
+        Type helper = typeof(GameStates).GetNestedType("InitializeHelper", BindingFlags.NonPublic)!;
+        MethodInfo load = helper.GetMethod("LoadManagedAssembly", BindingFlags.NonPublic | BindingFlags.Static)!;
+        string nativeLibrary = Path.Combine(AppContext.BaseDirectory, "runtimes", "win-x64", "native", "SDL2.dll");
+        Assert.IsTrue(File.Exists(nativeLibrary), "The declared MonoGame dependency must include its Windows native library.");
+        Assert.IsNull(load.Invoke(null, [nativeLibrary]));
+        Assert.AreEqual(typeof(GameStates).Assembly, load.Invoke(null, [typeof(GameStates).Assembly.Location]));
+    }
+
+    [TestMethod]
+    public void InvalidAssemblyRetainsFilePathAndOriginalError()
+    {
+        Type helper = typeof(GameStates).GetNestedType("InitializeHelper", BindingFlags.NonPublic)!;
+        MethodInfo load = helper.GetMethod("LoadManagedAssembly", BindingFlags.NonPublic | BindingFlags.Static)!;
+        string invalid = Path.Combine(_root, "broken-mod.dll");
+        File.WriteAllText(invalid, "not a PE library");
+        TargetInvocationException wrapper = Assert.ThrowsException<TargetInvocationException>(() => load.Invoke(null, [invalid]));
+        Assert.IsInstanceOfType<ResourceFaultException>(wrapper.InnerException);
+        Assert.IsInstanceOfType<BadImageFormatException>(wrapper.InnerException!.InnerException);
+        StringAssert.Contains(wrapper.InnerException.ToString(), invalid);
+    }
+
     private (string Bytecode, string Metadata) CreateCache(string compiler)
     {
         string compiled = Path.Combine(_root, "Compiled");

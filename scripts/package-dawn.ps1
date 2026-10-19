@@ -33,38 +33,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Self-contained Windows publish failed. The incomplete package must not be distributed.' }
 
     $shaderDirectory = Join-Path $output 'Content/Shaders'
-    $extensions = @('.fx', '.fxh', '.hlsl', '.h', '.inc')
-    [string[]]$sources = @(Get-ChildItem -LiteralPath $shaderDirectory -Recurse -File | Where-Object { $extensions -contains $_.Extension } | ForEach-Object { [IO.Path]::GetRelativePath($shaderDirectory, $_.FullName).Replace('\', '/') })
-    [Array]::Sort($sources, [StringComparer]::Ordinal)
-    $hash = [Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
-    try {
-        foreach ($source in $sources) {
-            $relative = $source + [char]0
-            $hash.AppendData([Text.Encoding]::UTF8.GetBytes($relative))
-            $hash.AppendData([Security.Cryptography.SHA256]::HashData([IO.File]::ReadAllBytes((Join-Path $shaderDirectory $source))))
-        }
-        $sourceFingerprint = [Convert]::ToHexString($hash.GetHashAndReset())
-    }
-    finally { $hash.Dispose() }
-
-    $compiledDirectory = Join-Path $shaderDirectory 'Compiled'
-    New-Item -ItemType Directory -Force -Path $compiledDirectory | Out-Null
-    $shaders = @(Get-ChildItem -LiteralPath $shaderDirectory -Filter *.fx -File)
-    if ($shaders.Count -eq 0) { throw 'Published shader source assets are missing.' }
-    foreach ($shader in $shaders) {
-        $bytecode = Join-Path $compiledDirectory ($shader.BaseName + '.mgfxo')
-        $temporary = $bytecode + '.tmp'
-        dotnet $compiler $shader.FullName $temporary /Profile:OpenGL
-        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $temporary)) { throw "Pinned shader compilation failed: $($shader.FullName)" }
-        Move-Item -LiteralPath $temporary -Destination $bytecode -Force
-        @{
-            schemaVersion = 1
-            compiler = 'MonoGame-mgfxc/3.8.4/OpenGL'
-            sourceName = $shader.Name
-            sourceFingerprint = $sourceFingerprint
-            bytecodeSha256 = (Get-FileHash -LiteralPath $bytecode -Algorithm SHA256).Hash
-        } | ConvertTo-Json | Set-Content -LiteralPath ($bytecode + '.json') -Encoding utf8
-    }
+    $shaderSummary = & (Join-Path $PSScriptRoot 'compile-shaders.ps1') -ShaderDirectory $shaderDirectory -CompilerPath $compiler
 
     # Only tracked configuration tables belong in a new player package; never include a developer journey or profile.
     $profileDirectory = Join-Path $output 'Profiles'
@@ -78,7 +47,7 @@ try {
         version = $Version; commit = $commit; dirtySource = $dirty
         packagedAtUtc = [DateTimeOffset]::UtcNow.ToString('o'); runtime = 'win-x64'; selfContained = $true
         shaderCompiler = 'MonoGame-mgfxc/3.8.4/OpenGL'; shaderCompilerSha256 = (Get-FileHash -LiteralPath $compiler -Algorithm SHA256).Hash
-        shaderSourceFingerprint = $sourceFingerprint; shaderCount = $shaders.Count
+        shaderSourceFingerprint = $shaderSummary.SourceFingerprint; shaderCount = $shaderSummary.ShaderCount
         acceptance = 'Build and static package checks only. Runtime QA must be recorded separately.'
     } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'package-info.json') -Encoding utf8
     @'
@@ -98,6 +67,6 @@ exit /b %gameExit%
 '@ | Set-Content -LiteralPath (Join-Path $output 'Start-Dawn.cmd') -Encoding ascii
     Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/development/DAWN_PACKAGE_README.md') -Destination (Join-Path $output 'README.md')
     Write-Host "Package built: $output"
-    Write-Host "Self-contained win-x64; $($shaders.Count) pinned effects. Launch Start-Dawn.cmd from an extracted copy and complete runtime QA before distribution."
+    Write-Host "Self-contained win-x64; $($shaderSummary.ShaderCount) pinned effects. Launch Start-Dawn.cmd from an extracted copy and complete runtime QA before distribution."
 }
 finally { Pop-Location }
