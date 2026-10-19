@@ -38,6 +38,8 @@ public sealed class DawnInventory : IDawnInventory
         IReadOnlyDictionary<string, long> consume, IReadOnlyDictionary<string, long> produce, out DawnInventorySnapshot? after)
     {
         after = null;
+        try { ValidateSnapshot(catalog, before); }
+        catch (InvalidDataException exception) { return DawnActionResult.Fail("invalid_inventory", exception.Message); }
         if (consume.Concat(produce).Any(x => x.Value < 0 || !catalog.Items.ContainsKey(x.Key)))
             return DawnActionResult.Fail("invalid_item", "物品或数量无效。");
         var planned = Clone(before);
@@ -69,7 +71,9 @@ public sealed class DawnInventory : IDawnInventory
             var item = catalog.Items[output.Key];
             if (item.Critical)
             {
-                planned.KeyItems[output.Key] = checked(planned.KeyItems.GetValueOrDefault(output.Key) + remaining);
+                long existing = planned.KeyItems.GetValueOrDefault(output.Key);
+                if (remaining > 1 - existing) return DawnActionResult.Fail("unique_key", "关键物品只能持有一份。");
+                planned.KeyItems[output.Key] = existing + remaining;
                 continue;
             }
             for (int i = 0; i < planned.Slots.Count && remaining > 0; i++)
@@ -101,7 +105,7 @@ public sealed class DawnInventory : IDawnInventory
 
     public static void ValidateSnapshot(DawnCatalog catalog, DawnInventorySnapshot snapshot)
     {
-        if (snapshot.Slots.Count <= 0 || snapshot.NextInstanceSequence < 1) throw new InvalidDataException("Invalid inventory layout/instance sequence.");
+        if (snapshot.Slots is null || snapshot.KeyItems is null || snapshot.Slots.Count <= 0 || snapshot.NextInstanceSequence < 1) throw new InvalidDataException("Invalid inventory layout/instance sequence.");
         var instanceIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var stack in snapshot.Slots)
         {
@@ -110,12 +114,37 @@ public sealed class DawnInventory : IDawnInventory
                 throw new InvalidDataException("Invalid inventory stack.");
             if (item.StackLimit == 1 && (string.IsNullOrWhiteSpace(stack.InstanceId) || !instanceIds.Add(stack.InstanceId)))
                 throw new InvalidDataException("Equipment/building instances require unique identities.");
-            if (stack.Metadata is { } meta && (!double.IsFinite(meta.Durability) || !double.IsFinite(meta.MaxDurability) || meta.Durability < 0 || meta.MaxDurability <= 0 || meta.Durability > meta.MaxDurability || meta.TuningId is not "dawn.tuning.none" and not "dawn.tuning.fire" and not "dawn.tuning.earth"))
-                throw new InvalidDataException("Invalid instance metadata.");
+            if (stack.InstanceId is string id)
+            {
+                int slash = id.LastIndexOf('/');
+                if (slash >= 0 && long.TryParse(id.Substring(slash + 1), out long sequence) && (sequence <= 0 || sequence >= snapshot.NextInstanceSequence))
+                    throw new InvalidDataException("Instance allocator sequence would reuse an identity.");
+            }
+            if (item.StackLimit == 1) ValidateInstanceMetadata(catalog, stack.ItemId, stack.Metadata);
+            else if (stack.InstanceId is not null || stack.Metadata is not null) throw new InvalidDataException("Stackable materials cannot carry equipment identities.");
         }
         foreach (var key in snapshot.KeyItems)
-            if (!catalog.Items.TryGetValue(key.Key, out var item) || !item.Critical || key.Value <= 0)
+            if (!catalog.Items.TryGetValue(key.Key, out var item) || !item.Critical || key.Value != 1)
                 throw new InvalidDataException("Invalid key-item page.");
+    }
+
+    internal static void ValidateInstanceMetadata(DawnCatalog catalog, string itemId, DawnInstanceMetadata? meta)
+    {
+        if (meta is null || !double.IsFinite(meta.Durability) || !double.IsFinite(meta.MaxDurability) || meta.Durability < 0 || meta.MaxDurability <= 0 || meta.Durability > meta.MaxDurability)
+            throw new InvalidDataException("Invalid instance durability metadata.");
+        var type = catalog.Devices.Values.FirstOrDefault(d => d.ItemId == itemId);
+        double expectedMax = type?.Durability ?? 100;
+        if (meta.TuningId == "dawn.tuning.earth")
+        {
+            if (type is null || type.Id is "dawn.device.spirit_collector" or "dawn.device.chest") throw new InvalidDataException("Earth tuning requires a production device.");
+            expectedMax *= 1.25;
+        }
+        else if (meta.TuningId == "dawn.tuning.fire")
+        {
+            if (itemId != "dawn.glider") throw new InvalidDataException("Fire tuning requires a glider.");
+        }
+        else if (meta.TuningId != "dawn.tuning.none") throw new InvalidDataException("Unknown instance tuning.");
+        if (Math.Abs(meta.MaxDurability - expectedMax) > 1e-7) throw new InvalidDataException("Tuning/durability metadata disagree.");
     }
 
     public static DawnInventorySnapshot Clone(DawnInventorySnapshot snapshot) => new()

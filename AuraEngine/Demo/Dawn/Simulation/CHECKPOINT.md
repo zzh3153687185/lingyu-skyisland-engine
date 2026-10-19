@@ -1,4 +1,14 @@
-# 2026-10-19 quota checkpoint — WIP, do not build or claim complete
+# Dawn simulation handoff — 2026-10-20
+
+**Current status supersedes the historical notes below:** the pure domain module is implemented and locally verified. `verify-build.ps1 -Configuration Debug` passed with zero errors and no new simulation warnings (18 existing engine/test warnings); `verify-tests.ps1 -Configuration Debug` passed 58/58 CI cases, including 32 Dawn cases across 24 methods. All six fixture CSV SHA256 hashes match the reviewed source. `git diff --check` passed. Logs are `%TEMP%\dawn-domain-build.log` and `%TEMP%\dawn-domain-tests.log`.
+
+`ValidateState` and the complete regression suite now exist. Power fairness was corrected after the first run exposed a 13/6/6 allocation bias; a waiting consumer now keeps its turn, and batteries cannot be starved by cheaper devices. Chest/link lots preserve instance identity, tuning and damage, preventing free repairs. The final API contract is in `API.md`.
+
+Root will integrate one canonical `DawnInventory` with the existing player entity/world renderer, without mirroring the legacy bag. Live UI reads `Inventory.Capture()`; `State.Inventory` is refreshed by `CaptureState`. Tower dismantling clears pooled energy and requires the runtime's confirmation. First-glider instance metadata determines flight tuning/cost, so a multi-wing UI must choose/order that instance consistently.
+
+Real WorldScene integration, movement/collision, nodes/resources, enemies/combat/death/grave, story, art/audio, checkpoints, disk save/backup and packaged player-flow QA remain runtime work; the domain tests do not prove exhibit quality or completion of those tasks.
+
+## Historical quota checkpoint (superseded)
 
 Owner: dawn_engine_map. Worktree: `C:\AuraEngineDawn`, branch `codex/demo-dawn-island`.
 

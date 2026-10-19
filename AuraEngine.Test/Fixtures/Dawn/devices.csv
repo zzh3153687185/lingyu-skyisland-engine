@@ -1,0 +1,7 @@
+id,item,name,width_tiles,height_tiles,input_ports,output_ports,power_per_second,durability,wear_per_batch,special
+dawn.device.furnace,dawn.furnace,简易熔炉,2,2,2,1,3,100,0.25,木燃料配方功率0
+dawn.device.spirit_collector,dawn.spirit_collector,集灵塔,3,3,0,0,0,100,0,半径12与公共容量100且同网取最高供给
+dawn.device.miner,dawn.miner,采矿机,2,2,0,1,3,100,0.25,需放铜矿格
+dawn.device.press,dawn.press,压机,2,2,1,1,2,100,0.25,
+dawn.device.assembler,dawn.assembler,总装台,2,2,3,1,4,100,0.25,
+dawn.device.chest,dawn.chest,木箱,1,1,1,1,0,100,0,24存储格与输出筛选

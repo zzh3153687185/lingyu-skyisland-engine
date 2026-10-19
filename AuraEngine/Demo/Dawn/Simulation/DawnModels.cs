@@ -37,6 +37,7 @@ public sealed class DawnInstanceMetadata
     public string TuningId { get; set; } = "dawn.tuning.none";
     public double Durability { get; set; } = 100;
     public double MaxDurability { get; set; } = 100;
+    public DawnInstanceMetadata Clone() => new() { TuningId = this.TuningId, Durability = this.Durability, MaxDurability = this.MaxDurability };
 }
 
 public sealed class DawnInventorySnapshot
@@ -61,6 +62,8 @@ public sealed class DawnMaterialLot
 {
     public long Amount { get; set; }
     public DawnMaterialTrace Trace { get; set; }
+    public string? InstanceId { get; set; }
+    public DawnInstanceMetadata? Metadata { get; set; }
 }
 
 public sealed class DawnBufferState
@@ -70,13 +73,14 @@ public sealed class DawnBufferState
     [JsonIgnore] public long Amount => this.Lots.Sum(x => x.Amount);
     public long CountWith(DawnMaterialTrace trace) => this.Lots.Where(x => x.Trace.HasFlag(trace)).Sum(x => x.Amount);
 
-    internal void Add(string itemId, long amount, DawnMaterialTrace trace)
+    internal void Add(string itemId, long amount, DawnMaterialTrace trace, string? instanceId = null, DawnInstanceMetadata? metadata = null)
     {
         if (amount <= 0) return;
         if (this.Amount > 0 && this.ItemId != itemId) throw new InvalidOperationException("Cannot mix item kinds in a port.");
         this.ItemId = itemId;
-        var lot = this.Lots.FirstOrDefault(x => x.Trace == trace);
-        if (lot is null) this.Lots.Add(new() { Amount = amount, Trace = trace });
+        if (instanceId is not null && amount != 1) throw new InvalidOperationException("An equipment identity must represent exactly one item.");
+        var lot = instanceId is null && metadata is null ? this.Lots.FirstOrDefault(x => x.Trace == trace && x.InstanceId is null && x.Metadata is null) : null;
+        if (lot is null) this.Lots.Add(new() { Amount = amount, Trace = trace, InstanceId = instanceId, Metadata = metadata?.Clone() });
         else lot.Amount = checked(lot.Amount + amount);
     }
 
@@ -87,7 +91,7 @@ public sealed class DawnBufferState
         {
             var lot = this.Lots[0];
             long moved = Math.Min(count, lot.Amount);
-            result.Add(new() { Amount = moved, Trace = lot.Trace });
+            result.Add(new() { Amount = moved, Trace = lot.Trace, InstanceId = lot.InstanceId, Metadata = lot.Metadata?.Clone() });
             lot.Amount -= moved;
             count -= moved;
             if (lot.Amount == 0) this.Lots.RemoveAt(0);

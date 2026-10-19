@@ -27,8 +27,12 @@ public sealed partial class DawnSimulation
     public DawnActionResult TryDismantleLink(string linkId)
     {
         if (!this.State.Links.TryGetValue(linkId, out var link)) return DawnActionResult.Fail("invalid_link", "物流通路不存在。");
-        var result = this.Inventory.TryExchange(Empty, link.Buffer.Amount > 0 ? Amounts(link.Buffer.ItemId, link.Buffer.Amount) : Empty);
+        var before = this.Inventory.Capture();
+        var result = DawnInventory.TryPlanExchange(this._catalog, before, Empty, link.Buffer.Amount > 0 ? Amounts(link.Buffer.ItemId, link.Buffer.Amount) : Empty, out var planned);
         if (!result.Success) return result;
+        RestoreReturnedInstances(before, planned!, link.Buffer.Lots.Where(l => l.InstanceId is not null).Select(l => new DawnItemStack
+            { ItemId = link.Buffer.ItemId, Amount = 1, InstanceId = l.InstanceId, Metadata = l.Metadata?.Clone() }));
+        this.Inventory.Restore(planned!);
         this.State.Links.Remove(linkId);
         return DawnActionResult.Ok();
     }
@@ -47,8 +51,19 @@ public sealed partial class DawnSimulation
             if (plan.Success) low = mid; else high = mid - 1;
         }
         if (low == 0) return DawnActionResult.Fail("inventory_full", "背包没有可用空间。");
-        var result = this.Inventory.TryExchange(Empty, Amounts(itemId, low));
+        var result = DawnInventory.TryPlanExchange(this._catalog, snapshot, Empty, Amounts(itemId, low), out var planned);
         if (!result.Success) return result;
+        long toMove = low;
+        var instances = new List<DawnItemStack>();
+        foreach (var lot in buffer.Lots)
+        {
+            if (toMove <= 0) break;
+            long taking = Math.Min(toMove, lot.Amount);
+            if (lot.InstanceId is not null) instances.Add(new() { ItemId = itemId, Amount = 1, InstanceId = lot.InstanceId, Metadata = lot.Metadata?.Clone() });
+            toMove -= taking;
+        }
+        RestoreReturnedInstances(snapshot, planned!, instances);
+        this.Inventory.Restore(planned!);
         buffer.Take(low); // Hand-carrying intentionally removes automation provenance.
         return DawnActionResult.Ok(low);
     }
@@ -70,7 +85,7 @@ public sealed partial class DawnSimulation
                 long moved = Math.Min(buffer.Amount, 64 - link.Buffer.Amount);
                 if (moved <= 0) continue;
                 string itemId = buffer.ItemId;
-                foreach (var lot in buffer.Take(moved)) link.Buffer.Add(itemId, lot.Amount, lot.Trace);
+                foreach (var lot in buffer.Take(moved)) link.Buffer.Add(itemId, lot.Amount, lot.Trace, lot.InstanceId, lot.Metadata);
                 source.OutputRoundRobin = (index + 1) % links.Count;
             }
         }
@@ -116,6 +131,20 @@ public sealed partial class DawnSimulation
     {
         var ports = device.TypeId == "dawn.device.chest" ? device.ChestStock : device.Inputs;
         if (!ports.TryGetValue(itemId, out var buffer)) ports.Add(itemId, buffer = new());
-        foreach (var lot in lots) buffer.Add(itemId, lot.Amount, lot.Trace);
+        foreach (var lot in lots) buffer.Add(itemId, lot.Amount, lot.Trace, lot.InstanceId, lot.Metadata);
+    }
+
+    private static void RestoreReturnedInstances(DawnInventorySnapshot before, DawnInventorySnapshot planned, IEnumerable<DawnItemStack> instances)
+    {
+        var originalIds = before.Slots.Where(s => s?.InstanceId is not null).Select(s => s!.InstanceId!).ToHashSet(StringComparer.Ordinal);
+        var available = planned.Slots.Where(s => s?.InstanceId is not null && !originalIds.Contains(s.InstanceId)).Select(s => s!).ToList();
+        foreach (var instance in instances)
+        {
+            var target = available.FirstOrDefault(s => s.ItemId == instance.ItemId)
+                ?? throw new InvalidOperationException("An atomic item refund did not reserve an instance slot.");
+            target.InstanceId = instance.InstanceId;
+            target.Metadata = instance.Metadata?.Clone();
+            available.Remove(target);
+        }
     }
 }

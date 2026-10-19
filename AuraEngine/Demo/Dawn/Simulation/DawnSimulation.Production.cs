@@ -82,21 +82,30 @@ public sealed partial class DawnSimulation
             bool canCharge = this.State.ChargingBattery && this.State.ChargingAreaId == area && this.State.BatteryEnergy < BatteryCapacity
                 && this.Inventory.Count("dawn.spirit_battery") > 0 && Covered(localTowers, this.State.ChargingX, this.State.ChargingY, this._catalog);
             if (canCharge) { consumers.Add(null); pool.DemandPerSecond += 12; }
+            int firstConsumer = consumers.Count == 0 ? 0 : pool.RoundRobin % consumers.Count;
             for (int i = 0; i < consumers.Count; i++)
             {
-                var device = consumers[(i + pool.RoundRobin) % consumers.Count];
+                int index = (i + firstConsumer) % consumers.Count;
+                var device = consumers[index];
                 double cost = device is null ? Math.Min(12 * seconds, BatteryCapacity - this.State.BatteryEnergy)
                     : this._catalog.Recipes[device.RecipeId!].EnergyPerSecond * seconds;
                 if (pool.Stored + 1e-9 < cost)
                 {
-                    if (device is not null) device.Status = DawnDeviceStatus.NoEnergy;
-                    continue;
+                    // Preserve this waiter's place and accumulated energy. Skipping it for
+                    // cheaper consumers would permanently starve a battery/high-power device.
+                    pool.RoundRobin = index;
+                    for (int waiting = i; waiting < consumers.Count; waiting++)
+                    {
+                        var paused = consumers[(waiting + firstConsumer) % consumers.Count];
+                        if (paused is not null) paused.Status = DawnDeviceStatus.NoEnergy;
+                    }
+                    break;
                 }
                 pool.Stored = Math.Max(0, pool.Stored - cost);
                 if (device is null) this.State.BatteryEnergy = Math.Min(BatteryCapacity, this.State.BatteryEnergy + cost);
                 else this.Work(device, this._catalog.Recipes[device.RecipeId!], seconds);
+                pool.RoundRobin = (index + 1) % consumers.Count;
             }
-            if (consumers.Count > 0) pool.RoundRobin = (pool.RoundRobin + 1) % consumers.Count;
         }
         this.EvaluateQuests();
     }

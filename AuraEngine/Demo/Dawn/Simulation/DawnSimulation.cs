@@ -50,7 +50,7 @@ public sealed partial class DawnSimulation
         foreach (var other in this.State.Devices.Values.Where(d => d.AreaId == areaId))
         {
             var otherType = this._catalog.Devices[other.TypeId];
-            if (x < other.X + otherType.Width && x + type.Width > other.X && y < other.Y + otherType.Height && y + type.Height > other.Y)
+            if ((long)x < (long)other.X + otherType.Width && (long)x + type.Width > other.X && (long)y < (long)other.Y + otherType.Height && (long)y + type.Height > other.Y)
                 return DawnActionResult.Fail("occupied", "装置占地重叠。");
         }
         var packed = this.Inventory.Capture().Slots.FirstOrDefault(s => s?.ItemId == type.ItemId);
@@ -96,13 +96,17 @@ public sealed partial class DawnSimulation
 
     public DawnActionResult TryFeedDevice(string deviceId, string itemId, long amount)
     {
-        if (!this.State.Devices.TryGetValue(deviceId, out var device) || amount <= 0 || !this._catalog.Items.ContainsKey(itemId))
+        if (!this.State.Devices.TryGetValue(deviceId, out var device) || amount <= 0 || !this._catalog.Items.ContainsKey(itemId) || this._catalog.Items[itemId].Critical)
             return DawnActionResult.Fail("invalid_input", "输入无效。");
         long capacity = this.InputFree(device, itemId);
         if (amount > capacity) return DawnActionResult.Fail("port_full", "输入口只容纳一次配方用量；箱子需要空余存储格。");
+        var originalInstances = this._catalog.Items[itemId].StackLimit == 1
+            ? this.Inventory.Capture().Slots.Where(s => s?.ItemId == itemId).Take(checked((int)amount))
+                .Select(s => new DawnMaterialLot { Amount = 1, InstanceId = s!.InstanceId, Metadata = s.Metadata?.Clone() }).ToList()
+            : new List<DawnMaterialLot> { new() { Amount = amount, Trace = DawnMaterialTrace.None } };
         var result = this.Inventory.TryExchange(Amounts(itemId, amount), Empty);
         if (!result.Success) return result;
-        this.AddInput(device, itemId, new[] { new DawnMaterialLot { Amount = amount, Trace = DawnMaterialTrace.None } });
+        this.AddInput(device, itemId, originalInstances);
         return DawnActionResult.Ok(amount);
     }
 
@@ -115,7 +119,7 @@ public sealed partial class DawnSimulation
 
     public DawnActionResult TrySetChestFilter(string deviceId, string itemId)
     {
-        if (!this.State.Devices.TryGetValue(deviceId, out var device) || device.TypeId != "dawn.device.chest" || !this._catalog.Items.ContainsKey(itemId))
+        if (!this.State.Devices.TryGetValue(deviceId, out var device) || device.TypeId != "dawn.device.chest" || !this._catalog.Items.ContainsKey(itemId) || this._catalog.Items[itemId].Critical)
             return DawnActionResult.Fail("invalid_filter", "木箱输出筛选无效。");
         if (this.State.Links.Values.Any(l => l.SourceId == deviceId && l.ItemId != itemId && l.Buffer.Amount > 0))
             return DawnActionResult.Fail("buffer_not_empty", "旧物品仍在输出通路中，请先取空。");
@@ -150,7 +154,7 @@ public sealed partial class DawnSimulation
         target.Metadata.TuningId = "dawn.tuning.earth";
         target.Metadata.Durability *= 1.25;
         target.Metadata.MaxDurability *= 1.25;
-        this.Inventory.Restore(planned);
+        this.Inventory.Restore(planned!);
         return DawnActionResult.Ok();
     }
 
@@ -166,11 +170,15 @@ public sealed partial class DawnSimulation
         var before = this.Inventory.Capture();
         var result = DawnInventory.TryPlanExchange(this._catalog, before, Empty, refund, out var planned);
         if (!result.Success) return result;
-        var originalIds = before.Slots.Where(s => s?.InstanceId is not null).Select(s => s!.InstanceId).ToHashSet(StringComparer.Ordinal);
-        var packed = planned!.Slots.First(s => s?.ItemId == this._catalog.Devices[device.TypeId].ItemId && !originalIds.Contains(s.InstanceId))!;
-        packed.InstanceId = device.EquipmentInstanceId;
-        packed.Metadata = new() { Durability = device.Durability, MaxDurability = device.MaxDurability, TuningId = device.EarthTuned ? "dawn.tuning.earth" : "dawn.tuning.none" };
-        this.Inventory.Restore(planned);
+        var instances = new List<DawnItemStack> { new()
+        {
+            ItemId = this._catalog.Devices[device.TypeId].ItemId, Amount = 1, InstanceId = device.EquipmentInstanceId,
+            Metadata = new() { Durability = device.Durability, MaxDurability = device.MaxDurability, TuningId = device.EarthTuned ? "dawn.tuning.earth" : "dawn.tuning.none" }
+        } };
+        foreach (var buffer in device.Inputs.Values.Concat(device.ChestStock.Values).Append(device.Output).Concat(linked.Select(l => l.Buffer)))
+            instances.AddRange(buffer.Lots.Where(l => l.InstanceId is not null).Select(l => new DawnItemStack { ItemId = buffer.ItemId, Amount = 1, InstanceId = l.InstanceId, Metadata = l.Metadata?.Clone() }));
+        RestoreReturnedInstances(before, planned!, instances);
+        this.Inventory.Restore(planned!);
         foreach (var link in linked) this.State.Links.Remove(link.Id);
         this.State.Devices.Remove(deviceId);
         if (device.TypeId == "dawn.device.spirit_collector" && this.State.EnergyPools.TryGetValue(device.AreaId, out var pool)) pool.Stored = 0;
@@ -263,6 +271,7 @@ public sealed partial class DawnSimulation
 
     public void RestoreState(DawnSimulationState snapshot)
     {
+        this.ValidateState(snapshot);
         var candidate = Clone(snapshot);
         this.ValidateState(candidate);
         this.Inventory.Restore(candidate.Inventory);
