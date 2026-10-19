@@ -1,12 +1,12 @@
-# 晨岛恢复检查点 · 2026-10-20 02:00
+# 晨岛恢复检查点 · 2026-10-20 02:05
 
 ## 当前状态
 
 任务仍未完成。此功能分支是开发中的候选实现，不能作为展会Demo交付。原始脏工作树未改、正式主线未合并。
 
 - `C:\AuraEngineStudio` / `codex/dev-studio` 已提交推送 `9d242e6`：WPF工作台、构建来源指纹、真实世界运行/停止/节点/快照/日志与错误显示。Debug 40/40测试通过，GUI证据见该树 `QA_STUDIO_20261020.md`。引擎草稿PR10保留人工Review。远端该commit的CI最后读数仍in_progress，下一轮核查。
-- `C:\AuraEngineDawn` / `codex/demo-dawn-island`：已整合较旧Studio829c93f，尚需在保存当前更改后合并新的9d242e6。领域Simulation提交a978d12。State、地图锚点、原子备份、8检查点和CSV由dawn_engine_map单独提交。
-- 本轮最新统一Debug构建0错误；CI81/81通过，其中Dawn领域32例、外层存档/检查点23例，其余26为基础门禁。不能代替实际游玩。
+- `C:\AuraEngineDawn` / `codex/demo-dawn-island`：领域Simulation提交a978d12；外层State/原子备份/8检查点/CSV为9b5804f；Root场景接入WIP为f243347；合并Studio9d242e6后为4cbbe68，已推送。只做功能分支间整合，正式主线未合并。
+- 合并后最新统一Debug构建0错误、20个既有工程警告；CI95/95通过（包含工作台Core回归）。单独Dawn阶段81/81也通过，其中领域32例、外层存档/检查点23例。不能代替实际游玩。
 - Root新增Runtime模块：DawnModule玩家/开发入口，DawnTitleScene，DawnSession的输入/采集/制作/生产UI/科技/物流/战斗/飞行/坟包/跨界，DawnIsland确定地图，DawnWorldArt接真实WorldScene的实体渲染。只有首次编译通过，尚未运行。
 - 原PlayerController在DemoId=dawn时停用旧9格背包/合成/采集；同一真实PlayerEntity继续渲染，唯一库存是24格DawnInventory。没有两份交互背包。
 - 小范围引擎修复：重复GetPlayer复用已有实体；ContainerBuffer按TypeNames而非TypeMap数量建类型数组；DawnIsland不进入普通随机岛池。需补相应集成回归。
@@ -14,7 +14,7 @@
 ## 必须从这里继续
 
 1. 先查真实额度/进程/Agent/实际Git状态；不要重复启动等待程序或旧游戏。
-2. 合并Studio9d242e6后统一构建/CI。启动Dawn开发检查点，在真实WorldScene核查崩溃/地图/角色/Camera/实体深度与UI；先不要宣传完成。
+2. Studio9d242e6已整合且95/95通过，不重复此步骤。启动Dawn开发检查点，在真实WorldScene核查崩溃/地图/角色/Camera/实体深度与UI；先不要宣传完成。
 3. 首个美术样张在 `Content/Demo/Dawn/Art/collector-sample-v2.png`，已由内置ImageGen两轮生成并复制。先放入真实场景与角色树对比，合格再扩整套资源。源图高分辨率/细节过密、halo已在导入硬alpha过滤，必须实看轮廓。协调树 `正式版/03_美术/Demo_晨岛/00_风格与样张验收.md` 有规范与未完成清单。
 4. 其余资源/敌人/NPC/设备目前大量映射现有旧图，仅是接线期间临时画面，必须全部换成协调统一、能辨识的正式候选素材和动作后再交付。
 5. 先修下列阻塞，再从正常新游戏走完整流程，不能用开发夹具通关冒充正常QA。
@@ -36,3 +36,5 @@
 ## 额度与等待
 
 本窗口重置后已用到88%以上，周已用42%；根与Agent已停止扩新功能并收尾提交。下次真实重置时间来自工具 `1792449017`（2026-10-20 06:30:17北京时间）。恢复检查已更新同一个automation到06:31，不新建重复自动化。不购买额度、不消耗重置券。下次从本文继续，不重新审计/重写已验工具。
+
+最终收尾核查：Studio9d242e6远端Windows Release CI已success；Dawn整合后95/95是本地Debug结果，远端结果下一窗核对。全部构建已结束，没有启动Dawn游戏，所有Agent已完成当前任务。协调最新71d3623（含最终正确余额、风格与样张规范）已推送。
