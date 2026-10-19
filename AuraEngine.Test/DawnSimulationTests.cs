@@ -377,12 +377,58 @@ public sealed class DawnSimulationTests
         Assert.IsTrue(s.TryCreateLink("transfer", "a", "b", "dawn.furnace").Success);
         s.Advance(0.1);
         var restored = new DawnSimulation(Catalog(), new DawnInventory(Catalog()), s.CaptureState());
-        Assert.IsTrue(restored.TryTakeOutput("b").Success);
+        Assert.IsTrue(restored.TrySetChestFilter("b", "dawn.wood").Success);
+        Assert.IsTrue(restored.TryTakeChestItem("b", "dawn.furnace").Success, "Direct retrieval must not depend on the logistics output filter.");
         var returned = restored.Inventory.Capture().Slots.First(x => x?.ItemId == "dawn.furnace")!;
         Assert.AreEqual(identity, returned.InstanceId);
         Assert.AreEqual(31.25, returned.Metadata!.Durability);
         Assert.AreEqual(125.0, returned.Metadata.MaxDurability);
         Assert.AreEqual("dawn.tuning.earth", returned.Metadata.TuningId);
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void DirectChestRetrievalPartiallyFitsAndRejectsInvalidOrFullTransfersWithoutMutation()
+    {
+        var s = Create(2);
+        Place(s, "dawn.device.chest", "chest", 0, 0);
+        Give(s, "dawn.wood", 10);
+        Assert.IsTrue(s.TryFeedDevice("chest", "dawn.wood", 10).Success);
+        Give(s, "dawn.wood", 63); Give(s, "dawn.stone", 64);
+        string before = Json(s);
+        Assert.IsFalse(s.TryTakeChestItem("missing", "dawn.wood").Success);
+        Assert.IsFalse(s.TryTakeChestItem("chest", "unknown").Success);
+        Assert.IsFalse(s.TryTakeChestItem("chest", "dawn.book").Success);
+        Assert.IsFalse(s.TryTakeChestItem("chest", "dawn.stone").Success);
+        Assert.IsFalse(s.TryTakeChestItem("chest", "dawn.wood", 0).Success);
+        Assert.AreEqual(before, Json(s));
+        var taken = s.TryTakeChestItem("chest", "dawn.wood");
+        Assert.IsTrue(taken.Success); Assert.AreEqual(1L, taken.Amount);
+        Assert.AreEqual(64L, s.Inventory.Count("dawn.wood"));
+        Assert.AreEqual(9L, s.State.Devices["chest"].ChestStock["dawn.wood"].Amount);
+        before = Json(s);
+        Assert.AreEqual("inventory_full", s.TryTakeChestItem("chest", "dawn.wood", 1).Code);
+        Assert.AreEqual(before, Json(s));
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void HandTakingAnActualAutomatedIngotFromAChestRemovesItsProductionProvenance()
+    {
+        var s = Line();
+        Assert.IsTrue(s.TryDismantleLink("ingot").Success);
+        Place(s, "dawn.device.chest", "chest", 16, 4);
+        Assert.IsTrue(s.TryCreateLink("stored-ingot", "furnace", "chest", "dawn.copper_ingot").Success);
+        s.Advance(20);
+        var stock = s.State.Devices["chest"].ChestStock["dawn.copper_ingot"];
+        Assert.IsTrue(stock.CountWith(DawnMaterialTrace.AutomatedIngot) > 0);
+        var taken = s.TryTakeChestItem("chest", "dawn.copper_ingot", 1);
+        Assert.IsTrue(taken.Success); Assert.AreEqual(1L, taken.Amount);
+        Assert.IsTrue(s.TryFeedDevice("press", "dawn.copper_ingot", 1).Success);
+        s.Advance(3);
+        Assert.AreEqual(1L, s.EventCount("crafted", "dawn.copper_plate"));
+        Assert.AreEqual(0L, s.EventCount("automation", "dawn.copper_plate"));
+        string before = Json(s);
+        Assert.IsFalse(s.TryTakeChestItem("furnace", "dawn.copper_ore").Success);
+        Assert.AreEqual(before, Json(s));
     }
 
     [TestMethod, TestCategory("CI")]
@@ -460,6 +506,72 @@ public sealed class DawnSimulationTests
         var c = Catalog();
         c.Regions["dawn.spring"] = c.Regions["dawn.spring"] with { ProductionRateMultiplier = double.NaN };
         Assert.ThrowsException<InvalidDataException>(() => new DawnSimulation(c, new DawnInventory(c)));
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void ConnectedChainQueriesActualGraphInsteadOfTrustingHistoricalFlags()
+    {
+        const string chain = "dawn.device.miner>dawn.device.furnace>dawn.device.press";
+        var s = Line();
+        Assert.IsTrue(s.HasConnectedChain(chain));
+        Assert.IsTrue(s.TryDismantleLink("ingot").Success);
+        s.RecordGameplayEvent("connected_chain", chain); // A saved/event flag cannot forge a live graph.
+        Assert.IsFalse(s.HasConnectedChain(chain));
+        Assert.IsFalse(s.ConditionMet(new("connected_chain", chain, 1)));
+        Assert.IsFalse(s.TryCreateLink("wrong", "press", "furnace", "dawn.copper_plate").Success);
+        Assert.IsTrue(s.TryCreateLink("replacement", "furnace", "press", "dawn.copper_ingot").Success);
+        Assert.IsTrue(s.HasConnectedChain(chain));
+        Assert.IsFalse(s.HasConnectedChain("dawn.device.miner>dawn.device.unknown"));
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void ProperlyFilteredChestCanRelayAChainButAnIncompatibleFilterBreaksIt()
+    {
+        const string chain = "dawn.device.miner>dawn.device.furnace>dawn.device.press";
+        var s = Line();
+        s.TryDismantleLink("ingot");
+        Place(s, "dawn.device.chest", "relay", 16, 4);
+        Assert.IsTrue(s.TrySetChestFilter("relay", "dawn.copper_ingot").Success);
+        Assert.IsTrue(s.TryCreateLink("into-relay", "furnace", "relay", "dawn.copper_ingot").Success);
+        Assert.IsTrue(s.TryCreateLink("from-relay", "relay", "press", "dawn.copper_ingot").Success);
+        Assert.IsTrue(s.HasConnectedChain(chain));
+        s.Advance(60);
+        Assert.IsTrue(s.EventCount("automation", "dawn.copper_plate") >= 6, "Relaying real lots must preserve their source provenance.");
+        // Keep the physical connection but empty its buffer before changing the filter.
+        if (s.State.Links["from-relay"].Buffer.Amount > 0) Assert.IsTrue(s.TryTakeLinkBuffer("from-relay").Success);
+        Assert.IsTrue(s.TrySetChestFilter("relay", "dawn.stone").Success);
+        Assert.IsFalse(s.HasConnectedChain(chain));
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void AnIdleConnectedLineCannotTurnHandFedPlatesIntoAutomaticProduction()
+    {
+        const string chain = "dawn.device.miner>dawn.device.furnace>dawn.device.press";
+        var s = Line();
+        s.TrySetProductionMode("miner", false, 0);
+        s.TrySetProductionMode("furnace", false, 0);
+        for (int i = 0; i < 6; i++)
+        {
+            Give(s, "dawn.copper_ingot", 1);
+            Assert.IsTrue(s.TryFeedDevice("press", "dawn.copper_ingot", 1).Success);
+            s.Advance(3);
+            Assert.IsTrue(s.TryTakeOutput("press").Success);
+        }
+        Assert.IsTrue(s.HasConnectedChain(chain));
+        Assert.AreEqual(6L, s.EventCount("crafted", "dawn.copper_plate"));
+        Assert.AreEqual(0L, s.EventCount("automation", "dawn.copper_plate"));
+        Assert.IsFalse(Catalog().Quests["dawn.quest.automation"].Conditions.All(s.ConditionMet));
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void UnrelatedPairwiseLinksDoNotCountAsOneContinuousProductionChain()
+    {
+        var s = Line();
+        s.TryDismantleLink("ingot");
+        Place(s, "dawn.device.furnace", "other-furnace", 16, 0);
+        Assert.IsTrue(s.TrySetRecipe("other-furnace", "dawn.recipe.spirit_ingot").Success);
+        Assert.IsTrue(s.TryCreateLink("unrelated", "other-furnace", "press", "dawn.copper_ingot").Success);
+        Assert.IsFalse(s.HasConnectedChain("dawn.device.miner>dawn.device.furnace>dawn.device.press"));
     }
 
     [TestMethod, TestCategory("CI")]

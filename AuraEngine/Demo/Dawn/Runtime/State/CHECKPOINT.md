@@ -1,18 +1,20 @@
 # State module checkpoint — 2026-10-20
 
-Implemented: outer playthrough/resource/enemy/single-grave DTOs, shared map anchors, CSV-backed complete eight-checkpoint factories, strict state validation, atomic temporary/backup save store and explicit corrupt-main recovery with original-file preservation.
+Implemented: outer playthrough/resource/enemy/single-grave DTOs, shared map anchors, CSV-backed complete eight-checkpoint factories, strict state validation, atomic temporary/backup saves and explicit corrupt-main recovery with original-file preservation. `API.md` contains the public contract.
 
 Latest verification:
 
-- `./scripts/verify-build.ps1 -Configuration Debug`: PASS, zero errors, 18 existing engine/test warnings; no new State/Simulation warnings.
-- `./scripts/verify-tests.ps1 -Configuration Debug`: PASS, **81/81 CI cases**; State module contributes23 cases, Simulation contributes32, remaining26 are existing infrastructure tests.
-- Logs: `%TEMP%\dawn-state-build.log`, `%TEMP%\dawn-state-tests.log`.
-- No real game/UI run was performed by this agent. These headless results do not prove normal-flow completion, exhibit quality or runtime art/input correctness.
+- Debug verify-build: PASS, zero errors; 20 existing warnings outside State/Simulation.
+- Debug CI: **108/108 cases pass**, including the normal empty-run production/research/flight-equipment path and ten-table parity.
+- Logs: `%TEMP%\dawn-chain-final-build.log`, `%TEMP%\dawn-chain-final-tests.log`.
+- Follow-up eight-checkpoint assertions now cover every spawn against the actual WorldScene building margin0.15, plus live linked-graph/history consistency. All eight cases passed the final rerun.
 
-Data synchronization: the latest source quest table awards1 point for the power milestone. Source/runtime/test checkpoint balances are `0,1,3,6,8,9,10,11`, enforced using XP/25 + completed quest rewards - learned costs. An intermediate correction based on the earlier zero-point row was superseded. Runtime/State/API.md records details.
+`connected_chain` is implemented using the current continuous directed recipe/item-compatible graph, independently from event flags. Capture records actual graph history, so linked fixtures obtain it through runtime logic. Normal-flow tests do not grant fabricated automation/arrival flags.
 
-**Next-window blocking integration:** latest quests.csv now uses `connected_chain:dawn.device.miner>dawn.device.furnace>dawn.device.press`. The simulation currently emits created-valid-link and real automatic-plate provenance, but not this graph condition. Add a real graph check/event with a regression and seed explicit linked-fixture history before claiming normal automation/quest-chain completion. Do not loosen the quest or substitute item counts.
+Spawn correction: `home.production` changed from `(10,-3)` to `(10,-2)` after root's actual automation-checkpoint run found the old point inside the collector's collision padding. The coordination checkpoint document records the candidate anchor erratum. Devices and concentration remain unchanged.
 
-Runtime must synchronize player/region/flags, inventory Simulation snapshot and actual enemies/resources into the DTO before Save. Keep consumed resources/defeated enemies as persistent records. The backup choice and recovery Save must use the same DawnSaveStore instance; root has integrated this in Continue. Save while flying must use the safe departure point until a versioned flight DTO exists.
+Data synchronization: the power milestone awards1 point. Source/runtime/test checkpoint balances are `0,1,3,6,8,9,10,11`, enforced using XP/25 + completed quest rewards - learned costs. All ten current packaged tables match headless fixtures.
 
-User requested quality and quota conservation. Root directed stopping implementation after this build/test/commit stage at88% consumed. Next iteration begins with root's first actual WorldScene run and missing graph-condition integration; no push or merge was done here.
+Runtime must synchronize player/region/flags, canonical inventory Simulation snapshot and actual enemies/resources into the DTO before Save. Keep consumed resources/defeated enemies as persistent records. Backup selection and recovery Save must use the same DawnSaveStore instance; root integrated this in Continue. Save while flying uses the safe departure point until a versioned flight DTO exists.
+
+No real game/UI operation was performed by this agent. Headless tests do not prove movement accessibility, UI/combat/flight correctness or exhibit quality. Root owns actual WorldScene QA and remaining runtime work. No default-branch merge or push was done here.

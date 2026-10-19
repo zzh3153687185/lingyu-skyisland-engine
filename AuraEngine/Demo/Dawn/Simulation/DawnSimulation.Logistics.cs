@@ -24,6 +24,16 @@ public sealed partial class DawnSimulation
     public DawnActionResult TryTakeLinkBuffer(string linkId, long amount = long.MaxValue) => this.State.Links.TryGetValue(linkId, out var link)
         ? this.TakeBuffer(link.Buffer, amount) : DawnActionResult.Fail("invalid_link", "物流通路不存在。");
 
+    public DawnActionResult TryTakeChestItem(string deviceId, string itemId, long amount = long.MaxValue)
+    {
+        if (!this.State.Devices.TryGetValue(deviceId, out var device) || device.TypeId != "dawn.device.chest")
+            return DawnActionResult.Fail("invalid_device", "木箱不存在。");
+        if (!this._catalog.Items.TryGetValue(itemId, out var item) || item.Critical)
+            return DawnActionResult.Fail("invalid_input", "木箱物品无效。");
+        return device.ChestStock.TryGetValue(itemId, out var buffer)
+            ? this.TakeBuffer(buffer, amount) : DawnActionResult.Fail("empty", "箱中没有这种物品。");
+    }
+
     public DawnActionResult TryDismantleLink(string linkId)
     {
         if (!this.State.Links.TryGetValue(linkId, out var link)) return DawnActionResult.Fail("invalid_link", "物流通路不存在。");

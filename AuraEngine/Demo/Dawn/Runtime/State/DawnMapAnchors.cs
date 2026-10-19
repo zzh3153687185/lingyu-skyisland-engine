@@ -15,7 +15,7 @@ public static class DawnMapAnchors
         ["cave.wake"] = new("dawn.cave", -18, -12),
         ["cave.side_door"] = new("dawn.cave", -23, -12),
         ["home.workshop"] = new("dawn.homestead", 0, 0),
-        ["home.production"] = new("dawn.spring", 10, -3),
+        ["home.production"] = new("dawn.spring", 10, -2),
         ["home.takeoff"] = new("dawn.homestead", 27, 0),
         ["ridge.landing"] = new("dawn.ridge", 60, 0),
         ["relic.entrance"] = new("dawn.relic", 18, -18),

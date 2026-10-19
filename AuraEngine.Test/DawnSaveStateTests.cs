@@ -67,6 +67,19 @@ public sealed class DawnSaveStateTests
             .Concat(state.Simulation.Devices.Values.Select(d => d.EquipmentInstanceId)).ToArray();
         Assert.AreEqual(allIds.Length, allIds.Distinct(StringComparer.Ordinal).Count());
         Assert.IsTrue(allIds.All(x => x.StartsWith("fixture:" + id + ":", StringComparison.Ordinal)));
+        // Real WorldScene movement reserves a 0.15-tile margin around buildings.
+        // A checkpoint must start outside that margin, not merely outside the raw footprint.
+        foreach (var device in state.Simulation.Devices.Values)
+        {
+            var type = catalog.Devices[device.TypeId];
+            bool blocksSpawn = state.PlayerX > device.X - .15 && state.PlayerX < device.X + type.Width + .15
+                && state.PlayerY > device.Y - .15 && state.PlayerY < device.Y + type.Height + .15;
+            Assert.IsFalse(blocksSpawn, id + " starts inside the collision margin of " + device.Id);
+        }
+        const string chain = "dawn.device.miner>dawn.device.furnace>dawn.device.press";
+        var simulation = new DawnSimulation(catalog, new DawnInventory(catalog), state.Simulation);
+        Assert.AreEqual(deviceCount == 5, simulation.HasConnectedChain(chain));
+        Assert.AreEqual(deviceCount == 5 ? 1L : 0L, simulation.EventCount("connected_chain", chain));
         using var temp = new TempSave();
         var store = new DawnSaveStore(temp.SavePath, catalog);
         store.Save(state);

@@ -247,9 +247,12 @@ public sealed partial class DawnSimulation
     }
 
     public long EventCount(string kind, string target = "") => this.State.EventCounts.GetValueOrDefault(EventKey(kind, target));
-    public bool ConditionMet(DawnCondition condition) => condition.EventKind == "key"
-        ? this.Inventory.Count(condition.Target) >= condition.Count
-        : this.EventCount(condition.EventKind, condition.Target) >= condition.Count;
+    public bool ConditionMet(DawnCondition condition) => condition.EventKind switch
+    {
+        "key" => this.Inventory.Count(condition.Target) >= condition.Count,
+        "connected_chain" => condition.Count == 1 && this.HasConnectedChain(condition.Target),
+        _ => this.EventCount(condition.EventKind, condition.Target) >= condition.Count
+    };
 
     public void Advance(double seconds)
     {
@@ -265,6 +268,7 @@ public sealed partial class DawnSimulation
 
     public DawnSimulationState CaptureState()
     {
+        this.RefreshConnectedChainHistory();
         this.State.Inventory = this.Inventory.Capture();
         return Clone(this.State);
     }
@@ -314,6 +318,7 @@ public sealed partial class DawnSimulation
 
     private void EvaluateQuests()
     {
+        this.RefreshConnectedChainHistory();
         bool changed;
         do
         {
