@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ShaderSourceMissing" xml:space="preserve"><value>缺少着色器源文件：{0}</value></data>
+  <data name="ShaderCacheUnavailable" xml:space="preserve"><value>找不到与 {0} 匹配的预编译 OpenGL 着色器。请重新打包；开发时可显式提供固定 3.8.4 的 AURA_MGFXC_DLL 编译器。运行时不会自动安装工具。</value></data>
+  <data name="ShaderCompilerInvalid" xml:space="preserve"><value>显式选择的编译器必须为存在的 MonoGame mgfxc 3.8.4 DLL：{0}</value></data>
+  <data name="ShaderCompileFailed" xml:space="preserve"><value>着色器编译失败。源文件：{0}。退出码：{1}。编译器：{2}{3}{4}</value></data>
+  <data name="ShaderCompileTimedOut" xml:space="preserve"><value>固定版本着色器编译器执行超时：{0}</value></data>
+  <data name="ShaderLoadFailed" xml:space="preserve"><value>着色器加载失败。源文件：{0}。字节码：{1}。原始错误见内部异常。</value></data>
+  <data name="AssetLoadFailed" xml:space="preserve"><value>必需资源加载失败。属性：{0}.{1}。源文件：{2}。</value></data>
+  <data name="InitializerFailed" xml:space="preserve"><value>引擎初始化方法失败：{0}.{1}。已停止初始化，后续依赖系统未启动。</value></data>
+  <data name="InitializerCycle" xml:space="preserve"><value>引擎初始化依赖无法全部解析，已完成 {0}/{1} 个方法。</value></data>
+  <data name="IntroMusicFailed" xml:space="preserve"><value>必需的启动音乐加载失败：{0}</value></data>
+</root>

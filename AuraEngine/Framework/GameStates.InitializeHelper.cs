@@ -1,6 +1,8 @@
 ﻿using AuraEngine.Framework.Initialize;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Profile;
+using AuraEngine.AssetLoading;
+using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -110,6 +112,7 @@ namespace AuraEngine.Framework
                     }
                 }
                 _initializeData.InitializeMethods = initializeMethods;
+                int completed = 0;
                 while (queue.Count > 0)
                 {
                     var method = queue.Dequeue();
@@ -120,8 +123,10 @@ namespace AuraEngine.Framework
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"Error invoking initializer method {method.Name} in {method.DeclaringType?.FullName ?? "Global"}: {ex.Message}");
+                        Exception cause = ex is TargetInvocationException { InnerException: Exception inner } ? inner : ex;
+                        throw new ResourceFaultException(LoadingErrors.Format("InitializerFailed", method.DeclaringType?.FullName ?? string.Empty, method.Name), cause);
                     }
+                    completed++;
                     Interlocked.Increment(ref _initializeData.initializedMethodCount);
                     foreach(var to in edges[method])
                     {
@@ -133,7 +138,9 @@ namespace AuraEngine.Framework
                             queue.Enqueue(to, attr.EstimatedWorkTime);
                         }
                     }
-                } 
+                }
+                if (completed != initializeMethods.Count)
+                    throw new ResourceFaultException(LoadingErrors.Format("InitializerCycle", completed, initializeMethods.Count));
             }
 
             public static Assembly[] LoadAssemblies()

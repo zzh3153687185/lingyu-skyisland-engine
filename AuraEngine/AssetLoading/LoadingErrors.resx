@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ShaderSourceMissing" xml:space="preserve"><value>Shader source is missing: {0}</value></data>
+  <data name="ShaderCacheUnavailable" xml:space="preserve"><value>No matching precompiled OpenGL shader cache was found for {0}. Build the release package, or explicitly provide the pinned 3.8.4 AURA_MGFXC_DLL compiler for development. No tool is installed automatically.</value></data>
+  <data name="ShaderCompilerInvalid" xml:space="preserve"><value>The explicitly selected compiler must be an existing MonoGame mgfxc 3.8.4 DLL: {0}</value></data>
+  <data name="ShaderCompileFailed" xml:space="preserve"><value>Shader compilation failed for {0}. Exit code: {1}. Compiler: {2}{3}{4}</value></data>
+  <data name="ShaderCompileTimedOut" xml:space="preserve"><value>The pinned shader compiler timed out for {0}.</value></data>
+  <data name="ShaderLoadFailed" xml:space="preserve"><value>Shader loading failed. Source: {0}. Bytecode: {1}. See the inner exception for the original failure.</value></data>
+  <data name="AssetLoadFailed" xml:space="preserve"><value>Required asset loading failed. Property: {0}.{1}. Source: {2}.</value></data>
+  <data name="InitializerFailed" xml:space="preserve"><value>Engine initializer failed: {0}.{1}. Initialization stopped; dependent systems were not started.</value></data>
+  <data name="InitializerCycle" xml:space="preserve"><value>Engine initialization could not resolve all dependencies. Completed {0} of {1} methods.</value></data>
+  <data name="IntroMusicFailed" xml:space="preserve"><value>Required startup music could not be loaded: {0}</value></data>
+</root>
