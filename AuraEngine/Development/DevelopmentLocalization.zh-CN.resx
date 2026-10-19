@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="DuplicateArgument" xml:space="preserve"><value>启动参数重复。</value></data>
+  <data name="UnknownArgument" xml:space="preserve"><value>无法识别的启动参数：{0}</value></data>
+  <data name="MissingValue" xml:space="preserve"><value>启动参数 {0} 缺少值。</value></data>
+  <data name="DevelopmentRequired" xml:space="preserve"><value>开发参数必须与 --development 一起使用。</value></data>
+  <data name="AbsoluteSessionRequired" xml:space="preserve"><value>开发模式需要 --dev-session 指定绝对目录。</value></data>
+  <data name="SessionCannotBeRoot" xml:space="preserve"><value>不能将磁盘根目录用作开发会话目录。</value></data>
+  <data name="InvalidIdentifier" xml:space="preserve"><value>标识符须为 1–64 位英文字母、数字、连字符或下划线。</value></data>
+  <data name="ContentMissing" xml:space="preserve"><value>开发会话缺少 runtime/Content 目录，请从开发工作台启动。</value></data>
+  <data name="SessionAlreadyUsed" xml:space="preserve"><value>该会话已使用，请为每次启动创建独立的新会话目录。</value></data>
+  <data name="RuntimeAlreadyStarted" xml:space="preserve"><value>开发运行时已启动。</value></data>
+  <data name="UnknownNode" xml:space="preserve"><value>开发节点尚未注册：{0}</value></data>
+  <data name="UnknownContentMode" xml:space="preserve"><value>玩家内容模式尚未注册：{0}</value></data>
+  <data name="NavigationPending" xml:space="preserve"><value>正在切换开发节点，请等待当前切换完成。</value></data>
+  <data name="NavigationTimeout" xml:space="preserve"><value>开发节点在 60 秒内未准备就绪。</value></data>
+  <data name="CommandInvalid" xml:space="preserve"><value>命令无效、过大或不属于本次会话。</value></data>
+  <data name="UnknownCommand" xml:space="preserve"><value>不支持该开发命令。</value></data>
+  <data name="StateOversized" xml:space="preserve"><value>运行数据快照超过 256 KiB 上限。</value></data>
+  <data name="RegistryClosed" xml:space="preserve"><value>节点和内容模式必须在运行时启动前完成注册。</value></data>
+  <data name="RegistryDuplicate" xml:space="preserve"><value>节点、数据查看器或内容模式重复注册。</value></data>
+  <data name="OutsideGameThread" xml:space="preserve"><value>该操作必须在游戏更新线程执行。</value></data>
+  <data name="EngineWorldDisplayName" xml:space="preserve"><value>工作台测试世界</value></data>
+  <data name="ShutdownFailed" xml:space="preserve"><value>退出前保存未能完成，请检查完整错误记录。</value></data>
+</root>
+
+

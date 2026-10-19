@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "versions": [
+    {
+      "id": "engine",
+      "title": "AuraEngine 开发分支",
+      "sourceDirectory": ".",
+      "gitRef": "origin/codex/dev-studio",
+      "nodes": [
+        { "id": "main-menu", "title": "主菜单" },
+        { "id": "engine-world", "title": "隔离引擎测试世界" }
+      ]
+    },
+    {
+      "id": "dawn",
+      "title": "晨岛 前期展示 Demo",
+      "sourceDirectory": "../AuraEngineDawn",
+      "gitRef": "origin/codex/demo-dawn-island",
+      "arguments": ["--content-mode", "dawn"],
+      "nodes": [
+        { "id": "dawn.new_game", "title": "新游戏 · 洞窟醒来" },
+        { "id": "dawn.first_ingot", "title": "测试点 · 第一块铜锭" },
+        { "id": "dawn.automation", "title": "测试点 · 生产与物流" },
+        { "id": "dawn.flight_ready", "title": "测试点 · 飞行准备" },
+        { "id": "dawn.guardian", "title": "测试点 · 守卫战" },
+        { "id": "dawn.talisman", "title": "测试点 · 取回护符" },
+        { "id": "dawn.crossing", "title": "测试点 · 遗迹跨界" },
+        { "id": "dawn.ending", "title": "测试点 · 玄黄抵达" }
+      ]
+    },
+    {
+      "id": "baseline",
+      "title": "正式 main 基线（普通启动）",
+      "gitRef": "origin/main",
+      "developmentProtocol": false,
+      "nodes": [{ "id": "main-menu", "title": "主菜单" }]
+    }
+  ]
+}

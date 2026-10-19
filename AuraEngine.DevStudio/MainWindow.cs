@@ -1,0 +1,336 @@
+using AuraEngine.DevStudio.Core;
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+namespace AuraEngine.DevStudio;
+
+internal sealed class MainWindow : Window
+{
+    private readonly StudioController _controller;
+    private readonly ComboBox _versions = new() { DisplayMemberPath = nameof(StudioVersion.Title) };
+    private readonly ComboBox _nodes = new() { DisplayMemberPath = nameof(StudioNode.Title) };
+    private readonly ComboBox _snapshots = new() { DisplayMemberPath = nameof(SnapshotChoice.Title) };
+    private readonly TextBox _snapshotName = new() { Text = "checkpoint_01" };
+    private readonly CheckBox _buildBefore = new() { IsChecked = true };
+    private readonly TextBox _log = Viewer();
+    private readonly TextBox _data = Viewer();
+    private readonly TextBox _errorDetail = Viewer();
+    private readonly ListBox _errors = new() { DisplayMemberPath = nameof(ErrorEntry.Title) };
+    private readonly TextBlock _status = new();
+    private readonly TextBlock _identity = new();
+    private readonly TextBlock _session = new();
+    private readonly TextBlock _fps = new();
+    private readonly TextBlock _memory = new();
+    private readonly TextBlock _scene = new();
+    private readonly List<Button> _idleButtons = [];
+    private readonly List<Button> _liveButtons = [];
+    private readonly ConcurrentQueue<string> _lines = new();
+    private readonly Dictionary<string, string> _pending = new();
+    private readonly HashSet<string> _seenErrors = new();
+    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private bool _busy;
+    private bool _closingAfterStop;
+    private string? _observedSession;
+    private long _logPosition;
+    private string _partialLine = "";
+    private string _lastState = "";
+
+    private sealed record SnapshotChoice(string? Name, string Title);
+    private sealed record ErrorEntry(string Title, string Detail, string? File, int Line);
+
+    public MainWindow(string repositoryRoot)
+    {
+        _controller = new(repositoryRoot);
+        _controller.Output += line => _lines.Enqueue(line);
+        Title = T("WindowTitle");
+        Width = 1280; Height = 850; MinWidth = 1040; MinHeight = 680;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        Background = Brush("#0D1422"); Foreground = Brush("#E7EDF7");
+        FontFamily = new FontFamily("Microsoft YaHei UI"); FontSize = 13;
+        Content = BuildLayout();
+        _versions.SelectionChanged += (_, _) => SelectVersion();
+        _errors.SelectionChanged += (_, _) => _errorDetail.Text = (_errors.SelectedItem as ErrorEntry)?.Detail ?? "";
+        _buildBefore.Content = T("BuildBefore");
+        Closing += async (_, e) =>
+        {
+            if (_closingAfterStop || !_controller.IsRunning) return;
+            e.Cancel = true;
+            if (_busy) return;
+            if (MessageBox.Show(T("CloseWithGame"), T("WindowTitle"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            await Guard(async () =>
+            {
+                if (await _controller.StopAsync()) { _closingAfterStop = true; Close(); }
+            });
+        };
+        Closed += (_, _) => _timer.Stop();
+        _timer.Tick += (_, _) => Refresh();
+        _timer.Start();
+        Loaded += async (_, _) => await Guard(() =>
+        {
+            var manifest = StudioManifest.Read(Path.Combine(repositoryRoot, "development", "versions.json"));
+            _versions.ItemsSource = manifest.Versions;
+            _versions.SelectedIndex = 0;
+            _lines.Enqueue(T("Welcome"));
+            return Task.CompletedTask;
+        });
+    }
+
+    private UIElement BuildLayout()
+    {
+        var root = new Grid { Margin = new Thickness(24) };
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var header = new Grid { Margin = new Thickness(0, 0, 0, 20) };
+        header.ColumnDefinitions.Add(new ColumnDefinition());
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var title = new StackPanel();
+        title.Children.Add(new TextBlock { Text = T("Brand"), Foreground = Brush("#7DCCCA"), FontWeight = FontWeights.SemiBold, FontSize = 11 });
+        title.Children.Add(new TextBlock { Text = T("Heading"), FontSize = 25, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 3) });
+        title.Children.Add(new TextBlock { Text = T("Subtitle"), Foreground = Brush("#93A4BD"), FontSize = 12 });
+        header.Children.Add(title);
+        _status.FontSize = 14; _status.Foreground = Brush("#E3BF78"); _status.VerticalAlignment = VerticalAlignment.Center;
+        Grid.SetColumn(_status, 1); header.Children.Add(_status); root.Children.Add(header);
+
+        var body = new Grid();
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(310) });
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Grid.SetRow(body, 1); root.Children.Add(body);
+        var sidebar = new StackPanel();
+        sidebar.Children.Add(Label("Version")); sidebar.Children.Add(StyleCombo(_versions));
+        _identity.TextWrapping = TextWrapping.Wrap; _identity.Foreground = Brush("#93A4BD"); _identity.FontSize = 11; _identity.Margin = new Thickness(0, 8, 0, 14);
+        sidebar.Children.Add(_identity);
+        sidebar.Children.Add(Label("Node")); sidebar.Children.Add(StyleCombo(_nodes));
+        sidebar.Children.Add(Label("Snapshot")); sidebar.Children.Add(StyleCombo(_snapshots));
+        _buildBefore.Margin = new Thickness(0, 15, 0, 10); _buildBefore.Foreground = Foreground; sidebar.Children.Add(_buildBefore);
+        sidebar.Children.Add(Button("Launch", Launch, _idleButtons, primary: true));
+        sidebar.Children.Add(Button("BuildOnly", async () => await _controller.BuildAsync(SelectedVersion()), _idleButtons));
+        sidebar.Children.Add(Button("Restart", Restart, _liveButtons));
+        sidebar.Children.Add(Button("Jump", async () => await TrackCommand("navigate", SelectedNode().Id), _liveButtons));
+        sidebar.Children.Add(Button("Stop", async () => await _controller.StopAsync(), _liveButtons));
+        sidebar.Children.Add(Button("ForceStop", async () =>
+        {
+            if (MessageBox.Show(T("ForceStopConfirm"), T("Error"), MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                await _controller.StopAsync(force: true);
+        }, _liveButtons));
+        sidebar.Children.Add(new Separator { Margin = new Thickness(0, 12, 0, 7), Background = Brush("#2C3C53") });
+        sidebar.Children.Add(Label("CaptureName"));
+        _snapshotName.Padding = new Thickness(9); _snapshotName.Margin = new Thickness(0, 3, 0, 6); sidebar.Children.Add(_snapshotName);
+        sidebar.Children.Add(Button("Capture", () =>
+        {
+            var result = _controller.Capture(_snapshotName.Text.Trim());
+            _lines.Enqueue(T("Captured") + " " + result.Name); RefreshSnapshots(); return Task.CompletedTask;
+        }, _idleButtons));
+        sidebar.Children.Add(Button("Fetch", async () => await _controller.FetchAsync(), _idleButtons));
+        var sidebarScroll = new ScrollViewer { Content = sidebar, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        body.Children.Add(Card(sidebarScroll));
+
+        var workspace = new Grid();
+        workspace.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        workspace.RowDefinitions.Add(new RowDefinition());
+        var metrics = new Grid { Margin = new Thickness(0, 0, 0, 15) };
+        for (var index = 0; index < 3; index++) metrics.ColumnDefinitions.Add(new ColumnDefinition());
+        metrics.Children.Add(Metric("FPS", _fps, 0)); metrics.Children.Add(Metric("Memory", _memory, 1)); metrics.Children.Add(Metric("Scene", _scene, 2));
+        workspace.Children.Add(metrics);
+        var tabs = new TabControl { Background = Brush("#162133"), BorderBrush = Brush("#2B3C55"), Padding = new Thickness(10) };
+        tabs.Items.Add(new TabItem { Header = T("RuntimeData"), Content = _data, Padding = new Thickness(14, 8, 14, 8) });
+        tabs.Items.Add(new TabItem { Header = T("Logs"), Content = _log, Padding = new Thickness(14, 8, 14, 8) });
+        var errorGrid = new Grid();
+        errorGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(130) });
+        errorGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(5) });
+        errorGrid.RowDefinitions.Add(new RowDefinition());
+        _errors.Background = Brush("#111B2B"); _errors.Foreground = Brush("#FFD2C2"); _errors.BorderThickness = new Thickness(0);
+        errorGrid.Children.Add(_errors); Grid.SetRow(_errorDetail, 2); errorGrid.Children.Add(_errorDetail);
+        tabs.Items.Add(new TabItem { Header = T("Errors"), Content = errorGrid, Padding = new Thickness(14, 8, 14, 8) });
+        Grid.SetRow(tabs, 1); workspace.Children.Add(tabs); Grid.SetColumn(workspace, 2); body.Children.Add(workspace);
+
+        var footer = new DockPanel { Margin = new Thickness(0, 13, 0, 0) };
+        var open = Button("OpenSession", () =>
+        {
+            var directory = _controller.SessionDirectory ?? _controller.DataRoot;
+            Directory.CreateDirectory(directory);
+            Process.Start(new ProcessStartInfo(directory) { UseShellExecute = true });
+            return Task.CompletedTask;
+        });
+        open.Margin = new Thickness(15, 0, 0, 0); DockPanel.SetDock(open, Dock.Right); footer.Children.Add(open);
+        _session.Text = T("NoSession"); _session.Foreground = Brush("#93A4BD"); _session.TextTrimming = TextTrimming.CharacterEllipsis; _session.VerticalAlignment = VerticalAlignment.Center;
+        footer.Children.Add(_session); Grid.SetRow(footer, 2); root.Children.Add(footer);
+        return root;
+    }
+
+    private async Task Launch()
+    {
+        var version = SelectedVersion();
+        var node = SelectedNode();
+        var snapshot = (_snapshots.SelectedItem as SnapshotChoice)?.Name;
+        await _controller.LaunchAsync(version, node, _buildBefore.IsChecked == true, snapshot);
+        _identity.Text = version.Title + "\n" + _controller.Commit[..Math.Min(12, _controller.Commit.Length)] + "\n" + _controller.SourceDirectory;
+    }
+
+    private async Task Restart()
+    {
+        var oldSession = _controller.SessionDirectory;
+        if (!await _controller.StopAsync()) return;
+        if (oldSession is null) return;
+        // Capture the completed profile before rebuilding. Its name is unique; no prior state is overwritten.
+        var temporaryName = "restart_" + DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff");
+        _controller.Capture(temporaryName);
+        await _controller.LaunchAsync(SelectedVersion(), SelectedNode(), _buildBefore.IsChecked == true, temporaryName);
+        RefreshSnapshots();
+    }
+
+    private async Task TrackCommand(string type, string? node = null)
+    {
+        var id = await _controller.SendCommandAsync(type, node);
+        _pending[id] = "";
+    }
+
+    private void SelectVersion()
+    {
+        if (_versions.SelectedItem is not StudioVersion version) return;
+        _nodes.ItemsSource = version.Nodes;
+        _nodes.SelectedIndex = 0;
+        _identity.Text = version.SourceDirectory ?? version.GitRef;
+        RefreshSnapshots();
+    }
+
+    private void RefreshSnapshots()
+    {
+        if (_versions.SelectedItem is not StudioVersion version) return;
+        var choices = new List<SnapshotChoice> { new(null, T("FreshState")) };
+        choices.AddRange(new SnapshotStore(_controller.DataRoot).List(version.Id).Select(s => new SnapshotChoice(s.Name, s.Name + " · " + s.CapturedAt.ToLocalTime().ToString("MM-dd HH:mm"))));
+        _snapshots.ItemsSource = choices; _snapshots.SelectedIndex = 0;
+    }
+
+    private void Refresh()
+    {
+        try
+        {
+            _controller.UpdateExitCode();
+            var running = _controller.IsRunning;
+            foreach (var button in _idleButtons) button.IsEnabled = !_busy && !running;
+            foreach (var button in _liveButtons) button.IsEnabled = !_busy && running;
+            _versions.IsEnabled = !_busy && !running; _snapshots.IsEnabled = !_busy && !running;
+            _nodes.IsEnabled = !_busy;
+            _status.Text = _busy ? T("Working") : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
+            while (_lines.TryDequeue(out var line)) _log.AppendText(line + Environment.NewLine);
+            if (_log.Text.Length > 200_000) _log.Text = _log.Text[^150_000..];
+            _log.ScrollToEnd();
+            var session = _controller.SessionDirectory;
+            if (session is null) { _data.Text = T("DataHint"); return; }
+            _session.Text = session; _session.ToolTip = session;
+            if (_observedSession != session)
+            {
+                _observedSession = session; _logPosition = 0; _partialLine = ""; _lastState = "";
+                _pending.Clear(); _seenErrors.Clear(); _errors.Items.Clear(); _errorDetail.Clear();
+            }
+            var state = StudioController.ReadSharedJson(Path.Combine(session, "state.json"));
+            if (state is JsonElement value)
+            {
+                var formatted = JsonSerializer.Serialize(value, StudioManifest.JsonOptions);
+                if (formatted != _lastState) { _data.Text = formatted; _lastState = formatted; }
+                _fps.Text = value.TryGetProperty("fps", out var fps) ? fps.GetDouble().ToString("F1") : "—";
+                _memory.Text = value.TryGetProperty("managedMemoryBytes", out var memory) ? (memory.GetDouble() / 1048576).ToString("F0") + " MB" : "—";
+                _scene.Text = value.TryGetProperty("scene", out var scene) ? scene.ToString() : "—";
+                if (running && !_busy && value.TryGetProperty("status", out var status)) _status.Text = T("Status_" + status.GetString());
+            }
+            else _data.Text = _controller.ActiveVersion?.DevelopmentProtocol == false ? T("NoProtocol") : T("WaitingData");
+            ReadErrors(session);
+            foreach (var id in _pending.Keys.ToArray())
+            {
+                var response = StudioController.ReadSharedJson(Path.Combine(session, "responses", id + ".json"));
+                if (response is not JsonElement item) continue;
+                var status = item.GetProperty("status").GetString() ?? "";
+                if (_pending[id] == status) continue;
+                _pending[id] = status;
+                _lines.Enqueue(T("CommandResult") + " " + id + " " + status);
+                if (status is "complete" or "error") _pending.Remove(id);
+                if (status == "error") AddError(new(T("CommandRejected"), item.ToString(), null, 0));
+            }
+        }
+        catch (Exception error) { AddError(new(T("RefreshError"), error.ToString(), null, 0)); }
+    }
+
+    private void ReadErrors(string session)
+    {
+        var path = Path.Combine(session, "logs.jsonl");
+        if (!File.Exists(path)) return;
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        if (stream.Length < _logPosition) { _logPosition = 0; _partialLine = ""; }
+        stream.Seek(_logPosition, SeekOrigin.Begin);
+        using var reader = new StreamReader(stream);
+        var text = _partialLine + reader.ReadToEnd(); _logPosition = stream.Position;
+        var lines = text.Split('\n'); _partialLine = lines[^1];
+        foreach (var line in lines[..^1])
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            using var document = JsonDocument.Parse(line);
+            var entry = document.RootElement;
+            var level = entry.GetProperty("level").GetString();
+            if (level is not ("error" or "fatal")) continue;
+            var source = entry.TryGetProperty("source", out var data) && data.ValueKind == JsonValueKind.Object ? data : default;
+            var file = source.ValueKind == JsonValueKind.Object ? source.GetProperty("file").GetString() : null;
+            var row = source.ValueKind == JsonValueKind.Object ? source.GetProperty("line").GetInt32() : 0;
+            var detail = entry.GetProperty("message").GetString() + Environment.NewLine;
+            if (entry.TryGetProperty("exception", out var exception)) detail += exception.GetString();
+            if (file is not null) detail += Environment.NewLine + file + ":" + row;
+            AddError(new(entry.GetProperty("timestampUtc").GetString() + " · " + entry.GetProperty("category").GetString(), detail, file, row));
+        }
+    }
+
+    private void AddError(ErrorEntry error)
+    {
+        if (!_seenErrors.Add(error.Detail)) return;
+        _errors.Items.Add(error);
+        if (_errors.Items.Count > 200) _errors.Items.RemoveAt(0);
+        _errors.SelectedItem = error;
+    }
+
+    private async Task Guard(Func<Task> action)
+    {
+        if (_busy) return;
+        _busy = true; Refresh();
+        try { await action(); }
+        catch (Exception error)
+        {
+            _lines.Enqueue(error.ToString()); AddError(new(T("OperationFailed"), error.ToString(), null, 0));
+            _status.Text = T("OperationFailed");
+        }
+        finally { _busy = false; Refresh(); }
+    }
+
+    private StudioVersion SelectedVersion() => _versions.SelectedItem as StudioVersion ?? throw new InvalidOperationException(T("ChooseVersion"));
+    private StudioNode SelectedNode() => _nodes.SelectedItem as StudioNode ?? throw new InvalidOperationException(T("ChooseNode"));
+    private static string T(string key) => StudioText.Get(key);
+    private static SolidColorBrush Brush(string color) => new((Color)ColorConverter.ConvertFromString(color));
+    private static TextBox Viewer() => new()
+    {
+        IsReadOnly = true, AcceptsReturn = true, AcceptsTab = true, FontFamily = new FontFamily("Cascadia Mono, Consolas, Microsoft YaHei UI"),
+        FontSize = 12, Background = Brush("#101A2B"), Foreground = Brush("#DAE5F5"), BorderThickness = new Thickness(0), Padding = new Thickness(10),
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto
+    };
+    private static TextBlock Label(string key) => new() { Text = T(key), Foreground = Brush("#A8B8CE"), FontSize = 12, Margin = new Thickness(0, 8, 0, 7) };
+    private static ComboBox StyleCombo(ComboBox combo) { combo.Padding = new Thickness(7); combo.MinHeight = 35; return combo; }
+    private static Border Card(UIElement child) => new() { Child = child, Background = Brush("#162133"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16) };
+    private static Border Metric(string title, TextBlock value, int column)
+    {
+        var stack = new StackPanel(); stack.Children.Add(Label(title)); value.FontSize = 20; value.Text = "—"; value.TextTrimming = TextTrimming.CharacterEllipsis;
+        stack.Children.Add(value); var card = Card(stack); card.Margin = new Thickness(column == 0 ? 0 : 6, 0, column == 2 ? 0 : 6, 0); Grid.SetColumn(card, column); return card;
+    }
+    private Button Button(string key, Func<Task> action, List<Button>? collection = null, bool primary = false)
+    {
+        var button = new Button
+        {
+            Content = T(key), Padding = new Thickness(11, 8, 11, 8), Margin = new Thickness(0, 3, 0, 3),
+            Background = Brush(primary ? "#8DDED2" : "#26374F"), Foreground = Brush(primary ? "#10252B" : "#E5EDF8"),
+            BorderThickness = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Center
+        };
+        button.Click += async (_, _) => await Guard(action); collection?.Add(button); return button;
+    }
+}

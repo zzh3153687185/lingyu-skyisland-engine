@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="DuplicateArgument" xml:space="preserve"><value>A startup option was specified more than once.</value></data>
+  <data name="UnknownArgument" xml:space="preserve"><value>Unknown startup option: {0}</value></data>
+  <data name="MissingValue" xml:space="preserve"><value>A value is required for {0}.</value></data>
+  <data name="DevelopmentRequired" xml:space="preserve"><value>Developer options require --development.</value></data>
+  <data name="AbsoluteSessionRequired" xml:space="preserve"><value>Developer mode requires an absolute --dev-session directory.</value></data>
+  <data name="SessionCannotBeRoot" xml:space="preserve"><value>A filesystem root cannot be used as a session directory.</value></data>
+  <data name="InvalidIdentifier" xml:space="preserve"><value>Identifiers must contain 1–64 ASCII letters, digits, hyphens or underscores.</value></data>
+  <data name="ContentMissing" xml:space="preserve"><value>The session runtime/Content directory is missing. Start the game through the development workbench.</value></data>
+  <data name="SessionAlreadyUsed" xml:space="preserve"><value>This session has already been used. Create a new unique session directory for each process.</value></data>
+  <data name="RuntimeAlreadyStarted" xml:space="preserve"><value>The development runtime has already been started.</value></data>
+  <data name="UnknownNode" xml:space="preserve"><value>The requested development node is not registered: {0}</value></data>
+  <data name="UnknownContentMode" xml:space="preserve"><value>The requested player content mode is not registered: {0}</value></data>
+  <data name="NavigationPending" xml:space="preserve"><value>A node transition is in progress. Wait for its completion before navigating again.</value></data>
+  <data name="NavigationTimeout" xml:space="preserve"><value>The node transition did not become ready within 60 seconds.</value></data>
+  <data name="CommandInvalid" xml:space="preserve"><value>The command is invalid, oversized or does not belong to this session.</value></data>
+  <data name="UnknownCommand" xml:space="preserve"><value>The requested developer command is not supported.</value></data>
+  <data name="StateOversized" xml:space="preserve"><value>The inspector snapshot exceeds its 256 KiB limit.</value></data>
+  <data name="RegistryClosed" xml:space="preserve"><value>Node and content-mode registration must finish before the runtime starts.</value></data>
+  <data name="RegistryDuplicate" xml:space="preserve"><value>The requested node, inspector or content mode has already been registered.</value></data>
+  <data name="OutsideGameThread" xml:space="preserve"><value>This operation must execute on the game update thread.</value></data>
+  <data name="EngineWorldDisplayName" xml:space="preserve"><value>Workbench test world</value></data>
+  <data name="ShutdownFailed" xml:space="preserve"><value>One or more saves failed before shutdown. Inspect the complete error record.</value></data>
+</root>
+
+

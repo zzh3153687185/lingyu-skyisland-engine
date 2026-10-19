@@ -6,33 +6,91 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading;
 
+[assembly: InternalsVisibleTo("AuraEngine.Test")]
+
 namespace AuraEngine.Sandbox;
 
 public class TickEventRegistery
 {
     public TickEventRegistery(World world)
+        : this(world, () => world.Settings.GameTicksPerSecond, () => world.Disposed)
+    {
+    }
+
+    // Exercise the actual loop in headless tests, without graphics or world files.
+    internal TickEventRegistery(Func<float> ticksPerSecond, Func<bool>? isDisposed = null)
+        : this(null, ticksPerSecond, isDisposed ?? (() => false))
+    {
+    }
+
+    private TickEventRegistery(World? world, Func<float> ticksPerSecond, Func<bool> isDisposed)
     {
         this._oneFireEntry = new(this);
         for (int i = 0; i < 3; i++) this._eventEntries[i] = new(this);
         this._scheduledEntry = new(this);
 
-        this._world = world;
+        this._world = world!;
+        this._ticksPerSecond = ticksPerSecond;
+        this._isDisposed = isDisposed;
     }
 
+    private readonly object _lifecycleLock = new();
+    private readonly ManualResetEventSlim _stopRequested = new(false);
+    private readonly Func<float> _ticksPerSecond;
+    private readonly Func<bool> _isDisposed;
+    private Thread? _thread;
+    private volatile Exception? _failure;
+    public Exception? Failure => this._failure;
+    public bool IsCurrentThread => Thread.CurrentThread == this._thread;
     public bool _started = false;
 
     public void Start()
     {
-        if (this._started) throw new InvalidOperationException("You cannot start game tick multiple times.");
-        this._started = true;
-
-        ThreadStart th = new(this.UpdateLoop);
-        Thread thread = new(th)
+        lock (this._lifecycleLock)
         {
-            IsBackground = true,
-            Name = "World Tick Thread"
-        };
-        thread.Start();
+            if (this._started || this._stopRequested.IsSet)
+                throw new InvalidOperationException("You cannot start a stopped or already started world tick loop.");
+            this._started = true;
+            this._thread = new Thread(this.RunLoop)
+            {
+                IsBackground = true,
+                Name = "World Tick Thread"
+            };
+            this._thread.Start();
+        }
+    }
+
+    /// <summary>
+    /// Returns true only after all callbacks finish. On timeout or a self-join attempt,
+    /// the caller must not save or release world state yet.
+    /// </summary>
+    public bool Stop(TimeSpan timeout)
+    {
+        if (timeout < TimeSpan.Zero || timeout.TotalMilliseconds > int.MaxValue)
+            throw new ArgumentOutOfRangeException(nameof(timeout));
+        Thread? thread;
+        lock (this._lifecycleLock)
+        {
+            this._stopRequested.Set();
+            thread = this._thread;
+        }
+        if (thread is null) return true;
+        if (Thread.CurrentThread == thread) return false;
+        return thread.Join(timeout);
+    }
+
+    private void RunLoop()
+    {
+        try
+        {
+            this.UpdateLoop();
+        }
+        catch (Exception exception)
+        {
+            this._failure = exception;
+            this._stopRequested.Set();
+            Trace.TraceError($"World tick loop stopped: {exception}");
+        }
     }
 
     private readonly World _world;
@@ -239,9 +297,12 @@ public class TickEventRegistery
         double nextUpdateMs = 0.0f;
         bool runBehind = false;
 
-        while (!this._world.Disposed)
+        while (!this._stopRequested.IsSet && !this._isDisposed())
         {
-            double tickDurationMs = 1000f / this._world.Settings.GameTicksPerSecond;
+            float ticksPerSecond = this._ticksPerSecond();
+            if (!float.IsFinite(ticksPerSecond) || ticksPerSecond <= 0f)
+                throw new InvalidOperationException("World tick rate must be finite and greater than zero.");
+            double tickDurationMs = 1000.0 / ticksPerSecond;
             nextUpdateMs += tickDurationMs;
 
             this._runBehindMs = stopwatch.ElapsedTicks * 1000.0 / Stopwatch.Frequency - nextUpdateMs;
@@ -272,7 +333,7 @@ public class TickEventRegistery
             double sleepTimeMs = nextUpdateMs - curMs;
             if (sleepTimeMs >= 0.5f)
             {
-                Thread.Sleep((int)sleepTimeMs);
+                this._stopRequested.Wait(TimeSpan.FromMilliseconds(sleepTimeMs));
                 runBehind = false;
             }
             else if (sleepTimeMs <= 0.0f)
@@ -282,16 +343,22 @@ public class TickEventRegistery
             }
             else
             {
-                sleepTimeMs = nextUpdateMs - stopwatch.ElapsedTicks * 1.0 / TimeSpan.TicksPerMillisecond;
-                SpinWait.SpinUntil(() => false, TimeSpan.FromMilliseconds(sleepTimeMs));
+                sleepTimeMs = nextUpdateMs - stopwatch.Elapsed.TotalMilliseconds;
+                if (sleepTimeMs > 0.0)
+                    this._stopRequested.Wait(TimeSpan.FromMilliseconds(sleepTimeMs));
             }
         }
     }
 
+    internal static double FramesFromElapsedTicks(long elapsedTicks, long frequency)
+    {
+        if (frequency <= 0) throw new ArgumentOutOfRangeException(nameof(frequency));
+        return elapsedTicks * (1000.0 / frequency) / 16.0;
+    }
+
     private double CalculateFrames(Stopwatch stopwatch)
     {
-        double ms = stopwatch.ElapsedTicks * 1.0 / TimeSpan.TicksPerMillisecond;
-        return ms / 16.0f;
+        return FramesFromElapsedTicks(stopwatch.ElapsedTicks, Stopwatch.Frequency);
     }
 
     public void RegisterOnce(Action<IWorldEventArgs> args)
