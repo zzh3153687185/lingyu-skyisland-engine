@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Title" xml:space="preserve"><value>晨岛</value></data>
+  <data name="Subtitle" xml:space="preserve"><value>灵域天空岛 · 前期章节</value></data>
+  <data name="TitlePitch" xml:space="preserve"><value>灵气不回应你。&#10;但木与铜、火与机巧，&#10;仍能托起通往远方的翼。</value></data>
+  <data name="NewGame" xml:space="preserve"><value>开始新的旅程</value></data>
+  <data name="Continue" xml:space="preserve"><value>继续旅程</value></data>
+  <data name="Exit" xml:space="preserve"><value>离开游戏</value></data>
+  <data name="CandidateVersion" xml:space="preserve"><value>dawn-0.1 · 独立 Demo 候选 · 开发中</value></data>
+  <data name="SaveError" xml:space="preserve"><value>未能读取旅程；原文件已保留。</value></data>
+  <data name="LoadBackup" xml:space="preserve"><value>明确选择：恢复上一份备份</value></data>
+  <data name="Health" xml:space="preserve"><value>生命  {0} / 100</value></data>
+  <data name="Energy" xml:space="preserve"><value>装置池 {0:F1}/100  供{1:F1} / 耗{2:F1}</value></data>
+  <data name="Battery" xml:space="preserve"><value>随身装置储能  {0:F1} / 120</value></data>
+  <data name="ControlsFooter" xml:space="preserve"><value>WASD 移动　E 交互　左键 采集/攻击　I 背包　C 制作　B 无字书　L 物流　M 地图　F1 帮助　Esc 暂停</value></data>
+  <data name="DeveloperBadge" xml:space="preserve"><value>开发检查点 · {0}</value></data>
+  <data name="ActionFailed" xml:space="preserve"><value>操作未完成：{0}</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>已取消当前操作</value></data>
+  <data name="Close" xml:space="preserve"><value>返回</value></data>
+  <data name="Save" xml:space="preserve"><value>保存旅程</value></data>
+  <data name="Saved" xml:space="preserve"><value>旅程已保存</value></data>
+  <data name="Resume" xml:space="preserve"><value>继续</value></data>
+  <data name="BackToTitle" xml:space="preserve"><value>保存并返回标题</value></data>
+  <data name="PauseDescription" xml:space="preserve"><value>世界已暂停。生产、敌人、采集与计时全部停止。&#10;失去窗口焦点时也会自动暂停。</value></data>
+  <data name="NeedTool" xml:space="preserve"><value>铜矿较坚硬，请先用木与石制作粗制工具。</value></data>
+  <data name="Gathered" xml:space="preserve"><value>获得 {0} × {1}</value></data>
+  <data name="GraveRecovered" xml:space="preserve"><value>已拾取能装入背包的遗落材料；其余仍在坟包中。</value></data>
+  <data name="DoorNeedsKey" xml:space="preserve"><value>门上有多面体凹槽。风脊岛的守卫或许留有线索。</value></data>
+  <data name="NeedAncient" xml:space="preserve"><value>在无字书中学习“古代解读”，才能读懂封印。</value></data>
+  <data name="NothingNearby" xml:space="preserve"><value>靠近目标两格内，再按 E 交互。</value></data>
+  <data name="PlacementInvalid" xml:space="preserve"><value>请选择四格以内的完整空地，避开角色和封印。</value></data>
+  <data name="PlacementHint" xml:space="preserve"><value>放置模式：靠近空地，左键放置；Esc 取消</value></data>
+  <data name="LinkStartHint" xml:space="preserve"><value>靠近装置，按住右侧青色输出口开始拖线。</value></data>
+  <data name="LinkNeedsRecipe" xml:space="preserve"><value>先为装置选配方，或为木箱选择输出物品。</value></data>
+  <data name="LinkTargetHint" xml:space="preserve"><value>把线拖到另一装置左侧琥珀色输入口，再松开。</value></data>
+  <data name="LinkNoPath" xml:space="preserve"><value>找不到地面通路，请调整布局。</value></data>
+  <data name="LinkDragHint" xml:space="preserve"><value>物流模式：拖动青色输出口 → 琥珀色输入口；Esc 取消</value></data>
+  <data name="LogisticsHelp" xml:space="preserve"><value>先为设备选择配方，再连接同类物品端口。&#10;青色是输出，琥珀色是输入；拖动鼠标连接。&#10;通路缓存上限 64，满时上游停工，下游恢复后自动续产。&#10;只有真实经过矿机→熔炉→压机的铜板，才计入自动化任务。</value></data>
+  <data name="BeginLinking" xml:space="preserve"><value>进入物流布线</value></data>
+  <data name="LinkBuffer" xml:space="preserve"><value>{0} 通路缓冲 {1}/64</value></data>
+  <data name="TakeBuffer" xml:space="preserve"><value>取缓冲</value></data>
+  <data name="Remove" xml:space="preserve"><value>拆除通路</value></data>
+  <data name="Takeoff" xml:space="preserve"><value>确认起飞</value></data>
+  <data name="FlightHelp" xml:space="preserve"><value>铜翼只能跨越同界岛屿。&#10;需持有铜翼与随身灵力存储装置，预留 30 能量。&#10;A / D 调整横向路线，W / S 加速或减速。&#10;避开航线中段的风障，抵达对岸才解锁航点。&#10;Esc 可请求返航；已消耗的能量不退回。</value></data>
+  <data name="FlightProgress" xml:space="preserve"><value>正在穿越风带　{0}%　A/D 闪避　W/S 调速</value></data>
+  <data name="FlightAbortHelp" xml:space="preserve"><value>确认返航会返回本次起飞点。已预留的装置能量不退回。</value></data>
+  <data name="ReturnFlight" xml:space="preserve"><value>确认返航</value></data>
+  <data name="PortalHelp" xml:space="preserve"><value>古代界域遗迹&#10;&#10;消耗 1 枚古代传送护符，前往玄黄界。&#10;护符是古代遗物，不能手工制造。&#10;本 Demo 章节将在抵达后收束。</value></data>
+  <data name="CrossPortal" xml:space="preserve"><value>消耗 1 护符，前往玄黄</value></data>
+  <data name="PortalUnavailable" xml:space="preserve"><value>需解读古代遗迹并持有护符，且靠近阵心。</value></data>
+  <data name="Awaken" xml:space="preserve"><value>从无字书旁醒来</value></data>
+  <data name="DeathHelp" xml:space="preserve"><value>无字书托住了你的意识。&#10;装备、科技、关键物和建筑仍在。&#10;普通材料的四分之一留在坟包中，可以返回拾取。&#10;再次倒下时，未拾取的材料会合并到新的坟包。</value></data>
+  <data name="ChapterComplete" xml:space="preserve"><value>晨岛篇章完成</value></data>
+  <data name="EndingText" xml:space="preserve"><value>另一界的晨光&#10;&#10;你没有唤醒体内的灵力，&#10;却让一座岛的机巧替自己展开了翼。&#10;&#10;玄黄门后的路仍未可知。&#10;下一条线索，指向梼杌残魂。</value></data>
+  <data name="EndingStats" xml:space="preserve"><value>旅程 {0} 分钟　经验 {1}　真实自动化铜板 {2}</value></data>
+  <data name="KeepExploring" xml:space="preserve"><value>继续游览玄黄渡口</value></data>
+  <data name="ReturnHome" xml:space="preserve"><value>Demo 回顾：返回晨岛整理</value></data>
+  <data name="Keys" xml:space="preserve"><value>关键物： </value></data>
+  <data name="Place" xml:space="preserve"><value>放置</value></data>
+  <data name="EatBerry" xml:space="preserve"><value>食用浆果（Q）</value></data>
+  <data name="ResearchPoints" xml:space="preserve"><value>可用科技点 {0}　累计经验 {1}</value></data>
+  <data name="LearnTech" xml:space="preserve"><value>{0}　学习消耗 {1} 点</value></data>
+  <data name="LearnedTech" xml:space="preserve"><value>{0}　已学会</value></data>
+  <data name="DeviceStatus" xml:space="preserve"><value>{0}　实时 · {1}　耐久 {2:F0}/{3:F0}</value></data>
+  <data name="DeviceActual" xml:space="preserve"><value>近60秒实际产量 {0}　实际耗能 {1:F1}</value></data>
+  <data name="Feed" xml:space="preserve"><value>投料 {0}（现有 {1}）</value></data>
+  <data name="ChestFilter" xml:space="preserve"><value>箱子输出：{0}</value></data>
+  <data name="DeviceProgress" xml:space="preserve"><value>工作量 {0:F1} 秒　输出 {1}　模式 {2}</value></data>
+  <data name="Continuous" xml:space="preserve"><value>持续</value></data>
+  <data name="TakeOutput" xml:space="preserve"><value>取出实际产物</value></data>
+  <data name="SetLimited" xml:space="preserve"><value>指定生产 1 批</value></data>
+  <data name="SetContinuous" xml:space="preserve"><value>持续生产</value></data>
+  <data name="Repair" xml:space="preserve"><value>维护（消耗铜锭1）</value></data>
+  <data name="Dismantle" xml:space="preserve"><value>拆回背包</value></data>
+  <data name="Danger" xml:space="preserve"><value>蓄力！</value></data>
+  <data name="MapHelp" xml:space="preserve"><value>晨岛各区步行相连；风脊岛需要飞行，玄黄渡口需要古符。</value></data>
+  <data name="AllControls" xml:space="preserve"><value>WASD / 方向键　移动（斜向等速）&#10;E　近距离交互、推进对白&#10;鼠标左键　点击攻击；靠近资源按住采集&#10;I / C / B　背包 / 手工制作 / 无字书科技&#10;L　物流布线　M　地图&#10;Q / R　浆果 / 回春膏（满血不消耗）&#10;Esc　取消当前操作、关闭面板、暂停&#10;失焦自动暂停；回焦后重新按键。</value></data>
+  <data name="Panel_inventory"><value>行囊与关键物</value></data><data name="Panel_craft"><value>手工制作</value></data><data name="Panel_book"><value>无字书 · 机巧之路</value></data><data name="Panel_device"><value>装置观察 · 实时</value></data><data name="Panel_links"><value>物流通路</value></data><data name="Panel_dialogue"><value>晨岛纪事</value></data><data name="Panel_pause"><value>稍作休息</value></data><data name="Panel_flight"><value>铜翼起飞台</value></data><data name="Panel_flight_abort"><value>返航确认</value></data><data name="Panel_portal"><value>古代阵心</value></data><data name="Panel_dead"><value>书页再启</value></data><data name="Panel_ending"><value>晨岛 · 章节收束</value></data><data name="Panel_map"><value>已知地标</value></data><data name="Panel_controls"><value>旅程操作</value></data>
+  <data name="NextDialogue"><value>继续（E / 空格）</value></data>
+  <data name="DialogueWake"><value>岚伯：醒了？别急着起身。&#10;昨夜我在洞口找到你，潮声都快盖过你的呼吸了。</value></data>
+  <data name="DialogueBook"><value>岚伯：这本书一直贴在你身边。&#10;奇怪，方才还一个字都没有。&#10;&#10;靠近发亮的书，按 E 拾起。</value></data>
+  <data name="DialogueBookTaken"><value>无字书的第一页显出一行浅字：&#10;先活下来，再弄清这片岛。&#10;&#10;书将成为重生锚点。按 B 查看科技。</value></data>
+  <data name="DialogueHome"><value>岚伯：溪边的旧工棚空着。&#10;木石不缺，先做把趁手的工具，夜里就有落脚处。&#10;&#10;离开洞口，向东南的工棚走。采集木石，按 C 制作。</value></data>
+  <data name="DialoguePower"><value>岚伯：你恐怕是灵绝。人吸不来的，装置未必不行。&#10;泉边灵气足，把集灵塔立在那里试试。&#10;&#10;先以木燃料熔铜，再学金工与火工。</value></data>
+  <data name="DialogueFlight"><value>岚伯：翼能带你越过虚空；护符才能让你走出这一界。&#10;把矿机、熔炉、压机连起来，造出铜翼与储能装置。&#10;&#10;岛东的起飞台通向风脊岛。</value></data>
+  <data name="DialogueGuardian"><value>主角：那守卫每次冲撞前都会压低身体……&#10;别站在正面，等它停下再接近。&#10;&#10;铜刃更锋利，浆果可以治疗；可以随时退回整备。</value></data>
+  <data name="DialogueKey"><value>多面体钥与洞窟侧门的凹槽严丝合缝。&#10;&#10;书中浮现新的字迹：古代解读。&#10;返回晨洞，调查那道仍在守夜的封印。</value></data>
+  <data name="DialogueSeal"><value>岚伯：别惊动深处的东西。&#10;这道封印，还在替整座岛守夜。&#10;&#10;侧室古匣中的护符，或许是你要找的路。</value></data>
+  <data name="DialogueTalisman"><value>残简：四界路断，古阵犹存。每行一渡，需古符一枚。&#10;&#10;这里只有一枚古代传送护符。&#10;岛东北的遗迹，能带你前往玄黄界。</value></data>
+  <data name="DialogueArrival"><value>守门人：这里是玄黄。&#10;你的翼穿不过界壁，可这枚旧符，替你找到了一条路。&#10;&#10;渡口可以自由走动。这次旅程，暂在此收束。</value></data>
+  <data name="Hint_awaken"><value>靠近洞中的书，按 E 拾起。</value></data><data name="Hint_tools"><value>前往工棚，采木石，制作工具。</value></data><data name="Hint_first_ingot"><value>造炉，选择木燃料配方并投料。</value></data><data name="Hint_power"><value>学金工与火工，建塔驱动装置。</value></data><data name="Hint_automation"><value>连接矿→炉→压，实际产出6铜板。</value></data><data name="Hint_glider"><value>造翼与电池，充能后从东台起飞。</value></data><data name="Hint_guardian"><value>击败风脊守卫，靠近拾取钥。</value></data><data name="Hint_talisman"><value>学古代解读，回洞开门取符。</value></data><data name="Hint_crossing"><value>到东北遗迹，确认消耗1护符。</value></data>
+  <data name="Tech_metal"><value>第一块铜 → 压机、铜刃</value></data><data name="Tech_fire"><value>第一块铜 → 集灵塔、灵力炉</value></data><data name="Tech_automation"><value>金工+火工+铜板 → 矿机、总装</value></data><data name="Tech_flight"><value>自动化6铜板 → 铜翼、电池</value></data><data name="Tech_ancient"><value>乘风+抵达风脊+持钥 → 古代阵</value></data><data name="Tech_wood"><value>首次采药草 → 回春膏</value></data><data name="Tech_earth"><value>金工+设备成批 → 更有效维护</value></data>
+  <data name="Status_Broken"><value>已损坏</value></data><data name="Status_OutputBlocked"><value>输出堵塞</value></data><data name="Status_NoEnergy"><value>无能源</value></data><data name="Status_Paused"><value>指定次数为零</value></data><data name="Status_NoRecipe"><value>未选配方</value></data><data name="Status_MissingInputs"><value>缺少材料</value></data><data name="Status_Working"><value>生产中</value></data><data name="Status_Storage"><value>存储</value></data><data name="Status_Collecting"><value>汲取灵力</value></data>
+  <data name="Region_dawn.cave"><value>晨洞</value></data><data name="Region_dawn.cave.seal"><value>封印侧室</value></data><data name="Region_dawn.homestead"><value>溪边工棚</value></data><data name="Region_dawn.spring"><value>泉眼</value></data><data name="Region_dawn.orefield"><value>铜脉坡</value></data><data name="Region_dawn.ridge"><value>风脊岛</value></data><data name="Region_dawn.relic"><value>古代遗迹</value></data><data name="Region_xuanhuang.arrival"><value>玄黄渡口</value></data>
+  <data name="Error_missing_material"><value>材料不足，请查看配方与背包数量。</value></data><data name="Error_inventory_full"><value>背包已满；原料未消耗。</value></data><data name="Error_technology_locked"><value>请先学习所需科技。</value></data><data name="Error_prerequisite"><value>科技前置尚未满足。</value></data><data name="Error_insufficient_points"><value>科技点不足。</value></data><data name="Error_occupied"><value>装置占地重叠。</value></data><data name="Error_requires_ore"><value>矿机必须放在铜矿脉上。</value></data><data name="Error_port_full"><value>输入口仅容纳一次配方需求。</value></data><data name="Error_output_not_empty"><value>先取空旧输出，再切换配方。</value></data><data name="Error_empty"><value>输出为空，或箱子未选择输出物品。</value></data><data name="Error_already_repaired"><value>无需维护。</value></data><data name="Error_invalid_recipe"><value>配方不适用于当前装置。</value></data><data name="Error_already_learned"><value>已学会该科技。</value></data><data name="Error_no_glider"><value>需要铜翼飞行器。</value></data><data name="Error_no_battery"><value>需要随身灵力存储装置。</value></data><data name="Error_insufficient_energy"><value>装置储能不足，请靠近集灵塔充能。</value></data><data name="Error_buffer_not_empty"><value>通路尚有旧物品，请先取空。</value></data>
+</root>

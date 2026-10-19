@@ -7,6 +7,7 @@ DevelopmentRuntime? runtime = null;
 try
 {
     // Content modules register their player entry and developer nodes before Start.
+    AuraEngine.Demo.Dawn.Runtime.DawnModule.Register();
     runtime = DevelopmentRuntime.Start(args);
     using AuraEngineGame game = new();
     game.Run();

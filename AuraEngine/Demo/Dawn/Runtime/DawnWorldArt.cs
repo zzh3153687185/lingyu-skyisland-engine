@@ -1,0 +1,94 @@
+using AuraEngine.Framework;
+using AuraEngine.Framework.Objects;
+using AuraEngine.Sandbox;
+using AuraEngine.Scenes.Worlds;
+using Microsoft.Xna.Framework.Graphics;
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace AuraEngine.Demo.Dawn.Runtime;
+
+public sealed class DawnPropData : EntityData { }
+public sealed class DawnPropTemplate : EntityTemplate
+{
+    public DawnPropTemplate(){EntityDataType=typeof(DawnPropData);}
+    public override EntityData CreateEntityData(World world)=>new DawnPropData{TemplateId=GetId(world.WorldTables)};
+    public override void UIUpdate(IWorldEntity self,IUIUpdateArgs args){ }
+    public override void Delete(IWorldEntity self){ }
+    public override void Behave(IWorldEntity self,World world){ }
+}
+
+public sealed partial class DawnSession
+{
+    private sealed class DawnWorldArt(DawnSession session) : GameEntity<IWorldSceneData>
+    {
+        private readonly DawnPropTemplate _template=new();
+        private readonly Dictionary<string,IWorldEntity<IEntityData>> _props=new();
+        private readonly Dictionary<string,Texture2D> _textures=new();
+        private Texture2D GetTexture(string path)
+        {
+            if(_textures.TryGetValue(path,out var result))return result;
+            using var stream=File.OpenRead(Path.Combine("Content",path));
+            result=Texture2D.FromStream(GameStates.Global.Device,stream);
+            // PNG files are straight-alpha; the engine's AlphaBlend expects premultiplied data.
+            // Generated props use a hard alpha cutoff on import to reject faint edge halos.
+            var pixels=new col[result.Width*result.Height];result.GetData(pixels);
+            bool generated=path.StartsWith("Demo/",StringComparison.Ordinal);
+            for(int i=0;i<pixels.Length;i++)
+                pixels[i]=generated?(pixels[i].A<220?col.Transparent:new col(pixels[i].R,pixels[i].G,pixels[i].B,(byte)255))
+                    :col.FromNonPremultiplied(pixels[i].R,pixels[i].G,pixels[i].B,pixels[i].A);
+            result.SetData(pixels);_textures.Add(path,result);return result;
+        }
+        private void Prop(string id,string texture,double x,double y,float width,float height,rect? source=null)
+        {
+            if(!_props.TryGetValue(id,out var entity))
+            {entity=SceneData.World.DataBuffers.Entities.Create<IEntityData>(_template,new((float)x,(float)y));_props.Add(id,entity);}
+            var data=entity.Data;data.Location=new((float)x,(float)y);
+            var tex=GetTexture(texture);data.UIData.UITexture=tex;
+            data.UIData.UICoordSourceXY=source??new rect(0,0,tex.Width,tex.Height);
+            data.UIData.UISize=new(width,height);data.UIData.UVAnchor=new(.5f,1);
+            data.UIData.ZOffset=-.1f;data.UIData.ZMode=ZMode.Vertical;
+        }
+        public override void Update(IFrameEventArgs args)
+        {
+            foreach(var prop in _props.Values)prop.Data.UIData.UITexture=null;
+            foreach(var node in session._save.ResourceNodes.Values)
+            {
+                if(node.Remaining<=0)continue;
+                string tex=node.ItemId switch
+                {
+                    "dawn.wood"=>"Textures/over_oak_tree.png",
+                    "dawn.stone" or "dawn.copper_ore"=>"Textures/over_gravel0.png",
+                    "dawn.herb"=>"Textures/over_flower_blue.png",
+                    "dawn.spirit_crystal"=>"Textures/item_spatial_ring.png",
+                    _=>"Textures/over_flower_red.png"
+                };
+                Prop(node.Id,tex,node.X,node.Y,node.ItemId=="dawn.wood"?2:1,node.ItemId=="dawn.wood"?3:1);
+            }
+            foreach(var device in session._sim.State.Devices.Values)
+            {
+                var type=session._catalog.Devices[device.TypeId];
+                string path=device.TypeId=="dawn.device.spirit_collector"?"Demo/Dawn/Art/collector-sample-v2.png":"Textures/item_oak_log.png";
+                Prop(device.Id,path,device.X+type.Width*.5,device.Y+type.Height,type.Width,type.Height+1);
+            }
+            if(!session._save.BookAcquired)Prop("book","Textures/item_spatial_ring.png",-18,-12,.7f,.7f);
+            Prop("elder","Textures/ent_yun_zhu1.png",-16.5,-12,1,2,new rect(0,0,32,64));
+            if(session._save.BookAcquired)Prop("elder.home","Textures/ent_yun_zhu1.png",-2,0,1,2,new rect(0,0,32,64));
+            foreach(var enemy in session._save.EnemyStates.Values)
+            {
+                bool guardian=enemy.TypeId=="dawn.enemy.guardian";
+                if(enemy.Defeated)
+                {if(guardian&&!enemy.DropClaimed)Prop(enemy.Id+".key","Textures/item_spatial_ring.png",enemy.X,enemy.Y,1,1);continue;}
+                Prop(enemy.Id,"Textures/over_gravel1.png",enemy.X,enemy.Y,guardian?2:1,guardian?2:1);
+            }
+            if(session._save.Grave is { } grave)Prop("grave","Textures/item_gravel.png",grave.X,grave.Y,1,1);
+            if(session._save.SealOpen&&!session._save.TalismanClaimed)Prop("talisman","Textures/item_spatial_ring.png",-26,-12,1,1);
+        }
+        public override void Draw(IFrameEventArgs args)
+        {
+            // World objects use the engine entity renderer, lighting and shadow pipeline.
+            // Port/path and combat telegraphs are drawn in the HUD using the same camera projection.
+        }
+    }
+}

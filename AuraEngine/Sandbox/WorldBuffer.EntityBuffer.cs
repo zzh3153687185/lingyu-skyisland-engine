@@ -165,7 +165,8 @@ public partial class WorldBuffer
         public IWorldEntity<IPlayerEntityData> GetPlayer(PlayerIdentityToken token)
         {
             if (this._players.TryGetValue(token, out var id))
-                return this.Load<IPlayerEntityData>(id);
+                return this._entities.TryGetValue(id, out IWorldEntity? existing)
+                    ? (IWorldEntity<IPlayerEntityData>)existing : this.Load<IPlayerEntityData>(id);
             else
             {
                 IWorldEntity<IPlayerEntityData> ret = this.Create<IPlayerEntityData>(

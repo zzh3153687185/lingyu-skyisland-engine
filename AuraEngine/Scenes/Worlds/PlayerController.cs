@@ -73,6 +73,10 @@ public partial class WorldScene
             this._mouseHandler = new(this) { Surface = this.SceneData.SurfaceManager.WorldUI };
             this.AddInstance(this._mouseHandler);
 
+            // The Demo has one canonical 24-slot inventory and a modal input router.
+            // Do not expose the legacy nine-slot bag, crafting, or harvesting alongside it.
+            if (this.SceneData.World.Settings.DemoId == "dawn") return;
+
             this._overlayHighlight = new() { Surface = this.SceneData.SurfaceManager.World };
             this.AddInstance(this._overlayHighlight);
 
@@ -164,6 +168,7 @@ public partial class WorldScene
 
         public override void Update(IFrameEventArgs args)
         {
+            if (this.SceneData.World.Settings.DemoId == "dawn") return;
             if (this._uiSetupTask is not null && this._uiSetupTask.IsCompleted) this.UpdateUI(args);
             if (this.SceneData.PlayState.EnabledController != this) return;
 
@@ -198,6 +203,7 @@ public partial class WorldScene
 
         public IWorldController? NextStateController(IFrameEventArgs args)
         {
+            if (this.SceneData.World.Settings.DemoId == "dawn") return null;
             if (GameStates.KeyInput.OnPress(Keys.Escape))
             {
                 return this.SceneData.EscapeMenuController;

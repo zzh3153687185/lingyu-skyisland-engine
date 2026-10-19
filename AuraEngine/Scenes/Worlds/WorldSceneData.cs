@@ -29,6 +29,7 @@ public partial class WorldScene
         public WorldBlockDrawer BlockDrawer { get; private init; }
         public OfflineRenderQueue OfflineRenderQueue { get; private init; }
         public ISyncInteractManager SyncInteractManager { get; private init; }
+        public AuraEngine.Demo.Dawn.Runtime.DawnSession? Dawn { get; }
 
         IAnimation IWorldSceneData.Animation => this.Animation;
         IWorldBlockDrawer IWorldSceneData.BlockDrawer => this.BlockDrawer;
@@ -46,6 +47,8 @@ public partial class WorldScene
             SurfaceMixer = new() { Surface = SurfaceManager.Default };
             this.PlayerController = new(GlobalProfile.Instance.PlayerName!) { Surface = SurfaceManager.World };
             this.EscapeMenuController = new() { Surface = SurfaceManager.EscapeUI };
+            if (world.Settings.DemoId == "dawn")
+                this.Dawn = new() { Surface = SurfaceManager.WorldUI };
         }
     }
 }

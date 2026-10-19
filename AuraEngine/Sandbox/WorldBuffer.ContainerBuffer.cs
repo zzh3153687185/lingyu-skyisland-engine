@@ -50,7 +50,7 @@ public partial class WorldBuffer
 
         private void LoadData()
         {
-            Type[] types = new Type[this._data.TypeMap.Length];
+            Type[] types = new Type[this._data.TypeNames.Length];
             for (int i = 0; i < types.Length; i++)
             {
                 string typeName = this._data.TypeNames[i];

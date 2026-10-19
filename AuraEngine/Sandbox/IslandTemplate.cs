@@ -30,6 +30,7 @@ public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplat
     }
     
     public int Level { get; private init; } = level;
+    public virtual bool RandomlySelectable => true;
 
     public abstract IIslandData CreateIslandData(World world, SeedType rng);
 
@@ -66,6 +67,7 @@ public abstract class IslandTemplate(Type dataType, int level) : ISandboxTemplat
         foreach (var levelIslands in types
                      .Where(p => typeof(IslandTemplate).IsAssignableFrom(p) && !p.IsInterface && !p.IsAbstract)
                      .Select(t => (IslandTemplate)Activator.CreateInstance(t, true)!)
+                     .Where(t => t.RandomlySelectable)
                      .GroupBy(t => t.Level))
         {
             if (levelIslands.Key >= MAX_ISLAND_LEVEL)

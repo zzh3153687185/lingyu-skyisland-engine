@@ -1,0 +1,51 @@
+using AuraEngine.Framework;
+using AuraEngine.Framework.Input;
+using AuraEngine.Framework.Objects;
+using AuraEngine.Framework.Render;
+using Microsoft.Xna.Framework.Graphics;
+using System;
+using System.IO;
+
+namespace AuraEngine.Demo.Dawn.Runtime;
+
+public sealed class DawnTitleScene : Scene<DawnTitleScene.TitleData>
+{
+    public sealed class TitleData : SceneData<SurfaceManager,ComponentManager<TitleData>>
+    {
+        public TitleArt Art { get; }
+        public TitleData() { Art=new(){Surface=SurfaceManager.Default}; SurfaceManager.Default.Blend=BlendState.AlphaBlend; SurfaceManager.Default.RenderOrder=SpriteSortMode.Deferred; }
+    }
+    public DawnTitleScene()
+    {
+        Data=new(); GameStates.Global.GameSettings.MasterAlpha=1;
+    }
+    public sealed class TitleArt : GameEntity<TitleData>
+    {
+        private readonly DawnCanvas _canvas=new();
+        private string? _error;
+        public override void Update(IFrameEventArgs args) => _canvas.DispatchClick();
+        private void Try(Action action) { try{action();}catch(Exception exception){_error=exception.Message;Development.DevelopmentRuntime.ReportException(exception,"dawn.title");} }
+        public override void Draw(IFrameEventArgs args)
+        {
+            _canvas.Begin();
+            _canvas.Box(-200,-200,1680,1120,new col(12,24,30),.95f);
+            for(int i=3;i>=0;i--)
+                _canvas.Picture("Textures/ui_main_back"+i+".png",180+MathF.Sin(args.SceneTime*.002f)*(20-i*4),30,1100,620,col.White,.70f+i*.01f);
+            _canvas.Box(60,70,430,570,new col(12,29,34,240),.30f);
+            _canvas.Text(DawnText.Get("Title"),95,112,3,DawnCanvas.Jade);
+            _canvas.Text(DawnText.Get("Subtitle"),98,183,1,DawnCanvas.Muted);
+            _canvas.Text(DawnText.Get("TitlePitch"),98,245,1.15f);
+            _canvas.Button(DawnText.Get("NewGame"),98,365,350,()=>Try(DawnModule.NewGame));
+            _canvas.Button(DawnText.Get("Continue"),98,416,350,()=>Try(()=>DawnModule.Continue()),File.Exists(DawnModule.SavePath));
+            if(_error is not null)
+            {
+                _canvas.Text(DawnText.Get("SaveError"),98,480,1,DawnCanvas.Amber);
+                _canvas.Text(_error.Length>48?_error[..48]:_error,98,510,.85f,DawnCanvas.Muted);
+                _canvas.Button(DawnText.Get("LoadBackup"),98,550,350,()=>Try(()=>DawnModule.Continue(true)),File.Exists(DawnModule.SavePath+".bak"));
+            }
+            else _canvas.Button(DawnText.Get("Exit"),98,467,350,GameStates.ExitGame);
+            _canvas.Text(DawnText.Get("CandidateVersion"),760,670,1,DawnCanvas.Muted);
+        }
+    }
+    public override void Leave(){base.Leave();}
+}
