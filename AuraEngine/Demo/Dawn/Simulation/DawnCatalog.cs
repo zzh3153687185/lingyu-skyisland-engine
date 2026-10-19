@@ -11,6 +11,7 @@ namespace AuraEngine.Demo.Dawn.Simulation;
 public sealed class DawnCatalog
 {
     public const string Version = "dawn-0.1";
+    public string? SourceDirectory { get; private set; }
     public Dictionary<string, DawnItemDefinition> Items { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, DawnRecipeDefinition> Recipes { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, DawnDeviceDefinition> Devices { get; } = new(StringComparer.Ordinal);
@@ -20,7 +21,7 @@ public sealed class DawnCatalog
 
     public static DawnCatalog LoadCsvDirectory(string directory)
     {
-        var catalog = new DawnCatalog();
+        var catalog = new DawnCatalog { SourceDirectory = Path.GetFullPath(directory) };
         foreach (var row in ReadTable(Path.Combine(directory, "items.csv")))
         {
             string id = row["id"];
@@ -137,7 +138,7 @@ public sealed class DawnCatalog
     private static void Require(bool condition, string message) { if (!condition) throw new InvalidDataException(message); }
 
     // Quoted commas, escaped quotes, CRLF and a UTF-8 BOM are supported.
-    private static IEnumerable<Dictionary<string, string>> ReadTable(string path)
+    internal static IEnumerable<Dictionary<string, string>> ReadTable(string path)
     {
         var rows = ParseCsv(File.ReadAllText(path, Encoding.UTF8)).Where(x => x.Any(v => v.Length > 0)).ToList();
         if (rows.Count == 0) throw new InvalidDataException($"Empty table: {path}");

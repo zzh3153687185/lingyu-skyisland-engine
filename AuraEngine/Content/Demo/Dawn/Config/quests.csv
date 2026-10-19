@@ -1,0 +1,10 @@
+id,name,prerequisite_id,completion_conditions,reward_tech_points,guidance
+dawn.quest.awaken,晨光与无字书,,key:dawn.book,0,移动靠近岚伯并拾取洞中无字书
+dawn.quest.tools,落脚的地方,dawn.quest.awaken,crafted:dawn.crude_tool:1|discovered:dawn.homestead,0,采木石造工具后探索铜矿点
+dawn.quest.first_ingot,第一块铜,dawn.quest.tools,crafted:dawn.copper_ingot:1,1,木燃料炉可在没有集灵塔时开工
+dawn.quest.power,让装置呼吸,dawn.quest.first_ingot,powered_device_batch:1,1,打开书页学习火工与金工选择浓度建塔
+dawn.quest.automation,不必再搬运,dawn.quest.power,connected_chain:dawn.device.miner>dawn.device.furnace>dawn.device.press|automation:dawn.copper_plate:6,2,矿机到炉到压机的真实产物计入目标
+dawn.quest.glider,风在岛外,dawn.quest.automation,crafted:dawn.glider:1|crafted:dawn.spirit_battery:1|flight_arrival:dawn.ridge,1,总装铜翼并向装置充能在起飞台出发
+dawn.quest.guardian,旧门的钥,dawn.quest.glider,killed:dawn.enemy.guardian|key:dawn.polyhedron_key,1,观察冲锋前摇可退回治疗不强制死亡
+dawn.quest.talisman,封印仍在,dawn.quest.guardian,opened:dawn.cave.seal|key:dawn.ancient_talisman,0,古代解读后回洞窟取古符
+dawn.quest.crossing,另一界的晨光,dawn.quest.talisman,arrived:xuanhuang.arrival|consumed:dawn.ancient_talisman:1,0,到古代遗迹确认代价后跨界

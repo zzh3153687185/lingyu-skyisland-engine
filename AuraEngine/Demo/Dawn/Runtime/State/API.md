@@ -1,0 +1,49 @@
+# Playthrough state, saves and developer checkpoints
+
+Namespace: `AuraEngine.Demo.Dawn.Runtime.State`. These classes have no graphics dependency and are not a second game engine. Root's actual `WorldScene` runtime owns motion, collision, visuals, input and interaction.
+
+```csharp
+var catalog = DawnCatalog.LoadCsvDirectory(configDirectory);
+DawnPlaythroughState world = developer
+    ? DawnCheckpoints.Create("dawn.flight_ready", catalog)
+    : DawnCheckpoints.CreateNormal(catalog);
+var inventory = new DawnInventory(catalog);
+var simulation = new DawnSimulation(catalog, inventory, world.Simulation);
+// At a stable world state (e.g. after arriving/respawning), synchronize:
+world.Simulation = simulation.CaptureState();
+var store = new DawnSaveStore(savePath, catalog);
+store.Save(world);
+var loaded = store.Load();
+```
+
+Catalog `SourceDirectory` records the actual runtime CSV directory. It must contain the six simulation tables plus `checkpoints.csv`, `enemies.csv` and `resource_nodes.csv`. Resource layout is versioned candidate data in `Content/Demo/Dawn/Config/resource_nodes.csv`; tests use an exact fixture copy. Wood, stone, herbs and berries regenerate after 120 seconds; hand-mined copper and crystals are finite. Nodes are persistent records: keep an exhausted node with `Remaining=0`, rather than deleting it.
+
+## Stable fields
+
+- `DawnPlaythroughState`: `Simulation`, `SaveVersion`, `DemoVersion`, `RunKind` (`normal|developer`), `IsFixture`, `CheckpointId`, `SessionId`, `SaveId`, `Seed`; `RegionId`, `PlayerX/Y`, `PlayerHP`, `FacingX/Y`, `InvulnerabilitySeconds`, `GameSeconds`; `BookAcquired`, `SealOpen`, `GuardianKeyClaimed`, `TalismanClaimed`, `TalismanConsumed`, `RidgeArrived`, `ChapterComplete`, `EndingShown`; `ResourceNodes`, `EnemyStates`, nullable `Grave`.
+- `ResourceNodes`: dictionary keyed by stable `DawnResourceNodeState.Id`. Each node contains `ItemId`, `RegionId`, `X/Y`, `MaxAmount`, `Remaining`, `YieldPerGather`, `RespawnDelaySeconds` and current elapsed `RespawnSeconds` timer while exhausted.
+- `EnemyStates`: dictionary keyed by stable `DawnEnemyState.Id`. Contains `TypeId`, `RegionId`, `X/Y`, `SpawnX/Y`, `HP`, `Defeated`, `DropClaimed`, `RespawnSeconds`. Guardian remains defeated after death and can never regenerate a key. Ordinary enemy respawn resets its drop-claimed flag.
+- Single `DawnGraveState`: `RegionId`, `X/Y`, `Items` (positive material-only amounts). Death aggregation/collection is performed by the runtime; store no equipment or critical item in the grave.
+- All coordinates/durations are doubles in world tiles/seconds; inventory amounts are integer longs. IDs and state versions must remain exact.
+
+`DawnMapAnchors.All` and `Get(id)` expose reviewed fixed anchors. `RegionAt(x,y)` shares the runtime's subregion rules. `IsOnLand(region,x,y)` validates main/ridge/Xuanhuang ellipses; the runtime additionally checks its precise walls and device collision. An anchor's registered region may be an overlapping named location (e.g. workshop inside spring's concentration radius), so loading validates playable land, not exclusive subregion equality.
+
+## Save behavior
+
+`DawnSaveStore` exposes `MainPath`, `BackupPath` (`.bak`), `TempPath` (`.tmp`) and `LastRecoveryArchivePath`. Save validates the complete outer and simulation DTO, then writes/flushes a same-directory temporary file. First save uses rename; subsequent saves use atomic `File.Replace`, with the previous validated main file as backup. Interrupted temporary files are never loaded.
+
+`Load()` rejects truncated JSON, missing version/required fields, unknown schema members/versions, bad IDs, nonfinite values, invalid island positions, inconsistent unique items, invalid resource/enemy state and incorrect technology-point balance. It never silently starts a new game or loads a backup. Invalid saves remain byte-for-byte untouched.
+
+`LoadBackup()` is an explicit recovery choice. After a validated backup is selected, a subsequent `Save(recovered)` may archive a corrupt main file as `.corrupt-*` and atomically replace it while preserving the good backup. A normal `Save` refuses to overwrite an invalid existing main file. Failed validation creates no temporary file. IO errors are surfaced; the runtime should display a short explanation and log the exception.
+
+The runtime saves stable landing/respawn positions; an in-flight void coordinate fails land validation. If mid-flight persistence is added later, extend the versioned outer DTO with a reviewed flight state rather than weakening position checks.
+
+## Checkpoint scope and point correction
+
+Exactly eight IDs are accepted: `dawn.new_game`, `dawn.first_ingot`, `dawn.automation`, `dawn.flight_ready`, `dawn.guardian`, `dawn.talisman`, `dawn.crossing`, `dawn.ending`. A region ID is not a checkpoint ID. `CreateNormal` shares the new-game spawn while keeping a distinct normal run, no fixture history and fresh IDs.
+
+Each fixture replaces the whole state: 24 backpack slots/key page, explicit history/first-reward flags, learned technology/points, complete home devices even when spawning on ridge, per-area energy, all mature resource nodes, all enemy spawn records, unique guardian/key/talisman state and an empty grave. Packed/placed equipment identities have deterministic `fixture:<checkpoint>:<kind>:<ordinal>` names. Fresh session/save IDs are excluded when comparing repeated fixture hashes.
+
+2026-10-20 configuration synchronization: the latest reviewed quest table grants **one point for the power quest**. Under `floor(XP/25) + completed quest rewards - learned technology costs`, current unspent balances are **0, 1, 3, 6, 8, 9, 10, 11**. An earlier attempted correction used the older zero-point power row and was superseded after the latest quest table was discovered. Coordination source, runtime and fixture checkpoint tables now match the current quest rewards. Factories and loads enforce the formula; no milestone is paid twice.
+
+Integration blocker for the next iteration: the latest quest CSV requires `connected_chain:dawn.device.miner>dawn.device.furnace>dawn.device.press`. The current domain only records `created_valid_link` and automatic plate provenance. Before claiming normal-flow completion, implement a real current graph check/event for this condition and seed that history in linked developer checkpoints. The fixture loader does not manufacture an event merely to hide this missing runtime integration.

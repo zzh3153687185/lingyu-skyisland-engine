@@ -10,6 +10,8 @@ Real WorldScene integration, movement/collision, nodes/resources, enemies/combat
 
 ## Historical quota checkpoint (superseded)
 
+2026-10-20 checkpoint-data synchronization: the latest quest table changed power reward from0 to1. That supersedes the first correction based on the older zero-point row; source/runtime/fixture balances are now `0,1,3,6,8,9,10,11`, verified against the documented XP + completed-reward - learned-cost formula. No milestone is counted twice. **Next-window blocker:** latest automation quest requires `connected_chain`, while the domain currently only emits `created_valid_link` and provenance counts; add a real graph check/history and regression before normal-flow QA can pass. See Runtime/State/API.md.
+
 Owner: dawn_engine_map. Worktree: `C:\AuraEngineDawn`, branch `codex/demo-dawn-island`.
 
 ## Implemented files (not compiled or run)
