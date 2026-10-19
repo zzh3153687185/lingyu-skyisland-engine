@@ -1,0 +1,65 @@
+# 开发工作台与晨岛持续任务记录
+
+更新：2026-10-19。用户已在当前 Goal 明确批准自主实施两个任务；本文件是恢复入口，不代表验收通过。
+
+## 目标和边界
+
+- 在现有 AuraEngine / C# / MonoGame / .NET 中实现 Windows 可视化开发工作台与游戏侧诊断。
+- 独立《晨岛》Demo 展示级前期流程；真实交互、统一美术、引导、音效、阶段结尾和完整 QA。
+- Demo 缺失玩法、数值和对白已获本次局部自主设计授权，先写候选设计并评议；不自动修改正式规则。
+- 用户允许必要依赖和架构扩展、多 Agent、构建运行、实机操作、任务分支提交推送和草稿 PR。主线仍待人工 Review。
+- 不动原工作区不明未提交改动，不恢复已废弃旧 Demo，不购买额度或使用付费 API / 重置券。
+
+## 工作树
+
+- 工具代码：`C:\AuraEngineStudio`，`codex/dev-studio`，从 `codex/dev-preview` c523f2a 建立，已合并 `codex/test-gate`。
+- 待建立 Demo 工作树：`C:\AuraEngineDawn`，计划 `codex/demo-dawn-island`，基于验证后的工具提交。
+- 协调文档：`C:\Users\97216\.codex\worktrees\dawn-island-docs\修仙项目`，`codex/dawn-island-docs`。
+- 现行策划依据只读来源：`C:\Users\97216\Desktop\工作相关\工作文件\修仙项目\正式版\01_策划`。
+- 原脏引擎工作树和根协调工作区保护不动。
+
+## 当前分工
+
+1. root：工具 UI、构建/启动/版本隔离、整合、图像风格样张、最终运行 QA。
+2. dawn_design：独立协调工作树内 Demo 候选设计、配置规格、策划评议。
+3. dev_runtime：`AuraEngine/Development/`、`Program.cs`、运行协议文档。
+4. dawn_engine_map：现有 API 调查；tick 时钟与 World.Dispose 生命周期修复及 CI 测试。
+
+## 已验证的前置事实
+
+- .NET SDK 10.0.301、GitHub 私有仓授权及 Windows 窗口操作可用。
+- 既有预览入口能显示主菜单并正常退出。没有证据证明旧预览已通过真实世界状态测试。
+- 现行 v6 和 20260731 拍板优先。历史剧本不直接作为现行规则；生产/物流旧稿未冻结。
+- 风格规范原本为空；新美术必须先由已有像素素材与实际画面建立基准，再做样张对照。
+
+## 2026-10-19 22:51 检查点
+
+- 工具任务已建：https://github.com/zzh3153687185/lingyu-skyisland-engine/issues/9。
+- 游戏侧Development协议与Program接入已写。Debug构建与CI 26/26通过；最后LoadingScene.Diagnostics故障兜底小改动尚待统一构建。实机文件协议验证菜单→世界→保存回菜单→重入世界→退出，无剩余QA游戏进程。详情见QA_RUNTIME_20261019.md。
+- WPF工作台及Core快照/版本模型已写，`dotnet build AuraEngine.DevStudio/AuraEngine.DevStudio.csproj -c Debug --no-restore` 0警告0错误。尚未加入sln；未运行、未视觉验收、未写Core测试，必须继续。
+- 工具启动/快照语义、错误压力、窗口退出、重启、正式baseline与Demo选择还需完整QA；不要将首版构建当完成。
+- root已独立审阅并要求统一地区ID与开发检查点：开发点固定dawn.new_game/first_ingot/automation/flight_ready/guardian/talisman/crossing/ending。manifest已更新；designagent在回写全套规格。
+- Demo工作树已建立`C:\AuraEngineDawn`，分支`codex/demo-dawn-island`，当前基于5d8ec5c（预览+测试门禁）。它尚未合入Studio新代码；工具提交稳定后merge该任务分支。
+- DawnSimulation纯领域模块正在Demo树内写作，见Simulation/API.md和CHECKPOINT.md。尚无世界/场景/UI/美术接入，不能当可玩Demo。
+- 设计已新增14份候选MD/CSV并做静态引用/配方闭包检查。完整玩法尚未实机验证。
+- 尚未生成任何新增美术：需要先基于源图和实机世界做风格样张，image_gen已授权且不得换付费API。
+- 额度首阶段从40%已用升至90%已用，多Agent同账号共享消耗。已通知各agent收尾；本窗口暂不开始新实现，等待01:28实际重置。
+
+## 接下来
+
+- 完成运行协议与可视化启动器；统一构建，运行世界及生命周期测试。
+- 完成设计规格和独立评议，冻结本 Demo 内部接口后分配玩法模块。
+- 完成美术样张并在真实世界中比对，之后按资源清单扩展。
+- 创建 Issues、提交、推送并关联草稿 PR；维护需求逐项验收矩阵。
+- 先复核实际用量和各工作树/Agent状态；WPF加sln、Core测试、UI实测。再整合Demo领域并推进真实WorldScene组件。
+- 已发现的引擎风险需在对应模块处理：原craft材料与容量原子校验、满包采集异常、实体点击抛NotImplemented、实体读档、容器类型映射、岛外碰撞与死亡。详见本对话engine_map交接，后续须写为缺陷任务和QA。
+
+## 额度策略
+
+五小时窗口在北京时间 2026-10-20 01:28 重置；下一次以实际 get_usage_limits 为准。剩余约15%时保存检查点并等待恢复，周额度也须核对。01:30 已有一次恢复检查，勿重复创建。不得因额度不足把未完成标为完成。
+
+当前等待检查点（北京时间2026-10-19约22:54）：五小时已用98%，周已用28%。所有子Agent已结束，无正在写作/构建/游戏进程。等待时钟进程是 exec session_id=77316，截止2026-10-19T17:28:08Z；下一Goal turn应先poll该现存handle，勿重复启动等待进程。若它已完成，再读取实际用量确认恢复。
+
+持久提交：Studio fa74c27（草稿引擎PR #10，关联Issue #9，远端CI上次pending）；Demo WIP 79f8859（关联Issue #11，明确Simulation尚不可编译）；协调设计 dade6cb（草稿协调PR #5）。两PR均已attach到当前对话。
+
+下一窗口将减少并行数量并更频繁按实际用量收尾，以免本轮多Agent消耗使剩15%阈值被跨过。先完成WPF运行QA、将新工具项目接入sln与Core快照测试，再统一编译最后runtime小补丁；此后恢复dawn_engine_map的Simulation补完和真实WorldScene接入。所有源文件仍可继续编辑，无主线合并。

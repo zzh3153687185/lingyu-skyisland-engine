@@ -1,0 +1,266 @@
+using AuraEngine.DevStudio.Core;
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+
+namespace AuraEngine.DevStudio;
+
+internal sealed class StudioController(string repositoryRoot)
+{
+    private Process? _game;
+    private readonly object _outputLock = new();
+    private readonly Dictionary<string, long> _fileLengths = new();
+    public string RepositoryRoot { get; } = repositoryRoot;
+    public string DataRoot { get; } = Path.Combine(repositoryRoot, ".dev-studio");
+    public string? SessionDirectory { get; private set; }
+    public string? SourceDirectory { get; private set; }
+    public StudioVersion? ActiveVersion { get; private set; }
+    public string Commit { get; private set; } = "";
+    public int? ExitCode { get; private set; }
+    public bool IsRunning => _game is not null && !_game.HasExited;
+    public event Action<string>? Output;
+
+    private void Report(string text) => Output?.Invoke(text);
+
+    public async Task<string> ResolveSourceAsync(StudioVersion version)
+    {
+        if (version.SourceDirectory is not null)
+        {
+            var directory = Path.GetFullPath(Path.Combine(RepositoryRoot, version.SourceDirectory));
+            if (File.Exists(Path.Combine(directory, "AuraEngine.DesktopGL", "AuraEngine.DesktopGL.csproj")))
+                return directory;
+        }
+        if (version.GitRef is null) throw new DirectoryNotFoundException(StudioText.Get("SourceMissing"));
+        var commit = (await RunCommandAsync("git", RepositoryRoot, ["rev-parse", "--verify", version.GitRef + "^{commit}"], false)).Trim();
+        if (commit.Length != 40 || !commit.All(char.IsAsciiHexDigit)) throw new InvalidDataException(StudioText.Get("InvalidCommit"));
+        var checkout = StudioPaths.Child(DataRoot, "checkouts", version.Id + "-" + commit[..12]);
+        if (!Directory.Exists(checkout))
+            await RunCommandAsync("git", RepositoryRoot, ["worktree", "add", "--detach", checkout, commit]);
+        return checkout;
+    }
+
+    public async Task FetchAsync()
+    {
+        await RunCommandAsync("git", RepositoryRoot, ["fetch", "origin"]);
+        Report(StudioText.Get("Fetched"));
+    }
+
+    public async Task BuildAsync(StudioVersion version)
+    {
+        if (IsRunning) throw new InvalidOperationException(StudioText.Get("StopBeforeBuild"));
+        var source = await ResolveSourceAsync(version);
+        await BuildSourceAsync(source);
+    }
+
+    private async Task BuildSourceAsync(string source)
+    {
+        var script = Path.Combine(source, "scripts", "verify-build.ps1");
+        if (File.Exists(script))
+            await RunCommandAsync(PowerShellPath(), source, ["-NoProfile", "-NonInteractive", "-File", script, "-Configuration", "Debug"]);
+        else
+        {
+            // Older main revisions have no team build script. Resolve their pinned tool explicitly.
+            var manifest = Path.Combine(source, "AuraEngine", ".config", "dotnet-tools.json");
+            await RunCommandAsync("dotnet", source, ["tool", "restore", "--tool-manifest", manifest]);
+            var mgcb = FindCompiler(source, "mgcb.dll");
+            await RunCommandAsync("dotnet", source, ["build", "AuraEngine.DesktopGL/AuraEngine.DesktopGL.csproj", "-c", "Debug", "--nologo", "-p:AutoRestoreMGCBTool=false", "-p:MGCBCommand=" + mgcb]);
+        }
+    }
+
+    public async Task LaunchAsync(StudioVersion version, StudioNode node, bool build, string? snapshot)
+    {
+        if (IsRunning) throw new InvalidOperationException(StudioText.Get("AlreadyRunning"));
+        var source = await ResolveSourceAsync(version);
+        if (build) await BuildSourceAsync(source);
+        var output = Path.Combine(source, "AuraEngine.DesktopGL", "bin", "Debug", "net10.0");
+        var executable = Path.Combine(output, "AuraEngine.DesktopGL.exe");
+        if (!File.Exists(executable)) throw new FileNotFoundException(StudioText.Get("BuildFirst"), executable);
+        Commit = (await RunCommandAsync("git", source, ["rev-parse", "HEAD"], false)).Trim();
+        var session = StudioPaths.Child(DataRoot, "sessions", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N"));
+        var runtime = StudioPaths.Child(session, "runtime");
+        Directory.CreateDirectory(runtime);
+        StudioPaths.CopyTree(Path.Combine(output, "Content"), Path.Combine(runtime, "Content"));
+        var profile = Path.Combine(runtime, "Profiles");
+        if (snapshot is not null)
+        {
+            var info = new SnapshotStore(DataRoot).Restore(version.Id, snapshot, profile);
+            if (info.Commit != Commit) Report(StudioText.Get("SnapshotVersionWarning") + " " + info.Commit);
+        }
+        else
+        {
+            Directory.CreateDirectory(profile);
+            var tables = Path.Combine(output, "Profiles", "ConfigurationTables");
+            if (Directory.Exists(tables)) StudioPaths.CopyTree(tables, Path.Combine(profile, "ConfigurationTables"));
+        }
+        var launchInfo = new { version = version.Id, node = node.Id, commit = Commit, sourceDirectory = source, snapshot, createdAtUtc = DateTimeOffset.UtcNow };
+        File.WriteAllText(Path.Combine(session, "launch.json"), JsonSerializer.Serialize(launchInfo, StudioManifest.JsonOptions));
+        var start = new ProcessStartInfo(executable)
+        {
+            WorkingDirectory = runtime,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+        };
+        start.Environment["AURA_MGFXC_DLL"] = FindCompiler(source, "mgfxc.dll");
+        foreach (var argument in version.Arguments) start.ArgumentList.Add(argument);
+        if (version.DevelopmentProtocol)
+        {
+            foreach (var argument in new[] { "--development", "--dev-session", session, "--dev-version", version.Id, "--dev-node", node.Id })
+                start.ArgumentList.Add(argument);
+        }
+        var process = new Process { StartInfo = start, EnableRaisingEvents = true };
+        process.OutputDataReceived += (_, e) => { if (e.Data is not null) RecordOutput(session, "stdout.log", e.Data); };
+        process.ErrorDataReceived += (_, e) => { if (e.Data is not null) RecordOutput(session, "stderr.log", e.Data); };
+        if (!process.Start()) throw new IOException(StudioText.Get("LaunchFailed"));
+        _game?.Dispose();
+        _game = process;
+        ActiveVersion = version;
+        SessionDirectory = session;
+        SourceDirectory = source;
+        ExitCode = null;
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
+        Report(StudioText.Get("SessionStarted") + " " + process.Id + " | " + session);
+    }
+
+    private void RecordOutput(string session, string file, string text)
+    {
+        var line = text.Length > 16384 ? text[..16384] + "…" : text;
+        lock (_outputLock)
+        {
+            var path = Path.Combine(session, file);
+            var size = _fileLengths.GetValueOrDefault(path);
+            if (size < 4 * 1024 * 1024)
+            {
+                File.AppendAllText(path, line + Environment.NewLine, Encoding.UTF8);
+                _fileLengths[path] = size + Encoding.UTF8.GetByteCount(line) + 2;
+            }
+        }
+        Report(line);
+    }
+
+    public async Task<string> SendCommandAsync(string type, string? node = null)
+    {
+        if (!IsRunning || SessionDirectory is null) throw new InvalidOperationException(StudioText.Get("NotRunning"));
+        var metadata = ReadSharedJson(Path.Combine(SessionDirectory, "session.json"))
+            ?? throw new InvalidOperationException(StudioText.Get("ProtocolNotReady"));
+        var id = Guid.NewGuid().ToString("N");
+        var command = new
+        {
+            sessionId = metadata.GetProperty("sessionId").GetString(),
+            token = metadata.GetProperty("token").GetString(),
+            id,
+            type,
+            payload = new { nodeId = node }
+        };
+        var directory = Path.Combine(SessionDirectory, "commands");
+        Directory.CreateDirectory(directory);
+        var temporary = Path.Combine(directory, id + ".tmp");
+        var target = Path.Combine(directory, id + ".json");
+        await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(command, StudioManifest.JsonOptions));
+        File.Move(temporary, target);
+        Report(StudioText.Get("CommandSent") + " " + type + " " + id);
+        return id;
+    }
+
+    public async Task<bool> StopAsync(bool force = false)
+    {
+        if (_game is null || _game.HasExited) { UpdateExitCode(); return true; }
+        if (force)
+        {
+            _game.Kill(entireProcessTree: true);
+            await _game.WaitForExitAsync();
+            UpdateExitCode();
+            Report(StudioText.Get("ForceStopped"));
+            return true;
+        }
+        if (ActiveVersion?.DevelopmentProtocol == true && File.Exists(Path.Combine(SessionDirectory!, "session.json")))
+            await SendCommandAsync("exit");
+        else _game.CloseMainWindow();
+        var exited = await Task.WhenAny(_game.WaitForExitAsync(), Task.Delay(TimeSpan.FromSeconds(15)));
+        if (!_game.HasExited) { Report(StudioText.Get("StopTimedOut")); return false; }
+        await exited;
+        UpdateExitCode();
+        return true;
+    }
+
+    public void UpdateExitCode()
+    {
+        if (_game is not null && _game.HasExited && ExitCode is null)
+        {
+            _game.WaitForExit(); // Finish asynchronous stdout/stderr delivery.
+            ExitCode = _game.ExitCode;
+            Report(StudioText.Get("ProcessExited") + " " + ExitCode);
+        }
+    }
+
+    public SnapshotInfo Capture(string name)
+    {
+        if (IsRunning) throw new InvalidOperationException(StudioText.Get("StopBeforeSnapshot"));
+        if (SessionDirectory is null || ActiveVersion is null) throw new InvalidOperationException(StudioText.Get("NoSession"));
+        return new SnapshotStore(DataRoot).Capture(ActiveVersion.Id, name, Path.Combine(SessionDirectory, "runtime", "Profiles"), Commit);
+    }
+
+    public static JsonElement? ReadSharedJson(string path)
+    {
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            if (stream.Length > 512 * 1024) throw new InvalidDataException("Diagnostic payload is too large.");
+            using var document = JsonDocument.Parse(stream);
+            return document.RootElement.Clone();
+        }
+        catch (FileNotFoundException) { return null; }
+        catch (DirectoryNotFoundException) { return null; }
+        catch (JsonException) { return null; } // Writer may have been interrupted before atomic replacement.
+        catch (IOException) { return null; }
+    }
+
+    private async Task<string> RunCommandAsync(string file, string directory, string[] arguments, bool report = true)
+    {
+        var start = new ProcessStartInfo(file)
+        {
+            WorkingDirectory = directory,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+        };
+        foreach (var argument in arguments) start.ArgumentList.Add(argument);
+        if (report) Report("> " + file + " " + string.Join(" ", arguments));
+        using var process = new Process { StartInfo = start };
+        process.Start();
+        var result = new StringBuilder();
+        async Task Drain(StreamReader reader)
+        {
+            while (await reader.ReadLineAsync() is { } line)
+            {
+                lock (result) if (result.Length < 1024 * 1024) result.AppendLine(line);
+                if (report) Report(line);
+            }
+        }
+        await Task.WhenAll(Drain(process.StandardOutput), Drain(process.StandardError), process.WaitForExitAsync());
+        if (process.ExitCode != 0) throw new InvalidOperationException(StudioText.Get("CommandFailed") + " " + process.ExitCode + Environment.NewLine + result);
+        return result.ToString();
+    }
+
+    private static string FindCompiler(string source, string file)
+    {
+        using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(source, "AuraEngine", ".config", "dotnet-tools.json")));
+        var version = manifest.RootElement.GetProperty("tools").GetProperty("dotnet-mgcb").GetProperty("version").GetString()!;
+        var packages = Environment.GetEnvironmentVariable("NUGET_PACKAGES") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
+        var path = Directory.EnumerateFiles(Path.Combine(packages, "dotnet-mgcb", version, "tools"), file, SearchOption.AllDirectories).FirstOrDefault();
+        return path ?? throw new FileNotFoundException(StudioText.Get("CompilerMissing"), file);
+    }
+
+    private static string PowerShellPath()
+    {
+        foreach (var segment in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
+        {
+            var candidate = Path.Combine(segment, "pwsh.exe");
+            if (File.Exists(candidate)) return candidate;
+        }
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe");
+    }
+}
