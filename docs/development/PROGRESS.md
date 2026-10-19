@@ -75,3 +75,11 @@
 - 全部GUI QA游戏和工作台进程已正常退出，桌面UI可交给root继续。
 - 尚未完成：Dawn展示级内容与美术、Demo完整QA；工具Release包/干净clone/另一GPU和DPI/最小尺寸/日志压力、人工Review。主线未合并。
 - root在 `C:\AuraEngineDawn` 继续世界接入。工具提交可供该功能分支merge；不要重新恢复原脏引擎树或废弃Demo。
+
+## 2026-10-20 02:05 等待恢复检查点
+
+- Studio9d242e6已push，远端Windows Release CI success，实际GUI验证见QA_STUDIO_20261020.md。
+- Dawn分支最新整合4cbbe68（Simulation a978d12、State9b5804f、场景WIP f243347，并合入Studio9d242e6），已push；本地统一Debug0错误，95/95测试通过，尚未第一次运行Dawn。
+- Dawn的下一步和全部已知缺口集中在 `C:\AuraEngineDawn\docs\development\DAWN_PROGRESS_20261020.md`，恢复后直接读该文。特别是connected_chain正常主线阻塞、非集灵塔的大部分美术仍临时图、箱子与调校UI及完整QA未完成。
+- 两个新工作树clean（本次检查点提交后），所有Agent完成当前工作，没有进行中的构建/游戏。原始脏工作树和正式主线保持原状。
+- 当前五小时额度88%以上已用、周42%已用，停止新增。工具真实重置1792449017，即2026-10-20 06:30:17北京时间。同一automation已更新到06:31核查并续做，无重复创建；不使用付费API或重置券。
