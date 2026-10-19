@@ -55,7 +55,7 @@ internal sealed class DawnCanvas
         GameStates.Global.SpriteBatch.Draw(_pixel,new rect(Offset+new vec2(x,y)*Scale,new vec2(w,h)*Scale),null,color,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
     }
     public void Text(string text,float x,float y,float size=1,col? color=null,float depth=.05f)
-        => GameStates.Global.SpriteBatch.DrawString(Fonts.Unifont,text,Offset+new vec2(x,y)*Scale,color??Ink,0,vec2.Zero,size*Scale,SpriteEffects.None,depth,Shaders.EffTransparent);
+        => GameStates.Global.SpriteBatch.DrawString(Fonts.Unifont,text,Offset+new vec2(x,y)*Scale,color??Ink,0,vec2.Zero,size*Scale*16f/Fonts.Unifont.Font.LineSpacing,SpriteEffects.None,depth,Shaders.EffTransparent);
     public void Button(string text,float x,float y,float w,Action action,bool enabled=true)
     {
         vec2 mouse=(MouseSystem.RawPosition-Offset)/Scale;
@@ -67,6 +67,8 @@ internal sealed class DawnCanvas
     }
     public void Picture(string path,float x,float y,float w,float h,col? tint=null,float depth=.06f)
         => GameStates.Global.SpriteBatch.Draw(Texture(path),new rect(Offset+new vec2(x,y)*Scale,new vec2(w,h)*Scale),null,tint??col.White,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
+    public void Picture(Texture2D texture,float x,float y,float w,float h,col? tint=null,float depth=.06f)
+        => GameStates.Global.SpriteBatch.Draw(texture,new rect(Offset+new vec2(x,y)*Scale,new vec2(w,h)*Scale),null,tint??col.White,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
     public void Dispose()
     {
         foreach(var texture in _textures.Values)texture.Dispose();

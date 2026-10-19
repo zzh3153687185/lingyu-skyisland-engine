@@ -27,7 +27,8 @@ public sealed partial class DawnSession
         vec2 direction=SceneData.PlayerController.MouseHandler.WorldPosition-Position;
         if(direction.LengthSquared()>.01)_facing=direction/direction.Length();
         _attackCooldown=.45;_attackVisual=.18f;
-        int damage=_sim.Inventory.Count("dawn.copper_blade")>0?20:_sim.Inventory.Count("dawn.stone_blade")>0?12:5;
+        string? held=_sim.Inventory.Capture().Slots[_handSlot]?.ItemId;
+        int damage=held=="dawn.copper_blade"?20:held=="dawn.stone_blade"?12:5;
         foreach(var enemy in _save.EnemyStates.Values.Where(e=>!e.Defeated))
         {
             vec2 ep=new((float)enemy.X,(float)enemy.Y),delta=ep-Position;

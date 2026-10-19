@@ -6,6 +6,7 @@ using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Reflection.PortableExecutable;
 using System.Threading;
@@ -175,6 +176,11 @@ namespace AuraEngine.Framework
                     using FileStream stream = File.OpenRead(dllPath);
                     using PEReader reader = new(stream);
                     if (!reader.HasMetadata) return null;
+                    AssemblyName identity=AssemblyName.GetAssemblyName(dllPath);
+                    // Self-contained packages include the CLR's own core library. It cannot be
+                    // loaded a second time from disk; reuse the already bound identity.
+                    Assembly? bound=AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a=>a.FullName==identity.FullName);
+                    if(bound is not null)return bound;
                     return Assembly.LoadFrom(dllPath);
                 }
                 catch (Exception exception)

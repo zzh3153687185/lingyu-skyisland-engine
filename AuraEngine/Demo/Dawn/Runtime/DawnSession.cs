@@ -37,6 +37,10 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     private double _flightProgress, _flightLane;
     private vec2 _flightOrigin, _flightTarget;
     private float _attackVisual;
+    private int _storagePage, _tuningPage, _handSlot;
+    private long _limitedCount=1;
+    private string? _tuningTarget;
+    private bool _captureRequested;
     public bool HasOverlay => _overlay.Length > 0;
     private vec2 Position => SceneData.PlayerController.Entity.Data.Location;
     public override void Initialize(ISceneData data)
@@ -45,6 +49,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         SceneData.SurfaceManager.WorldUI.RenderOrder=Microsoft.Xna.Framework.Graphics.SpriteSortMode.Deferred;
         _catalog=DawnModule.LoadCatalog();
         _save=DawnModule.Pending ?? throw new InvalidOperationException("Dawn scene has no prepared playthrough state.");
+        _handSlot=_save.SelectedSlot;
         _sim=new(_catalog,new DawnInventory(_catalog),_save.Simulation);
         _store=new(DawnModule.SavePath,_catalog);
         SceneData.PlayerController.Entity.Data.Location=new((float)_save.PlayerX,(float)_save.PlayerY);
@@ -71,6 +76,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _save.PlayerX=location.X;_save.PlayerY=location.Y;
         _save.RegionId=DawnMap.Region(location.X,location.Y);
         _save.FacingX=_facing.X;_save.FacingY=_facing.Y;
+        _save.SelectedSlot=_handSlot;
         _save.Simulation=_sim.CaptureState();_store.Save(_save);_saveClock=0;
     }
     public object Inspect()=>new
@@ -84,7 +90,13 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     private void Toast(string text){_toast=text;_toastTime=4;}
     private void Result(DawnActionResult result)
     {
-        if(!result.Success){Toast(DawnText.Format("ActionFailed",DawnText.Get("Error_"+result.Code)));Sounds.UIError.Play(.20f,0,0);}
+        if(!result.Success)
+        {
+            string key="Error_"+result.Code;string explanation=DawnText.Get(key);
+            if(explanation==key)explanation=DawnText.Get("Error_unknown");
+            Toast(DawnText.Format("ActionFailed",explanation));Sounds.UIError.Play(.20f,0,0);
+            DevelopmentRuntime.Log("dawn.action.failed",result.Code+": "+result.Message);
+        }
         else {Sounds.UIMenuTextClick.Play(.14f,0,0);Save();}
     }
     private void SetOverlay(string value){_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
@@ -105,12 +117,15 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
             return;
         }
         _wasFocused=true;
+        if(GameStates.KeyInput.OnPress(Keys.F12))_captureRequested=true;
         if(_awaitRelease)
         {
             if(Keyboard.GetState().GetPressedKeys().Length==0&&!MouseSystem.IsLeftDown())_awaitRelease=false;
             return;
         }
         bool consumed=_canvas.DispatchClick();
+        if((_overlay=="inventory"&&GameStates.KeyInput.OnPress(Keys.I))||(_overlay=="craft"&&GameStates.KeyInput.OnPress(Keys.C))||(_overlay=="book"&&GameStates.KeyInput.OnPress(Keys.B))||(_overlay=="map"&&GameStates.KeyInput.OnPress(Keys.M)))
+        {SetOverlay("");return;}
         if(GameStates.KeyInput.OnPress(Keys.Escape))
         {
             if(_flying)SetOverlay(_overlay=="flight_abort"?"":"flight_abort");
@@ -129,7 +144,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
             else if(GameStates.KeyInput.OnPress(Keys.F1))SetOverlay("controls");
         }
         // Device windows are deliberately realtime; all other overlays pause the simulation.
-        bool paused=_overlay.Length>0&&_overlay!="device";
+        bool paused=_overlay.Length>0&&_overlay is not "device" and not "storage" and not "production";
         SceneData.World.GlobalData.TimeFlow=!paused;
         if(paused){SyncPlayer();return;}
         _save.GameSeconds+=dt;_saveClock+=dt;
@@ -138,6 +153,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         if(_flying)UpdateFlight(dt);
         else if(_overlay.Length==0)
         {
+            for(int slot=0;slot<8;slot++)if(GameStates.KeyInput.OnPress((Keys)((int)Keys.D1+slot)))_handSlot=slot;
             bool moved=Move(dt);
             if(!consumed)
             {
@@ -165,7 +181,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         if(_save.PlayerHP<=0)Die();
         SyncPlayer();
         if(_saveClock>=15)Save();
-        if(_save.ChapterComplete&&!_save.EndingShown){_save.EndingShown=true;SetOverlay("ending");Save();}
+        if(_save.ChapterComplete&&!_save.EndingShown&&_overlay.Length==0){_save.EndingShown=true;SetOverlay("ending");Save();}
     }
     private bool CanStand(vec2 p)
     {

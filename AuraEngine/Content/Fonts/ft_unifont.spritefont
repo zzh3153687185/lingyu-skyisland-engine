@@ -41,7 +41,7 @@ with.
     If you uncomment this line, the default character will be substituted if you draw
     or measure text that contains characters which were not included in the font.
     -->
-    <!-- <DefaultCharacter>*</DefaultCharacter> -->
+    <DefaultCharacter>?</DefaultCharacter>
 
     <!--
     CharacterRegions control what letters are available in the font. Every
@@ -53,6 +53,8 @@ with.
     from the Resource Files.
     -->
     <CharacterRegions>
+      <CharacterRegion><Start>&#160;</Start><End>&#255;</End></CharacterRegion>
+      <CharacterRegion><Start>&#8192;</Start><End>&#8959;</End></CharacterRegion>
       <CharacterRegion>
         <Start>&#32;</Start>
         <End>&#126;</End>
@@ -87,6 +89,7 @@ with.
     characters to the font. 
     -->
     <ResourceFiles>
+        <Resx>../../Demo/Dawn/Runtime/DawnStrings.resx</Resx>
         <!-- <Resx>Strings.resx</Resx> -->
     </ResourceFiles>
   </Asset>

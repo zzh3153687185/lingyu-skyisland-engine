@@ -42,6 +42,7 @@ public partial class WorldScene : Scene<IWorldSceneData>
         var rque = this.Data.OfflineRenderQueue as OfflineRenderQueue;
         rque?.StartFrame();
         RenderTarget2D result = base.Draw(args);
+        this.Data.Dawn?.CaptureIfRequested(result);
         rque?.LeaveFrame(this._offlineArgs);
         return result;
     }

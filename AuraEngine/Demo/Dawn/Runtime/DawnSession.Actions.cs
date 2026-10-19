@@ -147,6 +147,22 @@ public sealed partial class DawnSession
         if(!result.Success){Result(result);return;}
         _save.PlayerHP=Math.Min(100,_save.PlayerHP+(item=="dawn.berry"?15:40));_foodCooldown=item=="dawn.berry"?2:3;Save();
     }
+    private void Equip(string instanceId)
+    {
+        var inventory=_sim.Inventory.Capture();int index=inventory.Slots.FindIndex(i=>i?.InstanceId==instanceId);
+        if(index<0)return;var item=inventory.Slots[index]!;
+        if(item.ItemId=="dawn.glider")
+        {
+            int first=inventory.Slots.FindIndex(i=>i?.ItemId=="dawn.glider");
+            (inventory.Slots[first],inventory.Slots[index])=(inventory.Slots[index],inventory.Slots[first]);
+        }
+        else if(_catalog.Items[item.ItemId].Category=="weapon")
+        {
+            if(index<8)_handSlot=index;
+            else (inventory.Slots[_handSlot],inventory.Slots[index])=(inventory.Slots[index],inventory.Slots[_handSlot]);
+        }
+        _sim.Inventory.Restore(inventory);Toast(DawnText.Format("Equipped",_catalog.Items[item.ItemId].Name));Save();
+    }
     private void StartFlight()
     {
         var result=_sim.TryReserveFlightEnergy();if(!result.Success){Result(result);return;}
@@ -177,6 +193,6 @@ public sealed partial class DawnSession
         _save.TalismanConsumed=true;_save.ChapterComplete=true;
         SceneData.PlayerController.Entity.Data.Location=new(150,0);_save.RegionId="xuanhuang.arrival";
         _sim.RecordGameplayEvent("arrived","xuanhuang.arrival");_sim.RecordDiscovery("xuanhuang.arrival",true);
-        Save();Dialogue(new[]{"DialogueArrival"},()=>SetOverlay("ending"));
+        Save();Dialogue(new[]{"DialogueArrival"},()=>{_save.EndingShown=true;SetOverlay("ending");Save();});
     }
 }

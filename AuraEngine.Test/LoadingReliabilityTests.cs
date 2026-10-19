@@ -97,6 +97,16 @@ public sealed class LoadingReliabilityTests
     }
 
     [TestMethod]
+    public void SelfContainedCoreLibraryCopyReusesTheBoundRuntimeAssembly()
+    {
+        Type helper=typeof(GameStates).GetNestedType("InitializeHelper",BindingFlags.NonPublic)!;
+        MethodInfo load=helper.GetMethod("LoadManagedAssembly",BindingFlags.NonPublic|BindingFlags.Static)!;
+        string copy=Path.Combine(_root,"System.Private.CoreLib.dll");
+        File.Copy(typeof(object).Assembly.Location,copy);
+        Assert.AreSame(typeof(object).Assembly,load.Invoke(null,[copy]));
+    }
+
+    [TestMethod]
     public void InvalidAssemblyRetainsFilePathAndOriginalError()
     {
         Type helper = typeof(GameStates).GetNestedType("InitializeHelper", BindingFlags.NonPublic)!;

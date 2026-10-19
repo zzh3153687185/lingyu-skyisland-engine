@@ -31,7 +31,8 @@ public sealed partial class DawnSession
         _canvas.Box(900,18,362,105,new col(12,28,32,235));
         _canvas.Text(quest?.Name??DawnText.Get("ChapterComplete"),918,32,1.1f,DawnCanvas.Amber);
         if(quest is not null)_canvas.Text(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),918,65,.9f);
-        _canvas.Text(DawnText.Get("ControlsFooter"),20,684,.9f,DawnCanvas.Muted);
+        _canvas.Text(DawnText.Get("ControlsFooter"),20,697,.9f,DawnCanvas.Muted);
+        DrawQuickbar();
         if(_save.RunKind=="developer")_canvas.Text(DawnText.Format("DeveloperBadge",_save.CheckpointId),470,20,.9f,DawnCanvas.Amber);
         if(_linkingMode)_canvas.Text(DawnText.Get("LinkDragHint"),400,640,1,DawnCanvas.Amber);
         if(_placingType is not null)_canvas.Text(DawnText.Get("PlacementHint"),400,640,1,DawnCanvas.Amber);
@@ -49,6 +50,9 @@ public sealed partial class DawnSession
             case "craft":DrawCrafting();break;
             case "book":DrawBook();break;
             case "device":DrawDevice();break;
+            case "storage":DrawStorage();break;
+            case "tuning":DrawTuning();break;
+            case "production":DrawProduction();break;
             case "links":
                 _canvas.Text(DawnText.Get("LogisticsHelp"),220,170,1.1f);
                 _canvas.Button(DawnText.Get("BeginLinking"),220,420,300,()=>{_linkingMode=true;_linkSource=null;SetOverlay("");});
@@ -95,9 +99,12 @@ public sealed partial class DawnSession
             _canvas.Text(stack.Amount.ToString(),x+7,y+32,.9f,DawnCanvas.Amber,.012f);
             var device=_catalog.Devices.Values.FirstOrDefault(d=>d.ItemId==stack.ItemId);
             if(device is not null)_canvas.Button(DawnText.Get("Place"),x+5,y+45,116,()=>{_placingType=device.Id;SetOverlay("");});
+            else if(_catalog.Items[stack.ItemId].Category is "weapon" or "equipment")
+            {string instance=stack.InstanceId!;_canvas.Button(DawnText.Get("Equip"),x+5,y+45,116,()=>Equip(instance));}
         }
         _canvas.Text(DawnText.Get("Keys")+string.Join(" / ",inventory.KeyItems.Keys.Select(k=>_catalog.Items[k].Name)),220,552,.95f,DawnCanvas.Jade,.01f);
         _canvas.Button(DawnText.Get("EatBerry"),220,588,280,()=>Eat("dawn.berry"));
+        _canvas.Button(DawnText.Get("ProductionOverview"),550,588,280,()=>SetOverlay("production"));
     }
     private void DrawCrafting()
     {
@@ -133,18 +140,83 @@ public sealed partial class DawnSession
             string item=input.Key;long missing=_catalog.Recipes[device.RecipeId!].Inputs[item]-input.Value.Amount;
             _canvas.Button(DawnText.Format("Feed",_catalog.Items[item].Name,input.Value.Amount),555,iy,300,()=>Result(_sim.TryFeedDevice(id,item,missing)),missing>0);iy+=47;
         }
-        if(device.TypeId=="dawn.device.chest")
-        {
-            int cy=214;foreach(var item in _catalog.Items.Values.Where(p=>!p.Critical).Take(7))
-            {string iid=item.Id;_canvas.Button(DawnText.Format("ChestFilter",item.Name),555,cy,300,()=>Result(_sim.TrySetChestFilter(id,iid)));cy+=45;}
-        }
+        if(device.TypeId=="dawn.device.chest")_canvas.Button(DawnText.Get("OpenStorage"),555,214,300,()=>{_storagePage=0;SetOverlay("storage");});
+        if(device.TypeId=="dawn.device.assembler")_canvas.Button(DawnText.Get("OpenTuning"),555,365,300,()=>{_tuningPage=0;_tuningTarget=null;SetOverlay("tuning");});
         _canvas.Text(DawnText.Format("DeviceProgress",device.ProgressSeconds,device.Output.Amount,device.Continuous?DawnText.Get("Continuous"):device.RemainingBatches.ToString()),220,462,1,DawnCanvas.Ink,.01f);
         _canvas.Button(DawnText.Get("TakeOutput"),220,500,240,()=>Result(_sim.TryTakeOutput(id)));
-        _canvas.Button(DawnText.Get("SetLimited"),490,500,240,()=>Result(_sim.TrySetProductionMode(id,false,1)));
+        _canvas.Button(DawnText.Format("SetLimitedCount",_limitedCount),490,500,240,()=>Result(_sim.TrySetProductionMode(id,false,_limitedCount)));
         _canvas.Button(DawnText.Get("SetContinuous"),760,500,240,()=>Result(_sim.TrySetProductionMode(id,true)));
         _canvas.Button(DawnText.Get("Repair"),220,555,240,()=>Result(_sim.TryRepairDevice(id)));
         _canvas.Button(DawnText.Get("Dismantle"),490,555,240,()=>{var r=_sim.TryDismantleDevice(id);Result(r);if(r.Success)SetOverlay("");});
         _canvas.Button(DawnText.Get("BeginLinking"),760,555,240,()=>{_linkingMode=true;_linkSource=null;SetOverlay("");});
+        _canvas.Button(DawnText.Get("Minus"),880,410,54,()=>_limitedCount=Math.Max(0,_limitedCount-1));
+        _canvas.Button(DawnText.Get("Plus"),945,410,54,()=>_limitedCount=Math.Min(999,_limitedCount+1));
+    }
+    private void DrawQuickbar()
+    {
+        var slots=_sim.Inventory.Capture().Slots;
+        for(int i=0;i<8;i++)
+        {
+            int index=i;float x=350+i*76,y=639;
+            _canvas.Box(x,y,70,45,index==_handSlot?new Color(47,83,75):new Color(18,37,41,235));
+            _canvas.Text((i+1).ToString(),x+5,y+3,.65f,DawnCanvas.Amber);
+            var item=slots[i];if(item is null)continue;
+            string name=_catalog.Items[item.ItemId].Name;name=name.Length>4?name[..4]:name;
+            _canvas.Text(name,x+5,y+17,.7f);_canvas.Text(item.Amount.ToString(),x+48,y+3,.65f,DawnCanvas.Muted);
+        }
+    }
+    private void DrawStorage()
+    {
+        if(_selectedDevice is null||!_sim.State.Devices.TryGetValue(_selectedDevice,out var chest)||chest.TypeId!="dawn.device.chest")return;
+        string id=chest.Id;var items=_catalog.Items.Values.Where(i=>!i.Critical).ToList();
+        int pages=(items.Count+5)/6;_storagePage=Math.Clamp(_storagePage,0,pages-1);
+        _canvas.Text(DawnText.Get("StorageDescription"),220,150,.95f,DawnCanvas.Muted);
+        int row=0;foreach(var item in items.Skip(_storagePage*6).Take(6))
+        {
+            string iid=item.Id;long stock=chest.ChestStock.GetValueOrDefault(iid)?.Amount??0;
+            float y=202+row++*53;
+            _canvas.Text(DawnText.Format("StockCount",item.Name,stock,_sim.Inventory.Count(iid)),220,y+10,.9f);
+            _canvas.Button(DawnText.Get("DepositOne"),550,y,125,()=>Result(_sim.TryFeedDevice(id,iid,1)),_sim.Inventory.Count(iid)>0);
+            _canvas.Button(DawnText.Get("WithdrawOne"),690,y,125,()=>Result(_sim.TryTakeChestItem(id,iid,1)),stock>0);
+            _canvas.Button(DawnText.Get("Filter"),830,y,215,()=>Result(_sim.TrySetChestFilter(id,iid)),true);
+        }
+        _canvas.Button(DawnText.Get("PreviousPage"),220,552,180,()=>_storagePage--,_storagePage>0);
+        _canvas.Text(DawnText.Format("Page",_storagePage+1,pages),430,564,.9f);
+        _canvas.Button(DawnText.Get("NextPage"),600,552,180,()=>_storagePage++,_storagePage<pages-1);
+        _canvas.Button(DawnText.Get("BackToDevice"),810,552,230,()=>SetOverlay("device"));
+    }
+    private void DrawTuning()
+    {
+        if(_selectedDevice is null||!_sim.State.Devices.TryGetValue(_selectedDevice,out var assembler)||assembler.TypeId!="dawn.device.assembler"||Distance(assembler.X+1,assembler.Y+1,Position)>3)
+        {_canvas.Text(DawnText.Get("NeedAssembler"),220,170);return;}
+        var candidates=_sim.Inventory.Capture().Slots.Where(s=>s is not null&&(s.ItemId=="dawn.glider"||_catalog.Devices.Values.Any(d=>d.ItemId==s.ItemId&&d.Id is not "dawn.device.spirit_collector" and not "dawn.device.chest"))).Select(s=>s!).ToList();
+        _canvas.Text(DawnText.Get("TuningDescription"),220,150,.95f,DawnCanvas.Muted);
+        int pages=Math.Max(1,(candidates.Count+5)/6);_tuningPage=Math.Clamp(_tuningPage,0,pages-1);
+        int row=0;foreach(var item in candidates.Skip(_tuningPage*6).Take(6))
+        {
+            string instance=item.InstanceId!;float y=222+row++*48;
+            _canvas.Button(DawnText.Format("TuningInstance",_catalog.Items[item.ItemId].Name,item.Metadata?.Durability??100,item.Metadata?.MaxDurability??100),220,y,370,()=>_tuningTarget=instance,item.Metadata?.TuningId=="dawn.tuning.none");
+        }
+        var target=candidates.FirstOrDefault(i=>i.InstanceId==_tuningTarget);
+        if(target is not null)
+        {
+            bool wing=target.ItemId=="dawn.glider";
+            _canvas.Text(DawnText.Get(wing?"FireTuningDetails":"EarthTuningDetails"),625,240,1.05f,DawnCanvas.Amber);
+            _canvas.Button(DawnText.Get("ConfirmTuning"),625,450,410,()=>{Result(wing?_sim.TryTuneGliderWithFire(target.InstanceId):_sim.TryTunePackedDeviceWithEarth(target.InstanceId!));_tuningTarget=null;});
+        }
+        _canvas.Button(DawnText.Get("PreviousPage"),220,555,175,()=>_tuningPage--,_tuningPage>0);
+        _canvas.Button(DawnText.Get("NextPage"),415,555,175,()=>_tuningPage++,_tuningPage<pages-1);
+        _canvas.Button(DawnText.Get("BackToDevice"),625,555,410,()=>SetOverlay("device"));
+    }
+    private void DrawProduction()
+    {
+        _canvas.Text(DawnText.Get("ProductionDescription"),220,150,.95f,DawnCanvas.Muted);
+        int row=0;foreach(var device in _sim.State.Devices.Values.OrderBy(d=>d.Id).Take(9))
+        {
+            var type=_catalog.Devices[device.TypeId];
+            _canvas.Text(DawnText.Format("ProductionRow",type.Name,DawnText.Get("Status_"+device.Status),device.Last60SecondsOutput,device.Last60SecondsEnergy),220,210+row++*37,.95f);
+        }
+        _canvas.Text(DawnText.Format("AutomatedPlateCount",_sim.EventCount("automation","dawn.copper_plate")),220,575,1,DawnCanvas.Amber);
     }
     private void DrawMap()
     {

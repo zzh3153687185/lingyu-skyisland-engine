@@ -14,6 +14,7 @@ namespace AuraEngine.Framework.Render
         public FontWrapper(SpriteFont font)
         {
             this.Font = font;
+            this.Font.DefaultCharacter ??= '?';
             for (int i = 0; i < this.Font.Glyphs.Length; i++)
             {
                 this._charIndex[this.Font.Glyphs[i].Character] = i;
@@ -22,6 +23,7 @@ namespace AuraEngine.Framework.Render
         public FontWrapper(string path, ContentManager cm)
         {
             this.Font = cm.Load<SpriteFont>(path);
+            this.Font.DefaultCharacter ??= '?';
             for (int i = 0; i < this.Font.Glyphs.Length; i++)
             {
                 this._charIndex[this.Font.Glyphs[i].Character] = i;
@@ -30,7 +32,8 @@ namespace AuraEngine.Framework.Render
 
         internal unsafe int GetGlyphIndexOrDefault(char c)
         {
-            return this._charIndex[c];
+            if (this._charIndex.TryGetValue(c, out int index)) return index;
+            return this._charIndex[this.Font.DefaultCharacter ?? '?'];
         }
         public vec2 MeasureChar(char ch)
         {
@@ -44,6 +47,8 @@ namespace AuraEngine.Framework.Render
         public void OnLoad(ContentManager content, string path)
         {
             this.Font = content.Load<SpriteFont>(path);
+            this.Font.DefaultCharacter ??= '?';
+            this._charIndex.Clear();
             for (int i = 0; i < this.Font.Glyphs.Length; i++)
             {
                 this._charIndex[this.Font.Glyphs[i].Character] = i;

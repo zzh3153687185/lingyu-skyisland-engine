@@ -13,6 +13,7 @@ public static class DawnPlaythroughValidator
     {
         Check(state is not null && state.SaveVersion == 1 && state.DemoVersion == DawnCatalog.Version, "Unsupported playthrough version. Preserve the original save.");
         Check(state.RunKind is "normal" or "developer", "Unknown run kind.");
+        Check(state.SelectedSlot>=0&&state.SelectedSlot<8,"Invalid quick-slot selection.");
         Check(state.IsFixture == (state.RunKind == "developer") && DawnCheckpoints.Ids.Contains(state.CheckpointId), "Invalid fixture/checkpoint identity.");
         Check(state.RunKind != "normal" || state.CheckpointId == "dawn.new_game", "A normal run cannot originate from a developer fixture.");
         Check(Guid.TryParseExact(state.SessionId, "N", out _) && Guid.TryParseExact(state.SaveId, "N", out _), "Invalid session/save identity.");

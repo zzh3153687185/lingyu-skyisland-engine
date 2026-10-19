@@ -32,16 +32,19 @@ public partial class WorldBuffer
             IEntityData IWorldEntity.Data => this.Data;
             private readonly World _world;
 
-            private readonly IProfileEntry _profile;
+            private readonly IProfileEntry? _profile;
 
             public WorldEntity(World world, Guid id, T data)
             {
                 this.Id = id;
                 this.Data = data;
                 this._world = world;
-                this._profile = world.Files.Load(this.Path);
                 this.Template = world.WorldTables.GetEntity(data.TemplateId);
-                this._profile.BeforeSave += () => this.FlushToProfile(false);
+                if (this.Template.Persistent)
+                {
+                    this._profile = world.Files.Load(this.Path);
+                    this._profile.BeforeSave += () => this.FlushToProfile(false);
+                }
             }
             public WorldEntity(World world, IDType templateId, Guid entityId)
             {
@@ -74,7 +77,7 @@ public partial class WorldBuffer
 
             public void FlushToProfile(bool writeToFile)
             {
-                this._profile.Save(this.Data, writeToFile);
+                this._profile?.Save(this.Data, writeToFile);
             }
 
             public void Dispose()
@@ -82,7 +85,7 @@ public partial class WorldBuffer
                 if (this.Disposed) return;
                 this._world.WorldTables.GetEntity(this.Data.TemplateId).Dispose(this);
                 this.FlushToProfile(true);
-                this._profile.Dispose();
+                this._profile?.Dispose();
                 this.Disposed = true;
             }
 
@@ -90,7 +93,7 @@ public partial class WorldBuffer
             {
                 if (this.Disposed) return;
                 this._world.WorldTables.GetEntity(this.Data.TemplateId).Delete(this);
-                this._profile.Delete();
+                this._profile?.Delete();
                 this.Disposed = true;
             } 
         }

@@ -129,7 +129,8 @@ public partial class WorldBuffer
         private void Add(IWorldEntity entity)
         {
             this._entities.Add(entity.Id, entity);
-            this._templateMap.TryAdd(entity.Id, entity.Data.TemplateId);
+            if (this._world.WorldTables.GetEntity(entity.Data.TemplateId).Persistent)
+                this._templateMap.TryAdd(entity.Id, entity.Data.TemplateId);
         }
 
         List<IWorldEntity> _toUpdate = [];

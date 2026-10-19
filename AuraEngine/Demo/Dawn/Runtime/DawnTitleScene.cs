@@ -23,6 +23,7 @@ public sealed class DawnTitleScene : Scene<DawnTitleScene.TitleData>
     {
         private readonly DawnCanvas _canvas=new();
         private string? _error;
+        public override void Initialize(ISceneData data){base.Initialize(data);Destroy+=(_,_)=>_canvas.Dispose();}
         public override void Update(IFrameEventArgs args) => _canvas.DispatchClick();
         private void Try(Action action) { try{action();}catch(Exception exception){_error=exception.Message;Development.DevelopmentRuntime.ReportException(exception,"dawn.title");} }
         public override void Draw(IFrameEventArgs args)
@@ -30,7 +31,7 @@ public sealed class DawnTitleScene : Scene<DawnTitleScene.TitleData>
             _canvas.Begin();
             _canvas.Box(-200,-200,1680,1120,new col(12,24,30),.95f);
             for(int i=3;i>=0;i--)
-                _canvas.Picture("Textures/ui_main_back"+i+".png",180+MathF.Sin(args.SceneTime*.002f)*(20-i*4),30,1100,620,col.White,.70f+i*.01f);
+                _canvas.Picture(Textures.MainUIBackground[i],180+MathF.Sin(args.SceneTime*.002f)*(20-i*4),30,1100,620,col.White,.70f+i*.01f);
             _canvas.Box(60,70,430,570,new col(12,29,34,240),.30f);
             _canvas.Text(DawnText.Get("Title"),95,112,3,DawnCanvas.Jade);
             _canvas.Text(DawnText.Get("Subtitle"),98,183,1,DawnCanvas.Muted);

@@ -19,6 +19,7 @@ public sealed class DawnPlaythroughState
     public double PlayerX { get; set; }
     public double PlayerY { get; set; }
     public double PlayerHP { get; set; } = 100;
+    public int SelectedSlot { get; set; }
     public double FacingX { get; set; }
     public double FacingY { get; set; } = 1;
     public double InvulnerabilitySeconds { get; set; }
