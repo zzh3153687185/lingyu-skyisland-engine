@@ -1,6 +1,7 @@
 using AuraEngine.Framework;
 using AuraEngine.Profile;
 using AuraEngine.Sandbox;
+using AuraEngine.Scenes.Worlds;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Reflection;
 using System.Text.Json;
@@ -99,6 +100,70 @@ public sealed class EntityPersistenceTests
             Assert.AreEqual("updated before world shutdown", data.RootElement.GetProperty(nameof(PersistenceData.Marker)).GetString());
         CollectionAssert.AreEquivalent(new[] { persistent.Id }, SavedEntityIds(world));
         Assert.IsFalse(File.Exists(Path.Combine(EntityDirectory(world), $"{transient.Id:N}.dat")));
+    }
+
+    [TestMethod]
+    public void RealWorldClockPausesForThreeTicksResumesAndTimeFlowReadsHaveNoSideEffects()
+    {
+        World world = CreateWorld();
+        ITimeInteracter clock = world.GlobalData.TimeManager;
+        // The production manager constructor only binds world adapters. Do not Initialize
+        // it: that would attach UI objects and require a graphics context.
+        Type managerType = typeof(WorldScene).GetNestedType("SinglePlayerInteractManager", BindingFlags.NonPublic)!;
+        object manager = Activator.CreateInstance(managerType, [world])!;
+        PropertyInfo managerFlow = managerType.GetProperty("TimeFlow")!;
+        using ManualResetEventSlim completed = new();
+        List<double> pausedSamples = [];
+        double pausedAt = 0, resumedAt = 0;
+        bool pausedReadsPure = false, resumedReadsPure = false;
+        int phase = 0;
+        Exception? callbackFailure = null;
+        world.GameTicks.Register(_ =>
+        {
+            if (phase == 3) return;
+            try
+            {
+                if (phase == 0)
+                {
+                    world.GlobalData.TimeFlow = false;
+                    pausedAt = clock.StandardTimeTicks;
+                    pausedReadsPure = !clock.TimeFlow && !(bool)managerFlow.GetValue(manager)!
+                        && !world.GlobalData.TimeFlow;
+                    phase = 1;
+                }
+                else if (phase == 1)
+                {
+                    // This callback runs after the real WorldTimeUpdate callback.
+                    pausedSamples.Add(clock.StandardTimeTicks);
+                    if (pausedSamples.Count != 3) return;
+                    world.GlobalData.TimeFlow = true;
+                    resumedReadsPure = clock.TimeFlow && (bool)managerFlow.GetValue(manager)!
+                        && world.GlobalData.TimeFlow;
+                    phase = 2;
+                }
+                else
+                {
+                    resumedAt = clock.StandardTimeTicks;
+                    phase = 3;
+                    completed.Set();
+                }
+            }
+            catch (Exception failure) { callbackFailure = failure; phase = 3; completed.Set(); }
+        }, TickEventRegistery.GameTickGroup.EveryTick);
+        try
+        {
+            Assert.IsTrue(completed.Wait(TimeSpan.FromSeconds(3)), "The real world tick did not complete the pause/resume sequence.");
+            Assert.IsNull(callbackFailure, callbackFailure?.ToString());
+            Assert.IsTrue(pausedReadsPure, "Reading a paused time switch changed it.");
+            Assert.IsTrue(resumedReadsPure, "Reading an enabled time switch disabled it.");
+            Assert.AreEqual(3, pausedSamples.Count);
+            foreach (double sample in pausedSamples) Assert.AreEqual(pausedAt, sample, "World time advanced during a paused tick.");
+            Assert.IsTrue(resumedAt > pausedAt, "World time did not resume on the next real tick.");
+        }
+        finally
+        {
+            Assert.IsTrue(world.GameTicks.Stop(TimeSpan.FromSeconds(3)), "The test tick worker failed to stop.");
+        }
     }
 
     public sealed class PersistenceData : EntityData
