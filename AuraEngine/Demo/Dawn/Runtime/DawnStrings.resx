@@ -92,14 +92,14 @@
   <data name="DialogueSeal"><value>岚伯：别惊动深处的东西。&#10;这道封印，还在替整座岛守夜。&#10;&#10;侧室古匣中的护符，或许是你要找的路。</value></data>
   <data name="DialogueTalisman"><value>残简：四界路断，古阵犹存。每行一渡，需古符一枚。&#10;&#10;这里只有一枚古代传送护符。&#10;岛东北的遗迹，能带你前往玄黄界。</value></data>
   <data name="DialogueArrival"><value>守门人：这里是玄黄。&#10;你的翼穿不过界壁，可这枚旧符，替你找到了一条路。&#10;&#10;渡口可以自由走动。这次旅程，暂在此收束。</value></data>
-  <data name="Hint_awaken"><value>靠近洞中的书，按 E 拾起。</value></data><data name="Hint_tools"><value>前往工棚，采木石，制作工具。</value></data><data name="Hint_first_ingot"><value>造炉，选择木燃料配方并投料。</value></data><data name="Hint_power"><value>学金工与火工，建塔驱动装置。</value></data><data name="Hint_automation"><value>连接矿→炉→压，实际产出6铜板。</value></data><data name="Hint_glider"><value>造翼与电池，充能后从东台起飞。</value></data><data name="Hint_guardian"><value>击败风脊守卫，靠近拾取钥。</value></data><data name="Hint_talisman"><value>学古代解读，回洞开门取符。</value></data><data name="Hint_crossing"><value>到东北遗迹，确认消耗1护符。</value></data>
+  <data name="Hint_awaken" xml:space="preserve"><value>靠近洞中央的书，按 E 拾起。&#10;WASD 移动，E / 空格推进对白。</value></data><data name="Hint_tools" xml:space="preserve"><value>按住左键采木、石；C 制作粗制工具。&#10;向东到工棚（0,0）；M 查看地图。</value></data><data name="Hint_first_ingot" xml:space="preserve"><value>C 造炉，I 放置；靠近按 E。&#10;选木燃料熔铜，投铜矿2 + 木1。&#10;等完成后取出；此配方无需塔。</value></data><data name="Hint_power" xml:space="preserve"><value>B 学金工和借火；再炼铜供建造。&#10;C 造塔、压机；I 放置，塔需覆盖。&#10;E 选灵力配方并投料，等实际产出。</value></data><data name="Hint_automation" xml:space="preserve"><value>B 学机巧；C 造矿机并放铜脉。&#10;L 拖矿 → 炉 → 压，口料须匹配。&#10;真实累计6铜板（手搬不计）。</value></data><data name="Hint_glider" xml:space="preserve"><value>B 学乘风；总装台造翼和电池。&#10;靠塔自动充能；I 装备。&#10;到东台（27,0），E 准备起飞。</value></data><data name="Hint_guardian" xml:space="preserve"><value>左键近战，移动避开冲锋预警。&#10;Q 浆果 / R 回春膏；击败后 E 取钥。</value></data><data name="Hint_talisman" xml:space="preserve"><value>B 学古代解读；回晨洞西侧门。&#10;持钥按 E 开封印，再进侧室取符。</value></data><data name="Hint_crossing" xml:space="preserve"><value>M 找东北遗迹（18,-18），E 交互。&#10;确认消耗1护符，前往玄黄渡口。</value></data>
   <data name="Tech_metal"><value>第一块铜 → 压机、铜刃</value></data><data name="Tech_fire"><value>第一块铜 → 集灵塔、灵力炉</value></data><data name="Tech_automation"><value>金工+火工+铜板 → 矿机、总装</value></data><data name="Tech_flight"><value>自动化6铜板 → 铜翼、电池</value></data><data name="Tech_ancient"><value>乘风+抵达风脊+持钥 → 古代阵</value></data><data name="Tech_wood"><value>首次采药草 → 回春膏</value></data><data name="Tech_earth"><value>金工+设备成批 → 更有效维护</value></data>
   <data name="Status_Broken"><value>已损坏</value></data><data name="Status_OutputBlocked"><value>输出堵塞</value></data><data name="Status_NoEnergy"><value>无能源</value></data><data name="Status_Paused"><value>指定次数为零</value></data><data name="Status_NoRecipe"><value>未选配方</value></data><data name="Status_MissingInputs"><value>缺少材料</value></data><data name="Status_Working"><value>生产中</value></data><data name="Status_Storage"><value>存储</value></data><data name="Status_Collecting"><value>汲取灵力</value></data>
   <data name="Region_dawn.cave"><value>晨洞</value></data><data name="Region_dawn.cave.seal"><value>封印侧室</value></data><data name="Region_dawn.homestead"><value>溪边工棚</value></data><data name="Region_dawn.spring"><value>泉眼</value></data><data name="Region_dawn.orefield"><value>铜脉坡</value></data><data name="Region_dawn.ridge"><value>风脊岛</value></data><data name="Region_dawn.relic"><value>古代遗迹</value></data><data name="Region_xuanhuang.arrival"><value>玄黄渡口</value></data>
-  <data name="Error_missing_material"><value>材料不足，请查看配方与背包数量。</value></data><data name="Error_inventory_full"><value>背包已满；原料未消耗。</value></data><data name="Error_technology_locked"><value>请先学习所需科技。</value></data><data name="Error_prerequisite"><value>科技前置尚未满足。</value></data><data name="Error_insufficient_points"><value>科技点不足。</value></data><data name="Error_occupied"><value>装置占地重叠。</value></data><data name="Error_requires_ore"><value>矿机必须放在铜矿脉上。</value></data><data name="Error_port_full"><value>输入口仅容纳一次配方需求。</value></data><data name="Error_output_not_empty"><value>先取空旧输出，再切换配方。</value></data><data name="Error_empty"><value>输出为空，或箱子未选择输出物品。</value></data><data name="Error_already_repaired"><value>无需维护。</value></data><data name="Error_invalid_recipe"><value>配方不适用于当前装置。</value></data><data name="Error_already_learned"><value>已学会该科技。</value></data><data name="Error_no_glider"><value>需要铜翼飞行器。</value></data><data name="Error_no_battery"><value>需要随身灵力存储装置。</value></data><data name="Error_insufficient_energy"><value>装置储能不足，请靠近集灵塔充能。</value></data><data name="Error_buffer_not_empty"><value>通路尚有旧物品，请先取空。</value></data>
+  <data name="Error_missing_material"><value>材料不足，请查看配方与背包数量。</value></data><data name="Error_inventory_full" xml:space="preserve"><value>背包没有足够空间；未完成的部分仍留在原处，原料不会预扣。</value></data><data name="Error_technology_locked"><value>请先学习所需科技。</value></data><data name="Error_prerequisite"><value>科技前置尚未满足。</value></data><data name="Error_insufficient_points"><value>科技点不足。</value></data><data name="Error_occupied"><value>装置占地重叠。</value></data><data name="Error_requires_ore"><value>矿机必须放在铜矿脉上。</value></data><data name="Error_port_full" xml:space="preserve"><value>输入口已达一批用量，或木箱没有可用格；请先取料再试。</value></data><data name="Error_output_not_empty"><value>先取空旧输出，再切换配方。</value></data><data name="Error_empty" xml:space="preserve"><value>当前没有可取物品；箱子可直接按物品取料，物流输出需另设筛选。</value></data><data name="Error_already_repaired"><value>无需维护。</value></data><data name="Error_invalid_recipe"><value>配方不适用于当前装置。</value></data><data name="Error_already_learned"><value>已学会该科技。</value></data><data name="Error_no_glider"><value>需要铜翼飞行器。</value></data><data name="Error_no_battery"><value>需要随身灵力存储装置。</value></data><data name="Error_insufficient_energy"><value>装置储能不足，请靠近集灵塔充能。</value></data><data name="Error_buffer_not_empty"><value>通路尚有旧物品，请先取空。</value></data>
   <data name="Panel_storage"><value>木箱 · 实时存储</value></data><data name="Panel_tuning"><value>总装台 · 五行调校</value></data><data name="Panel_production"><value>产线观察 · 实时</value></data>
   <data name="ProductionOverview"><value>查看产线实际状态</value></data><data name="OpenStorage"><value>打开24格存储与物流筛选</value></data><data name="OpenTuning"><value>打开成品实例调校</value></data>
-  <data name="StorageDescription"><value>物品只在背包与箱内各存一处。单格64，合计24格；实时界面不会暂停生产。</value></data>
+  <data name="StorageDescription" xml:space="preserve"><value>材料每格最多64；装备与设备每格1。木箱24格，界面不暂停。&#10;按所选数量最多存取；全部以现有物品与可用容量为限。</value></data>
   <data name="StockCount"><value>{0}　箱 {1} / 包 {2}</value></data><data name="DepositOne"><value>存入 1</value></data><data name="WithdrawOne"><value>取出 1</value></data><data name="Filter"><value>设为物流输出</value></data>
   <data name="PreviousPage"><value>上一页</value></data><data name="NextPage"><value>下一页</value></data><data name="Page"><value>{0} / {1}</value></data><data name="BackToDevice"><value>返回装置观察</value></data>
   <data name="TuningDescription"><value>选择背包中的实际成品；每个实例只能调校一次。收益与代价同时生效，不复制成品。</value></data><data name="NeedAssembler"><value>请靠近总装台，再使用调校服务。</value></data>
@@ -110,4 +110,53 @@
   <data name="SetLimitedCount"><value>指定生产 {0} 批</value></data><data name="Plus"><value>+</value></data><data name="Minus"><value>−</value></data><data name="Equip"><value>装备 / 手持</value></data><data name="Equipped"><value>已选择 {0}；武器可用数字键切换。</value></data>
   <data name="Error_unknown"><value>当前条件不满足，请检查位置、物品与科技要求。</value></data><data name="Error_missing_flight_equipment"><value>需要铜翼与随身灵力存储装置。</value></data><data name="Error_battery_empty"><value>装置储能不足，请靠近集灵塔充能。</value></data><data name="Error_incompatible_item"><value>端口物品不匹配；先选配方或箱子输出。</value></data><data name="Error_different_area"><value>物流不能跨场景连接。</value></data><data name="Error_no_port"><value>该装置没有对应物流端口。</value></data><data name="Error_invalid_endpoint"><value>请选择另一台有效装置的输入口。</value></data><data name="Error_already_tuned"><value>该成品已经调校，每个实例只能一次。</value></data>
   <data name="ScreenshotSaved"><value>画面已保存，可用于反馈与测试记录。</value></data><data name="ScreenshotFailed"><value>未能保存画面，请检查目录写入权限。</value></data>
+  <data name="ActionCompleted" xml:space="preserve"><value>操作已完成，状态已保存。</value></data>
+  <data name="CraftingHelp" xml:space="preserve"><value>材料显示为背包 / 每次所需；制作失败不消耗原料。C / Esc 返回。</value></data>
+  <data name="CraftOutputLabel" xml:space="preserve"><value>制作 {0} ×{1}</value></data>
+  <data name="CraftCompleted" xml:space="preserve"><value>已制作 {0} ×{1}，放入背包。</value></data>
+  <data name="MaterialSeparator" xml:space="preserve"><value>　</value></data>
+  <data name="MaterialStock" xml:space="preserve"><value>{0} {1}/{2}</value></data>
+  <data name="CraftReady" xml:space="preserve"><value>材料已齐；背包还需容纳产物。</value></data>
+  <data name="CraftMissing" xml:space="preserve"><value>材料不足；请先采集或从设备取料。</value></data>
+  <data name="RequiresTechnology" xml:space="preserve"><value>先研究：{0}（B 无字书）</value></data>
+  <data name="SelectedRecipeLabel" xml:space="preserve"><value>已选：{0}</value></data>
+  <data name="SelectRecipeLabel" xml:space="preserve"><value>选择：{0}</value></data>
+  <data name="RecipeSelected" xml:space="preserve"><value>已选择 {0}；请核对输入与供能。</value></data>
+  <data name="RecipeOutputSummary" xml:space="preserve"><value>每批 {0} ×{1} / {2:F1}秒 / {3:F1}灵力每秒</value></data>
+  <data name="DeviceInputStock" xml:space="preserve"><value>{0}　口 {1}/{2}　背包 {3}</value></data>
+  <data name="FeedMissing" xml:space="preserve"><value>补齐一批输入（缺 {0}）</value></data>
+  <data name="SelectRecipeFirst" xml:space="preserve"><value>先从左侧选择已解锁的配方。</value></data>
+  <data name="NoManualInput" xml:space="preserve"><value>此配方不需手动投入材料。</value></data>
+  <data name="NoProductionRecipe" xml:space="preserve"><value>此装置当前没有生产配方。</value></data>
+  <data name="CurrentProduction" xml:space="preserve"><value>工作量 {0:F1}/{1:F1}秒　输出 {2} {3}/64　{4}</value></data>
+  <data name="RemainingBatches" xml:space="preserve"><value>剩余 {0} 批</value></data>
+  <data name="BatchSelection" xml:space="preserve"><value>指定批数：{0}</value></data>
+  <data name="RepairCostHint" xml:space="preserve"><value>维修每次消耗铜锭1；满耐久不扣。</value></data>
+  <data name="CollectorOperationHelp" xml:space="preserve"><value>供给取决于建塔地区，多个塔取最高值。&#10;半径12格覆盖；共享储能容量100。&#10;携带电池靠近塔时自动充能，设备也会竞争。</value></data>
+  <data name="StorageNoPower" xml:space="preserve"><value>木箱不耗能；输出筛选只影响物流，不限制直接取料。</value></data>
+  <data name="CollectorSupply" xml:space="preserve"><value>本塔供给 {0:F1}/秒　公共储能 {1:F1}/100　当前最高供给 {2:F1}/秒</value></data>
+  <data name="FuelNoPower" xml:space="preserve"><value>当前配方使用木燃料，无需集灵塔供能。</value></data>
+  <data name="DevicePowerCovered" xml:space="preserve"><value>已在塔覆盖内　配方 {0:F1}/秒　储能 {1:F1}/100　供给 {2:F1}/秒 / 负荷 {3:F1}/秒</value></data>
+  <data name="DevicePowerUncovered" xml:space="preserve"><value>未被有效集灵塔覆盖：请把装置中心放在塔半径 {0} 格内。</value></data>
+  <data name="TransferQuantity" xml:space="preserve"><value>每次存取数量：</value></data>
+  <data name="QuantityAll" xml:space="preserve"><value>全部</value></data>
+  <data name="SelectedQuantity" xml:space="preserve"><value>[ {0} ]</value></data>
+  <data name="DepositQuantity" xml:space="preserve"><value>存入 {0}</value></data>
+  <data name="WithdrawQuantity" xml:space="preserve"><value>取出 {0}</value></data>
+  <data name="StorageCapacity" xml:space="preserve"><value>箱使用 {0}/24 格　包使用 {1}/24 格　物流输出：{2}</value></data>
+  <data name="NoFilter" xml:space="preserve"><value>未选择</value></data>
+  <data name="FilterSelected" xml:space="preserve"><value>已设为物流输出</value></data>
+  <data name="StorageChestFull" xml:space="preserve"><value>木箱没有容纳此物品的空间；物品留在背包，可先取料或拆分存储。</value></data>
+  <data name="StorageDeposited" xml:space="preserve"><value>已将 {0} ×{1} 存入木箱。</value></data>
+  <data name="StorageDepositedPartial" xml:space="preserve"><value>木箱容量受限，实际存入 {0} ×{1}；其余仍在背包。</value></data>
+  <data name="StorageWithdrawn" xml:space="preserve"><value>实际取出 {0} ×{1}；超出背包容量的部分仍留在箱中。</value></data>
+  <data name="ProductionLocatedRow" xml:space="preserve"><value>{0}（{1},{2}）　{3}　近60秒产物 {4} / 用能 {5:F1}</value></data>
+  <data name="NoDevicesYet" xml:space="preserve"><value>尚无已放置装置：C 制作设备，I 选择放置，再靠近按 E 观察。</value></data>
+  <data name="LogisticsWindowHelp" xml:space="preserve"><value>L 打开物流；先选配方，再拖青色输出口到琥珀色输入口。&#10;下方按实际连接逐条列出；取缓冲是手搬，会失去自动化来源。</value></data>
+  <data name="NoLinksYet" xml:space="preserve"><value>尚无物流通路。点击开始布线，靠近两台装置拖动端口。</value></data>
+  <data name="DeviceLocation" xml:space="preserve"><value>{0}（{1},{2}）</value></data>
+  <data name="LinkRoute" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="Error_invalid_count" xml:space="preserve"><value>数量无效；请使用正数，或选择全部。</value></data>
+  <data name="Error_invalid_input" xml:space="preserve"><value>当前物品不能放入此处，或数量无效。</value></data>
+  <data name="Error_invalid_device" xml:space="preserve"><value>装置已不存在；请关闭窗口后重新靠近交互。</value></data>
 </root>
