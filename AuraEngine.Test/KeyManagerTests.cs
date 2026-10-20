@@ -137,4 +137,30 @@ public sealed class KeyManagerTests
         Frame(input);
         Assert.IsFalse(input.Hold(KeyIdentity.Left));
     }
+
+    [TestMethod]
+    public void DiagnosticsDistinguishRawRepeatEventsFromFrameEdgesAndReturnCopies()
+    {
+        KeyManager input = new(false);
+        input.RecordKeyDown(Keys.E);
+        input.RecordKeyDown(Keys.E);
+        input.RecordKeyUp(Keys.E);
+        Frame(input);
+        var snapshot = input.CaptureDiagnostics();
+        Assert.IsFalse(snapshot.Attached);
+        Assert.AreEqual(2L, snapshot.KeyDownCount);
+        Assert.AreEqual(1L, snapshot.KeyUpCount);
+        Assert.AreEqual(1L, snapshot.FrameCount);
+        Assert.AreEqual("E", snapshot.LastKey);
+        Assert.AreEqual("up", snapshot.LastEvent);
+        Assert.AreEqual(1, snapshot.RecentEdges.Length);
+        Assert.AreEqual("1:E", snapshot.RecentEdges[0]);
+        snapshot.CurrentPressed[0] = "tampered copy";
+        snapshot.RecentEdges[0] = "tampered history";
+        Assert.AreEqual("E", input.CaptureDiagnostics().CurrentPressed[0]);
+        Assert.AreEqual("1:E", input.CaptureDiagnostics().RecentEdges[0]);
+        Frame(input);
+        Assert.AreEqual(0, input.CaptureDiagnostics().CurrentPressed.Length);
+        Assert.AreEqual(1L, input.CaptureDiagnostics().LastEdgeFrame);
+    }
 }
