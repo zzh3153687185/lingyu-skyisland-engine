@@ -57,6 +57,7 @@ public sealed partial class DawnSession
     }
     private void DrawActionFeedback()
     {
+        DrawQaPauseBadge();
         if(_toastTime<=0)return;
         _canvas.Box(195,647,890,40,new col(15,29,33,248),.002f);
         _canvas.Text(_toast,210,659,.9f,DawnCanvas.Amber,.001f);

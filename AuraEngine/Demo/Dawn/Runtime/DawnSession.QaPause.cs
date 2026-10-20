@@ -1,0 +1,51 @@
+using AuraEngine.Framework.Input;
+using Microsoft.Xna.Framework.Input;
+using System;
+
+namespace AuraEngine.Demo.Dawn.Runtime;
+
+public sealed partial class DawnSession
+{
+#if DEBUG
+    private readonly bool _qaAutoPause=Environment.GetEnvironmentVariable("AURA_QA_AUTOPAUSE")=="1";
+#else
+    private readonly bool _qaAutoPause=false;
+#endif
+    private bool _qaPaused;
+    private string _qaPauseReason="";
+    private readonly record struct QaFrame(bool Moving,string? Gathering,long Remaining,string? Target,double Health);
+    private QaFrame CaptureQaFrame()
+    {
+        long remaining=_autoGatherNode is not null&&_save.ResourceNodes.TryGetValue(_autoGatherNode,out var node)?node.Remaining:0;
+        return new(HasMouseMove,_autoGatherNode,remaining,_combatTargetId,_save.PlayerHP);
+    }
+    private bool WaitForQaInput()
+    {
+        if(!_qaAutoPause||!_qaPaused)return false;
+        SceneData.World.GlobalData.TimeFlow=false;
+        // The same real input resumes and performs its ordinary action. No injected
+        // commands, time advances, gifts, fixture state or alternate combat path.
+        if(!MouseSystem.IsLeftClick()&&!MouseSystem.IsRightClick()&&Keyboard.GetState().GetPressedKeys().Length==0)return true;
+        Console.WriteLine($"dawn.qa.resume gameSeconds={_save.GameSeconds:R} reason={_qaPauseReason}");
+        _qaPaused=false;return false;
+    }
+    private void FinishQaFrame(QaFrame before)
+    {
+        if(!_qaAutoPause||_overlay.Length>0||_flying)return;
+        string reason="";
+        if(_save.PlayerHP<before.Health)reason="QaPauseDamage";
+        else if(before.Target is not null&&_save.EnemyStates.TryGetValue(before.Target,out var enemy)&&enemy.Defeated)reason="QaPauseTarget";
+        else if(before.Gathering is not null&&before.Remaining>0&&_save.ResourceNodes.TryGetValue(before.Gathering,out var node)&&node.Remaining==0)reason="QaPauseGather";
+        else if(before.Moving&&!HasMouseMove&&_combatTargetId is null)reason="QaPauseDestination";
+        if(reason.Length==0)return;
+        _qaPauseReason=reason;_qaPaused=true;SceneData.World.GlobalData.TimeFlow=false;
+        Console.WriteLine($"dawn.qa.pause gameSeconds={_save.GameSeconds:R} reason={reason} hp={_save.PlayerHP:R}");
+    }
+    private void DrawQaPauseBadge()
+    {
+        if(!_qaAutoPause||_overlay.Length>0)return;
+        _canvas.Box(368,177,514,_qaPaused?66:28,new col(35,30,18,245),.0005f);
+        _canvas.Text(DawnText.Get(_qaPaused?_qaPauseReason:"QaProbeActive"),380,184,1,DawnCanvas.Amber,.0004f);
+        if(_qaPaused)_canvas.Text(DawnText.Get("QaPauseContinue"),380,214,1,DawnCanvas.Ink,.0004f);
+    }
+}

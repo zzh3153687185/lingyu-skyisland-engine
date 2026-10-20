@@ -140,6 +140,8 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
             if(Keyboard.GetState().GetPressedKeys().Length==0&&!MouseSystem.IsLeftDown())_awaitRelease=false;
             return;
         }
+        if(WaitForQaInput())return;
+        QaFrame qaBefore=_qaAutoPause?CaptureQaFrame():default;
         bool consumed=_canvas.DispatchClick();
         if((_overlay=="inventory"&&GameStates.KeyInput.OnPress(Keys.I))||(_overlay=="craft"&&GameStates.KeyInput.OnPress(Keys.C))||(_overlay=="book"&&GameStates.KeyInput.OnPress(Keys.B))||(_overlay=="map"&&GameStates.KeyInput.OnPress(Keys.M)))
         {SetOverlay("");return;}
@@ -222,6 +224,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         SyncPlayer();
         if(_saveClock>=15)Save();
         if(_save.ChapterComplete&&!_save.EndingShown&&_overlay.Length==0){_save.EndingShown=true;SetOverlay("ending");Save();}
+        FinishQaFrame(qaBefore);
     }
     private bool CanStand(vec2 p)
     {
