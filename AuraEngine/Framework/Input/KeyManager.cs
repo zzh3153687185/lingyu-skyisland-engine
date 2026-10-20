@@ -1,93 +1,151 @@
-﻿using Microsoft.Xna.Framework.Input;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using System;
-using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 
 namespace AuraEngine.Framework.Input;
 
 public partial class KeyManager
 {
-    private KeyboardState _last, _cur;
-    public KeyManager()
-    {
-        this._last = new KeyboardState();
-        this._cur = this._last;
-        GameStates.BeforeUpdate += this.Update;
-    }
-
+    private readonly object _eventLock = new();
+    private readonly bool[] _pendingPresses = new bool[256], _pressed = new bool[256],
+        _eventDown = new bool[256], _blockedUntilRelease = new bool[256];
     private readonly bool[] _identityBufferCur = new bool[IdentitySettingsLib.IDENTITY_LENGTH],
-        _identityBufferLast = new bool[IdentitySettingsLib.IDENTITY_LENGTH];
-    private readonly float[] _charHoldTime = new float[256];
-    private readonly float[] _charFlushTime = new float[256];
+        _identityPressed = new bool[IdentitySettingsLib.IDENTITY_LENGTH];
+    private readonly float[] _charHoldTime = new float[256], _charFlushTime = new float[256];
+    private KeyboardState _cur;
+    private bool _acceptEvents = true;
+    private Game? _sourceGame;
 
-    public bool OnPress(KeyIdentity identity)
+    public KeyManager() : this(true) { }
+
+    // Tests drive the same event/frame methods without subscribing to static engine events.
+    internal KeyManager(bool subscribeToGameLoop)
     {
-        return this._identityBufferCur[(int)identity] && (!this._identityBufferLast[(int)identity]);
-    }
-    public bool Hold(KeyIdentity identity)
-    {
-        return this._identityBufferCur[(int)identity];
+        if (subscribeToGameLoop) GameStates.BeforeUpdate += Update;
     }
 
-    public bool OnPress(Keys keys)
+    internal void Attach(Game game)
     {
-        return this._last.IsKeyUp(keys) && this._cur.IsKeyDown(keys);
+        Detach();
+        _sourceGame = game;
+        SetFocus(game.IsActive, Keyboard.GetState());
+        game.Window.KeyDown += OnKeyDown;
+        game.Window.KeyUp += OnKeyUp;
+        game.Activated += OnActivated;
+        game.Deactivated += OnDeactivated;
+        game.Exiting += OnExiting;
     }
-    public bool Hold(Keys keys)
-    {
-        return this._cur.IsKeyDown(keys);
-    }
-    [LibraryImport("user32.dll")]
-    private static partial short GetAsyncKeyState(int vKey);
 
-    private static KeyboardState QuickGenState()
+    private void Detach()
     {
-        // if window is not on focus, return empty state
-        if (!GameStates.GameOnFocus)
-            return new KeyboardState();
-
-        List<Keys> keys = [];
-        for (int i = 0; i < 256; i++)
+        if (_sourceGame is not null)
         {
-            if ((GetAsyncKeyState(i) & 0x8000) != 0)
-                keys.Add((Keys)i);
+            _sourceGame.Window.KeyDown -= OnKeyDown;
+            _sourceGame.Window.KeyUp -= OnKeyUp;
+            _sourceGame.Activated -= OnActivated;
+            _sourceGame.Deactivated -= OnDeactivated;
+            _sourceGame.Exiting -= OnExiting;
+            _sourceGame = null;
         }
-        return new KeyboardState([.. keys]);
+        SetFocus(false);
     }
 
-    internal void Update(Microsoft.Xna.Framework.GameTime timeElapsed)
+    private void OnKeyDown(object? sender, InputKeyEventArgs args) => RecordKeyDown(args.Key);
+    private void OnKeyUp(object? sender, InputKeyEventArgs args) => RecordKeyUp(args.Key);
+    private void OnActivated(object? sender, EventArgs args) => SetFocus(true, Keyboard.GetState());
+    private void OnDeactivated(object? sender, EventArgs args) => SetFocus(false);
+    private void OnExiting(object? sender, EventArgs args) => Detach();
+
+    internal void RecordKeyDown(Keys key)
     {
-        this._last = this._cur;
-        if (OperatingSystem.IsWindows())
-            this._cur = QuickGenState();
-        else
-            this._cur = Keyboard.GetState();
-        Array.Copy(this._identityBufferCur, this._identityBufferLast, IdentitySettingsLib.IDENTITY_LENGTH);
-
-        float frameTime = (float)timeElapsed.ElapsedGameTime.TotalMilliseconds / 16.0f;
-
-        for (int i = 0; i < 256; i++)
+        int index = (int)key;
+        if ((uint)index >= 256) return;
+        lock (_eventLock)
         {
-            if (this.Hold((Keys)i)) this._charHoldTime[i] += frameTime;
-            else this._charHoldTime[i] = 0;
-            if (this._charHoldTime[i] >= 32.0f) this._charFlushTime[i] += frameTime;
+            if (!_acceptEvents || _eventDown[index]) return;
+            _eventDown[index] = true;
+            if (!_blockedUntilRelease[index]) _pendingPresses[index] = true;
         }
+    }
 
-        for (int i = 0; i < IdentitySettingsLib.IDENTITY_LENGTH; i++)
+    internal void RecordKeyUp(Keys key)
+    {
+        int index = (int)key;
+        if ((uint)index >= 256) return;
+        lock (_eventLock)
         {
-            KeyIdentity ki = (KeyIdentity)i;
-            if (!IdentitySettingsLib.IsIdentityValid(ki)) continue;
-            KeyIdentitySolution kiv = IdentitySettingsLib.GetIdentityValue(ki);
-            this._identityBufferCur[i] = false;
+            _eventDown[index] = false;
+            _blockedUntilRelease[index] = false;
+        }
+    }
 
-            foreach (Keys k in kiv.Relatives)
+    internal void SetFocus(bool focused, KeyboardState baseline = default)
+    {
+        lock (_eventLock)
+        {
+            _acceptEvents = focused;
+            _cur = focused ? baseline : default;
+            Array.Clear(_pendingPresses);
+            Array.Clear(_pressed);
+            Array.Clear(_eventDown);
+            Array.Clear(_blockedUntilRelease);
+            Array.Clear(_identityBufferCur);
+            Array.Clear(_identityPressed);
+            Array.Clear(_charHoldTime);
+            Array.Clear(_charFlushTime);
+            // Switching back to the game must not interpret the activation key as an action.
+            if (focused)
+                foreach (Keys key in baseline.GetPressedKeys())
+                    if ((uint)(int)key < 256)
+                        _eventDown[(int)key] = _blockedUntilRelease[(int)key] = true;
+        }
+    }
+
+    public bool OnPress(KeyIdentity identity) => _identityPressed[(int)identity];
+    public bool Hold(KeyIdentity identity) => _identityBufferCur[(int)identity];
+    public bool OnPress(Keys key) => (uint)(int)key < 256 && _pressed[(int)key];
+    public bool Hold(Keys key) => _acceptEvents && _cur.IsKeyDown(key);
+
+    internal void Update(GameTime timeElapsed) => AdvanceFrame(Keyboard.GetState(), GameStates.GameOnFocus, timeElapsed);
+
+    internal void AdvanceFrame(KeyboardState snapshot, bool focused, GameTime timeElapsed)
+    {
+        lock (_eventLock)
+        {
+            if (!focused) { SetFocus(false); return; }
+            // Also recover safely if a platform did not deliver its activation event.
+            if (!_acceptEvents) SetFocus(true, snapshot);
+            KeyboardState last = _cur;
+            _cur = snapshot;
+            float frameTime = (float)timeElapsed.ElapsedGameTime.TotalMilliseconds / 16.0f;
+            for (int i = 0; i < 256; i++)
             {
-                if (this._cur.IsKeyDown(k))
+                Keys key = (Keys)i;
+                bool held = _cur.IsKeyDown(key);
+                if (!held && !_eventDown[i]) _blockedUntilRelease[i] = false;
+                // The event latch survives a complete down/up between two frame snapshots.
+                // Snapshot edges remain a fallback for platforms without window key events.
+                _pressed[i] = !_blockedUntilRelease[i] && (_pendingPresses[i] || (last.IsKeyUp(key) && held));
+                _pendingPresses[i] = false;
+                if (held) _charHoldTime[i] += frameTime;
+                else { _charHoldTime[i] = 0; _charFlushTime[i] = 0; }
+                if (_charHoldTime[i] >= 32.0f) _charFlushTime[i] += frameTime;
+            }
+            for (int i = 0; i < IdentitySettingsLib.IDENTITY_LENGTH; i++)
+            {
+                bool wasHeld = _identityBufferCur[i];
+                _identityBufferCur[i] = _identityPressed[i] = false;
+                KeyIdentity identity = (KeyIdentity)i;
+                if (!IdentitySettingsLib.IsIdentityValid(identity)) continue;
+                bool anyPress = false;
+                foreach (Keys key in IdentitySettingsLib.GetIdentityValue(identity).Relatives)
                 {
-                    this._identityBufferCur[i] = true;
-                    break;
+                    _identityBufferCur[i] |= Hold(key);
+                    anyPress |= OnPress(key);
                 }
+                // Keep the existing aggregate semantics: another bound key while this
+                // identity is already held is not a second identity press.
+                _identityPressed[i] = !wasHeld && anyPress;
             }
         }
     }
