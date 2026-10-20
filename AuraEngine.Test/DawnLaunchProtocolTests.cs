@@ -1,0 +1,239 @@
+using AuraEngine.Demo.Dawn.Runtime.State;
+using AuraEngine.Demo.Dawn.Simulation;
+using AuraEngine.DevStudio.Core;
+using System.Text.Json;
+
+namespace AuraEngine.Test;
+
+[TestClass, TestCategory("CI")]
+public sealed class DawnLaunchProtocolTests
+{
+    private string _root = null!;
+    private string Studio => Path.Combine(_root, ".dev-studio");
+    private string Profiles => Path.Combine(Studio, "sessions", "source", "runtime", "Profiles");
+
+    internal static string RepositoryRoot()
+    {
+        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
+            if (File.Exists(Path.Combine(folder.FullName, "development", "versions.json"))) return folder.FullName;
+        throw new DirectoryNotFoundException("Dawn repository root was not found.");
+    }
+
+    private static DawnCatalog Catalog() => DawnCatalog.LoadCsvDirectory(Path.Combine(RepositoryRoot(), "AuraEngine.Test", "Fixtures", "Dawn"));
+    private static string Json(DawnPlaythroughState state) => JsonSerializer.Serialize(state);
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "DawnLaunchProtocol-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Profiles);
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        string prefix = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "DawnLaunchProtocol-tests")) + Path.DirectorySeparatorChar;
+        string absolute = Path.GetFullPath(_root);
+        if (!absolute.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !Guid.TryParseExact(Path.GetFileName(absolute), "N", out _))
+            throw new InvalidOperationException("Refusing to delete a directory not owned by this test.");
+        if (Directory.Exists(absolute)) Directory.Delete(absolute, recursive: true);
+    }
+
+    [TestMethod]
+    public void StudioManifestAndPackagedCheckpointTableExposeExactlyTheRuntimeEightNodes()
+    {
+        var manifest = StudioManifest.Read(Path.Combine(RepositoryRoot(), "development", "versions.json"));
+        var dawn = manifest.Versions.Single(v => v.Id == "dawn");
+        CollectionAssert.AreEquivalent(DawnCheckpoints.Ids.ToArray(), dawn.Nodes.Select(n => n.Id).ToArray());
+        Assert.IsTrue(dawn.DevelopmentProtocol);
+        CollectionAssert.Contains(dawn.Arguments, "--content-mode");
+        CollectionAssert.Contains(dawn.Arguments, "dawn");
+        var packaged = DawnCatalog.LoadCsvDirectory(Path.Combine(RepositoryRoot(), "AuraEngine", "Content", "Demo", "Dawn", "Config"));
+        foreach (string id in DawnCheckpoints.Ids) _ = DawnCheckpoints.Create(id, packaged);
+    }
+
+    [TestMethod]
+    [DataRow("dawn.new_game")]
+    [DataRow("dawn.first_ingot")]
+    [DataRow("dawn.automation")]
+    [DataRow("dawn.flight_ready")]
+    [DataRow("dawn.guardian")]
+    [DataRow("dawn.talisman")]
+    [DataRow("dawn.crossing")]
+    [DataRow("dawn.ending")]
+    public void EveryFreshDeveloperNodeHasItsOwnIdentityAndCannotChangeTheNormalSaveOrWorld(string id)
+    {
+        var catalog = Catalog();
+        var player = DawnLaunchState.CreateNew(catalog, developer: false);
+        string playerPath = DawnLaunchState.SavePathFor(Profiles, false);
+        new DawnSaveStore(playerPath, catalog).Save(player);
+        byte[] playerBytes = File.ReadAllBytes(playerPath);
+        string playerWorld = Path.Combine(Profiles, "Worlds", DawnWorldProfiles.DirectoryFor(player, false), "chunk.bin");
+        Directory.CreateDirectory(Path.GetDirectoryName(playerWorld)!);
+        File.WriteAllBytes(playerWorld, new byte[] { 1, 4, 9, 16 });
+        var prepared = DawnLaunchState.PrepareCheckpoint(id, Profiles, catalog, allowSnapshotResume: true);
+        Assert.IsFalse(prepared.ResumesSnapshot);
+        Assert.AreEqual(id, prepared.State.CheckpointId);
+        Assert.AreEqual("developer", prepared.State.RunKind); Assert.IsTrue(prepared.State.IsFixture);
+        Assert.AreNotEqual(player.SaveId, prepared.State.SaveId);
+        Assert.AreNotEqual(DawnWorldProfiles.DirectoryFor(player, false), DawnWorldProfiles.DirectoryFor(prepared.State, true));
+        string developerPath = DawnLaunchState.SavePathFor(Profiles, true);
+        Assert.IsFalse(File.Exists(developerPath), "Preparing a fixture must not write a journey before the scene accepts it.");
+        new DawnSaveStore(developerPath, catalog).Save(prepared.State);
+        prepared.Accept();
+        var second = DawnLaunchState.PrepareCheckpoint(id, Profiles, catalog, allowSnapshotResume: false);
+        Assert.AreNotEqual(prepared.State.SaveId, second.State.SaveId);
+        Assert.AreNotEqual(prepared.State.SessionId, second.State.SessionId);
+        CollectionAssert.AreEqual(playerBytes, File.ReadAllBytes(playerPath));
+        CollectionAssert.AreEqual(new byte[] { 1, 4, 9, 16 }, File.ReadAllBytes(playerWorld));
+        Assert.ThrowsException<InvalidDataException>(() => DawnWorldProfiles.DirectoryFor(prepared.State, developer: false));
+    }
+
+    [TestMethod]
+    public void StudioNewGameIsADeveloperEmptyRunAndPlayerNewGameRemainsNormal()
+    {
+        var catalog = Catalog();
+        var developer = DawnLaunchState.CreateNew(catalog, true);
+        var player = DawnLaunchState.CreateNew(catalog, false);
+        Assert.AreEqual("dawn.new_game", developer.CheckpointId);
+        Assert.IsTrue(developer.IsFixture); Assert.AreEqual("developer", developer.RunKind);
+        Assert.IsFalse(player.IsFixture); Assert.AreEqual("normal", player.RunKind);
+        Assert.AreEqual(0L, developer.Simulation.XP); Assert.AreEqual(0, developer.Simulation.Devices.Count);
+        Assert.AreEqual(0L, player.Simulation.XP); Assert.AreEqual(0, player.Simulation.Devices.Count);
+        StringAssert.StartsWith(DawnWorldProfiles.DirectoryFor(developer, true), "dawn-developer-");
+        StringAssert.StartsWith(DawnWorldProfiles.DirectoryFor(player, false), "dawn-player-");
+    }
+
+    [TestMethod]
+    public void ActualStudioSnapshotResumesAllChangedDataThenExplicitNavigationCreatesAFreshFixture()
+    {
+        var catalog = Catalog();
+        var original = DawnCheckpoints.Create("dawn.flight_ready", catalog);
+        original.PlayerHP = 68; original.SelectedSlot = 3; original.GameSeconds = 42.5;
+        original.Simulation.BatteryEnergy = 47;
+        original.Simulation.Devices["home.furnace"].Durability = 63.75;
+        original.ResourceNodes.Values.First().Remaining -= 4;
+        original.EnemyStates.Values.First().HP = 7;
+        original.Grave = new() { RegionId = "dawn.homestead", X = 0, Y = 0, Items = new() { ["dawn.wood"] = 3 } };
+        string sourceSave = DawnLaunchState.SavePathFor(Profiles, true);
+        new DawnSaveStore(sourceSave, catalog).Save(original);
+        byte[] saveBytes = File.ReadAllBytes(sourceSave);
+        string worldFile = Path.Combine(Profiles, "Worlds", DawnWorldProfiles.DirectoryFor(original, true), "terrain.chk");
+        Directory.CreateDirectory(Path.GetDirectoryName(worldFile)!);
+        byte[] chunk = Enumerable.Range(0, 256).Select(i => (byte)i).ToArray();
+        File.WriteAllBytes(worldFile, chunk);
+        var snapshots = new SnapshotStore(Studio);
+        snapshots.Capture("dawn", "changed_flight", Profiles, "source-commit");
+        string restored = Path.Combine(Studio, "sessions", "restored", "runtime", "Profiles");
+        snapshots.Restore("dawn", "changed_flight", restored);
+        string marker = Path.Combine(restored, DawnLaunchState.ResumeMarkerName);
+        File.WriteAllText(marker, DawnLaunchState.SnapshotResumeMarker);
+        var resume = DawnLaunchState.PrepareCheckpoint("dawn.ending", restored, catalog, true);
+        Assert.IsTrue(resume.ResumesSnapshot);
+        Assert.AreEqual(Json(original), Json(resume.State), "Snapshot continue must not replace progress with the selected fixture.");
+        Assert.IsTrue(File.Exists(marker), "Preparing/loading is not yet an accepted scene transition.");
+        resume.Accept(); resume.Accept();
+        Assert.IsFalse(File.Exists(marker));
+        CollectionAssert.AreEqual(chunk, File.ReadAllBytes(Path.Combine(restored, "Worlds", DawnWorldProfiles.DirectoryFor(resume.State, true), "terrain.chk")));
+        var fresh = DawnLaunchState.PrepareCheckpoint("dawn.ending", restored, catalog, false);
+        Assert.IsFalse(fresh.ResumesSnapshot); Assert.AreEqual("dawn.ending", fresh.State.CheckpointId);
+        Assert.AreNotEqual(original.SaveId, fresh.State.SaveId);
+        Assert.AreNotEqual(original.SessionId, fresh.State.SessionId);
+        Assert.AreEqual(100.0, fresh.State.PlayerHP);
+        Assert.AreEqual("xuanhuang.arrival", fresh.State.RegionId);
+        CollectionAssert.AreEqual(saveBytes, File.ReadAllBytes(sourceSave));
+        string snapshotSave = Path.Combine(Studio, "snapshots", "dawn", "changed_flight", "Profiles", "Dawn", "developer", "journey.json");
+        CollectionAssert.AreEqual(saveBytes, File.ReadAllBytes(snapshotSave));
+    }
+
+    [TestMethod]
+    [DataRow("")]
+    [DataRow("snapshot-resume-v2")]
+    [DataRow("snapshot-resume-v1\n")]
+    public void UnknownResumeProtocolPreservesTheMarkerAndSave(string content)
+    {
+        var catalog = Catalog();
+        string main = DawnLaunchState.SavePathFor(Profiles, true);
+        new DawnSaveStore(main, catalog).Save(DawnCheckpoints.Create("dawn.automation", catalog));
+        byte[] bytes = File.ReadAllBytes(main);
+        string marker = Path.Combine(Profiles, DawnLaunchState.ResumeMarkerName);
+        File.WriteAllText(marker, content);
+        Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.PrepareCheckpoint("dawn.new_game", Profiles, catalog, true));
+        Assert.AreEqual(content, File.ReadAllText(marker));
+        CollectionAssert.AreEqual(bytes, File.ReadAllBytes(main));
+    }
+
+    [TestMethod]
+    public void FailedResumeNeverFallsBackToTheSelectedFixtureOrConsumesItsIntent()
+    {
+        var catalog = Catalog();
+        string marker = Path.Combine(Profiles, DawnLaunchState.ResumeMarkerName);
+        File.WriteAllText(marker, DawnLaunchState.SnapshotResumeMarker);
+        Assert.ThrowsException<FileNotFoundException>(() => DawnLaunchState.PrepareCheckpoint("dawn.ending", Profiles, catalog, true));
+        string main = DawnLaunchState.SavePathFor(Profiles, true);
+        new DawnSaveStore(main, catalog).Save(DawnCheckpoints.CreateNormal(catalog)); // Valid JSON, wrong mode.
+        byte[] wrongMode = File.ReadAllBytes(main);
+        Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.PrepareCheckpoint("dawn.ending", Profiles, catalog, true));
+        CollectionAssert.AreEqual(wrongMode, File.ReadAllBytes(main));
+        File.WriteAllText(main, "{broken main");
+        Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.PrepareCheckpoint("dawn.ending", Profiles, catalog, true));
+        Assert.AreEqual("{broken main", File.ReadAllText(main));
+        Assert.AreEqual(DawnLaunchState.SnapshotResumeMarker, File.ReadAllText(marker));
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ContinueRefusesWrongModeBackupBeforeItCanReplaceTheMain(bool developer)
+    {
+        var catalog = Catalog();
+        string path = DawnLaunchState.SavePathFor(Profiles, developer);
+        var main = DawnLaunchState.CreateNew(catalog, developer);
+        new DawnSaveStore(path, catalog).Save(main);
+        new DawnSaveStore(path + ".bak", catalog).Save(DawnLaunchState.CreateNew(catalog, !developer));
+        byte[] before = File.ReadAllBytes(path), backupBefore = File.ReadAllBytes(path + ".bak");
+        Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.Continue(Profiles, catalog, developer, backup: true));
+        CollectionAssert.AreEqual(before, File.ReadAllBytes(path));
+        CollectionAssert.AreEqual(backupBefore, File.ReadAllBytes(path + ".bak"));
+        Assert.IsFalse(File.Exists(path + ".tmp"));
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ExplicitContinueRecoveryPreservesCorruptMainAndTheGoodBackupInEachMode(bool developer)
+    {
+        var catalog = Catalog();
+        string path = DawnLaunchState.SavePathFor(Profiles, developer);
+        var store = new DawnSaveStore(path, catalog);
+        var state = DawnLaunchState.CreateNew(catalog, developer);
+        store.Save(state); state.PlayerHP = 79; store.Save(state);
+        byte[] goodBackup = File.ReadAllBytes(store.BackupPath);
+        File.WriteAllText(path, "{broken current");
+        Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.Continue(Profiles, catalog, developer, backup: false));
+        Assert.AreEqual("{broken current", File.ReadAllText(path));
+        var recovered = DawnLaunchState.Continue(Profiles, catalog, developer, backup: true);
+        Assert.AreEqual(100.0, recovered.PlayerHP);
+        Assert.AreEqual(state.SaveId, recovered.SaveId);
+        Assert.AreEqual(100.0, new DawnSaveStore(path, catalog).Load().PlayerHP);
+        CollectionAssert.AreEqual(goodBackup, File.ReadAllBytes(store.BackupPath));
+        string archive = Directory.GetFiles(Path.GetDirectoryName(path)!, "journey.json.corrupt-*").Single();
+        Assert.AreEqual("{broken current", File.ReadAllText(archive));
+        Assert.IsFalse(File.Exists(store.TempPath));
+    }
+
+    [TestMethod]
+    public void BothCorruptFilesAreRetainedAndCannotProduceAnAutomaticNewJourney()
+    {
+        var catalog = Catalog();
+        string path = DawnLaunchState.SavePathFor(Profiles, false);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, "{broken main"); File.WriteAllText(path + ".bak", "{broken backup");
+        Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.Continue(Profiles, catalog, false, false));
+        Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.Continue(Profiles, catalog, false, true));
+        Assert.AreEqual("{broken main", File.ReadAllText(path));
+        Assert.AreEqual("{broken backup", File.ReadAllText(path + ".bak"));
+        Assert.IsFalse(File.Exists(path + ".tmp"));
+        Assert.AreEqual(2, Directory.GetFiles(Path.GetDirectoryName(path)!).Length);
+    }
+}

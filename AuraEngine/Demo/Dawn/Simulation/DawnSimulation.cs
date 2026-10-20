@@ -38,7 +38,7 @@ public sealed partial class DawnSimulation
         return DawnActionResult.Ok(recipe.OutputAmount);
     }
 
-    public DawnActionResult TryPlaceDevice(string typeId, string instanceId, int x, int y, string regionId,
+    public DawnActionResult CheckPlaceDevice(string typeId, string instanceId, int x, int y, string regionId,
         string areaId = "dawn.surface", bool onCopperDeposit = false)
     {
         if (!this._catalog.Devices.TryGetValue(typeId, out var type) || !this._catalog.Regions.ContainsKey(regionId) || string.IsNullOrWhiteSpace(instanceId) || string.IsNullOrWhiteSpace(areaId))
@@ -53,6 +53,15 @@ public sealed partial class DawnSimulation
             if ((long)x < (long)other.X + otherType.Width && (long)x + type.Width > other.X && (long)y < (long)other.Y + otherType.Height && (long)y + type.Height > other.Y)
                 return DawnActionResult.Fail("occupied", "装置占地重叠。");
         }
+        return DawnInventory.TryPlanExchange(this._catalog, this.Inventory.Capture(), Amounts(type.ItemId, 1), Empty, out _);
+    }
+
+    public DawnActionResult TryPlaceDevice(string typeId, string instanceId, int x, int y, string regionId,
+        string areaId = "dawn.surface", bool onCopperDeposit = false)
+    {
+        var check = this.CheckPlaceDevice(typeId, instanceId, x, y, regionId, areaId, onCopperDeposit);
+        if (!check.Success) return check;
+        var type = this._catalog.Devices[typeId];
         var packed = this.Inventory.Capture().Slots.FirstOrDefault(s => s?.ItemId == type.ItemId);
         var result = this.Inventory.TryExchange(Amounts(type.ItemId, 1), Empty);
         if (!result.Success) return result;

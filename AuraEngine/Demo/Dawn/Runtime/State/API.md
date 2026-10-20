@@ -38,6 +38,14 @@ Catalog `SourceDirectory` records the actual runtime CSV directory. It must cont
 
 The runtime saves stable landing/respawn positions; an in-flight void coordinate fails land validation. If mid-flight persistence is added later, extend the versioned outer DTO with a reviewed flight state rather than weakening position checks.
 
+## Studio launch and snapshot intent
+
+`DawnLaunchState` is the graphics-free launch policy used by `DawnModule`. `SavePathFor(profilesDirectory, developer)` selects separate player/developer journey files. `CreateNew` builds a normal empty run for player mode and an explicitly marked `dawn.new_game` developer empty run inside Studio; a developer title-screen new game never opens the ordinary player path.
+
+`PrepareCheckpoint(id, profilesDirectory, catalog, allowSnapshotResume)` validates the exact eight IDs. Without resume intent it creates a fresh fixture with fresh SaveId/SessionId. On first startup with `dawn-resume.flag`, only the exact UTF-8 text `snapshot-resume-v1` is accepted. It loads and validates the complete developer save without replacing it with the selected fixture. Missing/corrupt saves, unknown marker versions and mismatched RunKind fail while preserving all files. The returned `DawnPreparedCheckpoint.Accept()` consumes the marker only after `OpenWorld` accepts the prepared state; a failed preparation/scene entry retains the intent for diagnosis/retry.
+
+`Continue` validates RunKind/profile mode before a chosen backup can replace the main file. Valid backup recovery retains the same-store recovery transaction and corrupt-file archive. It does not silently fall back, start a new game or reinterpret a developer fixture as normal player progress. Studio snapshot restore copies the whole isolated runtime/Profiles tree, so an unchanged SaveId resumes the corresponding world inside the new session directory; a fresh checkpoint uses a new world identity.
+
 ## Checkpoint scope and point correction
 
 Exactly eight IDs are accepted: `dawn.new_game`, `dawn.first_ingot`, `dawn.automation`, `dawn.flight_ready`, `dawn.guardian`, `dawn.talisman`, `dawn.crossing`, `dawn.ending`. A region ID is not a checkpoint ID. `CreateNormal` shares the new-game spawn while keeping a distinct normal run, no fixture history and fresh IDs.

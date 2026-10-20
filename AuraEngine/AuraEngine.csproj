@@ -204,5 +204,8 @@
     <None Update="Content\Textures\over_oak_tree.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="Content\Textures\over_grass0.png;Content\Textures\over_grass1.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup> 
 </Project>

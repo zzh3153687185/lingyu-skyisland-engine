@@ -29,6 +29,8 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
 
     private readonly record struct GroundPoint(double X, double Y);
     private readonly record struct MeshKey(int X, int Y, int Texture, bool Path);
+    private readonly record struct PathSegment(GroundPoint A, GroundPoint B, double Width);
+    private sealed record PaintedTile(int X, int Y, bool Path, col[] Pixels);
 
     // Visual guides only. All physics and mining still use DawnMap and DawnSession.
     private static readonly GroundPoint[][] Paths =
@@ -41,22 +43,22 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         new GroundPoint[] { new(60,0), new(63,1), new(67,0), new(73,-1) },
         new GroundPoint[] { new(145,1), new(150,0), new(156,-2) }
     };
+    private static readonly PathSegment[] Segments = MakeSegments();
 
     private sealed class MeshBuilder
     {
         public readonly List<Vp3ct> Vertices = new();
         public readonly List<int> Indices = new();
 
-        public void Tile(int x, int y, float depth, col tint)
+        public void Tile(int x, int y, float depth, vec2 uv0, vec2 uv1)
         {
             int i = Vertices.Count;
-            // This is an owned, cropped 32px texture, not an atlas subrectangle. Full UVs
-            // preserve integer pixel density; PointClamp cannot bleed into a source border.
-            const float lo = 0, hi = 1;
-            Vertices.Add(new(new(x,y,depth),tint,new(lo,lo)));
-            Vertices.Add(new(new(x+1,y,depth),tint,new(hi,lo)));
-            Vertices.Add(new(new(x+1,y+1,depth),tint,new(hi,hi)));
-            Vertices.Add(new(new(x,y+1,depth),tint,new(lo,hi)));
+            // Each tile has a one-pixel replicated gutter in the owned atlas. Point sampling
+            // retains the existing 32 logical pixels per cell at both integer and fractional zoom.
+            Vertices.Add(new(new(x,y,depth),col.White,uv0));
+            Vertices.Add(new(new(x+1,y,depth),col.White,new(uv1.X,uv0.Y)));
+            Vertices.Add(new(new(x+1,y+1,depth),col.White,uv1));
+            Vertices.Add(new(new(x,y+1,depth),col.White,new(uv0.X,uv1.Y)));
             Indices.Add(i); Indices.Add(i+1); Indices.Add(i+2);
             Indices.Add(i); Indices.Add(i+2); Indices.Add(i+3);
         }
@@ -87,15 +89,12 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
             _effect = MatrixTransformShader.NewVP3CT();
             _effect.Discard = true;
             _effect.DiscardThreshold = .5f;
-            _textures.Add(CopyOpaqueTile(Textures.BlockGrass,null,"DawnGroundGrass"));
-            _textures.Add(CopyOpaqueTile(Textures.BlockSand,_textures[0],"DawnGroundSand"));
-            _textures.Add(CopyOpaqueTile(Textures.BlockSandstone,_textures[0],"DawnGroundStone"));
             BuildMeshes();
         }
         catch { DisposeResources(); throw; }
     }
 
-    private static Texture2D CopyOpaqueTile(SpriteSet sprite, Texture2D? background, string name)
+    private static col[] ReadOpaqueTile(SpriteSet sprite, col[]? background, string name)
     {
         // SpriteSet owns the original. PixelExtend's neutral rectangle is (4,4,32,32),
         // whereas Grass's neutral is tile 8. Never stretch the whole 40x40 source onto one cell.
@@ -106,9 +105,8 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
             || sx+TilePixels > source.Width || sy+TilePixels > source.Height)
             throw new InvalidOperationException("Dawn ground requires a valid 32x32 neutral tile: "+name);
         var sourcePixels = new col[source.Width*source.Height]; source.GetData(sourcePixels);
-        var below = new col[TilePixels*TilePixels];
-        if (background is not null) background.GetData(below);
-        else Array.Fill(below,new col(96,117,64));
+        var below = background ?? new col[TilePixels*TilePixels];
+        if (background is null) Array.Fill(below,new col(96,117,64));
         var pixels = new col[TilePixels*TilePixels];
         for (int y=0; y<TilePixels; y++) for (int x=0; x<TilePixels; x++)
         {
@@ -119,83 +117,165 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                 (byte)((p.G*a+b.G*inverse+127)/255),
                 (byte)((p.B*a+b.B*inverse+127)/255),(byte)255);
         }
-        Texture2D result = new(GameStates.Global.Device,TilePixels,TilePixels,false,SurfaceFormat.Color) { Name=name };
-        try { result.SetData(pixels); return result; }
-        catch { result.Dispose(); throw; }
+        return pixels;
     }
 
     private void BuildMeshes()
     {
-        var builders = new Dictionary<MeshKey,MeshBuilder>();
-        void Add(int x, int y, int texture, bool path, col tint)
-        {
-            var key = new MeshKey((int)Math.Floor((double)x/BucketSize),(int)Math.Floor((double)y/BucketSize),texture,path);
-            if (!builders.TryGetValue(key,out var builder)) builders.Add(key,builder=new());
-            builder.Tile(x,y,path?PathDepth:RegionDepth,tint);
-        }
+        col[] grass=ReadOpaqueTile(Textures.BlockGrass,null,"grass");
+        col[] sand=ReadOpaqueTile(Textures.BlockSand,grass,"sand");
+        col[] stone=ReadOpaqueTile(Textures.BlockSandstone,grass,"stone");
+        // Preserve actual material detail, but remove the source sand's yellow saturation and
+        // the large sandstone pebbles' hard black outline. No source asset is rewritten.
+        col[] soil=Palette(sand,new col(119,114,96),.42);
+        col[] courtyard=Palette(stone,new col(128,128,114),.36);
+        col[] springStone=Palette(stone,new col(121,132,123),.32);
+        col[] ancientStone=Palette(stone,new col(114,123,118),.40);
+        col[] copperStone=Palette(stone,new col(137,112,84),.42);
+        var tiles=new List<PaintedTile>();
 
-        // Finite bounds enclose all three dawn-0.1 islands; no terrain or save is generated here.
+        // Shape boundaries are evaluated in world coordinates at each original logical pixel,
+        // not randomized once per tile. This eliminates the old square grass/sand checkerboard.
         for (int y=-30; y<30; y++) for (int x=-40; x<170; x++)
         {
             if (!InteriorTile(x,y)) continue;
-            double px=x+.5, py=y+.5;
-            uint h=Hash(x,y);
-            bool copper=DawnMap.CopperDeposit(x,y);
-            bool home=Oval(px,py,-1,0,5.5,3.8,h);
-            bool spring=Oval(px,py,11,-3,6.2,4.6,h);
-            bool cave=Oval(px,py,-18,-12,3.4,2.5,h);
-            bool relic=Oval(px,py,18,-18,4,3.1,h);
-            bool ridge=Oval(px,py,67,0,4.4,3.2,h);
-            bool arrival=Oval(px,py,150,0,5.5,3.2,h);
-            int variation=(int)(h%13)-6;
-            if (copper)
-                Add(x,y,2,false,Tint(202+variation,158+variation,108+variation));
-            else if (spring)
-                Add(x,y,2,false,Tint(166+variation,193+variation,176+variation));
-            else if (home || cave || relic || ridge || arrival)
-                Add(x,y,2,false,Tint(188+variation,183+variation,159+variation));
-            else if (Hash((int)Math.Floor(x/3d),(int)Math.Floor(y/3d))%11==0 && h%5!=0)
-                Add(x,y,0,false,Tint(221+variation,238+variation,211+variation));
-
-            double width=.83+(h%7)*.055;
-            if (PathDistance(px,py)<width)
-                Add(x,y,1,true,Tint(194+variation,178+variation,139+variation));
+            var nearby=new List<PathSegment>();
+            foreach (var segment in Segments)
+                if (SegmentDistance(x+.5,y+.5,segment)<1.8) nearby.Add(segment);
+            if (nearby.Count==0 && !NearApron(x+.5,y+.5) && !DawnMap.CopperDeposit(x,y)) continue;
+            var pixels=new col[TilePixels*TilePixels];
+            bool changed=false,pathTouched=false;
+            for (int sy=0; sy<TilePixels; sy++) for (int sx=0; sx<TilePixels; sx++)
+            {
+                int i=sy*TilePixels+sx;
+                double px=x+(sx+.5)/TilePixels, py=y+(sy+.5)/TilePixels;
+                col color=grass[i];
+                double home=SoftOval(px,py,-1,.2,5.4,3.6,.65);
+                double cave=SoftOval(px,py,-18,-12.1,3.1,2.25,.55);
+                double spring=SoftOval(px,py,14,-1.5,9,5.2,.8);
+                double relic=SoftOval(px,py,18,-18,4,3,.6);
+                double ridge=SoftOval(px,py,67,0,4.2,3.1,.8);
+                double arrival=SoftOval(px,py,150,0,5.4,3.3,.7);
+                color=Mix(color,courtyard[i],Math.Max(home,cave));
+                color=Mix(color,springStone[i],spring);
+                color=Mix(color,ancientStone[i],Math.Max(relic,arrival));
+                color=Mix(color,soil[i],ridge*.6);
+                if (DawnMap.CopperDeposit(x,y))
+                    color=Mix(color,copperStone[i],CopperCover(px,py));
+                double pathCover=0;
+                foreach (var segment in nearby)
+                {
+                    double width=segment.Width+.055*Math.Sin(px*.46+py*.31);
+                    pathCover=Math.Max(pathCover,Math.Clamp((width+.12-SegmentDistance(px,py,segment))/.24,0,1));
+                }
+                pathCover=PixelWeight(pathCover);
+                if (pathCover>0) { color=Mix(color,soil[i],pathCover); pathTouched=true; }
+                pixels[i]=color;
+                changed |= color!=grass[i];
+            }
+            if (changed) tiles.Add(new(x,y,pathTouched,pixels));
         }
-        foreach (var pair in builders)
-            _meshes.Add(new GroundMesh(pair.Key,pair.Value));
+        if (tiles.Count==0) return;
+
+        // At most 3468 interior cells fit in a <=2040px atlas; use replicated gutters rather
+        // than one texture per path-edge tile. The atlas is cached once, never written to disk.
+        const int stride=TilePixels+2;
+        int columns=Math.Min(60,(int)Math.Ceiling(Math.Sqrt(tiles.Count)));
+        int rows=(tiles.Count+columns-1)/columns;
+        if (rows>60) throw new InvalidOperationException("Dawn ground decoration exceeded its finite map atlas.");
+        int atlasWidth=columns*stride, atlasHeight=rows*stride;
+        var atlasPixels=new col[atlasWidth*atlasHeight];
+        var builders=new Dictionary<MeshKey,MeshBuilder>();
+        for (int index=0; index<tiles.Count; index++)
+        {
+            var tile=tiles[index]; int ox=index%columns*stride+1,oy=index/columns*stride+1;
+            for (int py=-1; py<=TilePixels; py++) for (int px=-1; px<=TilePixels; px++)
+                atlasPixels[(oy+py)*atlasWidth+ox+px]=tile.Pixels[Math.Clamp(py,0,TilePixels-1)*TilePixels+Math.Clamp(px,0,TilePixels-1)];
+            var key=new MeshKey((int)Math.Floor((double)tile.X/BucketSize),(int)Math.Floor((double)tile.Y/BucketSize),0,tile.Path);
+            if (!builders.TryGetValue(key,out var builder)) builders.Add(key,builder=new());
+            builder.Tile(tile.X,tile.Y,tile.Path?PathDepth:RegionDepth,
+                new((float)ox/atlasWidth,(float)oy/atlasHeight),
+                new((float)(ox+TilePixels)/atlasWidth,(float)(oy+TilePixels)/atlasHeight));
+        }
+        Texture2D atlas=new(GameStates.Global.Device,atlasWidth,atlasHeight,false,SurfaceFormat.Color){Name="DawnGroundComposition"};
+        try { atlas.SetData(atlasPixels); _textures.Add(atlas); }
+        catch { atlas.Dispose(); throw; }
+        foreach (var pair in builders) _meshes.Add(new GroundMesh(pair.Key,pair.Value));
     }
 
     private static bool InteriorTile(int x, int y)
         => DawnMap.IsGround(x+.5,y+.5) && DawnMap.IsGround(x,y) && DawnMap.IsGround(x+1,y)
             && DawnMap.IsGround(x,y+1) && DawnMap.IsGround(x+1,y+1);
 
-    private static bool Oval(double x, double y, double cx, double cy, double rx, double ry, uint hash)
-        => (x-cx)*(x-cx)/(rx*rx)+(y-cy)*(y-cy)/(ry*ry) < .90+(hash%7)*.025;
-
-    private static double PathDistance(double x, double y)
+    private static PathSegment[] MakeSegments()
     {
-        double best=double.PositiveInfinity;
-        foreach (var path in Paths) for (int i=1; i<path.Length; i++)
-        {
-            var a=path[i-1]; var b=path[i]; double dx=b.X-a.X,dy=b.Y-a.Y;
-            double t=Math.Clamp(((x-a.X)*dx+(y-a.Y)*dy)/(dx*dx+dy*dy),0,1);
-            double ox=x-a.X-t*dx, oy=y-a.Y-t*dy;
-            best=Math.Min(best,Math.Sqrt(ox*ox+oy*oy));
-        }
-        return best;
+        var result=new List<PathSegment>();
+        for (int p=0; p<Paths.Length; p++) for (int i=1; i<Paths[p].Length; i++)
+            result.Add(new(Paths[p][i-1],Paths[p][i],p is 3 or 4?.64:.75));
+        return result.ToArray();
     }
 
-    private static uint Hash(int x, int y)
+    internal static double GuidePathDistance(double x,double y)
     {
-        unchecked
-        {
-            uint h=(uint)x*374761393u+(uint)y*668265263u+73091u;
-            h=(h^(h>>13))*1274126177u; return h^(h>>16);
-        }
+        double result=double.PositiveInfinity;
+        foreach (var segment in Segments) result=Math.Min(result,SegmentDistance(x,y,segment));
+        return result;
     }
 
-    private static col Tint(int r,int g,int b)
-        => new((byte)Math.Clamp(r,0,255),(byte)Math.Clamp(g,0,255),(byte)Math.Clamp(b,0,255),(byte)255);
+    private static double SegmentDistance(double x,double y,PathSegment segment)
+    {
+        var a=segment.A; var b=segment.B; double dx=b.X-a.X,dy=b.Y-a.Y;
+        double t=Math.Clamp(((x-a.X)*dx+(y-a.Y)*dy)/(dx*dx+dy*dy),0,1);
+        double ox=x-a.X-t*dx,oy=y-a.Y-t*dy;
+        return Math.Sqrt(ox*ox+oy*oy);
+    }
+
+    private static double OvalDistance(double x,double y,double cx,double cy,double rx,double ry)
+        => (1-Math.Sqrt((x-cx)*(x-cx)/(rx*rx)+(y-cy)*(y-cy)/(ry*ry)))*Math.Min(rx,ry);
+
+    private static double SoftOval(double x,double y,double cx,double cy,double rx,double ry,double feather)
+    {
+        double edge=OvalDistance(x,y,cx,cy,rx,ry)+.11*Math.Sin(x*.71+y*.29)*Math.Cos(y*.53);
+        return PixelWeight(Math.Clamp((edge+feather*.5)/feather,0,1));
+    }
+
+    private static bool NearApron(double x,double y)
+        => OvalDistance(x,y,-1,.2,5.4,3.6)>-1.5 || OvalDistance(x,y,-18,-12.1,3.1,2.25)>-1.5
+            || OvalDistance(x,y,14,-1.5,9,5.2)>-1.5 || OvalDistance(x,y,18,-18,4,3)>-1.5
+            || OvalDistance(x,y,67,0,4.2,3.1)>-1.5 || OvalDistance(x,y,150,0,5.4,3.3)>-1.5;
+
+    private static double CopperCover(double x,double y)
+    {
+        double a=Math.Min(Math.Min(x-11,15-x),Math.Min(y+5,-1-y));
+        double b=Math.Min(Math.Min(x+7,13-x),Math.Min(y-11,19-y));
+        double edge=Math.Max(a,b);
+        double veins=.30+.13*Math.Sin(x*1.1+Math.Sin(y*.51));
+        return PixelWeight(Math.Clamp(edge/.7,0,1)*veins);
+    }
+
+    private static double PixelWeight(double value) => Math.Round(value*6)/6;
+
+    private static col[] Palette(col[] source,col target,double contrast)
+    {
+        double mean=0;
+        foreach (col pixel in source) mean+=Luma(pixel);
+        mean/=source.Length;
+        var result=new col[source.Length];
+        for (int i=0; i<source.Length; i++)
+        {
+            double relief=(Luma(source[i])-mean)*contrast;
+            result[i]=Opaque(target.R+relief,target.G+relief,target.B+relief);
+        }
+        return result;
+    }
+
+    private static double Luma(col c) => c.R*.2126+c.G*.7152+c.B*.0722;
+
+    private static col Opaque(double r,double g,double b)
+        => new((byte)Math.Clamp(Math.Round(r),0,255),(byte)Math.Clamp(Math.Round(g),0,255),(byte)Math.Clamp(Math.Round(b),0,255),(byte)255);
+
+    private static col Mix(col a,col b,double weight)
+        => Opaque(a.R+(b.R-a.R)*weight,a.G+(b.G-a.G)*weight,a.B+(b.B-a.B)*weight);
 
     public override void Update(IFrameEventArgs args) { }
 

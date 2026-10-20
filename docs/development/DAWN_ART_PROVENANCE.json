@@ -272,6 +272,26 @@
       ],
       "sha256": "8CCB11B4ADF74E849707822D107133EBCB2B08EDBD20636823674C209914ABEE",
       "status": "candidate; new sky-layer island-side composition requires actual resolution QA"
+    },
+    {
+      "file": "copper-ore-v1.png",
+      "sourceImage": "exec-5b56481b-40e9-4649-a14f-baaef5a41d8f.png",
+      "referenceImages": [
+        "cave-v1.png"
+      ],
+      "prompt": "One isolated top-down 3/4 copper ore node: broad dark-grey angular rocks, rust-orange native copper veins and bright facets; logical48x40 clean chunky pixel clusters, three-value shading, dark outline,12% transparent margins; no tools/ground/text/shadow/halo; match referenced cave.",
+      "sha256": "0CE5311155D1BAF25DD36E6630CE21FF1E89A31A373488C718FB741EDD79AFA4",
+      "status": "candidate imported and seen at world resource points; final UI icon and complete playthrough QA pending"
+    },
+    {
+      "file": "spirit-crystal-v1.png",
+      "sourceImage": "exec-dbc3390d-9f33-4118-9b66-565ecad3080e.png",
+      "referenceImages": [
+        "collector-sample-v2.png"
+      ],
+      "prompt": "One isolated cluster of three pale jade hexagonal spirit crystals on tiny dark-grey rock; logical32x40, mint/teal, three-tone shading, chunky crisp pixels and dark outline, transparent20% margins; no ring/frame/container/halo/shadow; match reference collector crystal.",
+      "sha256": "273EA8589889BAFFF48FA240B251996F7C6B4835B9D83D266793A381EADDAC2D",
+      "status": "candidate imported and seen at world resource points; final UI icon and complete playthrough QA pending"
     }
   ]
 }

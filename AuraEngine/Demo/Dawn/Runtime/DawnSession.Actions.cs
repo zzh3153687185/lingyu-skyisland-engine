@@ -79,19 +79,17 @@ public sealed partial class DawnSession
     private void UpdatePlacement()
     {
         if(!MouseSystem.IsLeftClick()||_placingType is null)return;
-        vec2 point=SceneData.PlayerController.MouseHandler.WorldPosition;
-        int x=(int)Math.Floor(point.X),y=(int)Math.Floor(point.Y);
-        var type=_catalog.Devices[_placingType];
-        bool valid=Distance(x+type.Width*.5,y+type.Height*.5,Position)<=4;
-        for(int py=y;py<y+type.Height;py++)for(int px=x;px<x+type.Width;px++)
-            valid&=DawnMap.Walkable(px+.5,py+.5,_save.SealOpen);
-        valid&=!(Position.X>x-.3&&Position.X<x+type.Width+.3&&Position.Y>y-.3&&Position.Y<y+type.Height+.3);
-        if(!valid){Toast(DawnText.Get("PlacementInvalid"));return;}
-        string id;
-        do{id="dawn.placed."+(++_deviceSequence);}while(_sim.State.Devices.ContainsKey(id));
-        var result=_sim.TryPlaceDevice(_placingType,id,x,y,DawnMap.Region(x+type.Width*.5,y+type.Height*.5),DawnMap.Area(x),DawnMap.CopperDeposit(x,y));
+        var placement=InspectPlacement(SceneData.PlayerController.MouseHandler.WorldPosition);
+        if(placement is null)return;
+        if(!placement.Check.Success)
+        {
+            if(placement.Check.Code=="placement_geometry")Toast(DawnText.Get("PlacementInvalid"));
+            else Result(placement.Check);
+            return;
+        }
+        var result=_sim.TryPlaceDevice(placement.Type.Id,placement.InstanceId,placement.X,placement.Y,placement.Region,placement.Area,placement.OnCopperDeposit);
         Result(result);
-        if(result.Success){_placingType=null;_selectedDevice=id;SetOverlay("device");}
+        if(result.Success){_deviceSequence=placement.Sequence;_placingType=null;_selectedDevice=placement.InstanceId;SetOverlay("device");}
     }
     private void UpdateLinkTarget()=>HandleLinkDrag();
     private void HandleLinkDrag()
@@ -181,20 +179,28 @@ public sealed partial class DawnSession
         if(_flying)return;
         var result=_sim.TryReserveFlightEnergy();if(!result.Success){Result(result);return;}
         _flightOrigin=Position;_flightTarget=Position.X>48?new vec2(27,0):new vec2(60,0);
-        _flying=true;_flightReturning=false;_flightProgress=0;_flightLane=0;SetOverlay("");Save();
+        _flying=true;_flightReturning=false;_flightProgress=0;_flightLane=0;ResetFlightControls();SetOverlay("");Save();
     }
     private void UpdateFlight(double dt)
     {
+        if(_flightControlsReturning!=_flightReturning||_flightControlsOrigin!=_flightOrigin||_flightControlsTarget!=_flightTarget)ResetFlightControls();
         var keys=Microsoft.Xna.Framework.Input.Keyboard.GetState();
-        double speed=(_sim.IsGliderFireTuned?1.1:1)*(keys.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.W)?1.15:keys.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.S)?.85:1);
+        double speed=(_sim.IsGliderFireTuned?1.1:1)*(keys.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.W)?1.15:keys.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.S)?.85:_flightMouseSpeed);
         _flightProgress=Math.Min(1,_flightProgress+dt*speed/10);
-        _flightLane=Math.Clamp(_flightLane+(keys.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.D)?1:0)*dt*3-(keys.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.A)?1:0)*dt*3,-3,3);
+        bool left=keys.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.A),right=keys.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.D);
+        if(left||right)
+        {
+            _flightMouseLaneTarget=null;
+            _flightLane=Math.Clamp(_flightLane+(right?1:0)*dt*3-(left?1:0)*dt*3,-3,3);
+        }
+        else if(_flightMouseLaneTarget is double target)
+            _flightLane=Math.Clamp(_flightLane+Math.Clamp(target-_flightLane,-dt*3,dt*3),-3,3);
         vec2 position=vec2.Lerp(_flightOrigin,_flightTarget,(float)_flightProgress)+new vec2(0,(float)(_flightLane*Math.Sin(_flightProgress*Math.PI)));
         SceneData.PlayerController.Entity.Data.Location=position;
         // Fixed wind obstacles are visible in the flight corridor; contact costs health, never more energy.
         if(_flightProgress>.4&&_flightProgress<.55&&Math.Abs(_flightLane)<.7)Damage(10,new vec2(0,-1));
         if(_flightProgress<1)return;
-        _flying=false;SceneData.PlayerController.Entity.Data.Location=_flightTarget;
+        _flying=false;ResetFlightControls();SceneData.PlayerController.Entity.Data.Location=_flightTarget;
         if(!_flightReturning&&_flightTarget.X>48)
         {_save.RidgeArrived=true;_sim.RecordGameplayEvent("flight_arrival","dawn.ridge");_sim.RecordDiscovery("dawn.ridge",true);Dialogue(new[]{"DialogueGuardian"});}
         Save();

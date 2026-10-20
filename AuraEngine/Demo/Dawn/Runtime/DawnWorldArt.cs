@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace AuraEngine.Demo.Dawn.Runtime;
 
@@ -69,15 +70,22 @@ public sealed partial class DawnSession
             Prop("landmark.workshop","Demo/Dawn/Art/workshop-v1.png",-2,-2,5,4);
             Prop("landmark.portal","Demo/Dawn/Art/portal-v1.png",18,-18,4,5);
             Prop("landmark.arrival","Demo/Dawn/Art/portal-v1.png",150,-2,4,5);
+            foreach(var scenery in DawnScenery.Props)
+            {
+                if(session._save.ResourceNodes.Values.Any(n=>DawnScenery.OverlapsPoint(scenery,n.X,n.Y)))continue;
+                if(session._sim.State.Devices.Values.Any(d=>DawnScenery.OverlapsFootprint(scenery,d.X,d.Y,session._catalog.Devices[d.TypeId].Width,session._catalog.Devices[d.TypeId].Height)))continue;
+                Prop(scenery.Id,scenery.Texture,scenery.X,scenery.Y,scenery.Width,scenery.Height);
+            }
             foreach(var node in session._save.ResourceNodes.Values)
             {
                 if(node.Remaining<=0)continue;
                 string tex=node.ItemId switch
                 {
                     "dawn.wood"=>"Textures/over_oak_tree.png",
-                    "dawn.stone" or "dawn.copper_ore"=>"Textures/over_gravel0.png",
+                    "dawn.stone"=>"Textures/over_gravel0.png",
+                    "dawn.copper_ore"=>"Demo/Dawn/Art/copper-ore-v1.png",
                     "dawn.herb"=>"Textures/over_flower_blue.png",
-                    "dawn.spirit_crystal"=>"Textures/item_spatial_ring.png",
+                    "dawn.spirit_crystal"=>"Demo/Dawn/Art/spirit-crystal-v1.png",
                     _=>"Textures/over_flower_red.png"
                 };
                 Prop(node.Id,tex,node.X,node.Y,node.ItemId=="dawn.wood"?2:1,node.ItemId=="dawn.wood"?3:1);

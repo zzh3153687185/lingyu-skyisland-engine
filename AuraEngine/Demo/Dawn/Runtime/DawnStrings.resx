@@ -174,4 +174,29 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="ToolbarPause" xml:space="preserve"><value>暂停</value></data>
   <data name="CaptureScreen" xml:space="preserve"><value>保存游戏截图</value></data>
   <data name="ToolbarLinks" xml:space="preserve"><value>物流 L</value></data>
+  <data name="UiEllipsis" xml:space="preserve"><value>…</value></data>
+  <data name="ToolbarBookShort" xml:space="preserve"><value>书册 B</value></data>
+  <data name="PlacementReady" xml:space="preserve"><value>可放置：左键确认；右键或 Esc 取消。</value></data>
+  <data name="PlacementFootprint" xml:space="preserve"><value>{0}　占地 {1}×{2}　位置 ({3},{4})</value></data>
+  <data name="FlightMouseHelp" xml:space="preserve"><value>点击选择航道和速度；键盘 A/D/W/S 优先。</value></data>
+  <data name="FlightLaneLabel" xml:space="preserve"><value>航道</value></data>
+  <data name="FlightLaneLeft" xml:space="preserve"><value>左避</value></data>
+  <data name="FlightLaneCenter" xml:space="preserve"><value>居中</value></data>
+  <data name="FlightLaneRight" xml:space="preserve"><value>右避</value></data>
+  <data name="FlightSpeedLabel" xml:space="preserve"><value>速度</value></data>
+  <data name="FlightSpeedSlow" xml:space="preserve"><value>减速 0.85</value></data>
+  <data name="FlightSpeedCruise" xml:space="preserve"><value>巡航 1.00</value></data>
+  <data name="FlightSpeedFast" xml:space="preserve"><value>加速 1.15</value></data>
+  <data name="FlightSelectedControl" xml:space="preserve"><value>已选 {0}</value></data>
+  <data name="FlightControlState" xml:space="preserve"><value>航道偏移 {0:F1}　鼠标速度 {1:F2}</value></data>
+  <data name="WindowSizeChoice" xml:space="preserve"><value>{0}×{1}</value></data>
+  <data name="WindowSizeHelp" xml:space="preserve"><value>调整当前窗口尺寸，保持暂停。大窗口可能超出较小显示器的可见范围。</value></data>
+  <data name="WindowSizeFailed" xml:space="preserve"><value>窗口尺寸调整失败，已恢复原尺寸；详细原因见日志。</value></data>
+  <data name="TargetCombatTooFar" xml:space="preserve"><value>目标超过 8 格，请靠近后重新点击。</value></data>
+  <data name="TargetCombatLost" xml:space="preserve"><value>目标已离开当前岛屿或超过 8 格，锁定结束。</value></data>
+  <data name="TargetCombatBlocked" xml:space="preserve"><value>无法安全接近目标，锁定结束；请调整位置。</value></data>
+  <data name="TargetEnemyGuardian" xml:space="preserve"><value>遗迹守卫</value></data>
+  <data name="TargetEnemyMossling" xml:space="preserve"><value>苔虫</value></data>
+  <data name="TargetCombatStatus" xml:space="preserve"><value>已锁定 {0}　生命 {1}</value></data>
+  <data name="TargetCombatHint" xml:space="preserve"><value>自动接近与攻击；右键移动或打开菜单取消</value></data>
 </root>

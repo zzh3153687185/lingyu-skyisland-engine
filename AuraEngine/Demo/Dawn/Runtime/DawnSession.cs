@@ -91,7 +91,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _save.PlayerHP,position=new{Position.X,Position.Y},inputMode=_flying?"Flight":_overlay.Length>0?_overlay:_placingType is not null?"Placement":_linkSource is not null?"Linking":"World",
         _save.GameSeconds,inventory=_sim.Inventory.Capture(),energy=_sim.State.EnergyPools,batteryEnergy=_sim.State.BatteryEnergy,
         quests=_sim.State.CompletedQuests,technology=_sim.State.UnlockedTech,devices=_sim.State.Devices.Values,
-        links=_sim.State.Links.Values,enemies=_save.EnemyStates.Values,grave=_save.Grave
+        links=_sim.State.Links.Values,enemies=_save.EnemyStates.Values,grave=_save.Grave,combatTargetId=_combatTargetId
     };
     private void Toast(string text){_toast=text;_toastTime=4;}
     private void Result(DawnActionResult result)
@@ -105,7 +105,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         }
         else {Sounds.UIMenuTextClick.Play(.14f,0,0);Save();}
     }
-    private void SetOverlay(string value){CancelMouseMove();_autoGatherNode=null;_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
+    private void SetOverlay(string value){CancelTargetCombat();CancelMouseMove();_autoGatherNode=null;_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
     private void PauseSession()
     {
         if(_overlay=="pause")return;
@@ -176,11 +176,13 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
             for(int slot=0;slot<8;slot++)if(GameStates.KeyInput.OnPress((Keys)((int)Keys.D1+slot)))_handSlot=slot;
             if(MouseSystem.IsRightClick()&&!_canvas.IsPointerOverControl())
             {
+                CancelTargetCombat();
                 _autoGatherNode=null;
                 if(_placingType is not null||_linkingMode){_placingType=null;_linkSource=null;_linkingMode=false;Toast(DawnText.Get("Cancelled"));}
                 else if(!RequestMouseMove(SceneData.PlayerController.MouseHandler.WorldPosition))Toast(DawnText.Get("NavigationBlocked"));
             }
-            bool moved=Move(dt);moved=MoveMouse(dt)||moved;
+            bool moved=Move(dt);
+            if(_combatTargetId is null)moved=MoveMouse(dt)||moved;
             if(!consumed)
             {
                 if(_placingType is not null)UpdatePlacement();
@@ -193,11 +195,17 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
                     if(MouseSystem.IsLeftClick())
                     {
                         vec2 mouse=SceneData.PlayerController.MouseHandler.WorldPosition;
-                        var resource=_save.ResourceNodes.Values.Where(n=>n.Remaining>0&&Distance(n.X,n.Y,mouse)<1&&Distance(n.X,n.Y,Position)<=2).OrderBy(n=>Distance(n.X,n.Y,mouse)).FirstOrDefault();
-                        _autoGatherNode=resource?.Id;
-                        if(resource is null)Attack();else CancelMouseMove();
+                        if(!TrySelectCombatTarget(mouse))
+                        {
+                            CancelTargetCombat();
+                            var resource=_save.ResourceNodes.Values.Where(n=>n.Remaining>0&&Distance(n.X,n.Y,mouse)<1&&Distance(n.X,n.Y,Position)<=2).OrderBy(n=>Distance(n.X,n.Y,mouse)).FirstOrDefault();
+                            _autoGatherNode=resource?.Id;
+                            if(resource is null)Attack();else CancelMouseMove();
+                        }
                     }
-                    Gather(dt,moved);
+                    bool targeted=_combatTargetId is not null;
+                    if(targeted)moved=UpdateTargetCombat(dt,!moved)||moved;
+                    if(!targeted)Gather(dt,moved);
                 }
             }
         }
@@ -231,6 +239,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         vec2 delta=new((keys.IsKeyDown(Keys.D)||keys.IsKeyDown(Keys.Right)?1:0)-(keys.IsKeyDown(Keys.A)||keys.IsKeyDown(Keys.Left)?1:0),
             (keys.IsKeyDown(Keys.S)||keys.IsKeyDown(Keys.Down)?1:0)-(keys.IsKeyDown(Keys.W)||keys.IsKeyDown(Keys.Up)?1:0));
         if(delta==vec2.Zero)return false;
+        CancelTargetCombat();
         CancelMouseMove();
         delta/=delta.Length();_facing=delta;delta*=3.5f*(float)seconds;
         vec2 p=Position;

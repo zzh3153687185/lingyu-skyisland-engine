@@ -22,18 +22,20 @@ public sealed partial class DawnSession
         for(int i=1;i<steps;i++)if(!DawnMap.Walkable(a.X+(b.X-a.X)*i/steps,a.Y+(b.Y-a.Y)*i/steps,_save.SealOpen))return false;
         return true;
     }
-    private void Attack()
+    private void Attack()=>AttackAt(SceneData.PlayerController.MouseHandler.WorldPosition);
+    private bool InAttackRange(vec2 target)=>(target-Position).Length()<=1.3&&ClearLine(Position,target);
+    private void AttackAt(vec2 target,string? onlyTargetId=null)
     {
         if(_attackCooldown>0)return;
-        vec2 direction=SceneData.PlayerController.MouseHandler.WorldPosition-Position;
+        vec2 direction=target-Position;
         if(direction.LengthSquared()>.01)_facing=direction/direction.Length();
         _attackCooldown=.45;_attackVisual=.18f;
         string? held=_sim.Inventory.Capture().Slots[_handSlot]?.ItemId;
         int damage=held=="dawn.copper_blade"?20:held=="dawn.stone_blade"?12:5;
-        foreach(var enemy in _save.EnemyStates.Values.Where(e=>!e.Defeated))
+        foreach(var enemy in _save.EnemyStates.Values.Where(e=>!e.Defeated&&(onlyTargetId is null||e.Id==onlyTargetId)))
         {
             vec2 ep=new((float)enemy.X,(float)enemy.Y),delta=ep-Position;
-            if(delta.Length()>1.3||delta.X*_facing.X+delta.Y*_facing.Y<-.1||!ClearLine(Position,ep))continue;
+            if(!InAttackRange(ep)||delta.X*_facing.X+delta.Y*_facing.Y<-.1)continue;
             enemy.HP=Math.Max(0,enemy.HP-damage);
             if(_brains.TryGetValue(enemy.Id,out var hitBrain))hitBrain.HitSeconds=.16;
             Sounds.BlockBreakLeaf.Play(.18f,.3f,0);
@@ -114,6 +116,7 @@ public sealed partial class DawnSession
     private void Die()
     {
         if(_overlay=="dead")return;
+        CancelTargetCombat();
         vec2 gravePoint=_flying?_flightOrigin:Position;
         var drops=new Dictionary<string,long>();var snapshot=_sim.Inventory.Capture();
         foreach(var group in snapshot.Slots.Where(s=>s is not null&&_catalog.Items[s.ItemId].Category=="material").GroupBy(s=>s!.ItemId))

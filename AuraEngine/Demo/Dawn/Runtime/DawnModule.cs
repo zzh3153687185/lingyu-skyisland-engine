@@ -14,14 +14,13 @@ public static class DawnModule
 {
     public static DawnSession? Current { get; internal set; }
     public static DawnPlaythroughState? Pending { get; private set; }
-    public static string SavePath => Path.GetFullPath(Path.Combine(FileBuffer.ProfileDirectory, "Dawn", DevelopmentRuntime.IsEnabled ? "developer" : "player", "journey.json"));
+    public static string SavePath => DawnLaunchState.SavePathFor(FileBuffer.ProfileDirectory, DevelopmentRuntime.IsEnabled);
     public static DawnCatalog LoadCatalog() => DawnCatalog.LoadCsvDirectory(Path.Combine("Content", "Demo", "Dawn", "Config"));
     public static void Register()
     {
         DevelopmentRuntime.RegisterContentMode("dawn", () => GameStates.ChangeScene(new DawnTitleScene()));
-        foreach (string node in new[] { "new_game", "first_ingot", "automation", "flight_ready", "guardian", "talisman", "crossing", "ending" })
+        foreach (string id in DawnCheckpoints.Ids)
         {
-            string id = "dawn." + node;
             DevelopmentRuntime.RegisterNode(id, () => OpenCheckpoint(id), () => Current is { Initialized: true }, () => Current?.Save());
         }
         DevelopmentRuntime.RegisterInspector("dawn", () => Current?.Inspect());
@@ -33,23 +32,22 @@ public static class DawnModule
         DawnCatalog catalog = LoadCatalog();
         // A restored full-session snapshot resumes its saved state; explicit in-process navigation
         // replaces it with a fresh fixture. The workbench marks restore intent in the runtime directory.
-        bool resume = Current is null && File.Exists(Path.Combine("Profiles", "dawn-resume.flag")) && File.Exists(SavePath);
-        Pending = resume ? new DawnSaveStore(SavePath, catalog).Load() : DawnCheckpoints.Create(id, catalog);
-        if (resume) File.Delete(Path.Combine("Profiles", "dawn-resume.flag"));
+        if (!DevelopmentRuntime.IsEnabled) throw new InvalidOperationException("Developer checkpoints require a development session.");
+        var prepared = DawnLaunchState.PrepareCheckpoint(id, FileBuffer.ProfileDirectory, catalog, allowSnapshotResume: Current is null);
+        Pending = prepared.State;
         OpenWorld();
+        prepared.Accept();
     }
     public static void NewGame()
     {
-        Pending = DawnCheckpoints.CreateNormal(LoadCatalog());
+        Pending = DawnLaunchState.CreateNew(LoadCatalog(), DevelopmentRuntime.IsEnabled);
         // Keep every previous playthrough; starting a new game never destroys an old save.
         DawnWorldProfiles.ArchivePrevious(SavePath);
         OpenWorld();
     }
     public static void Continue(bool backup = false)
     {
-        DawnSaveStore store = new(SavePath, LoadCatalog());
-        Pending = backup ? store.LoadBackup() : store.Load();
-        if (backup) store.Save(Pending); // Retain the explicit recovery decision on this store instance.
+        Pending = DawnLaunchState.Continue(FileBuffer.ProfileDirectory, LoadCatalog(), DevelopmentRuntime.IsEnabled, backup);
         OpenWorld();
     }
     private static void OpenWorld()
