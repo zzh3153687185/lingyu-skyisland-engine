@@ -14,6 +14,7 @@ public sealed partial class DawnSession
         public double Timer;
         public vec2 Direction;
         public int ExtraCharges;
+        public double HitSeconds;
     }
     private bool ClearLine(vec2 a,vec2 b)
     {
@@ -34,6 +35,8 @@ public sealed partial class DawnSession
             vec2 ep=new((float)enemy.X,(float)enemy.Y),delta=ep-Position;
             if(delta.Length()>1.3||delta.X*_facing.X+delta.Y*_facing.Y<-.1||!ClearLine(Position,ep))continue;
             enemy.HP=Math.Max(0,enemy.HP-damage);
+            if(_brains.TryGetValue(enemy.Id,out var hitBrain))hitBrain.HitSeconds=.16;
+            Sounds.BlockBreakLeaf.Play(.18f,.3f,0);
             if(enemy.HP>0)continue;
             enemy.Defeated=true;enemy.RespawnSeconds=0;_sim.RecordGameplayEvent("killed",enemy.TypeId);
             if(enemy.TypeId!="dawn.enemy.guardian")
@@ -53,6 +56,7 @@ public sealed partial class DawnSession
                 continue;
             }
             if(!_brains.TryGetValue(enemy.Id,out var brain))_brains.Add(enemy.Id,brain=new());
+            brain.HitSeconds=Math.Max(0,brain.HitSeconds-dt);
             vec2 ep=new((float)enemy.X,(float)enemy.Y);
             double distance=Distance(enemy.X,enemy.Y,Position);
             bool active=!_flying&&DawnMap.Area(enemy.X)==DawnMap.Area(Position.X)&&distance<(guardian?11:6)&&Distance(-18,-12,Position)>6&&Distance(0,0,Position)>6;
@@ -102,7 +106,7 @@ public sealed partial class DawnSession
     {
         if(_save.InvulnerabilitySeconds>0||_save.PlayerHP<=0)return;
         _save.PlayerHP=Math.Max(0,_save.PlayerHP-amount);_save.InvulnerabilitySeconds=.6;
-        _gatherNode=null;_gatherProgress=0;
+        _autoGatherNode=null;_gatherNode=null;_gatherProgress=0;CancelMouseMove();
         if(direction.Length()>.01&&!_flying)
         {vec2 next=Position+direction/direction.Length()*.4f;if(CanStand(next))SceneData.PlayerController.Entity.Data.Location=next;}
         Sounds.UIError.Play(.18f,-.6f,0);

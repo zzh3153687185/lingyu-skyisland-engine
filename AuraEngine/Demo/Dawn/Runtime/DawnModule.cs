@@ -25,6 +25,7 @@ public static class DawnModule
             DevelopmentRuntime.RegisterNode(id, () => OpenCheckpoint(id), () => Current is { Initialized: true }, () => Current?.Save());
         }
         DevelopmentRuntime.RegisterInspector("dawn", () => Current?.Inspect());
+        DevelopmentRuntime.RegisterInspector("input", () => GameStates.KeyInput.CaptureDiagnostics());
         DevelopmentRuntime.RegisterShutdownHandler(() => Current?.Save());
     }
     public static void OpenCheckpoint(string id)
@@ -41,7 +42,7 @@ public static class DawnModule
     {
         Pending = DawnCheckpoints.CreateNormal(LoadCatalog());
         // Keep every previous playthrough; starting a new game never destroys an old save.
-        if (File.Exists(SavePath)) File.Move(SavePath, SavePath + ".previous-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff"));
+        DawnWorldProfiles.ArchivePrevious(SavePath);
         OpenWorld();
     }
     public static void Continue(bool backup = false)
@@ -54,7 +55,7 @@ public static class DawnModule
     private static void OpenWorld()
     {
         Current = null;
-        string directory = DevelopmentRuntime.IsEnabled ? "dawn-developer" : "dawn-player";
+        string directory = DawnWorldProfiles.DirectoryFor(Pending??throw new InvalidOperationException("No Dawn playthrough is prepared."),DevelopmentRuntime.IsEnabled);
         string settingsPath = Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, directory, "world_settings.json");
         World world = File.Exists(settingsPath) ? new World(directory) : new World(new WorldSettings(directory)
         {

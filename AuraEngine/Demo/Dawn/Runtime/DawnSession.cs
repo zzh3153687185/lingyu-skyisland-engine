@@ -6,6 +6,7 @@ using AuraEngine.Framework.Input;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Sandbox;
 using AuraEngine.Scenes.Worlds;
+using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
@@ -21,10 +22,13 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     private DawnSimulation _sim = null!;
     private DawnSaveStore _store = null!;
     private readonly DawnCanvas _canvas = new();
+    private DawnGroundArt _groundArt = null!;
     private string _overlay = "";
+    private string _overlayBeforePause = "";
     private string _toast = "";
     private double _toastTime, _attackCooldown, _foodCooldown, _saveClock;
     private string? _selectedDevice, _placingType, _linkSource, _gatherNode;
+    private string? _autoGatherNode;
     private string _linkItem = "";
     private double _gatherProgress;
     private vec2 _facing = vec2.UnitY;
@@ -46,6 +50,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     public override void Initialize(ISceneData data)
     {
         base.Initialize(data);
+        InputMethodManager.Instance.CloseInputMethod();
         SceneData.SurfaceManager.WorldUI.RenderOrder=Microsoft.Xna.Framework.Graphics.SpriteSortMode.Deferred;
         _catalog=DawnModule.LoadCatalog();
         _save=DawnModule.Pending ?? throw new InvalidOperationException("Dawn scene has no prepared playthrough state.");
@@ -54,11 +59,12 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _store=new(DawnModule.SavePath,_catalog);
         SceneData.PlayerController.Entity.Data.Location=new((float)_save.PlayerX,(float)_save.PlayerY);
         SceneData.World.GlobalData.WorldRespawnPoint=new(-18,-12);
-        SceneData.World.GlobalData.WorldStandardTimeTicks=7000;
+        if(_save.GameSeconds==0)SceneData.World.GlobalData.WorldStandardTimeTicks=7000;
         _facing=new((float)_save.FacingX,(float)_save.FacingY);
         AddInstance(new DawnWorldArt(this){Surface=SceneData.SurfaceManager.World});
+        AddInstance(_groundArt=new DawnGroundArt(){Surface=SceneData.SurfaceManager.World});
         DawnModule.Current=this;
-        Destroy+=(_,_)=>{if(ReferenceEquals(DawnModule.Current,this))DawnModule.Current=null;_canvas.Dispose();};
+        Destroy+=(_,_)=>{if(ReferenceEquals(DawnModule.Current,this))DawnModule.Current=null;_canvas.Dispose();_skyCanvas.Dispose();};
         if(!_save.BookAcquired) Dialogue(new[]{"DialogueWake","DialogueBook"});
         SyncPlayer(); Save();
     }
@@ -99,7 +105,16 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         }
         else {Sounds.UIMenuTextClick.Play(.14f,0,0);Save();}
     }
-    private void SetOverlay(string value){_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
+    private void SetOverlay(string value){CancelMouseMove();_autoGatherNode=null;_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
+    private void PauseSession()
+    {
+        if(_overlay=="pause")return;
+        _overlayBeforePause=_overlay;SetOverlay("pause");
+    }
+    private void ResumeSession()
+    {
+        string previous=_overlayBeforePause;_overlayBeforePause="";SetOverlay(previous);
+    }
     private void Dialogue(string[] keys,Action? done=null)
     {_dialogue=keys;_dialogueIndex=0;_dialogueDone=done;SetOverlay("dialogue");}
     private void AdvanceDialogue()
@@ -113,9 +128,11 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _toastTime=Math.Max(0,_toastTime-dt);_attackVisual=Math.Max(0,_attackVisual-(float)dt);
         if(!GameStates.GameOnFocus)
         {
-            if(_wasFocused){_wasFocused=false;_awaitRelease=true;SetOverlay("pause");}
+            SceneData.World.GlobalData.TimeFlow=false;
+            if(_wasFocused){_wasFocused=false;_awaitRelease=true;PauseSession();}
             return;
         }
+        if(!_wasFocused)InputMethodManager.Instance.CloseInputMethod();
         _wasFocused=true;
         if(GameStates.KeyInput.OnPress(Keys.F12))_captureRequested=true;
         if(_awaitRelease)
@@ -128,9 +145,12 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         {SetOverlay("");return;}
         if(GameStates.KeyInput.OnPress(Keys.Escape))
         {
-            if(_flying)SetOverlay(_overlay=="flight_abort"?"":"flight_abort");
+            if(_overlay=="pause")ResumeSession();
+            else if(_overlay is "dialogue" or "dead" or "ending")PauseSession();
+            else if(_flying)SetOverlay(_overlay=="flight_abort"?"":"flight_abort");
             else if(_placingType is not null||_linkingMode){_placingType=null;_linkSource=null;_linkingMode=false;Toast(DawnText.Get("Cancelled"));}
-            else SetOverlay(_overlay.Length>0?"":"pause");
+            else if(_overlay.Length>0)SetOverlay("");
+            else PauseSession();
             return;
         }
         if(_overlay=="dialogue"&&(GameStates.KeyInput.OnPress(Keys.E)||GameStates.KeyInput.OnPress(Keys.Space))) {AdvanceDialogue();return;}
@@ -154,7 +174,13 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         else if(_overlay.Length==0)
         {
             for(int slot=0;slot<8;slot++)if(GameStates.KeyInput.OnPress((Keys)((int)Keys.D1+slot)))_handSlot=slot;
-            bool moved=Move(dt);
+            if(MouseSystem.IsRightClick()&&!_canvas.IsPointerOverControl())
+            {
+                _autoGatherNode=null;
+                if(_placingType is not null||_linkingMode){_placingType=null;_linkSource=null;_linkingMode=false;Toast(DawnText.Get("Cancelled"));}
+                else if(!RequestMouseMove(SceneData.PlayerController.MouseHandler.WorldPosition))Toast(DawnText.Get("NavigationBlocked"));
+            }
+            bool moved=Move(dt);moved=MoveMouse(dt)||moved;
             if(!consumed)
             {
                 if(_placingType is not null)UpdatePlacement();
@@ -164,7 +190,13 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
                     if(GameStates.KeyInput.OnPress(Keys.E))Interact();
                     if(GameStates.KeyInput.OnPress(Keys.Q))Eat("dawn.berry");
                     if(GameStates.KeyInput.OnPress(Keys.R))Eat("dawn.healing_paste");
-                    if(MouseSystem.IsLeftClick())Attack();
+                    if(MouseSystem.IsLeftClick())
+                    {
+                        vec2 mouse=SceneData.PlayerController.MouseHandler.WorldPosition;
+                        var resource=_save.ResourceNodes.Values.Where(n=>n.Remaining>0&&Distance(n.X,n.Y,mouse)<1&&Distance(n.X,n.Y,Position)<=2).OrderBy(n=>Distance(n.X,n.Y,mouse)).FirstOrDefault();
+                        _autoGatherNode=resource?.Id;
+                        if(resource is null)Attack();else CancelMouseMove();
+                    }
                     Gather(dt,moved);
                 }
             }
@@ -199,6 +231,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         vec2 delta=new((keys.IsKeyDown(Keys.D)||keys.IsKeyDown(Keys.Right)?1:0)-(keys.IsKeyDown(Keys.A)||keys.IsKeyDown(Keys.Left)?1:0),
             (keys.IsKeyDown(Keys.S)||keys.IsKeyDown(Keys.Down)?1:0)-(keys.IsKeyDown(Keys.W)||keys.IsKeyDown(Keys.Up)?1:0));
         if(delta==vec2.Zero)return false;
+        CancelMouseMove();
         delta/=delta.Length();_facing=delta;delta*=3.5f*(float)seconds;
         vec2 p=Position;
         if(CanStand(p+new vec2(delta.X,0)))p+=new vec2(delta.X,0);
@@ -208,10 +241,11 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     }
     private void Gather(double dt,bool moved)
     {
-        if(moved||!MouseSystem.IsLeftDown()){_gatherNode=null;_gatherProgress=0;return;}
+        if(moved){_autoGatherNode=null;_gatherNode=null;_gatherProgress=0;return;}
+        if(_autoGatherNode is null&&!MouseSystem.IsLeftDown()){_gatherNode=null;_gatherProgress=0;return;}
         vec2 mouse=SceneData.PlayerController.MouseHandler.WorldPosition;
-        var node=_save.ResourceNodes.Values.Where(n=>n.Remaining>0&&Distance(n.X,n.Y,mouse)<1.0&&Distance(n.X,n.Y,Position)<=2).OrderBy(n=>Distance(n.X,n.Y,mouse)).FirstOrDefault();
-        if(node is null){_gatherNode=null;_gatherProgress=0;return;}
+        var node=_autoGatherNode is not null?_save.ResourceNodes.GetValueOrDefault(_autoGatherNode):_save.ResourceNodes.Values.Where(n=>n.Remaining>0&&Distance(n.X,n.Y,mouse)<1.0&&Distance(n.X,n.Y,Position)<=2).OrderBy(n=>Distance(n.X,n.Y,mouse)).FirstOrDefault();
+        if(node is null||node.Remaining<=0||Distance(node.X,node.Y,Position)>2){_autoGatherNode=null;_gatherNode=null;_gatherProgress=0;return;}
         bool tool=_sim.Inventory.Count("dawn.crude_tool")>0;
         if(node.ItemId=="dawn.copper_ore"&&!tool){Toast(DawnText.Get("NeedTool"));return;}
         if(_gatherNode!=node.Id){_gatherNode=node.Id;_gatherProgress=0;}

@@ -11,6 +11,7 @@ namespace AuraEngine.Framework.Render
         private abstract class SpriteBatchItem(Texture2D tex, float key, IShader? spriteShader) : IComparable<SpriteBatchItem>
         {
             public IShader? SpriteShader { get; set; } = spriteShader;
+            public SamplerState? SamplerOverride { get; set; }
 
             public float SortKey { get; init; } = key;
             public Texture2D Texture { get; init; } = tex;

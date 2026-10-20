@@ -33,6 +33,7 @@ public sealed partial class DawnSession
     {
         _canvas.Begin();
         DrawWorldMarkers();
+        DrawCombatAndTravel();
         _canvas.Box(18,18,330,90,new col(12,28,32,235));
         _canvas.Text(DawnText.Get("Title"),32,28,1.4f,DawnCanvas.Jade);
         _canvas.Text(DawnText.Format("Health",Math.Ceiling(_save.PlayerHP)),32,59);
@@ -47,6 +48,18 @@ public sealed partial class DawnSession
         if(quest is not null)_canvas.Text(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),918,65,.9f);
         _canvas.Text(DawnText.Get("ControlsFooter"),20,697,.9f,DawnCanvas.Muted);
         DrawQuickbar();
+        if(_overlay.Length==0)
+        {
+            _canvas.HitArea(18,18,330,178,()=>{});
+            _canvas.HitArea(900,18,362,142,()=>{});
+            _canvas.HitArea(0,685,1280,35,()=>{});
+            string[] keys={"ToolbarInventory","ToolbarCraft","ToolbarBook","ToolbarMap","ToolbarLinks","ToolbarPause"};
+            string[] panels={"inventory","craft","book","map","links","pause"};
+            for(int i=0;i<keys.Length;i++){string panel=panels[i];_canvas.Button(DawnText.Get(keys[i]),368+i*87,18,82,()=>{if(panel=="pause")PauseSession();else SetOverlay(panel=="book"&&!_save.BookAcquired?"controls":panel);},!_flying||panel=="pause");}
+            _canvas.Button(DawnText.Get("ToolbarInteract"),1020,639,242,Interact,!_flying&&_placingType is null&&!_linkingMode);
+            _canvas.Button(DawnText.Get("ToolbarBerry"),18,639,148,()=>Eat("dawn.berry"),!_flying);
+            _canvas.Button(DawnText.Get("ToolbarMedicine"),176,639,148,()=>Eat("dawn.healing_paste"),!_flying);
+        }
         if(_save.RunKind=="developer")_canvas.Text(DawnText.Format("DeveloperBadge",_save.CheckpointId),470,20,.9f,DawnCanvas.Amber);
         if(_linkingMode)_canvas.Text(DawnText.Get("LinkDragHint"),400,640,1,DawnCanvas.Amber);
         if(_placingType is not null)_canvas.Text(DawnText.Get("PlacementHint"),400,640,1,DawnCanvas.Amber);
@@ -56,7 +69,7 @@ public sealed partial class DawnSession
         _canvas.Box(190,76,900,565,new col(17,34,39,250),.022f);
         _canvas.Box(190,76,900,3,DawnCanvas.Jade,.020f);
         _canvas.Text(DawnText.Get("Panel_"+_overlay),216,98,1.5f,DawnCanvas.Jade,.015f);
-        if(_overlay is not "dialogue" and not "dead")_canvas.Button(DawnText.Get("Close"),940,94,120,()=>SetOverlay(""));
+        if(_overlay is not "dialogue" and not "dead")_canvas.Button(DawnText.Get("Close"),940,94,120,()=>{if(_overlay=="pause")ResumeSession();else SetOverlay("");});
         switch(_overlay)
         {
             case "inventory":DrawInventory();break;
@@ -72,11 +85,12 @@ public sealed partial class DawnSession
                 _canvas.Button(DawnText.Get("NextDialogue"),710,540,320,AdvanceDialogue);break;
             case "pause":
                 _canvas.Text(DawnText.Get("PauseDescription"),220,180,1.1f);
-                _canvas.Button(DawnText.Get("Resume"),220,300,340,()=>SetOverlay(""));
+                _canvas.Button(DawnText.Get("Resume"),220,300,340,ResumeSession);
                 _canvas.Button(DawnText.Get("Save"),220,355,340,()=>{Save();Toast(DawnText.Get("Saved"));});
+                _canvas.Button(DawnText.Get("CaptureScreen"),620,355,340,()=>{ResumeSession();_captureRequested=true;});
                 _canvas.Button(DawnText.Get("BackToTitle"),220,410,340,()=>{Save();SceneData.World.Dispose();DawnModule.Current=null;GameStates.ChangeScene(new DawnTitleScene());});break;
             case "flight":
-                _canvas.Text(DawnText.Get("FlightHelp"),220,180,1.1f);
+                _canvas.Text(DawnText.Format("FlightHelp",_sim.State.BatteryEnergy,_sim.IsGliderFireTuned?36:30,_sim.IsGliderFireTuned?72:60),220,180,1.1f);
                 _canvas.Button(DawnText.Get("Takeoff"),220,430,340,StartFlight);break;
             case "flight_abort":
                 _canvas.Text(DawnText.Get("FlightAbortHelp"),220,180,1.1f);
@@ -194,6 +208,7 @@ public sealed partial class DawnSession
             int index=i;float x=350+i*76,y=639;
             _canvas.Box(x,y,70,45,index==_handSlot?new Color(47,83,75):new Color(18,37,41,235));
             _canvas.Text((i+1).ToString(),x+5,y+3,.65f,DawnCanvas.Amber);
+            if(_overlay.Length==0)_canvas.HitArea(x,y,70,45,()=>{_handSlot=index;Save();});
             var item=slots[i];if(item is null)continue;
             string name=_catalog.Items[item.ItemId].Name;name=name.Length>4?name[..4]:name;
             _canvas.Text(name,x+5,y+17,.7f);_canvas.Text(item.Amount.ToString(),x+48,y+3,.65f,DawnCanvas.Muted);

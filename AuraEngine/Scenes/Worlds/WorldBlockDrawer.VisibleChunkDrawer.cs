@@ -108,10 +108,16 @@ public partial class WorldScene
                 public void EndAndDraw(IWorldSceneData worldSceneData, IFrameEventArgs args)
                 {
                     var entityMng = worldSceneData.SyncInteractManager.EntityBuffer;
+                    bool dawnGroundDrawn=false;
 
                     for (int i = 0; i < _stepCount; i++)
                     {
                         if (!_mng.BeginStep(args, i)) continue;
+                        if(!dawnGroundDrawn && _groupSteps[i].Count>0 && _groupSteps[i][0] is GroupStepSolidShadowCast)
+                        {
+                            worldSceneData.Dawn?.DrawGround(args);
+                            dawnGroundDrawn=true;
+                        }
                         foreach (var step in _groupSteps[i])
                         {
                             step.DrawBlock();

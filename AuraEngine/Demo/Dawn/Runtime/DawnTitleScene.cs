@@ -30,8 +30,9 @@ public sealed class DawnTitleScene : Scene<DawnTitleScene.TitleData>
         {
             _canvas.Begin();
             _canvas.Box(-200,-200,1680,1120,new col(12,24,30),.95f);
-            for(int i=3;i>=0;i--)
-                _canvas.Picture(Textures.MainUIBackground[i],180+MathF.Sin(args.SceneTime*.002f)*(20-i*4),30,1100,620,col.White,.70f+i*.01f);
+            _canvas.Picture("Demo/Dawn/Art/sky-v1.png",-20+MathF.Sin(args.SceneTime*.001f)*8,-18,1320,756,col.White,.70f);
+            _canvas.Picture("Demo/Dawn/Art/portal-v1.png",825,94,330,500,col.White,.55f);
+            _canvas.Picture("Demo/Dawn/Art/collector-sample-v2.png",660,292,235,352,col.White,.50f);
             _canvas.Box(60,70,430,570,new col(12,29,34,240),.30f);
             _canvas.Text(DawnText.Get("Title"),95,112,3,DawnCanvas.Jade);
             _canvas.Text(DawnText.Get("Subtitle"),98,183,1,DawnCanvas.Muted);

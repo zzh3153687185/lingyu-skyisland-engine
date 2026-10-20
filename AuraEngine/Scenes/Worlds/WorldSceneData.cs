@@ -48,7 +48,11 @@ public partial class WorldScene
             this.PlayerController = new(GlobalProfile.Instance.PlayerName!) { Surface = SurfaceManager.World };
             this.EscapeMenuController = new() { Surface = SurfaceManager.EscapeUI };
             if (world.Settings.DemoId == "dawn")
+            {
+                SurfaceManager.World.BackgroundColor=col.Transparent;
+                SurfaceManager.Default.RenderOrder=Microsoft.Xna.Framework.Graphics.SpriteSortMode.Deferred;
                 this.Dawn = new() { Surface = SurfaceManager.WorldUI };
+            }
         }
     }
 }

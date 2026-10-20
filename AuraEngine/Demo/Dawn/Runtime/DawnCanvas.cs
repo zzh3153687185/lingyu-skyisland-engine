@@ -34,6 +34,13 @@ internal sealed class DawnCanvas
         _buttons.Clear();
     }
     public void ClearInput() => _buttons.Clear();
+    public void HitArea(float x,float y,float width,float height,Action action)
+        => _buttons.Add((new rect(x,y,width,height),action));
+    public bool IsPointerOverControl()
+    {
+        vec2 point=(MouseSystem.RawPosition-Offset)/Scale;
+        return _buttons.Exists(button=>button.Area.Contains(point));
+    }
     public bool DispatchClick()
     {
         if (!MouseSystem.IsLeftClick()) return false;
@@ -47,6 +54,9 @@ internal sealed class DawnCanvas
         if (_textures.TryGetValue(path,out var texture)) return texture;
         using FileStream stream=File.OpenRead(Path.Combine("Content",path));
         texture=Texture2D.FromStream(GameStates.Global.Device,stream);
+        var pixels=new col[texture.Width*texture.Height];texture.GetData(pixels);
+        for(int i=0;i<pixels.Length;i++)pixels[i]=col.FromNonPremultiplied(pixels[i].R,pixels[i].G,pixels[i].B,pixels[i].A);
+        texture.SetData(pixels);
         _textures.Add(path,texture); return texture;
     }
     public void Box(float x,float y,float w,float h,col color,float depth=.10f)
@@ -55,7 +65,14 @@ internal sealed class DawnCanvas
         GameStates.Global.SpriteBatch.Draw(_pixel,new rect(Offset+new vec2(x,y)*Scale,new vec2(w,h)*Scale),null,color,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
     }
     public void Text(string text,float x,float y,float size=1,col? color=null,float depth=.05f)
-        => GameStates.Global.SpriteBatch.DrawString(Fonts.Unifont,text,Offset+new vec2(x,y)*Scale,color??Ink,0,vec2.Zero,size*Scale*16f/Fonts.Unifont.Font.LineSpacing,SpriteEffects.None,depth,Shaders.EffTransparent);
+    {
+        vec2 position=Offset+new vec2(x,y)*Scale;
+        position=new(MathF.Round(position.X),MathF.Round(position.Y));
+        foreach(char character in text)if(character>='\u2E80'){size=MathF.Max(1,size);break;}
+        // Unifont is built on a 32px atlas. Fractional reductions (for example 14.4px
+        // quest hints) need coverage filtering; nearest sampling drops whole strokes.
+        GameStates.Global.SpriteBatch.DrawString(Fonts.Unifont,text,position,color??Ink,0,vec2.Zero,size*Scale*16f/Fonts.Unifont.Font.LineSpacing,SpriteEffects.None,depth,Shaders.EffTransparent,SamplerState.LinearClamp);
+    }
     public void Button(string text,float x,float y,float w,Action action,bool enabled=true)
     {
         vec2 mouse=(MouseSystem.RawPosition-Offset)/Scale;

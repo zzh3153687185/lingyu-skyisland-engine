@@ -36,7 +36,7 @@ public partial class WorldScene
             this.AddInstance(_entityInteracter);
         }
 
-        public bool TimeFlow => this._world.GlobalData.TimeFlow = false;
+        public bool TimeFlow => this._world.GlobalData.TimeFlow;
 
         public SyncServiceState ServiceState { get; set; }
 

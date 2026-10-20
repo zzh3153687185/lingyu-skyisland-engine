@@ -65,6 +65,10 @@ public sealed partial class DawnSession
         public override void Update(IFrameEventArgs args)
         {
             foreach(var prop in _props.Values)prop.Data.UIData.UITexture=null;
+            Prop("landmark.cave","Demo/Dawn/Art/cave-v1.png",-18,-13,6,4);
+            Prop("landmark.workshop","Demo/Dawn/Art/workshop-v1.png",-2,-2,5,4);
+            Prop("landmark.portal","Demo/Dawn/Art/portal-v1.png",18,-18,4,5);
+            Prop("landmark.arrival","Demo/Dawn/Art/portal-v1.png",150,-2,4,5);
             foreach(var node in session._save.ResourceNodes.Values)
             {
                 if(node.Remaining<=0)continue;
@@ -86,7 +90,9 @@ public sealed partial class DawnSession
                 double sway=device.Status==Simulation.DawnDeviceStatus.Working?Math.Sin(args.SceneTime*.8)*.025:0;
                 Prop(device.Id,"Demo/Dawn/Art/"+asset+".png",device.X+type.Width*.5+sway,device.Y+type.Height,type.Width,type.Height+1);
             }
-            if(!session._save.BookAcquired)Prop("book","Textures/item_spatial_ring.png",-18,-12,.7f,.7f);
+            if(session._flying)
+                Prop("equipment.glider","Demo/Dawn/Art/glider-v1.png",session.Position.X,session.Position.Y-.35,3.5f,1.35f+(float)Math.Sin(args.SceneTime*.16)*.12f);
+            if(!session._save.BookAcquired)Prop("book","Demo/Dawn/Art/book-v1.png",-18,-12,.7f,.7f);
             if(!session._save.BookAcquired)Prop("elder","Demo/Dawn/Art/elder-v1.png",-16.5,-12,.85f,2);
             else Prop("elder.home","Demo/Dawn/Art/elder-v1.png",-2,0,.85f,2);
             foreach(var enemy in session._save.EnemyStates.Values)
@@ -94,7 +100,13 @@ public sealed partial class DawnSession
                 bool guardian=enemy.TypeId=="dawn.enemy.guardian";
                 if(enemy.Defeated)
                 {if(guardian&&!enemy.DropClaimed)Prop(enemy.Id+".key","Textures/item_spatial_ring.png",enemy.X,enemy.Y,1,1);continue;}
-                Prop(enemy.Id,"Textures/over_gravel1.png",enemy.X,enemy.Y,guardian?2:1,guardian?2:1);
+                string phase=session._brains.TryGetValue(enemy.Id,out var brain)?brain.Phase:"idle";
+                double bounce=phase=="idle"?Math.Sin(args.SceneTime*.18+enemy.X)*.045:phase=="charge"?Math.Sin(args.SceneTime*.9)*.10:0;
+                float width=guardian?2:1.1f,height=guardian?2.7f:.85f;
+                if(phase=="windup"){width*=1.10f;height*=.90f;}
+                if(phase=="recover"){width*=.96f;height*=.96f;}
+                if(brain?.HitSeconds>0){width*=1.12f;height*=.92f;}
+                Prop(enemy.Id,"Demo/Dawn/Art/"+(guardian?"guardian-v1.png":"mossling-v1.png"),enemy.X,enemy.Y+bounce,width,height);
             }
             if(session._save.Grave is { } grave)Prop("grave","Textures/item_gravel.png",grave.X,grave.Y,1,1);
             if(session._save.SealOpen&&!session._save.TalismanClaimed)Prop("talisman","Textures/item_spatial_ring.png",-26,-12,1,1);

@@ -18,6 +18,7 @@ public sealed partial class DawnSession
             .OrderBy(d=>Distance(d.X,d.Y,Position)).Select(d=>d.Id).FirstOrDefault();
     private void Interact()
     {
+        if(_flying||_placingType is not null||_linkingMode)return;
         if(!_save.BookAcquired&&Distance(-18,-12,Position)<2)
         {
             var result=_sim.GrantKeyItem("dawn.book");
@@ -115,7 +116,19 @@ public sealed partial class DawnSession
             Result(_sim.TryCreateLink(id,sourceId,target.Id,_linkItem));
         }
     }
+    private int _pathLayoutHash;
+    private readonly Dictionary<(string Source,string Target),List<vec2>?> _linkPathCache=new();
     private List<vec2>? FindLinkPath(string sourceId,string targetId)
+    {
+        var hash=new HashCode();hash.Add(_save.SealOpen);
+        foreach(var device in _sim.State.Devices.Values){hash.Add(device.Id);hash.Add(device.X);hash.Add(device.Y);hash.Add(device.TypeId);}
+        int signature=hash.ToHashCode();
+        if(signature!=_pathLayoutHash){_pathLayoutHash=signature;_linkPathCache.Clear();}
+        var key=(sourceId,targetId);
+        if(!_linkPathCache.TryGetValue(key,out var path)){path=ComputeLinkPath(sourceId,targetId);_linkPathCache[key]=path;}
+        return path;
+    }
+    private List<vec2>? ComputeLinkPath(string sourceId,string targetId)
     {
         if(!_sim.State.Devices.TryGetValue(sourceId,out var s)||!_sim.State.Devices.TryGetValue(targetId,out var t))return null;
         var st=_catalog.Devices[s.TypeId];var tt=_catalog.Devices[t.TypeId];
@@ -165,6 +178,7 @@ public sealed partial class DawnSession
     }
     private void StartFlight()
     {
+        if(_flying)return;
         var result=_sim.TryReserveFlightEnergy();if(!result.Success){Result(result);return;}
         _flightOrigin=Position;_flightTarget=Position.X>48?new vec2(27,0):new vec2(60,0);
         _flying=true;_flightReturning=false;_flightProgress=0;_flightLane=0;SetOverlay("");Save();
