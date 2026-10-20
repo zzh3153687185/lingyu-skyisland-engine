@@ -40,6 +40,8 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     private bool _flying, _flightReturning;
     private double _flightProgress, _flightLane;
     private vec2 _flightOrigin, _flightTarget;
+    private vec2 _flightDeparture;
+    private double _flightReservedEnergy;
     private float _attackVisual;
     private int _storagePage, _tuningPage, _handSlot;
     private long _limitedCount=1;
@@ -76,14 +78,17 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     public void Save()
     {
         if(_save is null||_sim is null)return;
-        // A flight is committed only on landing. Closing mid-flight saves a safe departure point;
-        // the already reserved energy stays spent, so quitting cannot create free flights.
-        vec2 location=_flying?_flightOrigin:Position;
+        // Only a landed flight commits its energy cost. Interrupted saves restore the
+        // original land departure and this reservation in a detached snapshot. Abort
+        // routes may start in mid-air, so _flightOrigin is not a safe saved position.
+        vec2 location=_flying?_flightDeparture:Position;
         _save.PlayerX=location.X;_save.PlayerY=location.Y;
         _save.RegionId=DawnMap.Region(location.X,location.Y);
         _save.FacingX=_facing.X;_save.FacingY=_facing.Y;
         _save.SelectedSlot=_handSlot;
-        _save.Simulation=_sim.CaptureState();_store.Save(_save);_saveClock=0;
+        if(!_flying)_flightReservedEnergy=0; // Landing and death cannot leave a stale refund.
+        _save.Simulation=_flying?_sim.CaptureInterruptedFlightState(_flightReservedEnergy):_sim.CaptureState();
+        _store.Save(_save);_saveClock=0;
     }
     public object Inspect()=>new
     {

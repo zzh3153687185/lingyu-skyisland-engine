@@ -220,7 +220,7 @@ public sealed class DawnNormalPlaythroughTests
         Assert.AreEqual(1L, s.Inventory.Count("dawn.spirit_battery"));
         Assert.AreEqual(1L, s.Inventory.Count("dawn.copper_blade"));
         Assert.IsFalse(s.TryResearch("dawn.tech.ancient").Success, "A prepared wing cannot fake landing and the guardian key.");
-        Assert.IsTrue(s.TryReserveFlightEnergy().Success);
+        Assert.IsTrue(s.TryReserveFlightEnergy(requireReturnReserve: true).Success);
         Assert.AreEqual(90.0, s.State.BatteryEnergy, 1e-7);
         Assert.IsFalse(journey.Save.RidgeArrived);
         Assert.IsFalse(s.State.CompletedQuests.Contains("dawn.quest.glider"), "Flight preparation must not fake the required arrival.");

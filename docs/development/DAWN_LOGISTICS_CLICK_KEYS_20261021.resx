@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="LinkClickTargetHint" xml:space="preserve"><value>已选择输出口。点击另一装置左侧琥珀色输入口连接；点空白取消。</value></data>
+  <data name="LinkSelectionCancelled" xml:space="preserve"><value>未选到另一装置的有效输入口，已取消本次连线。请重新选择青色输出口。</value></data>
+  <data name="LinkCreated" xml:space="preserve"><value>物流通路已建立。实际生产需要配方、原料与供能；可在物流窗口查看。</value></data>
+</root>

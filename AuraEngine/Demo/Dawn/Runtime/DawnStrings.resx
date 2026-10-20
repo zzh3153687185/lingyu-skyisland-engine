@@ -34,11 +34,11 @@
   <data name="NothingNearby" xml:space="preserve"><value>靠近目标两格内，再按 E 交互。</value></data>
   <data name="PlacementInvalid" xml:space="preserve"><value>请选择四格以内的完整空地，避开角色和封印。</value></data>
   <data name="PlacementHint" xml:space="preserve"><value>放置模式：靠近空地，左键放置；Esc 取消</value></data>
-  <data name="LinkStartHint" xml:space="preserve"><value>靠近装置，按住右侧青色输出口开始拖线。</value></data>
+  <data name="LinkStartHint" xml:space="preserve"><value>靠近装置，点击或按住右侧青色输出口开始连线。</value></data>
   <data name="LinkNeedsRecipe" xml:space="preserve"><value>先为装置选配方，或为木箱选择输出物品。</value></data>
   <data name="LinkTargetHint" xml:space="preserve"><value>把线拖到另一装置左侧琥珀色输入口，再松开。</value></data>
   <data name="LinkNoPath" xml:space="preserve"><value>找不到地面通路，请调整布局。</value></data>
-  <data name="LinkDragHint" xml:space="preserve"><value>物流模式：拖动青色输出口 → 琥珀色输入口；Esc 取消</value></data>
+  <data name="LinkDragHint" xml:space="preserve"><value>物流模式：点青色输出口，再点琥珀色输入口；也可拖拽；Esc 取消</value></data>
   <data name="LogisticsHelp" xml:space="preserve"><value>先为设备选择配方，再连接同类物品端口。&#10;青色是输出，琥珀色是输入；拖动鼠标连接。&#10;通路缓存上限 64，满时上游停工，下游恢复后自动续产。&#10;只有真实经过矿机→熔炉→压机的铜板，才计入自动化任务。</value></data>
   <data name="BeginLinking" xml:space="preserve"><value>进入物流布线</value></data>
   <data name="LinkBuffer" xml:space="preserve"><value>{0} 通路缓冲 {1}/64</value></data>
@@ -46,12 +46,16 @@
   <data name="Remove" xml:space="preserve"><value>拆除通路</value></data>
   <data name="Takeoff" xml:space="preserve"><value>确认起飞</value></data>
   <data name="FlightHelp" xml:space="preserve"><value>铜翼只能跨越同界岛屿。当前能量 {0:0}。
-本次起飞耗能 {1}，往返至少需 {2}。
-风脊没有充能塔，出发前请在塔旁充足返程能量。
+本次扣费 {1}，本次起飞至少需要 {2}。
+去风脊需留足往返电量；返回主岛只需单程。
 A / D 调整横向路线，W / S 加速或减速。
-避开中段风障；Esc 可请求返航，耗能不退。</value></data>
+避开中段风障；Esc 可请求返航。
+未落地时保存/退出会恢复起飞点与本次预留电量。</value></data>
+  <data name="FlightOutboundReserve" xml:space="preserve"><value>前往风脊：目的地没有充能塔，需带足往返电量；现在只扣单程。</value></data>
+  <data name="FlightInboundReserve" xml:space="preserve"><value>返回主岛：只需单程电量，落地后可回集灵塔充能。</value></data>
+  <data name="Error_battery_return_reserve" xml:space="preserve"><value>能量不足以往返风脊，请回集灵塔旁充足返程储备。</value></data>
   <data name="FlightProgress" xml:space="preserve"><value>正在穿越风带　{0}%　A/D 闪避　W/S 调速</value></data>
-  <data name="FlightAbortHelp" xml:space="preserve"><value>确认返航会返回本次起飞点。已预留的装置能量不退回。</value></data>
+  <data name="FlightAbortHelp" xml:space="preserve"><value>确认返航会返回本次最初的起飞点。返航落地仍扣本次单程能量；未落地时保存或退出会撤销未完成航程及其预留。</value></data>
   <data name="ReturnFlight" xml:space="preserve"><value>确认返航</value></data>
   <data name="PortalHelp" xml:space="preserve"><value>古代界域遗迹&#10;&#10;消耗 1 枚古代传送护符，前往玄黄界。&#10;护符是古代遗物，不能手工制造。&#10;本 Demo 章节将在抵达后收束。</value></data>
   <data name="CrossPortal" xml:space="preserve"><value>消耗 1 护符，前往玄黄</value></data>
@@ -156,7 +160,7 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="StorageWithdrawn" xml:space="preserve"><value>实际取出 {0} ×{1}；超出背包容量的部分仍留在箱中。</value></data>
   <data name="ProductionLocatedRow" xml:space="preserve"><value>{0}（{1},{2}）　{3}　近60秒产物 {4} / 用能 {5:F1}</value></data>
   <data name="NoDevicesYet" xml:space="preserve"><value>尚无已放置装置：C 制作设备，I 选择放置，再靠近按 E 观察。</value></data>
-  <data name="LogisticsWindowHelp" xml:space="preserve"><value>L 打开物流；先选配方，再拖青色输出口到琥珀色输入口。&#10;下方按实际连接逐条列出；取缓冲是手搬，会失去自动化来源。</value></data>
+  <data name="LogisticsWindowHelp" xml:space="preserve"><value>L 打开物流；先选配方，点青色输出口再点琥珀色输入口，也可拖拽。&#10;下方按实际连接逐条列出；取缓冲是手搬，会失去自动化来源。</value></data>
   <data name="NoLinksYet" xml:space="preserve"><value>尚无物流通路。点击开始布线，靠近两台装置拖动端口。</value></data>
   <data name="DeviceLocation" xml:space="preserve"><value>{0}（{1},{2}）</value></data>
   <data name="LinkRoute" xml:space="preserve"><value>{0} → {1}</value></data>
@@ -205,4 +209,7 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="QaPauseGather" xml:space="preserve"><value>测试暂停：当前资源已采完</value></data>
   <data name="QaPauseDestination" xml:space="preserve"><value>测试暂停：已到达步行目标</value></data>
   <data name="QaPauseContinue" xml:space="preserve"><value>正常点击任意操作即可继续；不改变游戏规则。</value></data>
+  <data name="LinkClickTargetHint" xml:space="preserve"><value>已选择输出口。点击另一装置左侧琥珀色输入口连接；点空白取消。</value></data>
+  <data name="LinkSelectionCancelled" xml:space="preserve"><value>未选到另一装置的有效输入口，已取消本次连线。请重新选择青色输出口。</value></data>
+  <data name="LinkCreated" xml:space="preserve"><value>物流通路已建立。实际生产需要配方、原料与供能；可在物流窗口查看。</value></data>
 </root>

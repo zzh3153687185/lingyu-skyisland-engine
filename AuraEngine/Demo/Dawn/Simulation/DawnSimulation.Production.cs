@@ -14,15 +14,44 @@ public sealed partial class DawnSimulation
         this.State.ChargingY = y;
     }
 
-    public DawnActionResult TryReserveFlightEnergy()
+    public double FlightEnergyCost => this.IsGliderFireTuned ? 36 : 30;
+
+    /// <summary>Pure start check shared by the departure UI and the actual reservation.</summary>
+    public DawnActionResult CheckFlightEnergy(bool requireReturnReserve = false)
     {
         if (this.Inventory.Count("dawn.glider") < 1 || this.Inventory.Count("dawn.spirit_battery") < 1)
             return DawnActionResult.Fail("missing_flight_equipment", "需要铜翼和随身灵力存储装置。");
-        double cost = this.IsGliderFireTuned ? 36 : 30;
+        double cost = this.FlightEnergyCost;
         if (this.State.BatteryEnergy + 1e-9 < cost) return DawnActionResult.Fail("battery_empty", "装置储能不足，请先在塔旁充能。");
-        this.State.BatteryEnergy -= cost;
+        if (requireReturnReserve && this.State.BatteryEnergy + 1e-9 < 2 * cost)
+            return DawnActionResult.Fail("battery_return_reserve", "目的地没有充能塔，需要留足往返能量。");
+        return DawnActionResult.Ok();
+    }
+
+    public DawnActionResult TryReserveFlightEnergy(bool requireReturnReserve = false)
+    {
+        var check = this.CheckFlightEnergy(requireReturnReserve);
+        if (!check.Success) return check;
+        this.State.BatteryEnergy = Math.Max(0, this.State.BatteryEnergy - this.FlightEnergyCost);
         this.State.ChargingBattery = false;
         return DawnActionResult.Ok();
+    }
+
+    /// <summary>
+    /// A not-yet-landed flight saves its departure state, including only the current
+    /// reservation. This detached snapshot never refunds the live battery and needs
+    /// no refund marker on load, even when saved repeatedly or restored from backup.
+    /// </summary>
+    public DawnSimulationState CaptureInterruptedFlightState(double reservedEnergy)
+    {
+        if (!double.IsFinite(reservedEnergy)
+            || (Math.Abs(reservedEnergy - 30) > 1e-9 && Math.Abs(reservedEnergy - 36) > 1e-9)
+            || !double.IsFinite(this.State.BatteryEnergy) || this.State.BatteryEnergy < 0
+            || this.State.BatteryEnergy + reservedEnergy > BatteryCapacity + 1e-9)
+            throw new ArgumentOutOfRangeException(nameof(reservedEnergy), "A flight snapshot must restore exactly its actual one-way reservation within battery capacity.");
+        var snapshot = this.CaptureState();
+        snapshot.BatteryEnergy = Math.Min(BatteryCapacity, snapshot.BatteryEnergy + reservedEnergy);
+        return snapshot;
     }
 
     public bool IsGliderFireTuned => this.Inventory.Capture().Slots.FirstOrDefault(s => s?.ItemId == "dawn.glider")?.Metadata?.TuningId == "dawn.tuning.fire";

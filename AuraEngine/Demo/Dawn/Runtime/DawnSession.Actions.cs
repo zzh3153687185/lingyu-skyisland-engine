@@ -92,27 +92,51 @@ public sealed partial class DawnSession
         if(result.Success){_deviceSequence=placement.Sequence;_placingType=null;_selectedDevice=placement.InstanceId;SetOverlay("device");}
     }
     private void UpdateLinkTarget()=>HandleLinkDrag();
+    private bool _linkAwaitingTargetClick;
     private void HandleLinkDrag()
     {
         vec2 mouse=SceneData.PlayerController.MouseHandler.WorldPosition;
-        if(MouseSystem.IsLeftClick()&&_linkSource is null)
+        if(_linkSource is null)
         {
+            _linkAwaitingTargetClick=false;
+            if(!MouseSystem.IsLeftClick())return;
             var source=_sim.State.Devices.Values.FirstOrDefault(d=>Distance(d.X+_catalog.Devices[d.TypeId].Width,d.Y+_catalog.Devices[d.TypeId].Height*.5,mouse)<.65);
             if(source is null||Distance(source.X,source.Y,Position)>5){Toast(DawnText.Get("LinkStartHint"));return;}
             var recipe=source.RecipeId is not null&&_catalog.Recipes.TryGetValue(source.RecipeId,out var r)?r:null;
             string item=source.TypeId=="dawn.device.chest"?source.ChestOutputFilter??"":recipe?.Output??"";
             if(item.Length==0){Toast(DawnText.Get("LinkNeedsRecipe"));return;}
             _linkSource=source.Id;_linkItem=item;
+            return;
         }
-        if(_linkSource is not null&&MouseSystem.CurrentState.LeftButton==Microsoft.Xna.Framework.Input.ButtonState.Released)
+        if(_linkAwaitingTargetClick)
         {
-            string sourceId=_linkSource;_linkSource=null;
-            var target=_sim.State.Devices.Values.FirstOrDefault(d=>Distance(d.X,d.Y+_catalog.Devices[d.TypeId].Height*.5,mouse)<.8);
-            if(target is null){Toast(DawnText.Get("LinkTargetHint"));return;}
-            if(FindLinkPath(sourceId,target.Id) is null){Toast(DawnText.Get("LinkNoPath"));return;}
-            string id="dawn.link."+Guid.NewGuid().ToString("N");
-            Result(_sim.TryCreateLink(id,sourceId,target.Id,_linkItem));
+            if(MouseSystem.IsLeftClick())CompleteLinkGesture(mouse);
+            return;
         }
+        if(!MouseSystem.IsLeftReleasing())return;
+        if(_sim.State.Devices.TryGetValue(_linkSource,out var selected))
+        {
+            var type=_catalog.Devices[selected.TypeId];
+            if(Distance(selected.X+type.Width,selected.Y+type.Height*.5,mouse)<.65)
+            {
+                _linkAwaitingTargetClick=true;
+                Toast(DawnText.Get("LinkClickTargetHint"));
+                return;
+            }
+        }
+        CompleteLinkGesture(mouse);
+    }
+    private void CompleteLinkGesture(vec2 mouse)
+    {
+        string? sourceId=_linkSource;_linkSource=null;_linkAwaitingTargetClick=false;
+        if(sourceId is null)return;
+        var target=_sim.State.Devices.Values.FirstOrDefault(d=>d.Id!=sourceId&&Distance(d.X,d.Y+_catalog.Devices[d.TypeId].Height*.5,mouse)<.8);
+        if(target is null){Toast(DawnText.Get("LinkSelectionCancelled"));return;}
+        if(FindLinkPath(sourceId,target.Id) is null){Toast(DawnText.Get("LinkNoPath"));return;}
+        string id="dawn.link."+Guid.NewGuid().ToString("N");
+        var result=_sim.TryCreateLink(id,sourceId,target.Id,_linkItem);
+        Result(result);
+        if(result.Success)Toast(DawnText.Get("LinkCreated"));
     }
     private int _pathLayoutHash;
     private readonly Dictionary<(string Source,string Target),List<vec2>?> _linkPathCache=new();
@@ -129,27 +153,14 @@ public sealed partial class DawnSession
     private List<vec2>? ComputeLinkPath(string sourceId,string targetId)
     {
         if(!_sim.State.Devices.TryGetValue(sourceId,out var s)||!_sim.State.Devices.TryGetValue(targetId,out var t))return null;
-        var st=_catalog.Devices[s.TypeId];var tt=_catalog.Devices[t.TypeId];
-        var start=(x:s.X+st.Width,y:s.Y+st.Height/2);var end=(x:t.X-1,y:t.Y+tt.Height/2);
-        var queue=new Queue<(int x,int y)>();var previous=new Dictionary<(int,int),(int,int)>();
-        queue.Enqueue(start);previous[start]=start;
-        while(queue.TryDequeue(out var p)&&previous.Count<8000)
+        if(s.AreaId!=t.AreaId)return null;
+        var footprints=_sim.State.Devices.Values.Select(d=>
         {
-            if(p==end)
-            {
-                var points=new List<vec2>();var cur=end;
-                while(cur!=start){points.Add(new(cur.x+.5f,cur.y+.5f));cur=previous[cur];}
-                points.Add(new(start.x+.5f,start.y+.5f));points.Reverse();return points;
-            }
-            foreach(var d in new[]{(1,0),(-1,0),(0,1),(0,-1)})
-            {
-                var n=(x:p.x+d.Item1,y:p.y+d.Item2);
-                if(previous.ContainsKey(n)||!DawnMap.Walkable(n.x+.5,n.y+.5,_save.SealOpen))continue;
-                if(_sim.State.Devices.Values.Any(v=>n.x>=v.X&&n.x<v.X+_catalog.Devices[v.TypeId].Width&&n.y>=v.Y&&n.y<v.Y+_catalog.Devices[v.TypeId].Height))continue;
-                previous[n]=p;queue.Enqueue(n);
-            }
-        }
-        return null;
+            var type=_catalog.Devices[d.TypeId];return new DawnLinkFootprint(d.Id,d.X,d.Y,type.Width,type.Height);
+        }).ToArray();
+        return DawnLinkPathfinder.TryFindPath(footprints.First(d=>d.Id==sourceId),footprints.First(d=>d.Id==targetId),footprints,
+            p=>DawnMap.Area(p.X)==DawnMap.Area(s.X)&&DawnMap.Walkable(p.X,p.Y,_save.SealOpen),out var path)
+            ?path.Select(p=>new vec2((float)p.X,(float)p.Y)).ToList():null;
     }
     private void Eat(string item)
     {
@@ -177,7 +188,10 @@ public sealed partial class DawnSession
     private void StartFlight()
     {
         if(_flying)return;
-        var result=_sim.TryReserveFlightEnergy();if(!result.Success){Result(result);return;}
+        double before=_sim.State.BatteryEnergy;
+        bool requireReturnReserve=DawnMap.Area(Position.X)=="dawn.main";
+        var result=_sim.TryReserveFlightEnergy(requireReturnReserve);if(!result.Success){Result(result);return;}
+        _flightDeparture=Position;_flightReservedEnergy=before-_sim.State.BatteryEnergy;
         _flightOrigin=Position;_flightTarget=Position.X>48?new vec2(27,0):new vec2(60,0);
         _flying=true;_flightReturning=false;_flightProgress=0;_flightLane=0;ResetFlightControls();SetOverlay("");Save();
     }
@@ -200,7 +214,7 @@ public sealed partial class DawnSession
         // Fixed wind obstacles are visible in the flight corridor; contact costs health, never more energy.
         if(_flightProgress>.4&&_flightProgress<.55&&Math.Abs(_flightLane)<.7)Damage(10,new vec2(0,-1));
         if(_flightProgress<1)return;
-        _flying=false;ResetFlightControls();SceneData.PlayerController.Entity.Data.Location=_flightTarget;
+        _flying=false;_flightReservedEnergy=0;ResetFlightControls();SceneData.PlayerController.Entity.Data.Location=_flightTarget;
         if(!_flightReturning&&_flightTarget.X>48)
         {_save.RidgeArrived=true;_sim.RecordGameplayEvent("flight_arrival","dawn.ridge");_sim.RecordDiscovery("dawn.ridge",true);Dialogue(new[]{"DialogueGuardian"});}
         Save();

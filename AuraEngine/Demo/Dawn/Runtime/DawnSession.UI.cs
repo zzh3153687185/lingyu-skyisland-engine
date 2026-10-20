@@ -132,11 +132,18 @@ public sealed partial class DawnSession
                 DrawWindowSizeControls();
                 UiButton(DawnText.Get("BackToTitle"),220,410,340,()=>{Save();SceneData.World.Dispose();DawnModule.Current=null;GameStates.ChangeScene(new DawnTitleScene());});break;
             case "flight":
-                _canvas.Text(DawnText.Format("FlightHelp",_sim.State.BatteryEnergy,_sim.IsGliderFireTuned?36:30,_sim.IsGliderFireTuned?72:60),220,180,1.1f);
-                UiButton(DawnText.Get("Takeoff"),220,430,340,StartFlight);break;
+            {
+                bool requireReturnReserve=DawnMap.Area(Position.X)=="dawn.main";
+                var check=_sim.CheckFlightEnergy(requireReturnReserve);
+                double required=_sim.FlightEnergyCost*(requireReturnReserve?2:1);
+                UiTextBlock(DawnText.Format("FlightHelp",_sim.State.BatteryEnergy,_sim.FlightEnergyCost,required),220,180,820,1.1f,maxLines:7);
+                UiTextBlock(DawnText.Get(requireReturnReserve?"FlightOutboundReserve":"FlightInboundReserve"),220,350,820,1,DawnCanvas.Jade,2);
+                if(!check.Success)UiTextBlock(DawnText.Get("Error_"+check.Code),220,405,820,1,DawnCanvas.Amber,2);
+                UiButton(DawnText.Get("Takeoff"),220,490,340,StartFlight,check.Success);break;
+            }
             case "flight_abort":
-                _canvas.Text(DawnText.Get("FlightAbortHelp"),220,180,1.1f);
-                UiButton(DawnText.Get("ReturnFlight"),220,390,340,()=>{_flightTarget=_flightOrigin;_flightOrigin=Position;_flightProgress=0;_flightReturning=true;SetOverlay("");});break;
+                UiTextBlock(DawnText.Get("FlightAbortHelp"),220,180,820,1.1f,maxLines:6);
+                UiButton(DawnText.Get("ReturnFlight"),220,390,340,()=>{_flightTarget=_flightDeparture;_flightOrigin=Position;_flightProgress=0;_flightReturning=true;SetOverlay("");});break;
             case "portal":
                 _canvas.Text(DawnText.Get("PortalHelp"),220,180,1.1f);
                 UiButton(DawnText.Get("CrossPortal"),220,420,400,CrossPortal,_sim.Inventory.Count("dawn.ancient_talisman")>0&&!_save.TalismanConsumed);break;

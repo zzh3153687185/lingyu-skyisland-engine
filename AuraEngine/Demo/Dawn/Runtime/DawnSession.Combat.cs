@@ -117,7 +117,7 @@ public sealed partial class DawnSession
     {
         if(_overlay=="dead")return;
         CancelTargetCombat();
-        vec2 gravePoint=_flying?_flightOrigin:Position;
+        vec2 gravePoint=_flying?_flightDeparture:Position;
         var drops=new Dictionary<string,long>();var snapshot=_sim.Inventory.Capture();
         foreach(var group in snapshot.Slots.Where(s=>s is not null&&_catalog.Items[s.ItemId].Category=="material").GroupBy(s=>s!.ItemId))
         {long count=group.Sum(s=>s!.Amount)/4;if(count>0)drops[group.Key]=count;}
