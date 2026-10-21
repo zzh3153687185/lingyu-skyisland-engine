@@ -212,4 +212,29 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="LinkClickTargetHint" xml:space="preserve"><value>已选择输出口。点击另一装置左侧琥珀色输入口连接；点空白取消。</value></data>
   <data name="LinkSelectionCancelled" xml:space="preserve"><value>未选到另一装置的有效输入口，已取消本次连线。请重新选择青色输出口。</value></data>
   <data name="LinkCreated" xml:space="preserve"><value>物流通路已建立。实际生产需要配方、原料与供能；可在物流窗口查看。</value></data>
+  <data name="QaPauseFlight" xml:space="preserve"><value>测试暂停：风带前观察点，请选择真实飞行操作</value></data>
+  <data name="QaPauseLanding" xml:space="preserve"><value>测试暂停：飞行已落地，本次耗能已提交</value></data>
+  <data name="PortalHeldTalisman" xml:space="preserve"><value>现持古代护符：{0} 枚　跨界消耗：1 枚</value></data>
+  <data name="PortalCommitHelp" xml:space="preserve"><value>确认后保存抵达玄黄的进度；跨界途中退出不会重复消耗。</value></data>
+  <data name="PortalTransitionOpening" xml:space="preserve"><value>古阵回应　界壁渐开</value></data>
+  <data name="PortalTransitionArrival" xml:space="preserve"><value>晨光彼端　玄黄渡口</value></data>
+  <data name="PortalTransitionSaved" xml:space="preserve"><value>护符已消耗 · 抵达进度已保存</value></data>
+  <data name="EndingArrivalPlace" xml:space="preserve"><value>玄黄界 · 渡口</value></data>
+  <data name="EndingChapterTitle" xml:space="preserve"><value>晨岛 · 章节完成</value></data>
+  <data name="EndingArrivalSaved" xml:space="preserve"><value>已抵达玄黄渡口　护符消耗与旅程进度已保存</value></data>
+  <data name="EndingArrivalNarrative" xml:space="preserve"><value>你没有唤醒体内的灵力，却让一座岛的机巧替自己展开了翼。&#10;古符替你找到另一界的路，晨岛的第一段旅程在此收束。</value></data>
+  <data name="EndingStatTime" xml:space="preserve"><value>旅程时间</value></data>
+  <data name="EndingTimeValue" xml:space="preserve"><value>{0} 分 {1:00} 秒</value></data>
+  <data name="EndingStatXP" xml:space="preserve"><value>累计经验</value></data>
+  <data name="EndingStatAutomation" xml:space="preserve"><value>真实自动化铜板</value></data>
+  <data name="EndingStatTechnology" xml:space="preserve"><value>已学科技</value></data>
+  <data name="EndingStatQuests" xml:space="preserve"><value>已完成目标</value></data>
+  <data name="EndingCountValue" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="EndingStatDevices" xml:space="preserve"><value>现有装置</value></data>
+  <data name="EndingFutureTitle" xml:space="preserve"><value>下一段路 · 寻找梼杌残魂的线索</value></data>
+  <data name="EndingFutureDirection" xml:space="preserve"><value>收集并归位天道碎片，是未来的补天之路。玄黄的后续探索与碎片篇章尚未开放，本次旅程不宣称已完成补天。</value></data>
+  <data name="EndingExplore" xml:space="preserve"><value>继续游览渡口</value></data>
+  <data name="EndingHome" xml:space="preserve"><value>Demo 回顾：返回晨岛</value></data>
+  <data name="EndingCapture" xml:space="preserve"><value>保存本页截图</value></data>
+  <data name="EndingReviewHelp" xml:space="preserve"><value>回顾入口用于整理既有家园，后续章节尚未在本版开放。</value></data>
 </root>

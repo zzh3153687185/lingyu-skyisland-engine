@@ -70,6 +70,8 @@ public sealed partial class DawnSession
     public override void Draw(IFrameEventArgs args)
     {
         _canvas.Begin();
+        if(_overlay=="portal_transition"){DrawPortalPresentation();DrawActionFeedback();return;}
+        if(_overlay=="ending"){DrawChapterEnding();DrawActionFeedback();return;}
         DrawWorldMarkers();
         DrawPlacementPreview();
         DrawCombatAndTravel();
@@ -145,16 +147,12 @@ public sealed partial class DawnSession
                 UiTextBlock(DawnText.Get("FlightAbortHelp"),220,180,820,1.1f,maxLines:6);
                 UiButton(DawnText.Get("ReturnFlight"),220,390,340,()=>{_flightTarget=_flightDeparture;_flightOrigin=Position;_flightProgress=0;_flightReturning=true;SetOverlay("");});break;
             case "portal":
-                _canvas.Text(DawnText.Get("PortalHelp"),220,180,1.1f);
-                UiButton(DawnText.Get("CrossPortal"),220,420,400,CrossPortal,_sim.Inventory.Count("dawn.ancient_talisman")>0&&!_save.TalismanConsumed);break;
+                DrawPortalConfirmation();break;
             case "dead":
                 _canvas.Text(DawnText.Get("DeathHelp"),220,180,1.1f);
                 UiButton(DawnText.Get("Awaken"),220,440,340,()=>SetOverlay(""));break;
             case "ending":
-                _canvas.Text(DawnText.Get("EndingText"),220,170,1.2f);
-                _canvas.Text(DawnText.Format("EndingStats",Math.Floor(_save.GameSeconds/60),_sim.State.XP,_sim.EventCount("automation","dawn.copper_plate")),220,350,1);
-                UiButton(DawnText.Get("KeepExploring"),220,480,340,()=>SetOverlay(""));
-                UiButton(DawnText.Get("ReturnHome"),630,480,340,()=>{SceneData.PlayerController.Entity.Data.Location=new(0,0);SetOverlay("");Save();});break;
+                DrawChapterEnding();break;
             case "map":DrawMap();break;
             default:_canvas.Text(DawnText.Get("AllControls"),220,170,1.1f);break;
         }

@@ -145,6 +145,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
             if(Keyboard.GetState().GetPressedKeys().Length==0&&!MouseSystem.IsLeftDown())_awaitRelease=false;
             return;
         }
+        if(UpdatePortalPresentation(dt))return;
         if(WaitForQaInput())return;
         QaFrame qaBefore=_qaAutoPause?CaptureQaFrame():default;
         bool consumed=_canvas.DispatchClick();

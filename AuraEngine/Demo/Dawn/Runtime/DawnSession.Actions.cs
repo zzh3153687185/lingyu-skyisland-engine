@@ -227,6 +227,9 @@ public sealed partial class DawnSession
         _save.TalismanConsumed=true;_save.ChapterComplete=true;
         SceneData.PlayerController.Entity.Data.Location=new(150,0);_save.RegionId="xuanhuang.arrival";
         _sim.RecordGameplayEvent("arrived","xuanhuang.arrival");_sim.RecordDiscovery("xuanhuang.arrival",true);
-        Save();Dialogue(new[]{"DialogueArrival"},()=>{_save.EndingShown=true;SetOverlay("ending");Save();});
+        // Commit the actual crossing before any purely visual transition. Closing
+        // the window now resumes at the arrival, never consumes a second talisman.
+        _save.EndingShown=false;
+        Save();BeginPortalPresentation();
     }
 }

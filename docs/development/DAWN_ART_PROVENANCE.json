@@ -1,6 +1,7 @@
 {
   "generator": "built-in image_gen; no paid API or CLI fallback",
   "candidateVersion": "dawn-0.1",
+  "additionalAssetRecords": ["DAWN_KEY_ART_PROVENANCE_20261021.json"],
   "stylePrompt": "Production sprite for a 2D pixel RPG, matching reference spirit collector's earthy wood/aged bronze/desaturated jade palette, reference oak tree pixel density and dark outlines. One isolated complete object on genuinely transparent alpha background. No backdrop, halo, baked shadow, text, grid or extra objects. Chunky clean pixel clusters at 64x96 logical pixels, three-tone material shading, muted old copper with teal accents, thin dark outlines. Top-down 3/4 orthographic projection, centered, 12% empty margins, all feet visible. Logical footprint 2x2 tiles and visual height 3 tiles.",
   "references": [
     "Content/Demo/Dawn/Art/collector-sample-v2.png",

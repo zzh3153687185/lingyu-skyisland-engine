@@ -13,11 +13,11 @@ public sealed partial class DawnSession
 #endif
     private bool _qaPaused;
     private string _qaPauseReason="";
-    private readonly record struct QaFrame(bool Moving,string? Gathering,long Remaining,string? Target,double Health);
+    private readonly record struct QaFrame(bool Moving,string? Gathering,long Remaining,string? Target,double Health,bool Flying,double FlightProgress);
     private QaFrame CaptureQaFrame()
     {
         long remaining=_autoGatherNode is not null&&_save.ResourceNodes.TryGetValue(_autoGatherNode,out var node)?node.Remaining:0;
-        return new(HasMouseMove,_autoGatherNode,remaining,_combatTargetId,_save.PlayerHP);
+        return new(HasMouseMove,_autoGatherNode,remaining,_combatTargetId,_save.PlayerHP,_flying,_flightProgress);
     }
     private bool WaitForQaInput()
     {
@@ -31,9 +31,16 @@ public sealed partial class DawnSession
     }
     private void FinishQaFrame(QaFrame before)
     {
-        if(!_qaAutoPause||_overlay.Length>0||_flying)return;
+        if(!_qaAutoPause||_overlay.Length>0)return;
         string reason="";
         if(_save.PlayerHP<before.Health)reason="QaPauseDamage";
+        else if(_flying)
+        {
+            // Leave time to inspect the real controls before the existing wind band
+            // at progress .40. This is an explicit Debug breakpoint, not a flight input.
+            if(before.Flying&&before.FlightProgress<.25&&_flightProgress>=.25)reason="QaPauseFlight";
+        }
+        else if(before.Flying)reason="QaPauseLanding";
         else if(before.Target is not null&&_save.EnemyStates.TryGetValue(before.Target,out var enemy)&&enemy.Defeated)reason="QaPauseTarget";
         else if(before.Gathering is not null&&before.Remaining>0&&_save.ResourceNodes.TryGetValue(before.Gathering,out var node)&&node.Remaining==0)reason="QaPauseGather";
         else if(before.Moving&&!HasMouseMove&&_combatTargetId is null)reason="QaPauseDestination";

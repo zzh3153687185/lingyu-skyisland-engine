@@ -67,11 +67,28 @@ public sealed partial class DawnSession
         {
             foreach(var prop in _props.Values)prop.Data.UIData.UITexture=null;
             Prop("landmark.cave","Demo/Dawn/Art/cave-v1.png",-18,-13,6,4);
+            // The opening by the book is not the sealed west side door. Give the
+            // interaction at (-23,-12) a smaller entrance recessed one tile north,
+            // so the player at the interaction point sorts in front of its frame.
+            Prop("landmark.cave.side-door","Demo/Dawn/Art/cave-v1.png",-23,-13,3.2f,2.1f);
+            Prop("landmark.cave.approach.1","Textures/over_gravel0.png",-20.4,-11.7,.7f,.32f);
+            Prop("landmark.cave.approach.2","Textures/over_gravel1.png",-21.7,-11.9,.65f,.3f);
+            if(!session._save.SealOpen)
+                // Small, fixed to the door face; not a second key on the ground.
+                Prop("landmark.cave.seal","Demo/Dawn/Art/ancient-key-v1.png",-23,-12.95,.64f,.66f);
+            else
+            {
+                Prop("landmark.cave.chamber.step","Textures/over_gravel0.png",-24.5,-11.9,.75f,.32f);
+                Prop("landmark.cave.reliquary","Textures/over_gravel1.png",-26,-12.08,1.1f,.42f);
+            }
             Prop("landmark.workshop","Demo/Dawn/Art/workshop-v1.png",-2,-2,5,4);
             Prop("landmark.portal","Demo/Dawn/Art/portal-v1.png",18,-18,4,5);
             Prop("landmark.arrival","Demo/Dawn/Art/portal-v1.png",150,-2,4,5);
             foreach(var scenery in DawnScenery.Props)
             {
+                // In particular the west tree at (-26.5,-11) used to cover the
+                // talisman and approaching player. These are art-only clearings.
+                if(DawnScenery.OverlapsPoint(scenery,-23,-12,1.6)||DawnScenery.OverlapsPoint(scenery,-26,-12,1.6))continue;
                 if(session._save.ResourceNodes.Values.Any(n=>DawnScenery.OverlapsPoint(scenery,n.X,n.Y)))continue;
                 if(session._sim.State.Devices.Values.Any(d=>DawnScenery.OverlapsFootprint(scenery,d.X,d.Y,session._catalog.Devices[d.TypeId].Width,session._catalog.Devices[d.TypeId].Height)))continue;
                 Prop(scenery.Id,scenery.Texture,scenery.X,scenery.Y,scenery.Width,scenery.Height);
@@ -107,7 +124,7 @@ public sealed partial class DawnSession
             {
                 bool guardian=enemy.TypeId=="dawn.enemy.guardian";
                 if(enemy.Defeated)
-                {if(guardian&&!enemy.DropClaimed)Prop(enemy.Id+".key","Textures/item_spatial_ring.png",enemy.X,enemy.Y,1,1);continue;}
+                {if(guardian&&!enemy.DropClaimed)Prop(enemy.Id+".key","Demo/Dawn/Art/ancient-key-v1.png",enemy.X,enemy.Y,.98f,1);continue;}
                 string phase=session._brains.TryGetValue(enemy.Id,out var brain)?brain.Phase:"idle";
                 double bounce=phase=="idle"?Math.Sin(args.SceneTime*.18+enemy.X)*.045:phase=="charge"?Math.Sin(args.SceneTime*.9)*.10:0;
                 float width=guardian?2:1.1f,height=guardian?2.7f:.85f;
@@ -117,7 +134,7 @@ public sealed partial class DawnSession
                 Prop(enemy.Id,"Demo/Dawn/Art/"+(guardian?"guardian-v1.png":"mossling-v1.png"),enemy.X,enemy.Y+bounce,width,height);
             }
             if(session._save.Grave is { } grave)Prop("grave","Textures/item_gravel.png",grave.X,grave.Y,1,1);
-            if(session._save.SealOpen&&!session._save.TalismanClaimed)Prop("talisman","Textures/item_spatial_ring.png",-26,-12,1,1);
+            if(session._save.SealOpen&&!session._save.TalismanClaimed)Prop("talisman","Demo/Dawn/Art/ancient-talisman-v1.png",-26,-12,.48f,1.2f);
         }
         public override void Draw(IFrameEventArgs args)
         {
