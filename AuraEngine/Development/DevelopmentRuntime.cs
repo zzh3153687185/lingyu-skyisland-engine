@@ -432,11 +432,7 @@ public sealed class DevelopmentRuntime : IDisposable
         => WriteAtomic(Path.Combine(_sessionDirectory!, "responses", id + ".json"), new { schemaVersion = 1, sessionId = _sessionId, id, status, error, timestampUtc = DateTimeOffset.UtcNow });
     internal static void WriteAtomic(string path, object value) => WriteAtomicBytes(path, JsonSerializer.SerializeToUtf8Bytes(value, JsonOptions));
     private static void WriteAtomicBytes(string path, byte[] bytes)
-    {
-        string temporary = path + ".tmp-" + Environment.CurrentManagedThreadId;
-        File.WriteAllBytes(temporary, bytes);
-        File.Move(temporary, path, true);
-    }
+        => DevelopmentAtomicFile.WriteAllBytes(path, bytes);
 
     private static void EnterEngineWorld()
     {
