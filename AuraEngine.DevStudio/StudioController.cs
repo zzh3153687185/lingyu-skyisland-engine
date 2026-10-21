@@ -227,19 +227,7 @@ internal sealed class StudioController(string repositoryRoot)
     }
 
     public static JsonElement? ReadSharedJson(string path)
-    {
-        try
-        {
-            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            if (stream.Length > 512 * 1024) throw new InvalidDataException("Diagnostic payload is too large.");
-            using var document = JsonDocument.Parse(stream);
-            return document.RootElement.Clone();
-        }
-        catch (FileNotFoundException) { return null; }
-        catch (DirectoryNotFoundException) { return null; }
-        catch (JsonException) { return null; } // Writer may have been interrupted before atomic replacement.
-        catch (IOException) { return null; }
-    }
+        => SharedDiagnosticJson.Read(path);
 
     private async Task<string> RunCommandAsync(string file, string directory, string[] arguments, bool report = true)
     {
