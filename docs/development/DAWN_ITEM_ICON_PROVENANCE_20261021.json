@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "recordDate": "2026-10-21",
+  "scope": "Dawn candidate UI item icons; no formal-game artwork or gameplay approval.",
+  "baseCommit": "ebae599",
+  "tool": "built-in image_gen",
+  "generationCalls": 1,
+  "paidApiUsed": false,
+  "cliFallbackUsed": false,
+  "sourcePath": "C:\\Users\\97216\\.codex\\generated_images\\01a15496-2796-7941-8aef-71bc7e804140\\exec-2706fdc6-5035-45b6-91ad-dd93725fd4f4.png",
+  "outputPath": "C:\\AuraEngineDawn\\AuraEngine\\Content\\Demo\\Dawn\\Art\\items-atlas-v1.png",
+  "sha256": "fe18414447f04e9e88c19431592ccf27605bbf4b8f5bd7cb99beafc334e42696",
+  "width": 1254,
+  "height": 1254,
+  "alphaRange": [
+    0,
+    255
+  ],
+  "copyPolicy": "Original returned PNG copied byte-for-byte; source retained. No source/final PNG editing, extraction or resizing saved to disk.",
+  "toolArguments": {
+    "prompt": "Use case: stylized-concept. Asset type: ONE production-ready transparent inventory sprite atlas for Dawn, a Chinese fantasy pixel-art game. Use the three supplied PNG files ONLY AS STYLE AND MATERIAL REFERENCES, not subjects to copy into the sheet: image1 ancient jade/bronze book, image2 copper ore, image3 bronze-and-jade assembly bench. Match their chunky clean square pixel clusters, dark brown outlines, earthy copper-orange/aged bronze, muted jade-teal, grey stone and off-white highlights. Upper-left light, three material values, slight top/front orthographic view. Create one SQUARE canvas with EXACTLY 3 equally wide columns and 3 equally high rows, with all nine cells equal. Each single object is strictly centered within its own cell and occupies at most 60 percent of that cell, leaving broad completely transparent gutters on every boundary. No visible grid or cell borders. The nine subjects and order are FIXED: TOP LEFT: one short solid orange-copper ingot with trapezoid top, no gems. TOP CENTER: one single broad thin copper sheet with clear flat rectangular silhouette, no roll or machinery. TOP RIGHT: one chunky bronze cogwheel mechanism with one jade hub, no platform. MIDDLE LEFT: one cluster of three red-purple edible berries and a small green leaf, no flowers or bowl. MIDDLE CENTER: one squat small grey ceramic ointment pot with green herbal paste visible at its open top and a cloth band, no spoon. MIDDLE RIGHT: one short rough stone hammer tool, grey stone head bound by fiber onto a brown wooden handle, no metal blade. BOTTOM LEFT: one short primitive grey stone blade with simple brown wrapped grip. BOTTOM CENTER: one short orange-copper blade with brown wrapped grip and minimal bronze guard, clearly different material from bottom left, no magic. BOTTOM RIGHT: one compact portable spirit battery: a small upright jade cylinder inside two broad bronze end caps and two copper braces, not a crystal cluster, tower, ring or potion. Nine distinct SINGLE sprites only, no duplicates and no extra contents; do not merge neighboring objects. Every icon designed to be recognizable at 32x32 logical pixels, broad pixel clusters, minimal microtexture, fully finished material shading. Genuinely transparent alpha behind AND between objects. No text, letters, numerals, labels, watermark, backdrop, black rectangle, cards, drawn checkerboard, floor, pedestal, glow, halo, particles or cast/drop shadow. This is one square nine-cell atlas, not nine separate images.",
+    "referenced_image_paths": [
+      "C:\\AuraEngineDawn\\AuraEngine\\Content\\Demo\\Dawn\\Art\\book-v1.png",
+      "C:\\AuraEngineDawn\\AuraEngine\\Content\\Demo\\Dawn\\Art\\copper-ore-v1.png",
+      "C:\\AuraEngineDawn\\AuraEngine\\Content\\Demo\\Dawn\\Art\\assembler-v1.png"
+    ],
+    "transparent_background": true
+  },
+  "referenceImageHashes": {
+    "C:\\AuraEngineDawn\\AuraEngine\\Content\\Demo\\Dawn\\Art\\book-v1.png": "3953ab44f0fc3c2b551f98b1c99cbe4247587a6a3e0ca239b9ad191f6f47533e",
+    "C:\\AuraEngineDawn\\AuraEngine\\Content\\Demo\\Dawn\\Art\\copper-ore-v1.png": "0ce5311155d1baf25dd36e6630ce21ff1e89a31a373488c718fb741edd79afa4",
+    "C:\\AuraEngineDawn\\AuraEngine\\Content\\Demo\\Dawn\\Art\\assembler-v1.png": "da32a26633ef891957148a0fbf13faafab433112178a4d150ccc8851f029dc3b"
+  },
+  "mapping": [
+    {
+      "itemId": "dawn.copper_ingot",
+      "row": 0,
+      "column": 0,
+      "gridCell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "renderCell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "boundsAtAlpha220": [
+        74,
+        140,
+        373,
+        374
+      ],
+      "opaqueOnRenderCellBorder": 0,
+      "status": "visually inspected; expected subject and order; in-game pending"
+    },
+    {
+      "itemId": "dawn.copper_plate",
+      "row": 0,
+      "column": 1,
+      "gridCell": [
+        418,
+        0,
+        836,
+        418
+      ],
+      "renderCell": [
+        418,
+        0,
+        836,
+        418
+      ],
+      "boundsAtAlpha220": [
+        456,
+        141,
+        815,
+        379
+      ],
+      "opaqueOnRenderCellBorder": 0,
+      "status": "visually inspected; expected subject and order; in-game pending"
+    },
+    {
+      "itemId": "dawn.machine_part",
+      "row": 0,
+      "column": 2,
+      "gridCell": [
+        836,
+        0,
+        1254,
+        418
+      ],
+      "renderCell": [
+        836,
+        0,
+        1254,
+        418
+      ],
+      "boundsAtAlpha220": [
+        878,
+        89,
+        1198,
+        401
+      ],
+      "opaqueOnRenderCellBorder": 0,
+      "status": "visually inspected; expected subject and order; in-game pending"
+    },
+    {
+      "itemId": "dawn.berry",
+      "row": 1,
+      "column": 0,
+      "gridCell": [
+        0,
+        418,
+        418,
+        836
+      ],
+      "renderCell": [
+        0,
+        418,
+        418,
+        836
+      ],
+      "boundsAtAlpha220": [
+        82,
+        492,
+        391,
+        762
+      ],
+      "opaqueOnRenderCellBorder": 0,
+      "status": "visually inspected; expected subject and order; in-game pending"
+    },
+    {
+      "itemId": "dawn.healing_paste",
+      "row": 1,
+      "column": 1,
+      "gridCell": [
+        418,
+        418,
+        836,
+        836
+      ],
+      "renderCell": [
+        418,
+        418,
+        836,
+        836
+      ],
+      "boundsAtAlpha220": [
+        482,
+        486,
+        772,
+        783
+      ],
+      "opaqueOnRenderCellBorder": 0,
+      "status": "visually inspected; expected subject and order; in-game pending"
+    },
+    {
+      "itemId": "dawn.crude_tool",
+      "row": 1,
+      "column": 2,
+      "gridCell": [
+        836,
+        418,
+        1254,
+        836
+      ],
+      "renderCell": [
+        836,
+        418,
+        1254,
+        815
+      ],
+      "boundsAtAlpha220": [
+        878,
+        460,
+        1196,
+        799
+      ],
+      "opaqueOnRenderCellBorder": 0,
+      "status": "visually inspected; expected subject and order; in-game pending"
+    },
+    {
+      "itemId": "dawn.stone_blade",
+      "row": 2,
+      "column": 0,
+      "gridCell": [
+        0,
+        836,
+        418,
+        1254
+      ],
+      "renderCell": [
+        0,
+        836,
+        418,
+        1254
+      ],
+      "boundsAtAlpha220": [
+        68,
+        867,
+        374,
+        1169
+      ],
+      "opaqueOnRenderCellBorder": 0,
+      "status": "visually inspected; expected subject and order; in-game pending"
+    },
+    {
+      "itemId": "dawn.copper_blade",
+      "row": 2,
+      "column": 1,
+      "gridCell": [
+        418,
+        836,
+        836,
+        1254
+      ],
+      "renderCell": [
+        418,
+        836,
+        836,
+        1254
+      ],
+      "boundsAtAlpha220": [
+        466,
+        855,
+        772,
+        1172
+      ],
+      "opaqueOnRenderCellBorder": 0,
+      "status": "visually inspected; expected subject and order; in-game pending"
+    },
+    {
+      "itemId": "dawn.spirit_battery",
+      "row": 2,
+      "column": 2,
+      "gridCell": [
+        836,
+        836,
+        1254,
+        1254
+      ],
+      "renderCell": [
+        836,
+        815,
+        1254,
+        1254
+      ],
+      "boundsAtAlpha220": [
+        936,
+        831,
+        1142,
+        1169
+      ],
+      "opaqueOnRenderCellBorder": 0,
+      "status": "visually inspected; expected subject and order; in-game pending"
+    }
+  ],
+  "existingResourcesReused": {
+    "dawn.wood": "Textures/item_oak_log.png",
+    "dawn.stone": "Textures/item_gravel.png",
+    "dawn.herb": "Textures/item_flower_blue.png",
+    "dawn.copper_ore": "Demo/Dawn/Art/copper-ore-v1.png",
+    "dawn.spirit_crystal": "Demo/Dawn/Art/spirit-crystal-v1.png",
+    "dawn.glider": "Demo/Dawn/Art/glider-v1.png",
+    "dawn.book": "Demo/Dawn/Art/book-v1.png",
+    "dawn.polyhedron_key": "Demo/Dawn/Art/ancient-key-v1.png",
+    "dawn.ancient_talisman": "Demo/Dawn/Art/ancient-talisman-v1.png",
+    "dawn.furnace": "Demo/Dawn/Art/furnace-v1.png",
+    "dawn.spirit_collector": "Demo/Dawn/Art/collector-sample-v2.png",
+    "dawn.miner": "Demo/Dawn/Art/miner-v1.png",
+    "dawn.press": "Demo/Dawn/Art/press-v1.png",
+    "dawn.assembler": "Demo/Dawn/Art/assembler-v1.png",
+    "dawn.chest": "Demo/Dawn/Art/chest-v1.png"
+  },
+  "boundsConvention": "left,top,right-exclusive,bottom-exclusive; zero-based row/column",
+  "atlasBoundaryCorrection": "The right-column battery crest begins at y831, crossing the mathematical row boundary y836. Tool and battery have a fully transparent alpha220 horizontal band y799..830. The two render cells share y815 inside that band; all other cells retain exact 418px grid boundaries. Both icon crops are complete and separate. Original image remains untouched.",
+  "coverageCheck": {
+    "itemCount": 24,
+    "mappingCount": 24,
+    "missing": [],
+    "unknown": []
+  },
+  "runtimeImport": "DawnItemIcons loads each source path once, finds alpha220 bounds for generated assets (alpha>0 for existing pixel textures), validates atlas boundary isolation, creates <=64px transient cropped textures, preserves original opaque-body aspect ratio when drawn, and disposes temporary full PNG textures. Empty/unverified/unknown/missing cells retain item names without substituting a wrong icon.",
+  "staticChecks": [
+    "Nine expected subjects and fixed order inspected in the returned original image.",
+    "All nine corrected render cells contain an opaque body and zero alpha220 pixels on their outer boundary.",
+    "In-memory 32px and 2x nearest previews inspected; no preview or altered PNG written to repository.",
+    "24 config item IDs match 24 explicit code mappings, with no unknown/missing IDs."
+  ],
+  "qaStatus": "Not built or run in this task; native 1280/1920 layout, clicks, disabled buttons, pages, count changes, cache lifetime and complete package validation pending root QA.",
+  "qaDocument": "docs/development/QA_DAWN_ITEM_ICONS_20261021.md"
+}
+

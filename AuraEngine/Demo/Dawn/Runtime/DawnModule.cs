@@ -52,6 +52,7 @@ public static class DawnModule
     }
     private static void OpenWorld()
     {
+        GameStates.Global.Window.Title=DawnText.Get("WindowTitle");
         Current = null;
         string directory = DawnWorldProfiles.DirectoryFor(Pending??throw new InvalidOperationException("No Dawn playthrough is prepared."),DevelopmentRuntime.IsEnabled);
         string settingsPath = Path.Combine(FileBuffer.ProfileDirectory, FileBuffer.WorldDirectory, directory, "world_settings.json");

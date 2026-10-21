@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace AuraEngine.Demo.Dawn.Runtime;
 
@@ -21,6 +22,7 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
     private const int BucketSize = 8;
     private const float RegionDepth = .48f;
     private const float PathDepth = .47f;
+    private const float LandmarkDepth = .46f;
 
     private readonly List<Texture2D> _textures = new();
     private readonly List<GroundMesh> _meshes = new();
@@ -51,14 +53,17 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         public readonly List<int> Indices = new();
 
         public void Tile(int x, int y, float depth, vec2 uv0, vec2 uv1)
+            => Quad(x,y,1,1,depth,uv0,uv1);
+
+        public void Quad(float x, float y, float width, float height, float depth, vec2 uv0, vec2 uv1)
         {
             int i = Vertices.Count;
             // Each tile has a one-pixel replicated gutter in the owned atlas. Point sampling
             // retains the existing 32 logical pixels per cell at both integer and fractional zoom.
             Vertices.Add(new(new(x,y,depth),col.White,uv0));
-            Vertices.Add(new(new(x+1,y,depth),col.White,new(uv1.X,uv0.Y)));
-            Vertices.Add(new(new(x+1,y+1,depth),col.White,uv1));
-            Vertices.Add(new(new(x,y+1,depth),col.White,new(uv0.X,uv1.Y)));
+            Vertices.Add(new(new(x+width,y,depth),col.White,new(uv1.X,uv0.Y)));
+            Vertices.Add(new(new(x+width,y+height,depth),col.White,uv1));
+            Vertices.Add(new(new(x,y+height,depth),col.White,new(uv0.X,uv1.Y)));
             Indices.Add(i); Indices.Add(i+1); Indices.Add(i+2);
             Indices.Add(i); Indices.Add(i+2); Indices.Add(i+3);
         }
@@ -66,16 +71,25 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
 
     private sealed class GroundMesh
     {
-        public readonly int X, Y, Texture, PrimitiveCount;
+        public readonly int X, Y, Right, Bottom, Texture, PrimitiveCount;
         public readonly Vp3ct[] Vertices;
         public readonly int[] Indices;
 
         public GroundMesh(MeshKey key, MeshBuilder builder)
         {
             X = key.X * BucketSize; Y = key.Y * BucketSize; Texture = key.Texture;
+            Right = X + BucketSize; Bottom = Y + BucketSize;
             PrimitiveCount = builder.Indices.Count / 3;
             Vertices = builder.Vertices.ToArray();
             Indices = builder.Indices.ToArray();
+        }
+
+        public GroundMesh(float x, float y, float width, float height, int texture, MeshBuilder builder)
+        {
+            X=(int)MathF.Floor(x);Y=(int)MathF.Floor(y);
+            Right=(int)MathF.Ceiling(x+width);Bottom=(int)MathF.Ceiling(y+height);Texture=texture;
+            PrimitiveCount=builder.Indices.Count/3;
+            Vertices=builder.Vertices.ToArray();Indices=builder.Indices.ToArray();
         }
     }
 
@@ -90,8 +104,47 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
             _effect.Discard = true;
             _effect.DiscardThreshold = .5f;
             BuildMeshes();
+            BuildLandmarks();
         }
         catch { DisposeResources(); throw; }
+    }
+
+    private void BuildLandmarks()
+    {
+        foreach(var landmark in DawnGroundLandmarks.All)
+        {
+            using var stream=File.OpenRead(Path.Combine("Content",landmark.Texture));
+            Texture2D texture=Texture2D.FromStream(GameStates.Global.Device,stream);
+            try
+            {
+                var pixels=new col[texture.Width*texture.Height];texture.GetData(pixels);
+                int left=texture.Width,top=texture.Height,right=-1,bottom=-1;
+                for(int i=0;i<pixels.Length;i++)
+                {
+                    // Same runtime import policy as DawnWorldArt: reject generated faint halos,
+                    // retain hard opaque pixels, and leave the original transparent PNG untouched.
+                    col p=pixels[i];pixels[i]=p.A<220?col.Transparent:new col(p.R,p.G,p.B,(byte)255);
+                    if(pixels[i].A==0)continue;
+                    left=Math.Min(left,i%texture.Width);right=Math.Max(right,i%texture.Width);
+                    top=Math.Min(top,i/texture.Width);bottom=Math.Max(bottom,i/texture.Width);
+                }
+                if(right<left)throw new InvalidDataException("Dawn landmark has no opaque pixels: "+landmark.Texture);
+                texture.SetData(pixels);
+                int index=_textures.Count;_textures.Add(texture);
+                float x=(float)landmark.X-landmark.Width*.5f,y=(float)landmark.Y-landmark.Height*.5f;
+                var builder=new MeshBuilder();
+                builder.Quad(x,y,landmark.Width,landmark.Height,LandmarkDepth,
+                    new((float)left/texture.Width,(float)top/texture.Height),
+                    new((float)(right+1)/texture.Width,(float)(bottom+1)/texture.Height));
+                _meshes.Add(new GroundMesh(x,y,landmark.Width,landmark.Height,index,builder));
+            }
+            catch
+            {
+                // Once registered, Initialize's shared failure cleanup owns this texture.
+                if(!_textures.Contains(texture))texture.Dispose();
+                throw;
+            }
+        }
     }
 
     private static col[] ReadOpaqueTile(SpriteSet sprite, col[]? background, string name)
@@ -314,7 +367,7 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
             _effect.ApplyParameters(); _effect.ApplyEffect();
             foreach (var mesh in _meshes)
             {
-                if (mesh.X>right || mesh.X+BucketSize<left || mesh.Y>bottom || mesh.Y+BucketSize<top) continue;
+                if (mesh.X>right || mesh.Right<left || mesh.Y>bottom || mesh.Bottom<top) continue;
                 device.Textures[0]=_textures[mesh.Texture];
                 // Use MonoGame's public user-primitive path, as the existing overlay renderer
                 // does. Geometry arrays are cached; no per-frame meshes or private API access.

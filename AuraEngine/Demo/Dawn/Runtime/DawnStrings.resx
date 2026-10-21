@@ -237,4 +237,5 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="EndingHome" xml:space="preserve"><value>Demo 回顾：返回晨岛</value></data>
   <data name="EndingCapture" xml:space="preserve"><value>保存本页截图</value></data>
   <data name="EndingReviewHelp" xml:space="preserve"><value>回顾入口用于整理既有家园，后续章节尚未在本版开放。</value></data>
+  <data name="WindowTitle" xml:space="preserve"><value>灵域天空岛 · 晨岛</value></data>
 </root>

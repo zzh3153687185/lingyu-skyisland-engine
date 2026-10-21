@@ -34,6 +34,12 @@ public sealed partial class DawnSession
         _canvas.HitArea(x,y,width,38,()=>{});
         _canvas.Button(FitUiText(text,width-24),x,y,width,action,enabled);
     }
+    private void UiItemButton(string itemId,string text,float x,float y,float width,Action action,bool enabled=true)
+    {
+        bool icon=_canvas.HasItemIcon(itemId);
+        _canvas.HitArea(x,y,width,38,()=>{});
+        _canvas.Button(FitUiText(text,width-(icon?60:24)),x,y,width,action,enabled,icon?itemId:null);
+    }
     private void UiTextBlock(string text,float x,float y,float width,float size=1,col? color=null,int maxLines=3,float depth=.01f)
     {
         float lineHeight=MathF.Max(1,size)*16+4;
@@ -167,7 +173,8 @@ public sealed partial class DawnSession
             int row=i/4,column=i%4;float x=220+column*210,y=154+row*122;
             var stack=inventory.Slots[_inventoryPage*12+i];_canvas.Box(x,y,200,112,new Color(29,51,52),.018f);
             if(stack is null)continue;
-            UiTextBlock(_catalog.Items[stack.ItemId].Name,x+8,y+7,184,1,maxLines:2,depth:.012f);
+            bool icon=_canvas.ItemIcon(stack.ItemId,x+8,y+8,40,40);
+            UiTextBlock(_catalog.Items[stack.ItemId].Name,x+(icon?56:8),y+7,icon?136:184,1,maxLines:2,depth:.012f);
             _canvas.Text(stack.Amount.ToString(),x+8,y+50,1,DawnCanvas.Amber,.012f);
             var device=_catalog.Devices.Values.FirstOrDefault(d=>d.ItemId==stack.ItemId);
             if(device is not null)UiButton(DawnText.Get("Place"),x+6,y+70,188,()=>{_placingType=device.Id;SetOverlay("");});
@@ -175,7 +182,11 @@ public sealed partial class DawnSession
             {string instance=stack.InstanceId!;UiButton(DawnText.Get("Equip"),x+6,y+70,188,()=>Equip(instance));}
         }
         DrawPages(_inventoryPage,pages,530,p=>_inventoryPage=p);
-        _canvas.Text(FitUiText(DawnText.Get("Keys")+string.Join(" / ",inventory.KeyItems.Keys.Select(k=>_catalog.Items[k].Name)),840),220,574,1,DawnCanvas.Jade,.01f);
+        float keyTextX=220;
+        foreach(string key in inventory.KeyItems.Keys)
+            if(_canvas.ItemIcon(key,keyTextX,569,28,28))keyTextX+=34;
+        if(keyTextX>220)keyTextX+=4;
+        _canvas.Text(FitUiText(DawnText.Get("Keys")+string.Join(" / ",inventory.KeyItems.Keys.Select(k=>_catalog.Items[k].Name)),1060-keyTextX),keyTextX,574,1,DawnCanvas.Jade,.01f);
         UiButton(DawnText.Get("EatBerry"),220,598,280,()=>Eat("dawn.berry"));
         UiButton(DawnText.Get("ProductionOverview"),550,598,340,()=>SetOverlay("production"));
     }
@@ -189,7 +200,7 @@ public sealed partial class DawnSession
             float x=220+(i%2)*420,y=185+(i/2)*122;i++;
             var r=recipe;bool unlocked=r.RequiredTechnology is null||_sim.State.UnlockedTech.Contains(r.RequiredTechnology);
             string output=_catalog.Items[r.Output].Name;
-            UiButton(DawnText.Format("CraftOutputLabel",output,r.OutputAmount),x,y,390,
+            UiItemButton(r.Output,DawnText.Format("CraftOutputLabel",output,r.OutputAmount),x,y,390,
                 ()=>ReportUiAction(_sim.TryCraftHand(r.Id),DawnText.Format("CraftCompleted",output,r.OutputAmount)),unlocked);
             bool enough=r.Inputs.All(p=>_sim.Inventory.Count(p.Key)>=p.Value);
             UiTextBlock(string.Join(DawnText.Get("MaterialSeparator"),r.Inputs.Select(p=>DawnText.Format("MaterialStock",_catalog.Items[p.Key].Name,_sim.Inventory.Count(p.Key),p.Value))),x,y+43,390,1,enough?DawnCanvas.Muted:DawnCanvas.Amber,2);
@@ -223,7 +234,7 @@ public sealed partial class DawnSession
         {
             string rid=recipe.Id;float y=224+row++*86;
             bool unlocked=recipe.RequiredTechnology is null||_sim.State.UnlockedTech.Contains(recipe.RequiredTechnology);
-            UiButton(DawnText.Format(device.RecipeId==rid?"SelectedRecipeLabel":"SelectRecipeLabel",recipe.Name),220,y,390,
+            UiItemButton(recipe.Output,DawnText.Format(device.RecipeId==rid?"SelectedRecipeLabel":"SelectRecipeLabel",recipe.Name),220,y,390,
                 ()=>{var result=_sim.TrySetRecipe(id,rid);ReportUiAction(result,DawnText.Format("RecipeSelected",recipe.Name));if(result.Success)_deviceInputPage=0;},unlocked);
             UiTextBlock(unlocked?DawnText.Format("RecipeOutputSummary",_catalog.Items[recipe.Output].Name,recipe.OutputAmount,recipe.BaseSeconds,recipe.EnergyPerSecond)
                 :DawnText.Format("RequiresTechnology",_catalog.Technologies[recipe.RequiredTechnology!].Name),220,y+42,390,1,unlocked?DawnCanvas.Muted:DawnCanvas.Amber,2);
@@ -247,7 +258,10 @@ public sealed partial class DawnSession
         _canvas.Text(FitUiText(selected is null?DawnText.Get("NoProductionRecipe"):DawnText.Format("CurrentProduction",device.ProgressSeconds,selected.BaseSeconds,_catalog.Items[selected.Output].Name,device.Output.Amount,device.Continuous?DawnText.Get("Continuous"):DawnText.Format("RemainingBatches",device.RemainingBatches)),840),220,448,1,DawnCanvas.Ink,.01f);
         _canvas.Text(DawnText.Format("DeviceActual",device.Last60SecondsOutput,device.Last60SecondsEnergy),220,473,1,DawnCanvas.Muted,.01f);
         bool production=recipes.Count>0;
-        UiButton(DawnText.Get("TakeOutput"),220,498,240,()=>ReportUiAction(_sim.TryTakeOutput(id)),device.Output.Amount>0);
+        bool hasOutput=device.TypeId=="dawn.device.chest"
+            ?device.ChestOutputFilter is string filter&&(device.ChestStock.GetValueOrDefault(filter)?.Amount??0)>0
+            :device.Output.Amount>0;
+        UiButton(DawnText.Get("TakeOutput"),220,498,240,()=>ReportUiAction(_sim.TryTakeOutput(id)),hasOutput);
         UiButton(DawnText.Format("SetLimitedCount",_limitedCount),490,498,240,()=>ReportUiAction(_sim.TrySetProductionMode(id,false,_limitedCount)),production);
         UiButton(DawnText.Get("SetContinuous"),760,498,240,()=>ReportUiAction(_sim.TrySetProductionMode(id,true)),production);
         UiButton(DawnText.Get("Repair"),220,544,195,()=>ReportUiAction(_sim.TryRepairDevice(id)));
@@ -275,6 +289,7 @@ public sealed partial class DawnSession
             _canvas.Text((i+1).ToString(),x+5,y+3,.65f,DawnCanvas.Amber);
             if(_overlay.Length==0)_canvas.HitArea(x,y,70,45,()=>{_handSlot=index;Save();});
             var item=slots[i];if(item is null)continue;
+            _canvas.ItemIcon(item.ItemId,x+24,y+1,22,18,depth:.05f);
             string name=FitUiText(_catalog.Items[item.ItemId].Name,64);
             _canvas.Text(name,x+3,y+20,1);_canvas.Text(item.Amount.ToString(),x+48,y+3,.65f,DawnCanvas.Muted);
         }

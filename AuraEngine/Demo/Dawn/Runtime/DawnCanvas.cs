@@ -22,6 +22,7 @@ internal sealed class DawnCanvas
 {
     private readonly List<(rect Area, Action Action)> _buttons = new();
     private readonly Dictionary<string, Texture2D> _textures = new(StringComparer.Ordinal);
+    private readonly DawnItemIcons _itemIcons = new();
     private Texture2D? _pixel;
     public float Scale { get; private set; } = 1;
     public vec2 Offset { get; private set; }
@@ -73,22 +74,34 @@ internal sealed class DawnCanvas
         // quest hints) need coverage filtering; nearest sampling drops whole strokes.
         GameStates.Global.SpriteBatch.DrawString(Fonts.Unifont,text,position,color??Ink,0,vec2.Zero,size*Scale*16f/Fonts.Unifont.Font.LineSpacing,SpriteEffects.None,depth,Shaders.EffTransparent,SamplerState.LinearClamp);
     }
-    public void Button(string text,float x,float y,float w,Action action,bool enabled=true)
+    public void Button(string text,float x,float y,float w,Action action,bool enabled=true,string? iconItemId=null)
     {
         vec2 mouse=(MouseSystem.RawPosition-Offset)/Scale;
         rect area=new(x,y,w,38);
         Box(x,y,w,38,enabled?(area.Contains(mouse)?new col(47,91,84):new col(30,58,55)):new col(29,37,38),.08f);
         Box(x,y,w,2,enabled?Jade:new col(65,77,75),.07f);
-        Text(text,x+12,y+10,1,enabled?Ink:Muted,.04f);
+        bool icon=iconItemId is not null&&ItemIcon(iconItemId,x+8,y+5,28,28,enabled?col.White:col.White*.45f,.04f);
+        Text(text,x+(icon?46:12),y+10,1,enabled?Ink:Muted,.04f);
         if(enabled) _buttons.Add((area,action));
     }
     public void Picture(string path,float x,float y,float w,float h,col? tint=null,float depth=.06f)
         => GameStates.Global.SpriteBatch.Draw(Texture(path),new rect(Offset+new vec2(x,y)*Scale,new vec2(w,h)*Scale),null,tint??col.White,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
     public void Picture(Texture2D texture,float x,float y,float w,float h,col? tint=null,float depth=.06f)
         => GameStates.Global.SpriteBatch.Draw(texture,new rect(Offset+new vec2(x,y)*Scale,new vec2(w,h)*Scale),null,tint??col.White,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
+    public bool HasItemIcon(string itemId)=>_itemIcons.TryGet(itemId,out _);
+    public bool ItemIcon(string itemId,float x,float y,float width,float height,col? tint=null,float depth=.012f)
+    {
+        if(width<=0||height<=0||!_itemIcons.TryGet(itemId,out var icon))return false;
+        float fit=MathF.Min(width/icon.SourceWidth,height/icon.SourceHeight);
+        float actualWidth=icon.SourceWidth*fit,actualHeight=icon.SourceHeight*fit;
+        vec2 position=Offset+new vec2(x+(width-actualWidth)*.5f,y+(height-actualHeight)*.5f)*Scale;
+        position=new(MathF.Round(position.X),MathF.Round(position.Y));
+        GameStates.Global.SpriteBatch.Draw(icon.Texture,new rect(position,new vec2(actualWidth,actualHeight)*Scale),null,tint??col.White,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
+        return true;
+    }
     public void Dispose()
     {
         foreach(var texture in _textures.Values)texture.Dispose();
-        _textures.Clear(); _pixel?.Dispose(); _pixel=null;
+        _textures.Clear(); _itemIcons.Dispose(); _pixel?.Dispose(); _pixel=null;
     }
 }

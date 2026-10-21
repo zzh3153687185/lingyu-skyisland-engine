@@ -17,6 +17,7 @@ public sealed class DawnTitleScene : Scene<DawnTitleScene.TitleData>
     }
     public DawnTitleScene()
     {
+        GameStates.Global.Window.Title=DawnText.Get("WindowTitle");
         Data=new(); GameStates.Global.GameSettings.MasterAlpha=1;
     }
     public sealed class TitleArt : GameEntity<TitleData>
