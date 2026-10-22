@@ -15,3 +15,7 @@
 晨岛恢复完整资料副本时，工作台在该新会话写入 `Profiles/dawn-resume.flag`，供 Demo 内容模块区别“继续存档”与“新建检查点”；普通新资料不写该标志。晨岛完整流程需在 Demo 分支单独 QA。
 
 已执行的测试与边界见 [2026-10-20 GUI QA](QA_STUDIO_20261020.md)；底层文件格式见 [运行协议](RUNTIME_PROTOCOL.md)。
+
+## 独立工具包
+
+运行 `pwsh -NoProfile -File scripts/package-studio.ps1 -Version studio-qa01` 可生成 `artifacts/studio/studio-qa01-win-x64`（版本编号只用英文字母、数字、下划线或短横线）。打包使用自包含 Windows Desktop 运行时，不附带游戏仓、个人资料或 SDK；已存在的目标目录会拒绝覆盖。包中入口通过传入或拖入真实引擎仓打开工作台，详见 [独立包说明](STUDIO_PACKAGE_README.md)。打包成功与文件核验不代替解压后 GUI、游戏构建和恢复测试。
