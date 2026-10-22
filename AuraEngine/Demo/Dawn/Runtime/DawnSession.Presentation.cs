@@ -19,7 +19,7 @@ public sealed partial class DawnSession
         _portalPresentationActive=true;_portalPresentationElapsed=0;
         SetOverlay("portal_transition");
         SceneData.World.GlobalData.TimeFlow=false;
-        Sounds.UIMenuIntoWorld.Play(.35f,0,0);
+        _audio.Play(DawnAudioCue.Portal);
     }
 
     /// <returns>True when the visual transition owns this update's input/simulation.</returns>
@@ -36,7 +36,7 @@ public sealed partial class DawnSession
         {
             _portalPresentationActive=false;
             _save.EndingShown=true;SetOverlay("ending");Save();
-            Sounds.UIMenuTextClick.Play(.18f,0,0);
+            _audio.Play(DawnAudioCue.Research);
         }
         SyncPlayer();
         return true;

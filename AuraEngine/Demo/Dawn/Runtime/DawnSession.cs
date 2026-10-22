@@ -58,6 +58,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _save=DawnModule.Pending ?? throw new InvalidOperationException("Dawn scene has no prepared playthrough state.");
         _handSlot=_save.SelectedSlot;
         _sim=new(_catalog,new DawnInventory(_catalog),_save.Simulation);
+        InitializeDawnAudio();
         _store=new(DawnModule.SavePath,_catalog);
         SceneData.PlayerController.Entity.Data.Location=new((float)_save.PlayerX,(float)_save.PlayerY);
         SceneData.World.GlobalData.WorldRespawnPoint=new(-18,-12);
@@ -66,7 +67,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         AddInstance(new DawnWorldArt(this){Surface=SceneData.SurfaceManager.World});
         AddInstance(_groundArt=new DawnGroundArt(){Surface=SceneData.SurfaceManager.World});
         DawnModule.Current=this;
-        Destroy+=(_,_)=>{if(ReferenceEquals(DawnModule.Current,this))DawnModule.Current=null;_canvas.Dispose();_skyCanvas.Dispose();};
+        Destroy+=(_,_)=>{if(ReferenceEquals(DawnModule.Current,this))DawnModule.Current=null;_audio.Dispose();_canvas.Dispose();_skyCanvas.Dispose();};
         if(!_save.BookAcquired) Dialogue(new[]{"DialogueWake","DialogueBook"});
         SyncPlayer(); Save();
     }
@@ -96,25 +97,26 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _save.PlayerHP,position=new{Position.X,Position.Y},inputMode=_flying?"Flight":_overlay.Length>0?_overlay:_placingType is not null?"Placement":_linkSource is not null?"Linking":"World",
         _save.GameSeconds,inventory=_sim.Inventory.Capture(),energy=_sim.State.EnergyPools,batteryEnergy=_sim.State.BatteryEnergy,
         quests=_sim.State.CompletedQuests,technology=_sim.State.UnlockedTech,devices=_sim.State.Devices.Values,
-        links=_sim.State.Links.Values,enemies=_save.EnemyStates.Values,grave=_save.Grave,combatTargetId=_combatTargetId
+        links=_sim.State.Links.Values,enemies=_save.EnemyStates.Values,grave=_save.Grave,combatTargetId=_combatTargetId,
+        audio=new{_audio.IsInitialized,_audio.IsAvailable,_audio.IsPaused,_audio.Muted,_audio.FailureReason}
     };
     private void Toast(string text){_toast=text;_toastTime=4;}
-    private void Result(DawnActionResult result)
+    private void Result(DawnActionResult result,DawnAudioCue cue=DawnAudioCue.Interact)
     {
         if(!result.Success)
         {
             string key="Error_"+result.Code;string explanation=DawnText.Get(key);
             if(explanation==key)explanation=DawnText.Get("Error_unknown");
-            Toast(DawnText.Format("ActionFailed",explanation));Sounds.UIError.Play(.20f,0,0);
+            Toast(DawnText.Format("ActionFailed",explanation));_audio.Play(DawnAudioCue.Error);
             DevelopmentRuntime.Log("dawn.action.failed",result.Code+": "+result.Message);
         }
-        else {Sounds.UIMenuTextClick.Play(.14f,0,0);Save();}
+        else {_audio.Play(cue);Save();}
     }
     private void SetOverlay(string value){CancelTargetCombat();CancelMouseMove();_autoGatherNode=null;_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
     private void PauseSession()
     {
         if(_overlay=="pause")return;
-        _overlayBeforePause=_overlay;SetOverlay("pause");
+        _overlayBeforePause=_overlay;SetOverlay("pause");_audio.Pause();
     }
     private void ResumeSession()
     {
@@ -130,6 +132,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     public override void Update(IFrameEventArgs args)
     {
         double dt=Math.Clamp(args.TimeElapsed*.016,0,.1);
+        UpdateDawnAudio(dt);
         _toastTime=Math.Max(0,_toastTime-dt);_attackVisual=Math.Max(0,_attackVisual-(float)dt);
         if(!GameStates.GameOnFocus)
         {
@@ -223,6 +226,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         UpdateEnemies(dt);
         _sim.SetBatteryCharging(!_flying,DawnMap.Area(Position.X),Position.X,Position.Y);
         _sim.Advance(dt);
+        UpdateProductionAudio();
         string region=DawnMap.Region(Position.X,Position.Y);
         _save.RegionId=region;
         if(_sim.EventCount("discovered",region)==0)_sim.RecordDiscovery(region,region is "dawn.ridge" or "xuanhuang.arrival");
@@ -274,7 +278,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         var result=_sim.Inventory.TryExchange(new Dictionary<string,long>(),new Dictionary<string,long>{{node.ItemId,amount}});
         if(!result.Success){Result(result);_gatherProgress=0;return;}
         node.Remaining-=amount;_sim.RecordGather(node.ItemId,amount);_gatherProgress=0;
-        Sounds.BlockBreakLeaf.Play(.12f,-.5f,0);Toast(DawnText.Format("Gathered",_catalog.Items[node.ItemId].Name,amount));
+        _audio.Play(DawnAudioCue.Harvest);Toast(DawnText.Format("Gathered",_catalog.Items[node.ItemId].Name,amount));
     }
     private static double Distance(double x,double y,vec2 point)=>Math.Sqrt((point.X-x)*(point.X-x)+(point.Y-y)*(point.Y-y));
 }

@@ -167,7 +167,7 @@ public sealed partial class DawnSession
         if(_foodCooldown>0||_save.PlayerHP>=100)return;
         var result=_sim.Inventory.TryExchange(new Dictionary<string,long>{{item,1}},new Dictionary<string,long>());
         if(!result.Success){Result(result);return;}
-        _save.PlayerHP=Math.Min(100,_save.PlayerHP+(item=="dawn.berry"?15:40));_foodCooldown=item=="dawn.berry"?2:3;Save();
+        _save.PlayerHP=Math.Min(100,_save.PlayerHP+(item=="dawn.berry"?15:40));_foodCooldown=item=="dawn.berry"?2:3;_audio.Play(DawnAudioCue.Interact);Save();
     }
     private void Equip(string instanceId)
     {
@@ -194,6 +194,7 @@ public sealed partial class DawnSession
         _flightDeparture=Position;_flightReservedEnergy=before-_sim.State.BatteryEnergy;
         _flightOrigin=Position;_flightTarget=Position.X>48?new vec2(27,0):new vec2(60,0);
         _flying=true;_flightReturning=false;_flightProgress=0;_flightLane=0;ResetFlightControls();SetOverlay("");Save();
+        _audio.Play(DawnAudioCue.FlightTakeoff);
     }
     private void UpdateFlight(double dt)
     {
@@ -215,6 +216,7 @@ public sealed partial class DawnSession
         if(_flightProgress>.4&&_flightProgress<.55&&Math.Abs(_flightLane)<.7)Damage(10,new vec2(0,-1));
         if(_flightProgress<1)return;
         _flying=false;_flightReservedEnergy=0;ResetFlightControls();SceneData.PlayerController.Entity.Data.Location=_flightTarget;
+        _audio.Play(DawnAudioCue.FlightLand);
         if(!_flightReturning&&_flightTarget.X>48)
         {_save.RidgeArrived=true;_sim.RecordGameplayEvent("flight_arrival","dawn.ridge");_sim.RecordDiscovery("dawn.ridge",true);Dialogue(new[]{"DialogueGuardian"});}
         Save();

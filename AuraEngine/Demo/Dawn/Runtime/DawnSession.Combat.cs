@@ -30,6 +30,7 @@ public sealed partial class DawnSession
         vec2 direction=target-Position;
         if(direction.LengthSquared()>.01)_facing=direction/direction.Length();
         _attackCooldown=.45;_attackVisual=.18f;
+        _audio.Play(DawnAudioCue.Attack);
         string? held=_sim.Inventory.Capture().Slots[_handSlot]?.ItemId;
         int damage=held=="dawn.copper_blade"?20:held=="dawn.stone_blade"?12:5;
         foreach(var enemy in _save.EnemyStates.Values.Where(e=>!e.Defeated&&(onlyTargetId is null||e.Id==onlyTargetId)))
@@ -38,9 +39,9 @@ public sealed partial class DawnSession
             if(!InAttackRange(ep)||delta.X*_facing.X+delta.Y*_facing.Y<-.1)continue;
             enemy.HP=Math.Max(0,enemy.HP-damage);
             if(_brains.TryGetValue(enemy.Id,out var hitBrain))hitBrain.HitSeconds=.16;
-            Sounds.BlockBreakLeaf.Play(.18f,.3f,0);
             if(enemy.HP>0)continue;
             enemy.Defeated=true;enemy.RespawnSeconds=0;_sim.RecordGameplayEvent("killed",enemy.TypeId);
+            _audio.Play(DawnAudioCue.EnemyDefeated);
             if(enemy.TypeId!="dawn.enemy.guardian")
                 _sim.Inventory.TryExchange(new Dictionary<string,long>(),new Dictionary<string,long>{{"dawn.berry",1}});
             Save();
@@ -111,11 +112,12 @@ public sealed partial class DawnSession
         _autoGatherNode=null;_gatherNode=null;_gatherProgress=0;CancelMouseMove();
         if(direction.Length()>.01&&!_flying)
         {vec2 next=Position+direction/direction.Length()*.4f;if(CanStand(next))SceneData.PlayerController.Entity.Data.Location=next;}
-        Sounds.UIError.Play(.18f,-.6f,0);
+        _audio.Play(DawnAudioCue.Hit);
     }
     private void Die()
     {
         if(_overlay=="dead")return;
+        _audio.Play(DawnAudioCue.Death);
         CancelTargetCombat();
         vec2 gravePoint=_flying?_flightDeparture:Position;
         var drops=new Dictionary<string,long>();var snapshot=_sim.Inventory.Capture();

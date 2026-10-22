@@ -56,9 +56,9 @@ public sealed partial class DawnSession
         }
         if(line.Length>0&&row<maxLines)_canvas.Text(line.ToString(),x,y+row*lineHeight,size,color,depth);
     }
-    private void ReportUiAction(DawnActionResult result, string? success = null)
+    private void ReportUiAction(DawnActionResult result, string? success = null,DawnAudioCue cue=DawnAudioCue.Interact)
     {
-        Result(result);
+        Result(result,cue);
         if(result.Success)Toast(success??DawnText.Get("ActionCompleted"));
     }
     private void DrawActionFeedback()
@@ -138,6 +138,7 @@ public sealed partial class DawnSession
                 UiButton(DawnText.Get("Save"),220,355,340,()=>{Save();Toast(DawnText.Get("Saved"));});
                 UiButton(DawnText.Get("CaptureScreen"),620,355,340,()=>{ResumeSession();_captureRequested=true;});
                 DrawWindowSizeControls();
+                UiButton(DawnText.Get(_audio.Muted?"AudioUnmute":"AudioMute"),620,518,340,()=>_audio.Muted=!_audio.Muted);
                 UiButton(DawnText.Get("BackToTitle"),220,410,340,()=>{Save();SceneData.World.Dispose();DawnModule.Current=null;GameStates.ChangeScene(new DawnTitleScene());});break;
             case "flight":
             {
@@ -201,7 +202,7 @@ public sealed partial class DawnSession
             var r=recipe;bool unlocked=r.RequiredTechnology is null||_sim.State.UnlockedTech.Contains(r.RequiredTechnology);
             string output=_catalog.Items[r.Output].Name;
             UiItemButton(r.Output,DawnText.Format("CraftOutputLabel",output,r.OutputAmount),x,y,390,
-                ()=>ReportUiAction(_sim.TryCraftHand(r.Id),DawnText.Format("CraftCompleted",output,r.OutputAmount)),unlocked);
+                ()=>ReportUiAction(_sim.TryCraftHand(r.Id),DawnText.Format("CraftCompleted",output,r.OutputAmount),DawnAudioCue.Craft),unlocked);
             bool enough=r.Inputs.All(p=>_sim.Inventory.Count(p.Key)>=p.Value);
             UiTextBlock(string.Join(DawnText.Get("MaterialSeparator"),r.Inputs.Select(p=>DawnText.Format("MaterialStock",_catalog.Items[p.Key].Name,_sim.Inventory.Count(p.Key),p.Value))),x,y+43,390,1,enough?DawnCanvas.Muted:DawnCanvas.Amber,2);
             _canvas.Text(FitUiText(unlocked?DawnText.Get(enough?"CraftReady":"CraftMissing"):DawnText.Format("RequiresTechnology",_catalog.Technologies[r.RequiredTechnology!].Name),390),x,y+85,1,unlocked?DawnCanvas.Muted:DawnCanvas.Amber,.012f);
@@ -216,7 +217,7 @@ public sealed partial class DawnSession
         {
             var t=technology;float x=220+(i%2)*420,y=190+(i/2)*118;i++;
             bool learned=_sim.State.UnlockedTech.Contains(t.Id);
-            UiButton(DawnText.Format(learned?"LearnedTech":"LearnTech",t.Name,t.Cost),x,y,390,()=>ReportUiAction(_sim.TryResearch(t.Id)),!learned);
+            UiButton(DawnText.Format(learned?"LearnedTech":"LearnTech",t.Name,t.Cost),x,y,390,()=>ReportUiAction(_sim.TryResearch(t.Id),cue:DawnAudioCue.Research),!learned);
             UiTextBlock(DawnText.Get("Tech_"+t.Id.Split('.').Last()),x,y+44,390,1,DawnCanvas.Muted,3);
         }
         DrawPages(_bookPage,pages,570,p=>_bookPage=p);
@@ -419,7 +420,7 @@ public sealed partial class DawnSession
         int limit=_catalog.Items[itemId].StackLimit;
         long tail=stock%limit==0?0:limit-stock%limit;
         long space=Math.Max(0,(24-ChestUsedSlots(chest))*limit+tail);
-        if(space==0){Toast(DawnText.Get("StorageChestFull"));Sounds.UIError.Play(.20f,0,0);return;}
+        if(space==0){Toast(DawnText.Get("StorageChestFull"));_audio.Play(DawnAudioCue.Error);return;}
         long requested=Math.Min(_storageTransfer,owned),amount=Math.Min(space,requested);
         var result=_sim.TryFeedDevice(chest.Id,itemId,amount);
         ReportUiAction(result,DawnText.Format(amount<requested?"StorageDepositedPartial":"StorageDeposited",_catalog.Items[itemId].Name,result.Amount));

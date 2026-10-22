@@ -27,7 +27,7 @@ public sealed partial class DawnSession
         // commands, time advances, gifts, fixture state or alternate combat path.
         if(!MouseSystem.IsLeftClick()&&!MouseSystem.IsRightClick()&&Keyboard.GetState().GetPressedKeys().Length==0)return true;
         Console.WriteLine($"dawn.qa.resume gameSeconds={_save.GameSeconds:R} reason={_qaPauseReason}");
-        _qaPaused=false;return false;
+        _qaPaused=false;_audio.Resume();return false;
     }
     private void FinishQaFrame(QaFrame before)
     {
