@@ -9,6 +9,7 @@
 - 确有工作台 exe、Core、Windows Desktop PresentationFramework、hostfxr 和 coreclr；未附带游戏源码、Profiles、`.dev-studio`、Git 资料或玩家日志。启动器显式要求真实引擎仓，不将解压目录误作项目。
 - 再次选择同版本目录，脚本在 publish 前拒绝，清单 SHA256 未变；`../outside` 版本参数被校验拒绝。
 - 此次 QA01 来源为 dffbba3 加本轮打包脚本及文档，`dirtySource=true`，如实记录，不作为干净最终交付包。
+- 提交打包入口后，从干净 3491de7 再封 QA02，publish 0 错误、0 警告，`dirtySource=false`。实际压缩为 `artifacts/studio/studio-qa02-20261023.zip`（65075910 字节），解压至 `qa02-extracted`；重算清单中全部 405 个文件的 SHA256，差异 0。窗口尚未启动，没有将静态封包写成 GUI 通过。
 
 ## 未测
 
