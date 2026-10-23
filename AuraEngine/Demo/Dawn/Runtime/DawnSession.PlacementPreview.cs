@@ -68,7 +68,14 @@ public sealed partial class DawnSession
         var art=PlacementTexture(placement.Type.Id);
         vec2 anchor=Project(placement.X+placement.Type.Width*.5,placement.Y+placement.Type.Height);
         float cellWidth=(Project(1,0)-Project(0,0)).Length(),cellHeight=(Project(0,1)-Project(0,0)).Length();
-        vec2 size=new(placement.Type.Width*cellWidth,(placement.Type.Height+1)*cellHeight),position=anchor-new vec2(size.X*.5f,size.Y);
+        vec2 size=new(placement.Type.Width*cellWidth,(placement.Type.Height+1)*cellHeight);
+        if(placement.Type.Id=="dawn.device.chest")
+        {
+            // Match the placed chest's opaque PNG aspect, not the device's 1x1 collision footprint.
+            float fit=MathF.Min(size.X/art.Source.Width,size.Y/art.Source.Height);
+            size=new(art.Source.Width*fit,art.Source.Height*fit);
+        }
+        vec2 position=anchor-new vec2(size.X*.5f,size.Y);
         GameStates.Global.SpriteBatch.Draw(art.Texture,new rect(_canvas.Offset+position*_canvas.Scale,size*_canvas.Scale),art.Source,color*.48f,0,vec2.Zero,vec2.One,SpriteEffects.None,.045f);
         string reason=placement.Check.Success?DawnText.Get("PlacementReady"):placement.Check.Code=="placement_geometry"?DawnText.Get("PlacementInvalid"):DawnText.Get("Error_"+placement.Check.Code);
         if(reason=="Error_"+placement.Check.Code)reason=DawnText.Get("Error_unknown");

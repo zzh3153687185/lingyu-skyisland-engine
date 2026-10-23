@@ -53,13 +53,19 @@ public sealed partial class DawnSession
             _opaqueBounds[path]=generated&&maxX>=minX?new rect(minX,minY,maxX-minX+1,maxY-minY+1):new rect(0,0,result.Width,result.Height);
             result.SetData(pixels);_textures.Add(path,result);return result;
         }
-        private void Prop(string id,string texture,double x,double y,float width,float height,rect? source=null)
+        private void Prop(string id,string texture,double x,double y,float width,float height,rect? source=null,bool preserveAspect=false)
         {
             if(!_props.TryGetValue(id,out var entity))
             {entity=SceneData.World.DataBuffers.Entities.Create<IEntityData>(_template,new((float)x,(float)y));_props.Add(id,entity);}
             var data=entity.Data;data.Location=new((float)x,(float)y);
             var tex=GetTexture(texture);data.UIData.UITexture=tex;
-            data.UIData.UICoordSourceXY=source??_opaqueBounds[texture];
+            var bounds=source??_opaqueBounds[texture];
+            data.UIData.UICoordSourceXY=bounds;
+            if(preserveAspect)
+            {
+                float fit=MathF.Min(width/bounds.Width,height/bounds.Height);
+                width=bounds.Width*fit;height=bounds.Height*fit;
+            }
             data.UIData.UISize=new(width,height);data.UIData.UVAnchor=new(.5f,1);
             data.UIData.ZOffset=-.1f;data.UIData.ZMode=ZMode.Vertical;
         }
@@ -113,7 +119,8 @@ public sealed partial class DawnSession
                 string asset=device.TypeId.Split('.')[^1] switch
                 { "spirit_collector"=>"collector-sample-v2", "furnace"=>"furnace-v1", "miner"=>"miner-v1", "press"=>"press-v1", "assembler"=>"assembler-v1", _=>"chest-v1" };
                 double sway=device.Status==Simulation.DawnDeviceStatus.Working?Math.Sin(args.SceneTime*.8)*.025:0;
-                Prop(device.Id,"Demo/Dawn/Art/"+asset+".png",device.X+type.Width*.5+sway,device.Y+type.Height,type.Width,type.Height+1);
+                Prop(device.Id,"Demo/Dawn/Art/"+asset+".png",device.X+type.Width*.5+sway,device.Y+type.Height,type.Width,type.Height+1,
+                    preserveAspect:device.TypeId=="dawn.device.chest");
             }
             if(session._flying)
                 Prop("equipment.glider","Demo/Dawn/Art/glider-v1.png",session.Position.X,session.Position.Y-.35,3.5f,1.35f+(float)Math.Sin(args.SceneTime*.16)*.12f);

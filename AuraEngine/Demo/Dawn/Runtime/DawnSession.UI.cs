@@ -430,7 +430,24 @@ public sealed partial class DawnSession
         foreach(var anchor in State.DawnMapAnchors.All.Where(p=>!p.Key.StartsWith("home.")||p.Key is "home.workshop" or "home.takeoff"))
         {
             var a=anchor.Value;float x=250+(float)(a.X+35)*3.6f,y=300+(float)a.Y*5;
-            _canvas.Box(x,y,8,8,DawnCanvas.Jade,.01f);_canvas.Text(DawnText.Get("Region_"+a.RegionId),x+12,y-3,.85f,depth:.008f);
+            string label=DawnText.Get(anchor.Key switch
+            {
+                "cave.wake"=>"MapCaveEntrance",
+                "cave.side_door"=>"MapSealedSideDoor",
+                "home.takeoff"=>"MapMainTakeoff",
+                _=>"Region_"+a.RegionId
+            });
+            float labelX=x+12,labelY=y-3;
+            if(anchor.Key=="cave.side_door")
+            {
+                // Only the caption moves: both nearby cave markers retain their real coordinates.
+                labelX=x-68;labelY=y-32;
+                float labelRight=labelX+UiTextWidth(label),elbowY=labelY+16;
+                _canvas.Box(x+3,elbowY,1,y+4-elbowY,DawnCanvas.Muted,.009f);
+                _canvas.Box(labelRight,elbowY,x+4-labelRight,1,DawnCanvas.Muted,.009f);
+            }
+            _canvas.Box(x,y,8,8,DawnCanvas.Jade,.01f);
+            _canvas.Text(label,labelX,labelY,.85f,depth:.008f);
         }
         _canvas.Box(250+(Position.X+35)*3.6f,300+Position.Y*5,10,10,DawnCanvas.Amber,.005f);
         _canvas.Text(DawnText.Get("MapHelp"),220,565,1,DawnCanvas.Muted,.01f);

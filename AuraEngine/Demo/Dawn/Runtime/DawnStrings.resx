@@ -16,7 +16,7 @@
   <data name="Health" xml:space="preserve"><value>生命  {0} / 100</value></data>
   <data name="Energy" xml:space="preserve"><value>装置池 {0:F1}/100  供{1:F1} / 耗{2:F1}</value></data>
   <data name="Battery" xml:space="preserve"><value>随身装置储能  {0:F1} / 120</value></data>
-  <data name="ControlsFooter" xml:space="preserve"><value>WASD 移动 / 右键寻路 · 点击资源采集 · 左键攻击 · E 互动 · F12 截图</value></data>
+  <data name="ControlsFooter" xml:space="preserve"><value>WASD 移动 / 右键寻路 · 点击资源采集 · 左键攻击 · E 互动 · F1 操作说明 · F12 截图</value></data>
   <data name="DeveloperBadge" xml:space="preserve"><value>开发检查点 · {0}</value></data>
   <data name="ActionFailed" xml:space="preserve"><value>操作未完成：{0}</value></data>
   <data name="Cancelled" xml:space="preserve"><value>已取消当前操作</value></data>
@@ -86,6 +86,9 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="Dismantle" xml:space="preserve"><value>拆回背包</value></data>
   <data name="Danger" xml:space="preserve"><value>蓄力！</value></data>
   <data name="MapHelp" xml:space="preserve"><value>晨岛各区步行相连；风脊岛需要飞行，玄黄渡口需要古符。</value></data>
+  <data name="MapCaveEntrance" xml:space="preserve"><value>晨洞入口</value></data>
+  <data name="MapSealedSideDoor" xml:space="preserve"><value>封印侧门</value></data>
+  <data name="MapMainTakeoff" xml:space="preserve"><value>晨岛起飞台</value></data>
   <data name="AllControls" xml:space="preserve"><value>WASD / 方向键　移动（斜向等速）&#10;E　近距离交互、推进对白&#10;鼠标左键　点击攻击；靠近资源按住采集&#10;I / C / B　背包 / 手工制作 / 无字书科技&#10;L　物流布线　M　地图&#10;Q / R　浆果 / 回春膏（满血不消耗）&#10;Esc　取消当前操作、关闭面板、暂停&#10;失焦自动暂停；回焦后重新按键。</value></data>
   <data name="Panel_inventory"><value>行囊与关键物</value></data><data name="Panel_craft"><value>手工制作</value></data><data name="Panel_book"><value>无字书 · 机巧之路</value></data><data name="Panel_device"><value>装置观察 · 实时</value></data><data name="Panel_links"><value>物流通路</value></data><data name="Panel_dialogue"><value>晨岛纪事</value></data><data name="Panel_pause"><value>稍作休息</value></data><data name="Panel_flight"><value>铜翼起飞台</value></data><data name="Panel_flight_abort"><value>返航确认</value></data><data name="Panel_portal"><value>古代阵心</value></data><data name="Panel_dead"><value>书页再启</value></data><data name="Panel_ending"><value>晨岛 · 章节收束</value></data><data name="Panel_map"><value>已知地标</value></data><data name="Panel_controls"><value>旅程操作</value></data>
   <data name="NextDialogue"><value>继续（E / 空格）</value></data>
