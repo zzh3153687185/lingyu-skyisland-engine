@@ -218,7 +218,11 @@ public sealed partial class DawnSession
         _flying=false;_flightReservedEnergy=0;ResetFlightControls();SceneData.PlayerController.Entity.Data.Location=_flightTarget;
         _audio.Play(DawnAudioCue.FlightLand);
         if(!_flightReturning&&_flightTarget.X>48)
-        {_save.RidgeArrived=true;_sim.RecordGameplayEvent("flight_arrival","dawn.ridge");_sim.RecordDiscovery("dawn.ridge",true);Dialogue(new[]{"DialogueGuardian"});}
+        {
+            bool firstArrival=!_save.RidgeArrived;
+            _save.RidgeArrived=true;_sim.RecordGameplayEvent("flight_arrival","dawn.ridge");_sim.RecordDiscovery("dawn.ridge",true);
+            if(firstArrival)Dialogue(new[]{"DialogueGuardian"});
+        }
         Save();
     }
     private void CrossPortal()

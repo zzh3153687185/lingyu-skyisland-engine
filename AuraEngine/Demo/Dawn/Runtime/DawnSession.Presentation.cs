@@ -193,13 +193,24 @@ public sealed partial class DawnSession
         {
             // UpdateFlight tests progress 0.40..0.55 and |lane| < 0.7 on the current
             // origin/target segment, including return and abort flights.
-            for(int row=-2;row<=2;row++)for(int i=0;i<8;i++)
+            vec2 minimum=new(float.MaxValue,float.MaxValue),maximum=new(float.MinValue,float.MinValue);
+            for(int i=0;i<8;i++)
             {
                 double progress=.4+.15*i/7.0;
                 vec2 centre=vec2.Lerp(_flightOrigin,_flightTarget,(float)progress);
-                double y=centre.Y+row*.35*Math.Sin(progress*Math.PI);
-                vec2 point=Project(centre.X,y);_canvas.Box(point.X-7,point.Y-2,14,4,new col(224,239,215,210),.045f);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    vec2 point=Project(centre.X,centre.Y+side*.7*Math.Sin(progress*Math.PI));
+                    minimum=new(MathF.Min(minimum.X,point.X),MathF.Min(minimum.Y,point.Y));
+                    maximum=new(MathF.Max(maximum.X,point.X),MathF.Max(maximum.Y,point.Y));
+                }
             }
+            // Reviewed alpha>=220 bounds of the original transparent PNG; see ART_DAWN_WIND_20261024.md.
+            // Fit instead of stretching: abort routes can have a short, sloped wind band.
+            float fit=MathF.Min((maximum.X-minimum.X)/1879f,(maximum.Y-minimum.Y)/542f);
+            float width=1879*fit,height=542*fit;vec2 centrePoint=(minimum+maximum)*.5f;
+            if(fit>0)_canvas.Picture("Demo/Dawn/Art/wind-gust-v1.png",centrePoint.X-width*.5f,centrePoint.Y-height*.5f,width,height,
+                depth:.045f,source:new rect(65,171,1879,542));
         }
     }
 }

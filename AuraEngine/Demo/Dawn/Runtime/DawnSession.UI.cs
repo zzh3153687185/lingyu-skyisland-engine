@@ -94,6 +94,7 @@ public sealed partial class DawnSession
         _canvas.Box(900,18,362,142,new col(12,28,32,235));
         _canvas.Text(quest?.Name??DawnText.Get("ChapterComplete"),918,32,1.1f,DawnCanvas.Amber);
         if(quest is not null)_canvas.Text(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),918,65,.9f);
+        _canvas.Box(0,685,1280,35,new col(12,28,32,235));
         _canvas.Text(DawnText.Get("ControlsFooter"),20,697,.9f,DawnCanvas.Muted);
         DrawQuickbar();
         if(_overlay.Length==0)
@@ -109,9 +110,21 @@ public sealed partial class DawnSession
             UiButton(DawnText.Get("ToolbarMedicine"),176,639,148,()=>Eat("dawn.healing_paste"),!_flying);
         }
         if(_save.RunKind=="developer")_canvas.Text(DawnText.Format("DeveloperBadge",_save.CheckpointId),368,68,.9f,DawnCanvas.Amber);
-        if(_linkingMode)_canvas.Text(DawnText.Get("LinkDragHint"),400,640,1,DawnCanvas.Amber);
-        if(_placingType is not null)_canvas.Text(DawnText.Get("PlacementHint"),400,640,1,DawnCanvas.Amber);
-        if(_flying){_canvas.Text(DawnText.Format("FlightProgress",Math.Round(_flightProgress*100)),455,120,1.2f,DawnCanvas.Jade);DrawFlightControls();}
+        if(_overlay.Length==0&&(_placingType is not null||_linkingMode))
+        {
+            string hint=DawnText.Get(_placingType is not null?"PlacementHint":"LinkDragHint");
+            int separator=hint.IndexOf('：');
+            if(separator>=0)hint=hint[..(separator+1)]+"\n"+hint[(separator+1)..];
+            _canvas.Box(195,510,890,50,new col(12,28,32,245),.035f);
+            _canvas.HitArea(195,510,890,50,()=>{});
+            UiTextBlock(hint,210,519,860,1,DawnCanvas.Amber,2);
+        }
+        if(_flying)
+        {
+            _canvas.Box(450,108,420,42,new col(12,28,32,235),.05f);
+            _canvas.Text(DawnText.Format("FlightProgress",Math.Round(_flightProgress*100)),465,120,1.2f,DawnCanvas.Jade,.04f);
+            DrawFlightControls();
+        }
         if(_overlay.Length==0){DrawActionFeedback();return;}
         _canvas.HitArea(0,0,1280,720,()=>{});
         _canvas.Box(0,0,1280,720,new col(4,13,18,185),.025f);

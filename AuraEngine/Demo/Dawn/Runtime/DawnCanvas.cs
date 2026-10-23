@@ -84,8 +84,8 @@ internal sealed class DawnCanvas
         Text(text,x+(icon?46:12),y+10,1,enabled?Ink:Muted,.04f);
         if(enabled) _buttons.Add((area,action));
     }
-    public void Picture(string path,float x,float y,float w,float h,col? tint=null,float depth=.06f)
-        => GameStates.Global.SpriteBatch.Draw(Texture(path),new rect(Offset+new vec2(x,y)*Scale,new vec2(w,h)*Scale),null,tint??col.White,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
+    public void Picture(string path,float x,float y,float w,float h,col? tint=null,float depth=.06f,rect? source=null)
+        => GameStates.Global.SpriteBatch.Draw(Texture(path),new rect(Offset+new vec2(x,y)*Scale,new vec2(w,h)*Scale),source,tint??col.White,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
     public void Picture(Texture2D texture,float x,float y,float w,float h,col? tint=null,float depth=.06f)
         => GameStates.Global.SpriteBatch.Draw(texture,new rect(Offset+new vec2(x,y)*Scale,new vec2(w,h)*Scale),null,tint??col.White,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
     public bool HasItemIcon(string itemId)=>_itemIcons.TryGet(itemId,out _);
