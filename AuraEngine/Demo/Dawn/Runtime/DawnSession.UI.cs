@@ -101,7 +101,7 @@ public sealed partial class DawnSession
         {
             _canvas.HitArea(18,18,330,178,()=>{});
             _canvas.HitArea(900,18,362,142,()=>{});
-            _canvas.HitArea(0,685,1280,35,()=>{});
+            _canvas.HitArea(0,685,1280,35,()=>{if(!_flying)SetOverlay("controls");});
             string[] keys={"ToolbarInventory","ToolbarCraft","ToolbarBookShort","ToolbarMap","ToolbarLinks","ToolbarPause"};
             string[] panels={"inventory","craft","book","map","links","pause"};
             for(int i=0;i<keys.Length;i++){string panel=panels[i];UiButton(DawnText.Get(keys[i]),368+i*87,18,82,()=>{if(panel=="pause")PauseSession();else SetOverlay(panel=="book"&&!_save.BookAcquired?"controls":panel);},!_flying||panel=="pause");}

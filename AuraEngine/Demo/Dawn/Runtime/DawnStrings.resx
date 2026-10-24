@@ -16,7 +16,7 @@
   <data name="Health" xml:space="preserve"><value>生命  {0} / 100</value></data>
   <data name="Energy" xml:space="preserve"><value>装置池 {0:F1}/100  供{1:F1} / 耗{2:F1}</value></data>
   <data name="Battery" xml:space="preserve"><value>随身装置储能  {0:F1} / 120</value></data>
-  <data name="ControlsFooter" xml:space="preserve"><value>WASD 移动 / 右键寻路 · 点击资源采集 · 左键攻击 · E 互动 · F1 操作说明 · F12 截图</value></data>
+  <data name="ControlsFooter" xml:space="preserve"><value>WASD 移动 / 右键寻路 · 点击资源采集 · 左键攻击 · E 互动 · F1 / 点击页脚查看操作 · F12 截图</value></data>
   <data name="DeveloperBadge" xml:space="preserve"><value>开发检查点 · {0}</value></data>
   <data name="ActionFailed" xml:space="preserve"><value>操作未完成：{0}</value></data>
   <data name="Cancelled" xml:space="preserve"><value>已取消当前操作</value></data>
@@ -57,6 +57,7 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="FlightProgress" xml:space="preserve"><value>正在穿越风带　{0}%　A/D 闪避　W/S 调速</value></data>
   <data name="FlightAbortHelp" xml:space="preserve"><value>确认返航会返回本次最初的起飞点。返航落地仍扣本次单程能量；未落地时保存或退出会撤销未完成航程及其预留。</value></data>
   <data name="ReturnFlight" xml:space="preserve"><value>确认返航</value></data>
+  <data name="FlightRequestReturn" xml:space="preserve"><value>请求返航</value></data>
   <data name="PortalHelp" xml:space="preserve"><value>古代界域遗迹&#10;&#10;消耗 1 枚古代传送护符，前往玄黄界。&#10;护符是古代遗物，不能手工制造。&#10;本 Demo 章节将在抵达后收束。</value></data>
   <data name="CrossPortal" xml:space="preserve"><value>消耗 1 护符，前往玄黄</value></data>
   <data name="PortalUnavailable" xml:space="preserve"><value>需解读古代遗迹并持有护符，且靠近阵心。</value></data>

@@ -22,9 +22,11 @@ public sealed partial class DawnSession
     private void DrawFlightControls()
     {
         if(!_flying||_overlay.Length>0)return;
-        _canvas.Box(350,475,620,152,new col(12,28,32,242),.05f);
-        _canvas.HitArea(350,475,620,152,()=>{});
+        // Generic button backgrounds use .08/.07, so keep this backing behind them.
+        _canvas.Box(350,470,620,157,new col(12,28,32,242),.09f);
+        _canvas.HitArea(350,470,620,157,()=>{});
         _canvas.Text(DawnText.Get("FlightMouseHelp"),365,485,1,DawnCanvas.Muted,.04f);
+        UiButton(DawnText.Get("FlightRequestReturn"),775,470,150,()=>SetOverlay("flight_abort"));
         _canvas.Text(DawnText.Get("FlightLaneLabel"),365,524,1,DawnCanvas.Ink,.04f);
         string LaneLabel(string key,double target)=>_flightMouseLaneTarget==target?DawnText.Format("FlightSelectedControl",DawnText.Get(key)):DawnText.Get(key);
         UiButton(LaneLabel("FlightLaneLeft",-3),455,512,150,()=>_flightMouseLaneTarget=-3);

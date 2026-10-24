@@ -105,13 +105,17 @@ public sealed partial class DawnSession
                 string tex=node.ItemId switch
                 {
                     "dawn.wood"=>"Textures/over_oak_tree.png",
-                    "dawn.stone"=>"Textures/over_gravel0.png",
+                    "dawn.stone"=>"Textures/item_gravel.png",
                     "dawn.copper_ore"=>"Demo/Dawn/Art/copper-ore-v1.png",
                     "dawn.herb"=>"Textures/over_flower_blue.png",
                     "dawn.spirit_crystal"=>"Demo/Dawn/Art/spirit-crystal-v1.png",
                     _=>"Textures/over_flower_red.png"
                 };
-                Prop(node.Id,tex,node.X,node.Y,node.ItemId=="dawn.wood"?2:1,node.ItemId=="dawn.wood"?3:1);
+                if(node.ItemId=="dawn.stone")
+                    // A recognizable pile, cropped to opaque pixels; keep its foot and gather target unchanged.
+                    Prop(node.Id,tex,node.X,node.Y,1.2f,.8f,new rect(2,7,28,18),preserveAspect:true);
+                else
+                    Prop(node.Id,tex,node.X,node.Y,node.ItemId=="dawn.wood"?2:1,node.ItemId=="dawn.wood"?3:1);
             }
             foreach(var device in session._sim.State.Devices.Values)
             {
