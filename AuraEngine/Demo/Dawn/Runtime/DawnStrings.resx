@@ -209,6 +209,10 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="TargetEnemyMossling" xml:space="preserve"><value>苔虫</value></data>
   <data name="TargetCombatStatus" xml:space="preserve"><value>已锁定 {0}　生命 {1}</value></data>
   <data name="TargetCombatHint" xml:space="preserve"><value>自动接近与攻击；右键移动或打开菜单取消</value></data>
+  <data name="TargetCombatNearby" xml:space="preserve"><value>锁定附近敌人</value></data>
+  <data name="TargetCombatNearbyHint" xml:space="preserve"><value>点选后自动接近并攻击；同岛8格内、视线可达</value></data>
+  <data name="TargetCombatNoNearby" xml:space="preserve"><value>当前8格内没有同岛且视线可达的活敌人，请调整位置。</value></data>
+  <data name="TargetCombatCancel" xml:space="preserve"><value>取消锁定</value></data>
   <data name="QaProbeActive" xml:space="preserve"><value>测试观察：自动暂停已启用（Debug）</value></data>
   <data name="QaPauseDamage" xml:space="preserve"><value>测试暂停：角色受到伤害</value></data>
   <data name="QaPauseTarget" xml:space="preserve"><value>测试暂停：指定敌人已击败</value></data>

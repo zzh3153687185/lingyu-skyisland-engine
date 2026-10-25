@@ -1,5 +1,6 @@
 using AuraEngine.Demo.Dawn.Runtime.State;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace AuraEngine.Demo.Dawn.Runtime;
@@ -27,6 +28,11 @@ public sealed partial class DawnSession
             .OrderBy(enemy=>Distance(enemy.X,enemy.Y-(enemy.TypeId=="dawn.enemy.guardian"?1.35:.425),mouse))
             .FirstOrDefault();
         if(target is null)return false;
+        return BeginTargetCombat(target);
+    }
+
+    private bool BeginTargetCombat(DawnEnemyState target)
+    {
         CancelTargetCombat();
         CancelMouseMove();
         _autoGatherNode=null;_gatherNode=null;_gatherProgress=0;
@@ -37,6 +43,28 @@ public sealed partial class DawnSession
         }
         _combatTargetId=target.Id;
         return true;
+    }
+
+    // Existing friend test assembly can exercise this query without a session, GL or public API.
+    internal static DawnEnemyState? FindNearestCombatTarget(IEnumerable<DawnEnemyState> enemies,vec2 position,Func<DawnEnemyState,bool> canTarget)
+        =>enemies.Where(enemy=>!enemy.Defeated&&enemy.HP>0&&DawnMap.Area(enemy.X)==DawnMap.Area(position.X)
+                &&Distance(enemy.X,enemy.Y,position)<=8&&canTarget(enemy))
+            .OrderBy(enemy=>Distance(enemy.X,enemy.Y,position)).ThenBy(enemy=>enemy.Id,StringComparer.Ordinal).FirstOrDefault();
+
+    private DawnEnemyState? NearestCombatTarget()
+    {
+        vec2 position=Position;
+        return FindNearestCombatTarget(_save.EnemyStates.Values,position,
+            enemy=>ClearLine(position,new vec2((float)enemy.X,(float)enemy.Y)));
+    }
+
+    private void SelectNearestCombatTarget()
+    {
+        if(!CanUseMouseNavigation())return;
+        // Re-query on the input frame: the draw-time candidate may have moved or died.
+        var target=NearestCombatTarget();
+        if(target is null){Toast(DawnText.Get("TargetCombatNoNearby"));return;}
+        BeginTargetCombat(target);
     }
 
     private static bool HitsEnemyBody(DawnEnemyState enemy,vec2 mouse)
@@ -97,18 +125,34 @@ public sealed partial class DawnSession
 
     private void DrawTargetCombat()
     {
-        if(_combatTargetId is null||_overlay.Length>0||_flying
-            ||!_save.EnemyStates.TryGetValue(_combatTargetId,out var enemy)||enemy.Defeated)return;
-        vec2 point=Project(enemy.X,enemy.Y);
-        for(int i=0;i<20;i++)
+        if(!CanUseMouseNavigation())return;
+        var enemy=_combatTargetId is not null&&_save.EnemyStates.TryGetValue(_combatTargetId,out var current)&&!current.Defeated?current:null;
+        var candidate=enemy is null?NearestCombatTarget():null;
+        if(enemy is null&&candidate is null)return;
+        if(enemy is not null)
         {
-            float angle=i*MathF.Tau/20;
-            _canvas.Box(point.X+MathF.Cos(angle)*17-1,point.Y+MathF.Sin(angle)*9-1,3,3,DawnCanvas.Amber,.043f);
+            vec2 point=Project(enemy.X,enemy.Y);
+            for(int i=0;i<20;i++)
+            {
+                float angle=i*MathF.Tau/20;
+                _canvas.Box(point.X+MathF.Cos(angle)*17-1,point.Y+MathF.Sin(angle)*9-1,3,3,DawnCanvas.Amber,.043f);
+            }
         }
-        _canvas.Box(368,96,514,74,new col(12,28,32,242),.05f);
+        _canvas.Box(368,96,514,74,new col(12,28,32,242),.09f);
         _canvas.HitArea(368,96,514,74,()=>{});
-        string name=DawnText.Get(enemy.TypeId=="dawn.enemy.guardian"?"TargetEnemyGuardian":"TargetEnemyMossling");
-        _canvas.Text(DawnText.Format("TargetCombatStatus",name,Math.Ceiling(enemy.HP)),382,106,1,DawnCanvas.Amber,.04f);
-        _canvas.Text(DawnText.Get("TargetCombatHint"),382,137,1,DawnCanvas.Muted,.04f);
+        if(enemy is not null)
+        {
+            string name=DawnText.Get(enemy.TypeId=="dawn.enemy.guardian"?"TargetEnemyGuardian":"TargetEnemyMossling");
+            _canvas.Text(FitUiText(DawnText.Format("TargetCombatStatus",name,Math.Ceiling(enemy.HP)),318),382,106,1,DawnCanvas.Amber,.04f);
+            UiButton(DawnText.Get("TargetCombatCancel"),718,101,150,CancelTargetCombat);
+            _canvas.Text(DawnText.Get("TargetCombatHint"),382,145,1,DawnCanvas.Muted,.04f);
+        }
+        else
+        {
+            UiButton(DawnText.Get("TargetCombatNearby"),382,101,240,SelectNearestCombatTarget);
+            string name=DawnText.Get(candidate!.TypeId=="dawn.enemy.guardian"?"TargetEnemyGuardian":"TargetEnemyMossling");
+            _canvas.Text(FitUiText(name,230),638,113,1,DawnCanvas.Amber,.04f);
+            _canvas.Text(DawnText.Get("TargetCombatNearbyHint"),382,145,1,DawnCanvas.Muted,.04f);
+        }
     }
 }
