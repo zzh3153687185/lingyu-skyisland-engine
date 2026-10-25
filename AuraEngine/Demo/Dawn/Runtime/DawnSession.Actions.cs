@@ -196,6 +196,17 @@ public sealed partial class DawnSession
         _flying=true;_flightReturning=false;_flightProgress=0;_flightLane=0;ResetFlightControls();SetOverlay("");Save();
         _audio.Play(DawnAudioCue.FlightTakeoff);
     }
+    private DawnActionResult CheckFlightReturn()
+        =>_sim.CheckFlightAbortReturn(DawnMap.Area(_flightDeparture.X)=="dawn.ridge");
+    private void ConfirmFlightReturn()
+    {
+        if(!_flying||_overlay!="flight_abort")return;
+        // Check again at the action boundary, not just while drawing a disabled button.
+        // Always use the original land departure, even after repeated return requests.
+        var check=CheckFlightReturn();
+        if(!check.Success){Result(check);return;}
+        _flightTarget=_flightDeparture;_flightOrigin=Position;_flightProgress=0;_flightReturning=true;SetOverlay("");
+    }
     private void UpdateFlight(double dt)
     {
         if(_flightControlsReturning!=_flightReturning||_flightControlsOrigin!=_flightOrigin||_flightControlsTarget!=_flightTarget)ResetFlightControls();

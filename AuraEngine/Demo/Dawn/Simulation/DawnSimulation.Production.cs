@@ -38,6 +38,17 @@ public sealed partial class DawnSimulation
     }
 
     /// <summary>
+    /// Turning back costs no second fare, but landing at an unpowered departure
+    /// must leave enough live energy to fly home again. This never reserves or refunds energy.
+    /// </summary>
+    public DawnActionResult CheckFlightAbortReturn(bool requireAnotherFlightAfterLanding)
+    {
+        if (requireAnotherFlightAfterLanding && this.State.BatteryEnergy + 1e-9 < this.FlightEnergyCost)
+            return DawnActionResult.Fail("flight_abort_stranding", "折回风脊后将没有返家电量，请返回并继续当前回主岛航程。");
+        return DawnActionResult.Ok();
+    }
+
+    /// <summary>
     /// A not-yet-landed flight saves its departure state, including only the current
     /// reservation. This detached snapshot never refunds the live battery and needs
     /// no refund marker on load, even when saved repeatedly or restored from backup.

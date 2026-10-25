@@ -98,6 +98,12 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _save.GameSeconds,inventory=_sim.Inventory.Capture(),energy=_sim.State.EnergyPools,batteryEnergy=_sim.State.BatteryEnergy,
         quests=_sim.State.CompletedQuests,technology=_sim.State.UnlockedTech,devices=_sim.State.Devices.Values,
         links=_sim.State.Links.Values,enemies=_save.EnemyStates.Values,grave=_save.Grave,combatTargetId=_combatTargetId,
+        flight=new
+        {
+            flying=_flying,returning=_flightReturning,progress=_flightProgress,lane=_flightLane,
+            departure=new{_flightDeparture.X,_flightDeparture.Y},origin=new{_flightOrigin.X,_flightOrigin.Y},target=new{_flightTarget.X,_flightTarget.Y},
+            reservedEnergy=_flightReservedEnergy
+        },
         audio=new{_audio.IsInitialized,_audio.IsAvailable,_audio.IsPaused,_audio.Muted,_audio.FailureReason}
     };
     private void Toast(string text){_toast=text;_toastTime=4;}

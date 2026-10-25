@@ -89,6 +89,70 @@ public sealed class DawnFlightEnergyTests
     }
 
     [TestMethod]
+    [DataRow(false,30.0)]
+    [DataRow(true,36.0)]
+    public void MinimumRoundTripCannotAbortTheLastReturnIntoAStrandedRidgeLanding(bool fireTuned,double cost)
+    {
+        var sim=Create(fireTuned);sim.State.BatteryEnergy=2*cost;
+        Assert.IsTrue(sim.TryReserveFlightEnergy(requireReturnReserve:true).Success);
+        Assert.IsTrue(sim.CheckFlightAbortReturn(requireAnotherFlightAfterLanding:false).Success,"Main departure must retain the ordinary abort route.");
+        Assert.AreEqual(cost,sim.CaptureState().BatteryEnergy,"Landing the outbound commits its existing fare.");
+        Assert.IsTrue(sim.TryReserveFlightEnergy().Success);
+        Assert.AreEqual(0.0,sim.State.BatteryEnergy);
+        string before=State(sim);
+        for(int i=0;i<20;i++)
+        {
+            var check=sim.CheckFlightAbortReturn(requireAnotherFlightAfterLanding:true);
+            Assert.IsFalse(check.Success);Assert.AreEqual("flight_abort_stranding",check.Code);
+        }
+        Assert.AreEqual(before,State(sim),"A denied turn-back reserved/refunded energy or changed the journey state.");
+        var interrupted=sim.CaptureInterruptedFlightState(cost);
+        Assert.AreEqual(cost,interrupted.BatteryEnergy,"Denying turn-back must not remove the existing interruption refund.");
+        Assert.AreEqual(before,State(sim),"Preparing a save must not refund the running return.");
+        var catalog=Catalog();var resumed=new DawnSimulation(catalog,new DawnInventory(catalog),interrupted);
+        Assert.IsTrue(resumed.TryReserveFlightEnergy().Success,"An interrupted last return must still be recoverable from the ridge.");
+        Assert.AreEqual(0.0,resumed.State.BatteryEnergy);
+    }
+
+    [TestMethod]
+    [DataRow(false,30.0)]
+    [DataRow(true,36.0)]
+    public void RidgeReturnWithOneRemainingFareMayAbortAndStillAffordItsNextHomewardFlight(bool fireTuned,double cost)
+    {
+        var sim=Create(fireTuned);sim.State.BatteryEnergy=2*cost;
+        Assert.IsTrue(sim.TryReserveFlightEnergy().Success);
+        string before=State(sim);
+        for(int i=0;i<20;i++)Assert.IsTrue(sim.CheckFlightAbortReturn(requireAnotherFlightAfterLanding:true).Success);
+        Assert.AreEqual(before,State(sim),"Checking a permitted turn-back must not charge another fare.");
+        var landed=sim.CaptureState(); // A completed abort keeps the first reservation spent.
+        Assert.AreEqual(cost,landed.BatteryEnergy);
+        var catalog=Catalog();var afterLanding=new DawnSimulation(catalog,new DawnInventory(catalog),landed);
+        Assert.IsTrue(afterLanding.TryReserveFlightEnergy().Success);
+        Assert.AreEqual(0.0,afterLanding.State.BatteryEnergy,"Exactly one further fare must suffice after the ridge landing.");
+    }
+
+    [TestMethod]
+    [DataRow(false,29.999)]
+    [DataRow(true,35.999)]
+    public void TurnBackDoesNotRoundAFractionallyMissingHomewardFareUpToEnough(bool fireTuned,double remaining)
+    {
+        var sim=Create(fireTuned);sim.State.BatteryEnergy=remaining;
+        sim.SetBatteryCharging(false,"dawn.ridge",60,0);string before=State(sim);
+        Assert.IsFalse(sim.CheckFlightAbortReturn(requireAnotherFlightAfterLanding:true).Success);
+        Assert.AreEqual(before,State(sim));
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void MainDepartureMayBeTheAbortDestinationEvenWithZeroRemainingEnergy(bool fireTuned)
+    {
+        var sim=Create(fireTuned);sim.State.BatteryEnergy=0;string before=State(sim);
+        for(int i=0;i<20;i++)Assert.IsTrue(sim.CheckFlightAbortReturn(requireAnotherFlightAfterLanding:false).Success);
+        Assert.AreEqual(before,State(sim),"Returning to powered home must neither require another fare nor create energy.");
+    }
+
+    [TestMethod]
     public void MissingEquipmentStillRejectsEvenWithFullReturnReserve()
     {
         var catalog=Catalog();var sim=new DawnSimulation(catalog,new DawnInventory(catalog));

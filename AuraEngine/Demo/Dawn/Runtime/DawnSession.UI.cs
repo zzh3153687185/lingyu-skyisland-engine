@@ -164,8 +164,12 @@ public sealed partial class DawnSession
                 UiButton(DawnText.Get("Takeoff"),220,490,340,StartFlight,check.Success);break;
             }
             case "flight_abort":
+            {
+                var returnCheck=CheckFlightReturn();
                 UiTextBlock(DawnText.Get("FlightAbortHelp"),220,180,820,1.1f,maxLines:6);
-                UiButton(DawnText.Get("ReturnFlight"),220,390,340,()=>{_flightTarget=_flightDeparture;_flightOrigin=Position;_flightProgress=0;_flightReturning=true;SetOverlay("");});break;
+                if(!returnCheck.Success)UiTextBlock(DawnText.Format("FlightAbortReturnBlocked",_sim.State.BatteryEnergy,_sim.FlightEnergyCost),220,300,820,1,DawnCanvas.Amber,3);
+                UiButton(DawnText.Get("ReturnFlight"),220,390,340,ConfirmFlightReturn,returnCheck.Success);break;
+            }
             case "portal":
                 DrawPortalConfirmation();break;
             case "dead":
