@@ -1,12 +1,12 @@
 # Profiles 配置表读取修复候选 · 2026-10-27
 
-状态：工程候选。根任务明确批准本次解析与刷新范围；本轮不在本机 restore、build、test 或启动 GUI，新增 C# 测试尚未执行。只修改 Studio 工作树，Dawn 与正式主线不自动整合。
+状态：工程候选，远端构建与新增11例通过。根任务明确批准本次解析与刷新范围；本轮不在本机 restore、build、test 或启动 GUI，实际验证在远端执行。先在Studio任务分支验证，再由根整合Demo候选；正式主线保留人工验收。
 
 ## 依据与范围
 
 只读基线 Studio `a170c25`、Dawn `d14cac9`。两树 `ConfigurationTableServices.cs` 与 `table_item.csv` 相同。原入口在 `using StreamReader` 作用域内返回 `CsvReader`，导致返回时底层流已关闭；配置使用竖线，源表实际使用 TAB。原初始化只创建 reader，没有读取数据。
 
-原始表 6383 字节、SHA256 `76E8AF0C05256CC22E4329FFD2A4E484FC552149FACFE23DBA4A314FF7B2D05E`，表头加 77 条记录，每行 15 列；UTF-8 无 BOM、CRLF、1092 个 TAB、0 个竖线、0 个引号，8 个逗号属于字段内容。77/15 是当前数据集回归基准，不是玩法或通用 loader 的行列要求。表中空字段及 `[material]`、`[material]*2` 等模板内容保持字符串。
+原始表 6383 字节、SHA256 `76E8AF0C05256CC22E4329FFD2A4E484FC552149FACFE23DBA4A314FF7B2D05E`，表头加 77 条记录，每行 15 列；UTF-8 无 BOM、CRLF、1092 个 TAB、0 个竖线、0 个引号，8 个逗号属于字段内容。77/15 是当前数据集回归基准，不是玩法或通用 loader 的行列要求。表中空字段、`[material]`标识及中文配方文本`[材料]*2`等内容保持字符串，不翻译或转换。
 
 允许文件：`AuraEngine.ConfigurationTable/ConfigurationTableServices.cs`、新 `AuraEngine.Test/ConfigurationTableReaderTests.cs`、测试 csproj 中已有 ConfigurationTable 项目的引用与真实源表 fixture 复制、本说明。保留原表字节；不改全局初始化错误处理、不加包依赖、不映射物品系统或补造玩法。
 
@@ -45,3 +45,5 @@
 首轮远端CI 40357648983（PR head e420f20）在还原阶段以NU1605拒绝：测试项目直接引用MonoGame 3.8.4，新增的既有ConfigurationTable项目引用要求3.8.4.1。引擎及该模块原本已经使用3.8.4.1；后续只将测试项目对齐到这一既有版本，不添加包或压制门禁。此轮安全28/11检查通过，C#测试尚未运行。实际checkout为ab2584ae9967d3fe978313232afb329e86a51827，是PR合并候选，不能与head混记。
 
 第二轮40358556255（PR head92ad40e、checkout030a1d8432774ab6e49c528881a9af6c4f1257a0）构建通过，68项C#中67通过、1失败：测试误将第58号记录的中文模板`[材料]*2`写成了英文期望`[material]*2`。根重新读取原始列并核对原表SHA256不变，仅改错误期望；不修改数据来迎合测试。此轮运行摘要13项及其他10项配置读取用例通过，整体仍待修正后完整复测。
+
+最终复测40359298810成功：PR head25596632dff5ac2094c7d96495fe14e9ee72ed25，实际checkoute0070418d98f5c1c6a730e565fe4fa5b436f882d。远端Release构建通过、68/68（原44+配置11+运行摘要13）；安全28项模拟及11项生命周期另行通过，不合并计数。没有GUI、玩家配置生效或物品映射验收。
