@@ -95,6 +95,12 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     {
         _save.RunKind,_save.CheckpointId,_save.RegionId,_save.DemoVersion,savePath=DawnModule.SavePath,
         _save.PlayerHP,position=new{Position.X,Position.Y},inputMode=_flying?"Flight":_overlay.Length>0?_overlay:_placingType is not null?"Placement":_linkingMode?"Linking":"World",
+        ui=new
+        {
+            overlay=_overlay,hasFocus=GameStates.GameOnFocus,worldTimeFlow=SceneData.World.GlobalData.TimeFlow,
+            awaitingInputRelease=_awaitRelease,
+            qaObservation=new{enabled=_qaAutoPause,paused=_qaPaused,pauseReason=_qaPaused?_qaPauseReason:null}
+        },
         _save.GameSeconds,inventory=_sim.Inventory.Capture(),energy=_sim.State.EnergyPools,batteryEnergy=_sim.State.BatteryEnergy,
         quests=_sim.State.CompletedQuests,technology=_sim.State.UnlockedTech,devices=_sim.State.Devices.Values,
         links=_sim.State.Links.Values,enemies=_save.EnemyStates.Values,grave=_save.Grave,combatTargetId=_combatTargetId,

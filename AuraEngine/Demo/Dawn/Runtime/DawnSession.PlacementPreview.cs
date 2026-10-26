@@ -21,14 +21,33 @@ public sealed partial class DawnSession
             ||(double)point.X+type.Width>int.MaxValue||(double)point.Y+type.Height>int.MaxValue)return null;
         int x=(int)Math.Floor(point.X),y=(int)Math.Floor(point.Y),sequence=_deviceSequence;
         string id;do{id="dawn.placed."+(++sequence);}while(_sim.State.Devices.ContainsKey(id));
-        bool valid=Distance(x+type.Width*.5,y+type.Height*.5,Position)<=4;
-        for(int py=y;py<y+type.Height;py++)for(int px=x;px<x+type.Width;px++)valid&=DawnMap.Walkable(px+.5,py+.5,_save.SealOpen);
-        valid&=!(Position.X>x-.3&&Position.X<x+type.Width+.3&&Position.Y>y-.3&&Position.Y<y+type.Height+.3);
+        string? geometry=PlacementGeometryRejection(x,y,type.Width,type.Height,Position,_save.SealOpen);
         string region=DawnMap.Region(x+type.Width*.5,y+type.Height*.5),area=DawnMap.Area(x);
         bool ore=DawnMap.CopperDeposit(x,y);
-        var check=valid?_sim.CheckPlaceDevice(type.Id,id,x,y,region,area,ore):DawnActionResult.Fail("placement_geometry",DawnText.Get("PlacementInvalid"));
+        var check=geometry is null?_sim.CheckPlaceDevice(type.Id,id,x,y,region,area,ore):DawnActionResult.Fail(geometry,PlacementFailureText(geometry));
         return new(type,id,sequence,x,y,region,area,ore,check);
     }
+
+    // Only selects the first explanation. Keep the original arithmetic, cell centres
+    // and strict player-margin comparisons: none of these rejection conditions is new.
+    internal static string? PlacementGeometryRejection(int x,int y,int width,int height,vec2 position,bool sealOpen)
+    {
+        if(!(Distance(x+width*.5,y+height*.5,position)<=4))return "placement_center_distance";
+        for(int py=y;py<y+height;py++)for(int px=x;px<x+width;px++)
+            if(!DawnMap.Walkable(px+.5,py+.5,sealOpen))return "placement_ground_incomplete";
+        if(position.X>x-.3&&position.X<x+width+.3&&position.Y>y-.3&&position.Y<y+height+.3)
+            return "placement_player_occupied";
+        return null;
+    }
+    private static bool IsPlacementGeometryFailure(string code)
+        =>code is "placement_center_distance" or "placement_ground_incomplete" or "placement_player_occupied";
+    private static string PlacementFailureText(string code)
+    {
+        string key="Error_"+code,text=DawnText.Get(key);
+        return text==key?DawnText.Get("Error_unknown"):text;
+    }
+    private static string PlacementFeedback(DawnActionResult check)
+        =>check.Success?DawnText.Get("PlacementReady"):PlacementFailureText(check.Code);
     private (Texture2D Texture,rect Source) PlacementTexture(string typeId)
     {
         string asset=typeId.Split('.')[^1] switch
@@ -77,8 +96,7 @@ public sealed partial class DawnSession
         }
         vec2 position=anchor-new vec2(size.X*.5f,size.Y);
         GameStates.Global.SpriteBatch.Draw(art.Texture,new rect(_canvas.Offset+position*_canvas.Scale,size*_canvas.Scale),art.Source,color*.48f,0,vec2.Zero,vec2.One,SpriteEffects.None,.045f);
-        string reason=placement.Check.Success?DawnText.Get("PlacementReady"):placement.Check.Code=="placement_geometry"?DawnText.Get("PlacementInvalid"):DawnText.Get("Error_"+placement.Check.Code);
-        if(reason=="Error_"+placement.Check.Code)reason=DawnText.Get("Error_unknown");
+        string reason=PlacementFeedback(placement.Check);
         _canvas.Box(350,565,660,60,new col(12,28,32,240),.035f);
         _canvas.Text(DawnText.Format("PlacementFootprint",placement.Type.Name,placement.Type.Width,placement.Type.Height,placement.X,placement.Y),365,574,1,color,.03f);
         _canvas.Text(FitUiText(reason,630),365,598,1,color,.03f);

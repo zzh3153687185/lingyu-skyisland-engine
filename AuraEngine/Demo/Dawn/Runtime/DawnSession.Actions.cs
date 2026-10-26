@@ -83,7 +83,7 @@ public sealed partial class DawnSession
         if(placement is null)return;
         if(!placement.Check.Success)
         {
-            if(placement.Check.Code=="placement_geometry")Toast(DawnText.Get("PlacementInvalid"));
+            if(IsPlacementGeometryFailure(placement.Check.Code))Toast(PlacementFeedback(placement.Check));
             else Result(placement.Check);
             return;
         }
