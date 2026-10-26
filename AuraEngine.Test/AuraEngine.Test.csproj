@@ -15,6 +15,13 @@
   <ItemGroup>
     <ProjectReference Include="..\AuraEngine\AuraEngine.csproj" />
     <ProjectReference Include="..\AuraEngine.DevStudio.Core\AuraEngine.DevStudio.Core.csproj" />
+    <ProjectReference Include="..\AuraEngine.ConfigurationTable\AuraEngine.ConfigurationTable.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\AuraEngine.ConfigurationTable\Profiles\ConfigurationTables\table_item.csv"
+          Link="Fixtures\ConfigurationTables\table_item.csv"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
