@@ -22,6 +22,10 @@
 | Q16 | 按资源分类的真实保存刷新 | A→B专项通过 | 独立RefreshQA实际C#/Dawn CSV/游戏resx/PNG更新、同SaveId/背包/HP/位置保持；Profiles旧表A保留、新资料用B；工作台resx需重建重开，QA_REFRESH_MATRIX_20261024.md。不等于任意资源热更新或旧表解析已完善 |
 | Q17 | 末次返家又折回导致风脊0电困档 | 普通铜翼边界GUI通过（Debug观察） | 60/30余电可折回，0禁确认且点击状态不变，快速重启一次退回30至原陆地；再取消请求正常到主岛0电。1280/1920实查；火36 GUI仍待，QA_DAWN_RETURN_AND_TARGET_20261026.md |
 | Q18 | 附近目标固定鼠标入口 | 候选实现/Debug战斗通过，普通待 | 同岛8格/活敌/视线/距离排序8例，Debug/Release各223通过、cbe远端CI成功；固定按钮锁守卫、切铜刃/浆果/真击败/隐藏卡实见。取消及普通守卫待；DESIGN_DAWN_TARGET_BUTTON_20261026.md |
+| Q19 | 放置拒绝原因与中心距离说明 | 代码/6边界检查通过，GUI待 | ed74细分中心超距/地面不完整/人物占地，保持旧条件与静音提示；Debug/Release各229、准确head CI成功，DESIGN_DAWN_PLACEMENT_FEEDBACK_20261026.md |
+| Q20 | 飞行面板与观察模式的只读标记 | 编译整合通过，采样待 | inputMode不改，追加ui.overlay/focus/TimeFlow/QA字段；窗口工具无法激活，尚无新运行采样，DESIGN_DAWN_RUNTIME_OBSERVABILITY_20261026.md |
+
+2026-10-26下午：QA12仅构建/封包静态验证；当前QA11-afternoon普通副本仍在标题菜单、未点继续。窗口激活两次失败后已停屏幕输入，等用户切前台，不把运行进程等同游玩进展。QA_DAWN_QA12_20261026.md。
 
 2026-10-24本轮新增局部候选：石料换为现有完整石堆图、页脚操作表、飞行请求返航。Debug/Release各207项通过；1280隔离节点页脚返回/zoom31石堆可见/实际采得每次3个和采尽隐藏已测。1920与飞行按钮仍待，未封入QA08，详见DESIGN_DAWN_MOUSE_RESOURCE_20261024.md。
 
