@@ -26,7 +26,7 @@
 - `AuraEngine.DevStudio/MainWindow.cs`：运行数据页五行、读到新会话/无数据/读取异常时清旧指标，使用纯投影取代不检查类型的指标转换。原 JSON 保留，计时器及命令路径不变。
 - `AuraEngine.DevStudio/StudioController.cs`：仅增加本控制器持有进程的只读 `ProcessId`。
 - `AuraEngine.DevStudio/Strings.resx`：摘要及未知/末次/身份警示文案。
-- `AuraEngine.Test/StudioRuntimeSummaryTests.cs`：12项无窗口、无游戏的纯投影测试，固定 UTC 当前时间。
+- `AuraEngine.Test/StudioRuntimeSummaryTests.cs`：13项无窗口、无游戏的纯投影测试，固定 UTC 当前时间；根审补缺失/空版本与会话身份，以及未知/未来时间不显示实时指标。
 - 本说明。
 
 ## 检查与未测

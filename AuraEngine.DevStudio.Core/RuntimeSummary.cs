@@ -56,12 +56,12 @@ public sealed record RuntimeSummary
         int? pid = pidElement.ValueKind == JsonValueKind.Number && pidElement.TryGetInt32(out int reported) && reported > 0 ? reported : null;
         string? reportedVersion = Text(root, "version", ref issues);
         result = result with { SessionId = Text(root, "sessionId", ref issues), ReportedProcessId = pid, RuntimeStatus = Text(root, "status", ref issues) };
-        if ((context.ProcessId is int expected && pid is int actual && expected != actual) ||
-            (context.VersionId is string expectedVersion && reportedVersion is string actualVersion && expectedVersion != actualVersion))
-            return result with { Availability = RuntimeSummaryAvailability.IdentityMismatch };
         if (context.ProcessId is null || pid is null || string.IsNullOrWhiteSpace(result.SessionId)
             || string.IsNullOrWhiteSpace(reportedVersion))
             return result with { Availability = RuntimeSummaryAvailability.IdentityUnverified };
+        if ((context.ProcessId is int expected && pid is int actual && expected != actual) ||
+            (context.VersionId is string expectedVersion && reportedVersion is string actualVersion && expectedVersion != actualVersion))
+            return result with { Availability = RuntimeSummaryAvailability.IdentityMismatch };
 
         DateTimeOffset? published = null;
         var timestamp = Property(root, "timestampUtc");
