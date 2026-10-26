@@ -66,6 +66,8 @@ Assert-That 'replaying the same GPU timestamp cannot count as sustained heat' (!
 $registered=@{Pid=123;ExecutablePath='C:\Task\Game.exe';StartTimeUtc=$now.ToString('o')}
 $actual=@{Pid=123;ExecutablePath='C:\Task\Game.exe';StartTimeUtc=$now.ToString('o')}
 Assert-That 'exact registered process identity matches' (Test-HostSafetyProcessIdentity $registered $actual)
+$roundTrip=$registered|ConvertTo-Json|ConvertFrom-Json
+Assert-That 'JSON timestamp conversion preserves exact registered StartTime precision' (Test-HostSafetyProcessIdentity $roundTrip $actual)
 $actual.StartTimeUtc=$now.AddSeconds(1).ToString('o');Assert-That 'PID reuse is not owned' (!(Test-HostSafetyProcessIdentity $registered $actual))
 $actual.StartTimeUtc=$registered.StartTimeUtc;$actual.ExecutablePath='C:\Other\Game.exe';Assert-That 'same name different executable is not owned' (!(Test-HostSafetyProcessIdentity $registered $actual))
 $plan=Get-HostSafetyShutdownPlan

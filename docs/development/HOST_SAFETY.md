@@ -12,7 +12,7 @@ PowerShell7，无新依赖、不需要管理员安装。先预检（只读探测
 pwsh -NoProfile -File scripts/Invoke-HostSafety.ps1 -Mode Preflight -DryRun
 ```
 
-退出0只表示本次可读指标未达到停任务条件，输出仍是`limited-coverage`；关键GPU/系统探测失败为`unknown`退出10，发现当前热/资源不足为20。不要把这些结果写成“全部硬件安全”。CIM和nvidia-smi每个子探测有5秒上限，失败/超时不记正常。CPU/SSD温度缺失保留unknown；AC/电池读不到是null。
+退出0只表示本次可读指标未达到停任务条件，输出仍是`limited-coverage`；关键GPU/系统探测失败为`unknown`退出10，发现当前热/资源不足为20。不要把这些结果写成“全部硬件安全”。CIM和nvidia-smi每个子探测有5秒上限，失败/超时不记正常。CPU/核显/SSD温度缺失保留unknown；AC/电池读不到是null。
 
 守护必须显式登记本任务进程，最多8项，JSON数组每项含`Pid`、`ExecutablePath`绝对路径、`StartTimeUtc`（对应`Process.StartTime.ToUniversalTime().ToString('o')`）。不按名称搜索、不接管用户程序，不递归杀子进程；每个需停止的本任务子进程也须登记。启动后新产生的子进程不自动纳管。
 
@@ -22,9 +22,11 @@ pwsh -NoProfile -File scripts/Invoke-HostSafety.ps1 -Mode Watch -ProcessesFile <
 
 默认15秒间隔、最多900秒一轮（可显式15～3600秒），不是计划任务、服务或Codex automation。窗口结束/异常/Ctrl+C时也尝试停止已登记负载，避免守护结束后仍留下任务运行；因此不要登记需保留的用户程序。每次复核PID+完整exe路径+StartTime，打开并持有同一进程handle后才停止，PID复用/权限不足/身份不符一律不杀。停止本任务可能丢失其未保存进度，重负载前应先保存。
 
+参数/登记校验失败时守护尚未建立，调用方必须自行清理其启动的程序，不能把退出当作已经接管。有效登记后的日志目录或采样异常会进入同一清理路径；日志可写时记录`guard-error`及`guard-ended`，日志不可写时会在输出中警告且保留失败退出码。强制杀死守护进程、系统崩溃或断电不能保证执行`finally`；Ctrl+C尚未实测。必须检查每项最终结果，`identity-mismatch`/`unverified`/`stop-timeout`不表示任务已停止。
+
 尚未自动接入全部GUI启动入口。后续AI运行游戏或构建时，须先预检并显式登记本任务守护；CPU/核显温度不可读时，仅安排有界短任务，不据独显正常安排无限无人值守压力。脚本退出后没有持续保护，重新启动负载必须重新预检。
 
-实际停止需去掉`-DryRun`；默认依然不关机。只有本次显式`-AllowEmergencyShutdown`才可能请求关机；不得把该授权写成持久默认，也不应无人审查沿用上次参数。本轮开发/测试禁止真实关机，未执行真实stop。
+实际停止需去掉`-DryRun`；默认依然不关机。只有本次显式`-AllowEmergencyShutdown`才可能请求关机；不得把该授权写成持久默认，也不应无人审查沿用上次参数。真实关机本轮始终禁止；生命周期测试只停止测试自身启动的隐藏睡眠子进程，不停止用户程序或真实工作负载。
 
 ## 决策与边界
 
@@ -38,8 +40,12 @@ pwsh -NoProfile -File scripts/Invoke-HostSafety.ps1 -Mode Watch -ProcessesFile <
 
 ## 验证
 
-2026-10-26：`pwsh -NoProfile -File scripts/Test-HostSafety.ps1` 退出0，27项断言通过。纯mock决策/身份测试，加一个仅睡眠子探测的超时验证；不杀登记负载，不运行shutdown。覆盖relative47/40/-12、legacy临界、多次/恢复、缺失/N/A/负余量/陈旧/重复时间戳/混杂/身份/复用、资源不足、冷却、授权和无force参数。
+2026-10-27：`pwsh -NoProfile -File scripts/Test-HostSafety.ps1` 退出0，28项断言通过。纯mock决策/身份测试，加一个仅睡眠子探测的超时验证；不杀登记负载，不运行shutdown。覆盖relative47/40/-12、legacy临界、多次/恢复、缺失/N/A/负余量/陈旧/重复时间戳/混杂/身份/复用、资源不足、冷却、授权和无force参数。新增JSON往返后的时间精度回归：PowerShell可能将`StartTimeUtc`反序列化为`DateTime`，身份检查现在直接转换并比较UTC ticks，不再隐式字符串化而丢失小数精度。
 
-同日18:29执行 `pwsh -NoProfile -File scripts/Invoke-HostSafety.ps1 -Mode Preflight -DryRun`，退出0：NVIDIA45°C、relative42、Stop0/Shutdown-12，C盘约15.04GiB、可用RAM约2.18GiB，AC在线/电池94%；无停任务或关机动作。结论为`limited-coverage`，CPU/Intel核显/SSD温度仍unknown。日志`.dev-studio/host-safety/8370fa2da3d1431b9a92c8328f35d22a.jsonl`。此时读数不是对后续运行的保证。
+2026-10-26 18:29执行 `pwsh -NoProfile -File scripts/Invoke-HostSafety.ps1 -Mode Preflight -DryRun`，退出0：NVIDIA45°C、relative42、Stop0/Shutdown-12，C盘约15.04GiB、可用RAM约2.18GiB，AC在线/电池94%；无停任务或关机动作。结论为`limited-coverage`，CPU/Intel核显/SSD温度仍unknown。日志`.dev-studio/host-safety/8370fa2da3d1431b9a92c8328f35d22a.jsonl`。此时读数不是对后续运行的保证。
 
-未测：Watch完整运行生命周期、真实紧急停负载/关机、长时间守护、过热硬件、其他GPU/驱动版本、CPU/核显/SSD温度传感器。不要制造过热来验收。守护时限不含最后一次有超时限制的探针和逐个登记进程的退出等待；应为收尾额外预留时间。
+生命周期验证入口为`pwsh -NoProfile -File scripts/Test-HostSafetyLifecycle.ps1`。它将真实脚本复制到忽略目录下的本次GUID目录，仅在副本把采样替换为明确unknown或显式异常；生产脚本没有测试温度入口。不会调用NVIDIA/CIM或请求关机，测试进程全部隐藏、低负载，仅睡眠；测试退出负责清理自己持有的子进程handle。日志和副本保留在`.dev-studio/host-safety/lifecycle-<GUID>/`供核对。
+
+2026-10-27本轮最终执行退出0、11项通过：入口超过8项拒绝；两组15秒Watch分别验证正常到期仅停准确登记进程、错误StartTime不停止、DryRun保留；采样异常和日志目录初始化失败仍清理准确登记进程；可写JSONL记录原因与最终真实结果；最终无自有helper/watch残留。证据目录`.dev-studio/host-safety/lifecycle-56b376fb682b4070af070b750af1e90b/`。首轮验证揭示时间精度导致的错误拒绝，已用上述修复及28项模拟断言覆盖；没有误停其他进程。
+
+未测：真实热/资源触发的紧急停工作负载、真实关机、长时间守护、Ctrl+C、过热硬件、其他GPU/驱动版本、CPU/核显/SSD温度传感器。不要制造过热来验收。守护时限不含最后一次有超时限制的探针和逐个登记进程的退出等待；应为收尾额外预留时间。

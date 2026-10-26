@@ -22,12 +22,12 @@ if($ProcessesFile){
     }
 }
 if($Mode -eq 'Watch' -and $registered.Count -eq 0){throw 'Watch requires explicit process registrations; no broad process matching is supported.'}
-New-Item -ItemType Directory -Path $LogDirectory -Force|Out-Null
 $runId=[guid]::NewGuid().ToString('N');$log=Join-Path $LogDirectory ($runId+'.jsonl')
 function Write-Record($Kind,$Data){@{AtUtc=[DateTimeOffset]::UtcNow;RunId=$runId;Kind=$Kind;Data=$Data}|ConvertTo-Json -Depth 12 -Compress|Add-Content -LiteralPath $log -Encoding utf8}
-$state=New-HostSafetyState;$clock=[Diagnostics.Stopwatch]::StartNew();$loadsStopped=$false;$stoppedAt=$null;$stopAttempted=$false
-Write-Record 'start' @{Mode=$Mode;DurationSeconds=$DurationSeconds;IntervalSeconds=$IntervalSeconds;DryRun=[bool]$DryRun;AllowEmergencyShutdown=[bool]$AllowEmergencyShutdown;Registered=$registered}
+$state=New-HostSafetyState;$clock=[Diagnostics.Stopwatch]::StartNew();$loadsStopped=$false;$stoppedAt=$null;$stopAttempted=$false;$finalLogError=$null
 try {
+    New-Item -ItemType Directory -Path $LogDirectory -Force|Out-Null
+    Write-Record 'start' @{Mode=$Mode;DurationSeconds=$DurationSeconds;IntervalSeconds=$IntervalSeconds;DryRun=[bool]$DryRun;AllowEmergencyShutdown=[bool]$AllowEmergencyShutdown;Registered=$registered}
     do {
         $sample=Get-HostSafetySample -ExpectedGpuId $GpuId
         if(!$GpuId -and $sample.Gpu.Id){$GpuId=$sample.Gpu.Id}
@@ -53,11 +53,19 @@ try {
         $remaining=$DurationSeconds-$clock.Elapsed.TotalSeconds
         if($remaining -gt 0){Start-Sleep -Milliseconds ([int](1000*[Math]::Min($IntervalSeconds,$remaining)))}
     } while($clock.Elapsed.TotalSeconds -lt $DurationSeconds)
+} catch {
+    $failure=$_
+    try {Write-Record 'guard-error' @{Message=$failure.Exception.Message;ElapsedSeconds=$clock.Elapsed.TotalSeconds}} catch {}
+    throw $failure
 } finally {
     if($Mode -eq 'Watch'){
         # Do not leave registered work running after its bounded guard has ended.
         $results=@(foreach($entry in $registered){Stop-HostSafetyProcess $entry -DryRun:$DryRun})
-        Write-Record 'guard-ended' @{Results=$results;ElapsedSeconds=$clock.Elapsed.TotalSeconds}
+        try {Write-Record 'guard-ended' @{Results=$results;ElapsedSeconds=$clock.Elapsed.TotalSeconds}} catch {
+            $finalLogError=$_.Exception.Message
+            Write-Warning "Guard final log unavailable; registered-process cleanup was attempted: $finalLogError"
+        }
     }
 }
+if($finalLogError){throw "Guard cleanup was attempted but its final log could not be written: $finalLogError"}
 Write-Output "Host guard ended. Log: $log"

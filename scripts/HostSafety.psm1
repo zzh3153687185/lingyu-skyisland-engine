@@ -141,7 +141,8 @@ function Test-HostSafetyProcessIdentity {
         return ([int]$Registered.Pid -gt 0 -and [int]$Registered.Pid -eq [int]$Actual.Pid -and
             [IO.Path]::IsPathFullyQualified([string]$Registered.ExecutablePath) -and
             [IO.Path]::GetFullPath($Registered.ExecutablePath).Equals([IO.Path]::GetFullPath($Actual.ExecutablePath),[StringComparison]::OrdinalIgnoreCase) -and
-            ([DateTimeOffset]::Parse($Registered.StartTimeUtc).UtcTicks -eq [DateTimeOffset]::Parse($Actual.StartTimeUtc).UtcTicks))
+            # ConvertFrom-Json may return DateTime; Parse(object) would stringify and lose subsecond precision.
+            (([DateTimeOffset]$Registered.StartTimeUtc).UtcTicks -eq ([DateTimeOffset]$Actual.StartTimeUtc).UtcTicks))
     } catch {return $false}
 }
 
