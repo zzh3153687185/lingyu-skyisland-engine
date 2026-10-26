@@ -79,4 +79,30 @@
   <data name="DirtyBuild" xml:space="preserve"><value> + 本地修改</value></data>
   <data name="StaleBuildWarning" xml:space="preserve"><value>警告：当前产物的来源未记录，或源码已变化。请启用启动前构建，再进行版本验收。</value></data>
   <data name="SourceChangedDuringBuild" xml:space="preserve"><value>构建期间源码发生变化，本次未启动游戏。请等待编辑完成后重新构建。</value></data>
+  <data name="SummaryUnknown" xml:space="preserve"><value>未提供</value></data>
+  <data name="SummaryNone" xml:space="preserve"><value>无</value></data>
+  <data name="SummaryYes" xml:space="preserve"><value>是</value></data>
+  <data name="SummaryNo" xml:space="preserve"><value>否</value></data>
+  <data name="SummaryProcessRunning" xml:space="preserve"><value>进程仍在运行</value></data>
+  <data name="SummaryProcessExited" xml:space="preserve"><value>进程已退出，代码 {0}</value></data>
+  <data name="SummaryProcessNotRunning" xml:space="preserve"><value>没有运行中的进程</value></data>
+  <data name="SummarySession" xml:space="preserve"><value>会话：{0} · {1} · 诊断ID {2} · PID {3}（数据 {6}） · {4}；诊断状态：{5}</value></data>
+  <data name="SummaryNormalRun" xml:space="preserve"><value>普通旅程（normal）</value></data>
+  <data name="SummaryDeveloperRun" xml:space="preserve"><value>开发测试（developer）</value></data>
+  <data name="SummaryFreshness" xml:space="preserve"><value>数据：{0} · 发布于 {1}　{2}{3}</value></data>
+  <data name="SummaryAge" xml:space="preserve"><value>{0} 秒前发布</value></data>
+  <data name="SummaryClockAhead" xml:space="preserve"><value>时钟异常：发布时间在未来</value></data>
+  <data name="SummaryLastSnapshot" xml:space="preserve"><value>【末次数据，不代表当前仍在游玩】</value></data>
+  <data name="SummaryFieldWarning" xml:space="preserve"><value>【字段缺损或模块诊断错误，详见原始 JSON】</value></data>
+  <data name="SummaryData_NoSession" xml:space="preserve"><value>尚无会话</value></data>
+  <data name="SummaryData_NoProtocol" xml:space="preserve"><value>此版本未报告诊断协议，不推断游戏模式</value></data>
+  <data name="SummaryData_WaitingForData" xml:space="preserve"><value>等待或未能读取本会话数据</value></data>
+  <data name="SummaryData_InvalidState" xml:space="preserve"><value>诊断根结构无效，未采用其中指标</value></data>
+  <data name="SummaryData_UnsupportedSchema" xml:space="preserve"><value>未提供受支持的数据版本，未采用其中指标</value></data>
+  <data name="SummaryData_IdentityUnverified" xml:space="preserve"><value>未能按真实进程核对身份，未采用其中指标</value></data>
+  <data name="SummaryData_IdentityMismatch" xml:space="preserve"><value>数据与当前进程或版本不符，未采用其中指标</value></data>
+  <data name="SummaryMode" xml:space="preserve"><value>模式：存档 {0}；观察启用 {1} / 观察暂停 {2}；构建配置与夹具标记：本数据未报告</value></data>
+  <data name="SummaryOperation" xml:space="preserve"><value>操作：{0}；面板 {1}；有焦点 {2} / 世界计时 {3} / 等待松键 {4}</value></data>
+  <data name="SummaryLastOperation" xml:space="preserve"><value>末次操作：{0}；面板 {1}；有焦点 {2} / 世界计时 {3} / 等待松键 {4}</value></data>
+  <data name="SummaryEquipmentMissing" xml:space="preserve"><value>手持与装备：本版本未提供实时字段；背包中有物品不代表已手持或已装备。</value></data>
 </root>

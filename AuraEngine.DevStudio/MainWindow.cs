@@ -19,6 +19,8 @@ internal sealed class MainWindow : Window
     private readonly CheckBox _buildBefore = new() { IsChecked = true };
     private readonly TextBox _log = Viewer();
     private readonly TextBox _data = Viewer();
+    private readonly TextBlock[] _summaryRows = Enumerable.Range(0, 5).Select(_ => new TextBlock
+    { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 5) }).ToArray();
     private readonly TextBox _errorDetail = Viewer();
     private readonly ListBox _errors = new() { DisplayMemberPath = nameof(ErrorEntry.Title) };
     private readonly TextBlock _status = new();
@@ -140,7 +142,14 @@ internal sealed class MainWindow : Window
         metrics.Children.Add(Metric("FPS", _fps, 0)); metrics.Children.Add(Metric("Memory", _memory, 1)); metrics.Children.Add(Metric("Scene", _scene, 2));
         workspace.Children.Add(metrics);
         var tabs = new TabControl { Background = Brush("#162133"), BorderBrush = Brush("#2B3C55"), Padding = new Thickness(10) };
-        tabs.Items.Add(new TabItem { Header = T("RuntimeData"), Content = _data, Padding = new Thickness(14, 8, 14, 8) });
+        var runtimePage = new Grid();
+        runtimePage.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        runtimePage.RowDefinitions.Add(new RowDefinition());
+        var summaryPanel = new StackPanel { Margin = new Thickness(4, 2, 4, 10) };
+        foreach (var row in _summaryRows) summaryPanel.Children.Add(row);
+        runtimePage.Children.Add(summaryPanel);
+        Grid.SetRow(_data, 1); runtimePage.Children.Add(_data);
+        tabs.Items.Add(new TabItem { Header = T("RuntimeData"), Content = runtimePage, Padding = new Thickness(14, 8, 14, 8) });
         tabs.Items.Add(new TabItem { Header = T("Logs"), Content = _log, Padding = new Thickness(14, 8, 14, 8) });
         var errorGrid = new Grid();
         errorGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(130) });
@@ -224,24 +233,26 @@ internal sealed class MainWindow : Window
             if (_log.Text.Length > 200_000) _log.Text = _log.Text[^150_000..];
             _log.ScrollToEnd();
             var session = _controller.SessionDirectory;
-            if (session is null) { _data.Text = T("DataHint"); return; }
+            if (session is null) { _data.Text = T("DataHint"); ApplyRuntimeSummary(null); return; }
             _session.Text = session; _session.ToolTip = session;
             if (_observedSession != session)
             {
                 _observedSession = session; _logPosition = 0; _partialLine = ""; _lastState = "";
                 _pending.Clear(); _seenErrors.Clear(); _errors.Items.Clear(); _errorDetail.Clear();
+                ApplyRuntimeSummary(null);
             }
             var state = StudioController.ReadSharedJson(Path.Combine(session, "state.json"));
             if (state is JsonElement value)
             {
                 var formatted = JsonSerializer.Serialize(value, StudioManifest.JsonOptions);
                 if (formatted != _lastState) { _data.Text = formatted; _lastState = formatted; }
-                _fps.Text = value.TryGetProperty("fps", out var fps) ? fps.GetDouble().ToString("F1") : "—";
-                _memory.Text = value.TryGetProperty("managedMemoryBytes", out var memory) ? (memory.GetDouble() / 1048576).ToString("F0") + " MB" : "—";
-                _scene.Text = value.TryGetProperty("scene", out var scene) ? scene.ToString() : "—";
-                if (running && !_busy && !_operationFailed && value.TryGetProperty("status", out var status)) _status.Text = T("Status_" + status.GetString());
             }
-            else _data.Text = _controller.ActiveVersion?.DevelopmentProtocol == false ? T("NoProtocol") : T("WaitingData");
+            else
+            {
+                _lastState = "";
+                _data.Text = _controller.ActiveVersion?.DevelopmentProtocol == false ? T("NoProtocol") : T("WaitingData");
+            }
+            ApplyRuntimeSummary(state);
             ReadErrors(session);
             foreach (var id in _pending.Keys.ToArray())
             {
@@ -255,7 +266,46 @@ internal sealed class MainWindow : Window
                 if (status == "error") AddError(new(T("CommandRejected"), item.ToString(), null, 0));
             }
         }
-        catch (Exception error) { AddError(new(T("RefreshError"), error.ToString(), null, 0)); }
+        catch (Exception error) { _lastState = ""; ApplyRuntimeSummary(null); AddError(new(T("RefreshError"), error.ToString(), null, 0)); }
+    }
+
+    private void ApplyRuntimeSummary(JsonElement? state)
+    {
+        var context = new RuntimeControllerContext(_controller.SessionDirectory, _controller.ProcessId,
+            _controller.IsRunning, _controller.ExitCode, _controller.ActiveVersion?.DevelopmentProtocol, _controller.ActiveVersion?.Id);
+        var summary = RuntimeSummary.Project(state, context, DateTimeOffset.UtcNow);
+        string Unknown(string? value) => value is null ? T("SummaryUnknown") : value.Length == 0 ? T("SummaryNone") : value;
+        string Flag(bool? value) => T(value is true ? "SummaryYes" : value is false ? "SummaryNo" : "SummaryUnknown");
+        string Short(string? value) => value is null ? T("SummaryUnknown") : value[..Math.Min(12, value.Length)];
+        string RuntimeStatus(string? status) => status is "loading" or "running" or "stopping" or "crashed" or "exited" or "terminated" or "starting"
+            ? T("Status_" + status) : T("SummaryUnknown");
+        string process = context.IsRunning ? T("SummaryProcessRunning") : context.ExitCode is int exit
+            ? string.Format(T("SummaryProcessExited"), exit) : T("SummaryProcessNotRunning");
+        _summaryRows[0].Text = string.Format(T("SummarySession"), Unknown(context.VersionId),
+            context.SessionDirectory is null ? T("SummaryUnknown") : Path.GetFileName(context.SessionDirectory),
+            Short(summary.SessionId), context.ProcessId?.ToString() ?? T("SummaryUnknown"), process, RuntimeStatus(summary.RuntimeStatus),
+            summary.ReportedProcessId?.ToString() ?? T("SummaryUnknown"));
+        _summaryRows[0].ToolTip = context.SessionDirectory;
+        string freshness = summary.Availability != RuntimeSummaryAvailability.Available ? T("SummaryData_" + summary.Availability)
+            : summary.ClockAhead ? T("SummaryClockAhead") : summary.Age is TimeSpan age
+                ? string.Format(T("SummaryAge"), age.TotalSeconds.ToString("F1")) : T("SummaryUnknown");
+        _summaryRows[1].Text = string.Format(T("SummaryFreshness"), freshness,
+            summary.PublishedAtUtc?.ToString("yyyy-MM-dd HH:mm:ss 'UTC'") ?? T("SummaryUnknown"),
+            summary.Availability == RuntimeSummaryAvailability.Available && summary.IsLastSnapshot ? T("SummaryLastSnapshot") : "",
+            summary.HasFieldIssues || summary.HasInspectorError ? T("SummaryFieldWarning") : "");
+        string mode = T(summary.RunKind is "normal" ? "SummaryNormalRun" : summary.RunKind is "developer" ? "SummaryDeveloperRun" : "SummaryUnknown");
+        _summaryRows[2].Text = string.Format(T("SummaryMode"), mode,
+            Flag(summary.ObservationEnabled), Flag(summary.ObservationPaused));
+        _summaryRows[3].Text = string.Format(T(summary.IsLastSnapshot ? "SummaryLastOperation" : "SummaryOperation"),
+            Unknown(summary.InputMode), Unknown(summary.Overlay), Flag(summary.HasFocus), Flag(summary.WorldTimeFlow), Flag(summary.AwaitingInputRelease));
+        _summaryRows[4].Text = T("SummaryEquipmentMissing");
+        _summaryRows[1].Foreground = summary.IsLastSnapshot || summary.Availability != RuntimeSummaryAvailability.Available || summary.ClockAhead
+            ? Brush("#E3BF78") : Foreground;
+        _fps.Text = summary.CanShowLiveMetrics && summary.Fps is double fps ? fps.ToString("F1") : "—";
+        _memory.Text = summary.CanShowLiveMetrics && summary.ManagedMemoryBytes is double memory ? (memory / 1048576).ToString("F0") + " MB" : "—";
+        _scene.Text = summary.CanShowLiveMetrics ? summary.Scene ?? "—" : "—";
+        if (summary.CanShowLiveMetrics && !_busy && !_operationFailed && (summary.RuntimeStatus is "loading" or "running" or "stopping" or "starting"))
+            _status.Text = RuntimeStatus(summary.RuntimeStatus);
     }
 
     private void ReadErrors(string session)
