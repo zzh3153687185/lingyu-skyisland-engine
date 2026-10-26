@@ -18,6 +18,7 @@ internal sealed class StudioController(string repositoryRoot)
     public string Commit { get; private set; } = "";
     public string BuildDescription { get; private set; } = "";
     public int? ExitCode { get; private set; }
+    public int? ProcessId => _game?.Id;
     public bool IsRunning => _game is not null && !_game.HasExited;
     public event Action<string>? Output;
 
