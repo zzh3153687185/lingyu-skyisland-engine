@@ -92,7 +92,7 @@ public sealed class ConfigurationTableReaderTests
         Assert.AreEqual("", rows["1"][5], "An empty durability field became a value.");
         Assert.AreEqual("", rows["2"][14], "A trailing empty column was lost.");
         Assert.AreEqual("gear,[material]", rows["58"][13], "A comma inside a TAB field became a separator.");
-        Assert.AreEqual("[material]*2", rows["58"][7], "A template expression was converted or rewritten.");
+        Assert.AreEqual("[材料]*2", rows["58"][7], "A template expression was converted or rewritten.");
     }
 
     [TestMethod]
