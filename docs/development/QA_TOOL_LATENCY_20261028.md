@@ -32,6 +32,12 @@ nodeRepl.write(JSON.stringify({ timing: sample.record, logStatus: sample.logStat
 
 ## 记录内容与解释
 
+10/28后续候选升级schemaVersion=2：`capture`只保存本次sky返回的截图数及各帧width/height，`observationCapture`保存该次输入所依据的旧观察尺寸，坐标输入另记所选截图的`inputFrame`。大小缺失/无效保持null，刷新失败时新capture仍null；最多保存16帧尺寸并标记截断，不保存截图ID、URL、内容或其他字段。旧schema1日志保持原样，不回填。
+
+这些字段是**sky捕获图的逻辑边界**，不是游戏backbuffer、物理屏幕、DPI或渲染分辨率。调用者的resolution标签仍是声明，不随窗口自动改写，不能与实际capture混为一项；版本/模式也仍需另外核对。它补的是R20所见标签失效的观测缺口，没有自动识别画面内容、加速操作或消除实时控制间隔。
+
+该升级本机14/14检查通过，另有实际游戏5条观察/输入采样，完整记录了小→大→小窗口尺寸及关闭后的capture=null；见[尺寸采样QA](QA_CAPTURE_METADATA_20261028.md)。下方8项与旧5步数字保留原时点，不倒改历史记录。
+
 - 每次操作记录UTC、monotonic起止、操作类别、窗口ID、应用basename以及显式标签。白名单标签为version/build/mode/resolution/scenario，不自动推测版本、分辨率、模式或暂停状态。
 - `observeMs`是一次观察API耗时；`decisionGapMs`是前一次返回观察到输入调用开始的间隔，包含模型、工具传输、记录写出和外部等待，**不能称纯模型推理时间**。
 - `inputApiMs`是一个输入API的等待时间，不证明游戏已经采纳动作；`refreshMs`是随后的刷新API耗时。`api-acknowledged`只表示API已正常返回，实际效果还需读取新画面和游戏诊断。

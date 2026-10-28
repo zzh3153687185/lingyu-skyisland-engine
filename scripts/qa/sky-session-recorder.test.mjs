@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createSkySessionRecorder, SkyRecorderError } from './sky-session-recorder.mjs';
 
 const window = { id: 17, app: 'process:C:\\private-user\\game\\AuraEngine.exe', title: 'do not log title' };
-function fixture({ inputError = false, refreshError = false, sinkError = false } = {}) {
+function fixture({ inputError = false, refreshError = false, sinkError = false, frames, tags = {} } = {}) {
   let mono = 0;
   let captures = 0;
   const calls = [];
@@ -14,13 +14,13 @@ function fixture({ inputError = false, refreshError = false, sinkError = false }
       calls.push({ kind: 'capture', request });
       mono += captures++ === 0 ? 8 : 6;
       if (refreshError && captures > 1) throw new Error('capture detail must not be logged');
-      return { window, accessibility: { tree: 'private text' }, screenshots: [{ id: 's' + captures, url: 'secret-payload' }] };
+      return { window, accessibility: { tree: 'private text' }, screenshots: frames ? frames(captures, request) : [{ id: 's' + captures, url: 'secret-payload' }] };
     },
     async click(request) { calls.push({ kind: 'click', request }); mono += 4; if (inputError) throw new Error('private input detail'); },
     async press_key(request) { calls.push({ kind: 'key', request }); mono += 4; if (inputError) throw new Error('private key detail'); },
   };
   const recorder = createSkySessionRecorder({ sky, clock,
-    tags: { version: 'qa13', mode: 'normal', secret: 'must-not-appear' },
+    tags: { version: 'qa13', mode: 'normal', secret: 'must-not-appear', ...tags },
     sink: async record => { logs.push(record); if (sinkError) throw new Error('private sink detail'); },
   });
   return { recorder, calls, logs, advance: ms => { mono += ms; } };
@@ -43,6 +43,69 @@ test('timing separates decision gap, one input API and immediate refresh', async
   assert.equal(result.record.inputOutcome, 'api-acknowledged');
   assert.equal(result.logStatus, 'written');
   assert.equal(f.calls[2].request.window, observed.state.window);
+});
+
+test('coordinate record distinguishes observed bounds from resized refresh and caller labels', async () => {
+  const f = fixture({ tags: { resolution: '1280x720 old caller label' }, frames: n => [{ id: 's' + n, width: n === 1 ? 854 : 1283, height: n === 1 ? 510 : 749, url: 'secret-payload' }] });
+  const observed = await f.recorder.observe(window);
+  const result = await f.recorder.click({ state: observed.state, screenshotId: 's1', x: 12, y: 20 });
+  assert.equal(result.record.schemaVersion, 2);
+  assert.deepEqual(result.record.observationCapture.frames, [{ width: 854, height: 510 }]);
+  assert.deepEqual(result.record.inputFrame, { width: 854, height: 510 });
+  assert.deepEqual(result.record.capture.frames, [{ width: 1283, height: 749 }]);
+  assert.equal(result.record.tags.resolution, '1280x720 old caller label');
+  const next = await f.recorder.pressKey({ state: result.state, key: 'Escape' });
+  assert.deepEqual(next.record.observationCapture.frames, [{ width: 1283, height: 749 }]);
+  assert.equal(next.record.inputFrame, null);
+});
+
+test('coordinate input records its selected transient frame instead of assuming the first screenshot', async () => {
+  const f = fixture({ frames: () => [{ id: 'main', width: 854, height: 510 }, { id: 'modal', width: 300, height: 200, url: 'private-modal' }] });
+  const observed = await f.recorder.observe(window);
+  const result = await f.recorder.click({ state: observed.state, screenshotId: 'modal', x: 10, y: 20 });
+  assert.deepEqual(result.record.inputFrame, { width: 300, height: 200 });
+  assert.equal(result.record.observationCapture.screenshotCount, 2);
+  assert.equal(JSON.stringify(f.logs).includes('private-modal'), false);
+});
+
+test('missing or invalid dimensions stay unknown instead of being copied from a previous capture', async () => {
+  const f = fixture({ frames: n => n === 1 ? [{ id: 's1', width: 854, height: 510 }] : [{ id: 's2', width: -1, height: Infinity }] });
+  const observed = await f.recorder.observe(window);
+  const result = await f.recorder.click({ state: observed.state, screenshotId: 's1', x: 10, y: 20 });
+  assert.deepEqual(result.record.capture.frames, [{ width: null, height: null }]);
+  const next = await f.recorder.observe(window);
+  assert.deepEqual(next.record.capture.frames, [{ width: null, height: null }]);
+});
+
+test('text-only observation can drive indexed input without inventing screenshot bounds', async () => {
+  const f = fixture({ frames: (n, request) => request.include_screenshot ? [{ id: 's' + n, width: 854, height: 510 }] : [] });
+  const observed = await f.recorder.observe(window, { include_screenshot: false, include_text: true });
+  assert.deepEqual(observed.record.capture, { screenshotCount: 0, frames: [], truncated: false });
+  const result = await f.recorder.click({ state: observed.state, element_index: 1 }, { include_screenshot: false });
+  assert.equal(result.record.inputFrame, null);
+  assert.deepEqual(result.record.capture.frames, []);
+});
+
+test('failed refresh never labels old observed dimensions as a fresh capture', async () => {
+  const f = fixture({ refreshError: true, frames: () => [{ id: 's1', width: 854, height: 510 }] });
+  const observed = await f.recorder.observe(window);
+  await assert.rejects(f.recorder.click({ state: observed.state, screenshotId: 's1', x: 10, y: 20 }), e => {
+    assert.deepEqual(e.record.observationCapture.frames, [{ width: 854, height: 510 }]);
+    assert.deepEqual(e.record.inputFrame, { width: 854, height: 510 });
+    assert.equal(e.record.capture, null);
+    assert.equal(e.retrySafe, false);
+    return true;
+  });
+});
+
+test('capture metadata is bounded and cannot serialize payload or unlisted fields', async () => {
+  const f = fixture({ frames: () => Array.from({ length: 20 }, (_, n) => ({ id: 's' + n, width: 854, height: 510, url: 'secret-payload', title: 'private-caption', token: 'private-token' })) });
+  const observed = await f.recorder.observe(window);
+  assert.equal(observed.record.capture.screenshotCount, 20);
+  assert.equal(observed.record.capture.frames.length, 16);
+  assert.equal(observed.record.capture.truncated, true);
+  const log = JSON.stringify(f.logs);
+  for (const text of ['secret-payload', 'private-caption', 'private-token']) assert.equal(log.includes(text), false);
 });
 
 test('no observation and superseded observations cannot send input', async () => {

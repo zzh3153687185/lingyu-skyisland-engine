@@ -15,6 +15,17 @@ const defaultClock = {
 const elapsed = (from, to) => Number.isFinite(to - from) && to >= from ? to - from : null;
 const sameWindow = (a, b) => a?.id === b?.id && a?.app === b?.app;
 const appBasename = app => app.replace(/^process:/, '').split(/[\\/]/).at(-1);
+const dimension = value => Number.isSafeInteger(value) && value > 0 ? value : null;
+const frameDimensions = frame => ({ width: dimension(frame?.width), height: dimension(frame?.height) });
+function captureMetadata(state) {
+  const frames = Array.isArray(state?.screenshots) ? state.screenshots : [];
+  return {
+    // These are sky capture bounds, not measured game backbuffer size or DPI.
+    screenshotCount: frames.length,
+    frames: frames.slice(0, 16).map(frameDimensions),
+    truncated: frames.length > 16,
+  };
+}
 
 export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags = {} }) {
   if (!sky || typeof sky.get_window_state !== 'function' || typeof sky.click !== 'function' || typeof sky.press_key !== 'function') {
@@ -34,11 +45,12 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
   function stamp() { return { utc: clock.utcNow(), mono: clock.monotonicNow() }; }
   function recordFor(kind, window, start) {
     return {
-      schemaVersion: 1, sequence: ++sequence, kind, tags: { ...labels },
+      schemaVersion: 2, sequence: ++sequence, kind, tags: { ...labels },
       window: { id: window.id, appBasename: appBasename(window.app) },
       startedAtUtc: start.utc, startedMonotonicMs: start.mono,
       inputAttempted: false, inputOutcome: 'not-attempted',
       decisionGapMs: null, inputApiMs: null, refreshMs: null,
+      capture: null, observationCapture: null, inputFrame: null,
     };
   }
   async function publish(record) {
@@ -69,7 +81,8 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
       finish(record, end);
       record.observeMs = elapsed(start.mono, end.mono);
       record.outcome = 'observed';
-      current = { state, observedMonotonicMs: end.mono };
+      record.capture = captureMetadata(state);
+      current = { state, capture: record.capture, observedMonotonicMs: end.mono };
       return { state, record, logStatus: await publish(record) };
     } catch (cause) {
       current = null;
@@ -93,6 +106,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
     const observation = current;
     const window = observation.state.window;
     let input;
+    let inputFrame = null;
     if (kind === 'click') {
       const indexed = Number.isInteger(request.element_index) && request.element_index >= 0;
       const positioned = Number.isFinite(request.x) && Number.isFinite(request.y);
@@ -101,6 +115,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
       if (positioned && !observation.state.screenshots?.some(s => s.id === request.screenshotId)) {
         throw new TypeError('Coordinate input requires a screenshotId from this exact current observation.');
       }
+      if (positioned) inputFrame = frameDimensions(observation.state.screenshots.find(s => s.id === request.screenshotId));
       input = { window };
       for (const key of ['element_index', 'x', 'y', 'screenshotId', 'mouse_button', 'click_count']) {
         if (request[key] !== undefined) input[key] = request[key];
@@ -116,6 +131,8 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
     current = null; // Invalidate before input, including input/refresh/sink failures.
     const start = stamp();
     const record = recordFor(kind, window, start);
+    record.observationCapture = observation.capture;
+    record.inputFrame = inputFrame;
     record.decisionGapMs = elapsed(observation.observedMonotonicMs, start.mono);
     record.inputAttempted = true;
     record.inputOutcome = 'unknown';
@@ -135,7 +152,8 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
       record.refreshMs = elapsed(inputEnd.mono, end.mono);
       finish(record, end);
       record.outcome = 'refreshed';
-      current = { state, observedMonotonicMs: end.mono };
+      record.capture = captureMetadata(state);
+      current = { state, capture: record.capture, observedMonotonicMs: end.mono };
       return { state, record, logStatus: await publish(record) };
     } catch (cause) {
       current = null;
