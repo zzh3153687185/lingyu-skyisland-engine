@@ -101,8 +101,18 @@
   <data name="SummaryData_UnsupportedSchema" xml:space="preserve"><value>未提供受支持的数据版本，未采用其中指标</value></data>
   <data name="SummaryData_IdentityUnverified" xml:space="preserve"><value>未能按真实进程核对身份，未采用其中指标</value></data>
   <data name="SummaryData_IdentityMismatch" xml:space="preserve"><value>数据与当前进程或版本不符，未采用其中指标</value></data>
-  <data name="SummaryMode" xml:space="preserve"><value>模式：存档 {0}；观察启用 {1} / 观察暂停 {2}；构建配置与夹具标记：本数据未报告</value></data>
+  <data name="SummaryMode" xml:space="preserve"><value>模式：{0}；构建 {3}；夹具 {4}；存档ID {5}；观察启用 {1} / 暂停 {2}</value></data>
   <data name="SummaryOperation" xml:space="preserve"><value>操作：{0}；面板 {1}；有焦点 {2} / 世界计时 {3} / 等待松键 {4}</value></data>
   <data name="SummaryLastOperation" xml:space="preserve"><value>末次操作：{0}；面板 {1}；有焦点 {2} / 世界计时 {3} / 等待松键 {4}</value></data>
   <data name="SummaryEquipmentMissing" xml:space="preserve"><value>手持与装备：本版本未提供实时字段；背包中有物品不代表已手持或已装备。</value></data>
+  <data name="SummaryEmptySlot" xml:space="preserve"><value>空槽</value></data>
+  <data name="SummaryNoInstanceId" xml:space="preserve"><value>无实例ID</value></data>
+  <data name="SummaryFirstInventoryGlider" xml:space="preserve"><value>按库存顺序首个</value></data>
+  <data name="SummaryEquipment" xml:space="preserve"><value>手持：快捷槽 {0} · {1} · 实例 {2}；飞行铜翼实例 {3}（{4}）</value></data>
+  <data name="SummaryLastEquipment" xml:space="preserve"><value>末次手持：快捷槽 {0} · {1} · 实例 {2}；末次飞行铜翼实例 {3}（{4}）</value></data>
+  <data name="SummaryEquipmentDetail" xml:space="preserve"><value>报告槽位（0基）：{0}
+手持物品：{1}
+手持实例：{2}
+飞行选用实例：{3}
+飞行选择规则：{4}。这不是独立装备开关；无实例ID不等于未携带铜翼。</value></data>
 </root>
