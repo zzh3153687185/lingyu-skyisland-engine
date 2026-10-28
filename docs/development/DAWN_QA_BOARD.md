@@ -22,11 +22,12 @@
 | Q16 | 按资源分类的真实保存刷新 | A→B专项通过 | 独立RefreshQA实际C#/Dawn CSV/游戏resx/PNG更新、同SaveId/背包/HP/位置保持；Profiles旧表A保留、新资料用B；工作台resx需重建重开，QA_REFRESH_MATRIX_20261024.md。不等于任意资源热更新或旧表解析已完善 |
 | Q17 | 末次返家又折回导致风脊0电困档 | 普通铜翼边界GUI通过（Debug观察） | 60/30余电可折回，0禁确认且点击状态不变，快速重启一次退回30至原陆地；再取消请求正常到主岛0电。1280/1920实查；火36 GUI仍待，QA_DAWN_RETURN_AND_TARGET_20261026.md |
 | Q18 | 附近目标固定鼠标入口 | 候选实现/Debug战斗通过，普通待 | 同岛8格/活敌/视线/距离排序8例，Debug/Release各223通过、cbe远端CI成功；固定按钮锁守卫、切铜刃/浆果/真击败/隐藏卡实见。取消及普通守卫待；DESIGN_DAWN_TARGET_BUTTON_20261026.md |
-| Q19 | 放置拒绝原因与中心距离说明 | 代码/6边界检查通过，GUI待 | ed74细分中心超距/地面不完整/人物占地，保持旧条件与静音提示；Debug/Release各229、准确head CI成功，DESIGN_DAWN_PLACEMENT_FEEDBACK_20261026.md |
+| Q19 | 放置拒绝原因与中心距离说明 | 三类拒绝、取消与合法放置GUI通过 | 10/28独立Debug夹具真实制作箱，中心超距/人物占地/岛缘地面说明与点击一致，拒绝不扣实例，合法放/拆回保持实例；QA_DAWN_PLACEMENT_GUI_20261028.md |
 | Q20 | 飞行面板与观察模式的只读标记 | Debug真实World/失焦pause采样通过 | 10/28实际Inspect及截图核对overlay/focus/TimeFlow/观察字段；旧树会缓存，须交叉核查。普通Release新Inspect仍待，QA_STUDIO_SUMMARY_GUI_20261028.md |
 | Q21 | 工作台数据身份/时效/模式摘要 | 主题缺陷已修，运行/退出与最小窗口通过 | 实机黑字低对比已修；等待→运行→末次退出/指标清空，1040×680摘要/JSON/侧栏可达。最后实例头尾缩写仅编译待新截图，QA_DAWN_EQUIPMENT_INSPECT_20261028.md |
 | Q22 | 真实手持、SaveId与编译/夹具身份 | Debug节点切槽GUI与双配置267检查通过 | 实际原木→铜刃→空槽、同SaveId/Debug/IsFixture=true可核；首库存铜翼选用不造装备开关，Release/normal新字段GUI仍待 |
 | Q23 | AI观察—输入—刷新时序证据 | 8边界检查与真实5步采样通过 | 初5步同尺寸间隔3.517～5.017秒；34原始记录，关闭后刷新失败独立核实。后段尺寸标签过期已公开排除；无效率或成功率对照结论，QA_TOOL_LATENCY_20261028.md |
+| Q24 | 预览说明板点击穿透误放 | 11d0be4修复，Debug同档回归通过 | 同板同坐标修前消耗箱、修后不放；正常世界点击仍成功。QA03真实重建恢复同SaveId/箱实例/位置，Release实机与1920仍待；QA_DAWN_PLACEMENT_GUI_20261028.md |
 
 2026-10-27后台轮：Dawn33d04ce整合工具，远端40360263214成功、Release253/253，守护28/11另计；Profiles源和两工作副本各29文件零差异。本轮没有普通路线推进、没有本地游戏/编译；旧QA12不是新源码运行包。配置读取11例属于工程解析，不等于物品玩法生效；摘要GUI、真实热/长时守护仍待。详见最新DAWN_PROGRESS与QA_STUDIO_INFRA_20261027.md。
 
