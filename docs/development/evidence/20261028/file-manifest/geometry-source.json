@@ -1,0 +1,13 @@
+{
+  "Root": "C:\\AuraEngineDawn\\.dev-studio\\qa\\release-inspect-20261028-1705\\runtime\\Profiles",
+  "ManifestFileCount": 27,
+  "Truncated": false,
+  "DifferenceCount": 0,
+  "SchemaVersion": 1,
+  "CheckedAtUtc": "2026-10-28T09:59:41.3913626+00:00",
+  "ActualFileCount": 27,
+  "Differences": [],
+  "Passed": true,
+  "ManifestPath": "C:\\AuraEngineDawn\\.dev-studio\\qa\\recorder-geometry-20261028\\source-profiles.json",
+  "ExpectedFileCount": 27
+}

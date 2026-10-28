@@ -1,0 +1,13 @@
+{
+  "Root": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa13-normal-player-20261028\\Profiles",
+  "ManifestFileCount": 29,
+  "Truncated": false,
+  "DifferenceCount": 0,
+  "SchemaVersion": 1,
+  "CheckedAtUtc": "2026-10-28T09:59:40.9452065+00:00",
+  "ActualFileCount": 29,
+  "Differences": [],
+  "Passed": true,
+  "ManifestPath": "C:\\AuraEngineDawn\\.dev-studio\\qa\\qa14-20261028\\source-profiles.json",
+  "ExpectedFileCount": 29
+}
