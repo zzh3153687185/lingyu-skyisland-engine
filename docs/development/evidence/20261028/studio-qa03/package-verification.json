@@ -1,0 +1,21 @@
+{
+  "PackageInfo": {
+    "version": "studio-qa03-20261028",
+    "runtime": "win-x64",
+    "dirtySource": false,
+    "acceptance": "Publish and static file checks only. Opening the window and game operations need separate runtime QA.",
+    "packagedAtUtc": "2026-10-28T10:06:14.9829867+08:00",
+    "commit": "a7b66e46c6792bc30819ab476e8825a66ce7f87d",
+    "selfContained": true
+  },
+  "ListedPayloadFiles": 405,
+  "InternalHashDifferences": 0,
+  "TotalFilesIncludingManifest": 406,
+  "ExtractedFiles": 406,
+  "ExtractedDifferences": 0,
+  "Archive": "C:\\AuraEngineStudio\\artifacts\\studio\\studio-qa03-20261028.zip",
+  "ArchiveBytes": 65088946,
+  "ArchiveSHA256": "D44A5244BD4A65EA96E67791E3B21BD830D8328104F500CA2020B853171F852A",
+  "ExtractedDirectory": "C:\\AuraEngineStudio\\artifacts\\studio\\qa03-extracted-20261028",
+  "Executable": "C:\\AuraEngineStudio\\artifacts\\studio\\qa03-extracted-20261028\\AuraEngine.DevStudio.exe"
+}
