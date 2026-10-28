@@ -30,6 +30,11 @@ jobs:
         run: |
           ./scripts/Test-HostSafety.ps1
           ./scripts/Test-HostSafetyLifecycle.ps1
+      - name: Check caller-driven QA recorder
+        shell: pwsh
+        run: |
+          node --version
+          node --test scripts/qa/sky-session-recorder.test.mjs
       - name: Restore and build
         shell: pwsh
         run: ./scripts/verify-build.ps1 -Configuration Release

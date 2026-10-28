@@ -282,7 +282,8 @@ internal sealed class MainWindow : Window
         var summary = RuntimeSummary.Project(state, context, DateTimeOffset.UtcNow);
         string Unknown(string? value) => value is null ? T("SummaryUnknown") : value.Length == 0 ? T("SummaryNone") : value;
         string Flag(bool? value) => T(value is true ? "SummaryYes" : value is false ? "SummaryNo" : "SummaryUnknown");
-        string Short(string? value) => value is null ? T("SummaryUnknown") : value[..Math.Min(12, value.Length)];
+        string Short(string? value) => value is null ? T("SummaryUnknown")
+            : value.Length <= 18 ? value : value[..7] + "…" + value[^8..];
         string RuntimeStatus(string? status) => status is "loading" or "running" or "stopping" or "crashed" or "exited" or "terminated" or "starting"
             ? T("Status_" + status) : T("SummaryUnknown");
         string process = context.IsRunning ? T("SummaryProcessRunning") : context.ExitCode is int exit
