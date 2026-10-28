@@ -1,0 +1,12 @@
+{
+  "BackupPosition": {
+    "Y": -12,
+    "X": -18
+  },
+  "BackupSaveId": "e70bb22c0d2942738f0132eaa6ad77b1",
+  "BackupSHA256": "EF4DFCE15F0B43C7D6449150D0E57993480E7460644BB5742392A582451FD6FA",
+  "Source": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa14-normal-player-20261028\\Profiles",
+  "Work": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa14-corrupt-recovery-20261028",
+  "BackupHP": 100,
+  "BadSHA256": "CBDF3B1F91AE32FE1EA292AC6CCCF19222F97929F531523F0D15D885052C00C4"
+}
