@@ -91,9 +91,14 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _save.Simulation=_flying?_sim.CaptureInterruptedFlightState(_flightReservedEnergy):_sim.CaptureState();
         _store.Save(_save);_saveClock=0;
     }
-    public object Inspect()=>new
+    public object Inspect()
     {
+        var inventory=_sim.Inventory.Capture();
+        return new
+        {
         _save.RunKind,_save.CheckpointId,_save.RegionId,_save.DemoVersion,savePath=DawnModule.SavePath,
+        _save.SaveId,_save.IsFixture,buildConfiguration=DawnEquipmentInspection.BuildConfiguration,
+        equipment=DawnEquipmentInspection.Project(inventory,_handSlot),
         _save.PlayerHP,position=new{Position.X,Position.Y},inputMode=_flying?"Flight":_overlay.Length>0?_overlay:_placingType is not null?"Placement":_linkingMode?"Linking":"World",
         ui=new
         {
@@ -101,7 +106,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
             awaitingInputRelease=_awaitRelease,
             qaObservation=new{enabled=_qaAutoPause,paused=_qaPaused,pauseReason=_qaPaused?_qaPauseReason:null}
         },
-        _save.GameSeconds,inventory=_sim.Inventory.Capture(),energy=_sim.State.EnergyPools,batteryEnergy=_sim.State.BatteryEnergy,
+        _save.GameSeconds,inventory,energy=_sim.State.EnergyPools,batteryEnergy=_sim.State.BatteryEnergy,
         quests=_sim.State.CompletedQuests,technology=_sim.State.UnlockedTech,devices=_sim.State.Devices.Values,
         links=_sim.State.Links.Values,enemies=_save.EnemyStates.Values,grave=_save.Grave,combatTargetId=_combatTargetId,
         flight=new
@@ -111,7 +116,8 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
             reservedEnergy=_flightReservedEnergy
         },
         audio=new{_audio.IsInitialized,_audio.IsAvailable,_audio.IsPaused,_audio.Muted,_audio.FailureReason}
-    };
+        };
+    }
     private void Toast(string text){_toast=text;_toastTime=4;}
     private void Result(DawnActionResult result,DawnAudioCue cue=DawnAudioCue.Interact)
     {
