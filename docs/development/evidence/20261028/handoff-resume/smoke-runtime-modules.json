@@ -1,0 +1,14 @@
+[
+  {
+    "Path": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa14-resume-smoke-20261028\\hostfxr.dll",
+    "Name": "hostfxr.dll"
+  },
+  {
+    "Path": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa14-resume-smoke-20261028\\coreclr.dll",
+    "Name": "coreclr.dll"
+  },
+  {
+    "Path": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa14-resume-smoke-20261028\\clrjit.dll",
+    "Name": "clrjit.dll"
+  }
+]
