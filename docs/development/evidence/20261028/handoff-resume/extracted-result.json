@@ -1,0 +1,13 @@
+{
+  "DifferenceCount": 0,
+  "Differences": [],
+  "Root": "C:\\AuraEngineDawn\\artifacts\\dawn\\dawn-qa14-resume-20261028-verified",
+  "ManifestPath": "C:\\AuraEngineDawn\\.dev-studio\\qa\\handoff-resume-20261028\\payload-manifest.json",
+  "ManifestFileCount": 442,
+  "CheckedAtUtc": "2026-10-28T10:38:58.8176355+00:00",
+  "SchemaVersion": 1,
+  "ActualFileCount": 442,
+  "Truncated": false,
+  "ExpectedFileCount": 442,
+  "Passed": true
+}

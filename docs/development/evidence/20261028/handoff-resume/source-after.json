@@ -1,0 +1,13 @@
+{
+  "DifferenceCount": 0,
+  "Differences": [],
+  "Root": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa14-normal-player-20261028\\Profiles",
+  "ManifestPath": "C:\\AuraEngineStudio\\docs\\development\\evidence\\20261028\\file-manifest\\qa14-source-manifest.json",
+  "ManifestFileCount": 29,
+  "CheckedAtUtc": "2026-10-28T10:38:58.8547551+00:00",
+  "SchemaVersion": 1,
+  "ActualFileCount": 29,
+  "Truncated": false,
+  "ExpectedFileCount": 29,
+  "Passed": true
+}
