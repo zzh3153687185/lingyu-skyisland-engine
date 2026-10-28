@@ -38,6 +38,8 @@ nodeRepl.write(JSON.stringify({ timing: sample.record, logStatus: sample.logStat
 
 该升级本机14/14检查通过，另有实际游戏5条观察/输入采样，完整记录了小→大→小窗口尺寸及关闭后的capture=null；见[尺寸采样QA](QA_CAPTURE_METADATA_20261028.md)。下方8项与旧5步数字保留原时点，不倒改历史记录。
 
+后续失效竞态修正：`invalidate()`增加代次，截图或输入后刷新尚未返回时作废，迟到的结果不能重新成为可输入观察。`observationUsable`表示捕获完成时是否接受该观察；调用者仍须通过记录器做下一步检查。它不会撤回已发出的输入，也不会省略其后刷新；捕获结果可供核实，失效后必须新cell重新observe。新增两个受控Promise回归，Node总16/16本机通过；真实UI补验另记，旧14项及历史日志不回填。
+
 - 每次操作记录UTC、monotonic起止、操作类别、窗口ID、应用basename以及显式标签。白名单标签为version/build/mode/resolution/scenario，不自动推测版本、分辨率、模式或暂停状态。
 - `observeMs`是一次观察API耗时；`decisionGapMs`是前一次返回观察到输入调用开始的间隔，包含模型、工具传输、记录写出和外部等待，**不能称纯模型推理时间**。
 - `inputApiMs`是一个输入API的等待时间，不证明游戏已经采纳动作；`refreshMs`是随后的刷新API耗时。`api-acknowledged`只表示API已正常返回，实际效果还需读取新画面和游戏诊断。

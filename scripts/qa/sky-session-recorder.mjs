@@ -36,6 +36,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
   let current = null;
   let busy = false;
   let sequence = 0;
+  let invalidationGeneration = 0;
 
   function validateWindow(window) {
     if (!window || !Number.isInteger(window.id) || typeof window.app !== 'string' || !window.app) {
@@ -51,6 +52,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
       inputAttempted: false, inputOutcome: 'not-attempted',
       decisionGapMs: null, inputApiMs: null, refreshMs: null,
       capture: null, observationCapture: null, inputFrame: null,
+      observationUsable: false,
     };
   }
   async function publish(record) {
@@ -74,6 +76,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
     current = null;
     const start = stamp();
     const record = recordFor('observe', window, start);
+    const generation = invalidationGeneration;
     try {
       const state = await sky.get_window_state({ window, ...captureOptions(options) });
       if (!sameWindow(window, state?.window)) throw new Error('Captured window identity changed.');
@@ -82,7 +85,8 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
       record.observeMs = elapsed(start.mono, end.mono);
       record.outcome = 'observed';
       record.capture = captureMetadata(state);
-      current = { state, capture: record.capture, observedMonotonicMs: end.mono };
+      record.observationUsable = generation === invalidationGeneration;
+      current = record.observationUsable ? { state, capture: record.capture, observedMonotonicMs: end.mono } : null;
       return { state, record, logStatus: await publish(record) };
     } catch (cause) {
       current = null;
@@ -131,6 +135,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
     current = null; // Invalidate before input, including input/refresh/sink failures.
     const start = stamp();
     const record = recordFor(kind, window, start);
+    const generation = invalidationGeneration;
     record.observationCapture = observation.capture;
     record.inputFrame = inputFrame;
     record.decisionGapMs = elapsed(observation.observedMonotonicMs, start.mono);
@@ -153,7 +158,8 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
       finish(record, end);
       record.outcome = 'refreshed';
       record.capture = captureMetadata(state);
-      current = { state, capture: record.capture, observedMonotonicMs: end.mono };
+      record.observationUsable = generation === invalidationGeneration;
+      current = record.observationUsable ? { state, capture: record.capture, observedMonotonicMs: end.mono } : null;
       return { state, record, logStatus: await publish(record) };
     } catch (cause) {
       current = null;
@@ -174,6 +180,6 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
     observe,
     click: (request, options) => act('click', request, options),
     pressKey: (request, options) => act('pressKey', request, options),
-    invalidate: () => { current = null; },
+    invalidate: () => { invalidationGeneration++; current = null; },
   });
 }

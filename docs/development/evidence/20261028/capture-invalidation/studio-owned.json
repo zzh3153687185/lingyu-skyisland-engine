@@ -1,0 +1,18 @@
+{
+  "Arguments": [
+    "--repo",
+    "C:\\AuraEngineStudio"
+  ],
+  "Game": {
+    "ExecutablePath": "C:\\AuraEngineStudio\\artifacts\\studio\\qa03-extracted-20261028\\AuraEngine.DevStudio.exe",
+    "Pid": 33768,
+    "StartTimeUtc": "2026-10-28T10:16:57.6307678Z"
+  },
+  "ObservationPause": false,
+  "Development": false,
+  "Guard": {
+    "ExecutablePath": "C:\\Users\\97216\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe",
+    "Pid": 36640,
+    "StartTimeUtc": "2026-10-28T10:16:57.7988679Z"
+  }
+}
