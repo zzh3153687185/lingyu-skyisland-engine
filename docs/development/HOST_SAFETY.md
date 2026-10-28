@@ -6,6 +6,10 @@
 
 ## 使用与默认动作
 
+Watch会在每轮采样前检查登记PID是否全部已经退出；若未发生安全决策停任务，全部退出时记录`targets-exited`并正常结束，不继续空采样到时限。仍有进程存在、PID被复用或状态不可读时继续守护，直到原有停止条件或时限；不会把身份不符当成已停止。检查间隔及探针超时仍会影响发现退出的延迟。该退出0只代表守护自己的生命周期正常，不表示被监测游戏/构建成功；调用者仍应持有自己启动的Process并另存实际ExitCode。
+
+手动收尾须复用`Stop-HostSafetyProcess`并检查返回值；不要把JSON读回的DateTime与格式化字符串直接比较后就记为清理成功。该函数保留进程handle并核PID/路径/UTC ticks，只停止准确登记的本任务进程。日志中应区分守护自然结束与协调者在目标退出后显式清理。
+
 PowerShell7，无新依赖、不需要管理员安装。先预检（只读探测，输出JSON及独立日志）：
 
 ```powershell
@@ -39,6 +43,8 @@ pwsh -NoProfile -File scripts/Invoke-HostSafety.ps1 -Mode Watch -ProcessesFile <
 日志位于`.dev-studio/host-safety/<本次GUID>.jsonl`。只记录所测数据、unknown原因、决策和确切动作结果；没有后台常驻或自动续跑。未知覆盖下只安排有界短任务，不能凭独显正常允许无限无人值守压力。尚未自动接入全部GUI入口，后续AI运行重负载前必须显式调用并登记本次进程；本脚本不会改全局策略。对磁盘健康/历史事件，本脚本不宣称覆盖；先前Healthy/无事件不等于以后安全。
 
 ## 验证
+
+2026-10-28：新增全部目标退出后的有界收尾，28项决策/身份检查及19项真实低负载生命周期断言通过；自然非零退出、部分退出和启动前退出均有原始回执。详见[本轮QA](QA_HOST_SAFETY_EARLY_EXIT_20261028.md)。这是守护生命周期的验证，不是游戏成功或硬件过热保护的验收。
 
 2026-10-27：`pwsh -NoProfile -File scripts/Test-HostSafety.ps1` 退出0，28项断言通过。纯mock决策/身份测试，加一个仅睡眠子探测的超时验证；不杀登记负载，不运行shutdown。覆盖relative47/40/-12、legacy临界、多次/恢复、缺失/N/A/负余量/陈旧/重复时间戳/混杂/身份/复用、资源不足、冷却、授权和无force参数。新增JSON往返后的时间精度回归：PowerShell可能将`StartTimeUtc`反序列化为`DateTime`，身份检查现在直接转换并比较UTC ticks，不再隐式字符串化而丢失小数精度。
 
