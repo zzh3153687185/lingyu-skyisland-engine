@@ -199,3 +199,54 @@ test('explicit invalidation and concurrent operations require a fresh observatio
   await pending;
   assert.deepEqual(f.calls.map(x => x.kind), ['capture', 'capture']);
 });
+
+test('invalidation while an observation is pending prevents its later return from re-enabling input', async () => {
+  let release;
+  let captures = 0;
+  let inputs = 0;
+  const state = { window, screenshots: [{ id: 'current', width: 854, height: 510 }] };
+  const sky = {
+    get_window_state: () => ++captures === 1 ? new Promise(resolve => { release = resolve; }) : Promise.resolve(state),
+    click: async () => { inputs++; }, press_key: async () => { inputs++; },
+  };
+  const recorder = createSkySessionRecorder({ sky });
+  const pending = recorder.observe(window);
+  recorder.invalidate();
+  release(state);
+  const invalidated = await pending;
+  assert.equal(invalidated.record.observationUsable, false);
+  assert.equal(invalidated.record.outcome, 'observed');
+  await assert.rejects(recorder.click({ state: invalidated.state, screenshotId: 'current', x: 10, y: 10 }), /superseded/);
+  assert.equal(inputs, 0);
+  const fresh = await recorder.observe(window);
+  assert.equal(fresh.record.observationUsable, true);
+  await recorder.click({ state: fresh.state, screenshotId: 'current', x: 10, y: 10 });
+  assert.equal(inputs, 1);
+});
+
+test('invalidation during post-input refresh preserves the one acknowledged input but refuses another', async () => {
+  let release;
+  let enteredRefresh;
+  const refreshStarted = new Promise(resolve => { enteredRefresh = resolve; });
+  let captures = 0;
+  let inputs = 0;
+  const state = { window, screenshots: [{ id: 'current', width: 854, height: 510 }] };
+  const sky = {
+    get_window_state: () => ++captures === 1 ? Promise.resolve(state) : new Promise(resolve => { release = resolve; enteredRefresh(); }),
+    click: async () => { inputs++; }, press_key: async () => { inputs++; },
+  };
+  const recorder = createSkySessionRecorder({ sky });
+  const observed = await recorder.observe(window);
+  const pending = recorder.click({ state: observed.state, screenshotId: 'current', x: 10, y: 10 });
+  await refreshStarted;
+  recorder.invalidate();
+  release(state);
+  const result = await pending;
+  assert.equal(result.record.inputOutcome, 'api-acknowledged');
+  assert.equal(result.record.outcome, 'refreshed');
+  assert.equal(result.record.observationUsable, false);
+  assert.deepEqual(result.record.capture.frames, [{ width: 854, height: 510 }]);
+  await assert.rejects(recorder.click({ state: result.state, screenshotId: 'current', x: 10, y: 10 }), /superseded/);
+  assert.equal(inputs, 1);
+  assert.equal(captures, 2);
+});
