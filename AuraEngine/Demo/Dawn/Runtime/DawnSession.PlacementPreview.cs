@@ -98,6 +98,7 @@ public sealed partial class DawnSession
         GameStates.Global.SpriteBatch.Draw(art.Texture,new rect(_canvas.Offset+position*_canvas.Scale,size*_canvas.Scale),art.Source,color*.48f,0,vec2.Zero,vec2.One,SpriteEffects.None,.045f);
         string reason=PlacementFeedback(placement.Check);
         _canvas.Box(350,565,660,60,new col(12,28,32,240),.035f);
+        _canvas.HitArea(350,565,660,60,()=>{});
         _canvas.Text(DawnText.Format("PlacementFootprint",placement.Type.Name,placement.Type.Width,placement.Type.Height,placement.X,placement.Y),365,574,1,color,.03f);
         _canvas.Text(FitUiText(reason,630),365,598,1,color,.03f);
     }
