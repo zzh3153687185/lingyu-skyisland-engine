@@ -23,6 +23,19 @@ public sealed class StudioRuntimeSummaryTests
     private static RuntimeSummary Project(JsonNode node, RuntimeControllerContext? context = null)
         => RuntimeSummary.Project(JsonSerializer.SerializeToElement(node), context ?? Current, Now);
     private static JsonNode Payload() => JsonNode.Parse(Sample)!;
+    private static JsonNode EquipmentPayload()
+    {
+        var node = Payload(); var dawn = node["inspectors"]!["dawn"]!;
+        dawn["saveId"] = "ordinary-save-id";
+        dawn["isFixture"] = false;
+        dawn["buildConfiguration"] = "Release";
+        dawn["equipment"] = new JsonObject
+        {
+            ["selectedSlot"] = 3, ["heldItemId"] = "dawn.wood", ["heldInstanceId"] = null,
+            ["flightGliderInstanceId"] = "glider-first-instance", ["flightGliderSelection"] = "first-inventory-instance"
+        };
+        return node;
+    }
 
     [TestMethod]
     public void ExitedFlightFrameIsLastSnapshotEvenWhenFlightFieldsRemainTrue()
@@ -187,7 +200,130 @@ public sealed class StudioRuntimeSummaryTests
         var before = node.ToJsonString();
         var result = Project(node);
         Assert.IsNull(result.HeldItemId);
+        Assert.IsFalse(result.HeldItemKnown); Assert.IsNull(result.SelectedSlot);
+        Assert.IsNull(result.SaveId); Assert.IsNull(result.IsFixture); Assert.IsNull(result.BuildConfiguration);
+        Assert.IsFalse(result.FlightGliderInstanceKnown);
         Assert.AreEqual(before, node.ToJsonString());
         Assert.AreEqual("normal", result.RunKind);
+    }
+
+    [TestMethod]
+    public void LiveEquipmentReportWinsOverCarriedWeaponsAndIsReadOnly()
+    {
+        var node = EquipmentPayload(); var before = node.ToJsonString();
+        var result = Project(node);
+        Assert.AreEqual(3, result.SelectedSlot);
+        Assert.IsTrue(result.HeldItemKnown); Assert.AreEqual("dawn.wood", result.HeldItemId);
+        Assert.IsTrue(result.HeldInstanceKnown); Assert.IsNull(result.HeldInstanceId);
+        Assert.AreEqual("glider-first-instance", result.FlightGliderInstanceId);
+        Assert.AreEqual("first-inventory-instance", result.FlightGliderSelection);
+        Assert.AreEqual(before, node.ToJsonString());
+        node["inspectors"]!["dawn"]!["inventory"] = new JsonObject();
+        Assert.AreEqual(result.HeldItemId, Project(node).HeldItemId);
+        node["inspectors"]!["dawn"]!["equipment"]!["heldItemId"] = "dawn.copper_blade";
+        Assert.AreEqual("dawn.copper_blade", Project(node).HeldItemId);
+    }
+
+    [TestMethod]
+    public void ExplicitEmptySlotAndMissingHeldFieldRemainDifferentFacts()
+    {
+        var node = EquipmentPayload(); var equipment = node["inspectors"]!["dawn"]!["equipment"]!;
+        equipment["heldItemId"] = null;
+        var empty = Project(node);
+        Assert.IsTrue(empty.HeldItemKnown); Assert.IsNull(empty.HeldItemId);
+        equipment.AsObject().Remove("heldItemId");
+        var unknown = Project(node);
+        Assert.IsFalse(unknown.HeldItemKnown); Assert.IsFalse(unknown.HeldInstanceKnown);
+        Assert.IsNull(unknown.HeldItemId); Assert.AreEqual(3, unknown.SelectedSlot);
+    }
+
+    [TestMethod]
+    public void BadSlotsOrIdentifiersCannotMasqueradeAsEmptyOrHeld()
+    {
+        foreach (string json in new[] { "-1", "8", "24", "3.5", "\"3\"" })
+        {
+            var node = EquipmentPayload(); node["inspectors"]!["dawn"]!["equipment"]!["selectedSlot"] = JsonNode.Parse(json);
+            var result = Project(node);
+            Assert.IsNull(result.SelectedSlot); Assert.IsFalse(result.HeldItemKnown);
+            Assert.IsNull(result.HeldItemId); Assert.IsFalse(result.HeldInstanceKnown); Assert.IsTrue(result.HasFieldIssues);
+        }
+        foreach (string json in new[] { "42", "\"\"", "\" \"" })
+        {
+            var node = EquipmentPayload(); node["inspectors"]!["dawn"]!["equipment"]!["heldItemId"] = JsonNode.Parse(json);
+            var result = Project(node);
+            Assert.IsFalse(result.HeldItemKnown); Assert.IsFalse(result.HeldInstanceKnown); Assert.IsTrue(result.HasFieldIssues);
+        }
+        var contradiction = EquipmentPayload(); var equipment = contradiction["inspectors"]!["dawn"]!["equipment"]!;
+        equipment["heldItemId"] = null; equipment["heldInstanceId"] = "cannot-be-an-empty-slot";
+        Assert.IsFalse(Project(contradiction).HeldItemKnown);
+        Assert.IsTrue(Project(contradiction).HasFieldIssues);
+    }
+
+    [TestMethod]
+    public void NullGliderInstanceDoesNotInventAnEquipToggleOrAbsence()
+    {
+        var node = EquipmentPayload(); node["inspectors"]!["dawn"]!["equipment"]!["flightGliderInstanceId"] = null;
+        var result = Project(node);
+        Assert.IsTrue(result.FlightGliderInstanceKnown); Assert.IsNull(result.FlightGliderInstanceId);
+        Assert.AreEqual("first-inventory-instance", result.FlightGliderSelection);
+        Assert.IsFalse(result.HasFieldIssues);
+        node["inspectors"]!["dawn"]!["equipment"]!.AsObject().Remove("flightGliderInstanceId");
+        Assert.IsFalse(Project(node).FlightGliderInstanceKnown);
+    }
+
+    [TestMethod]
+    public void UnknownGliderSelectionNeverAdoptsItsInstanceAsSelected()
+    {
+        foreach (string? selection in new string?[] { null, "", "equipped", "last-inventory-instance" })
+        {
+            var node = EquipmentPayload(); node["inspectors"]!["dawn"]!["equipment"]!["flightGliderSelection"] = selection;
+            var result = Project(node);
+            Assert.IsNull(result.FlightGliderSelection); Assert.IsFalse(result.FlightGliderInstanceKnown);
+            Assert.IsNull(result.FlightGliderInstanceId);
+        }
+    }
+
+    [TestMethod]
+    public void BuildConfigurationFixtureAndRunKindAreIndependentReports()
+    {
+        foreach (string kind in new[] { "normal", "developer" })
+        foreach (string configuration in new[] { "Debug", "Release" })
+        foreach (bool fixture in new[] { false, true })
+        {
+            var node = EquipmentPayload(); var dawn = node["inspectors"]!["dawn"]!;
+            dawn["runKind"] = kind; dawn["buildConfiguration"] = configuration; dawn["isFixture"] = fixture;
+            var result = Project(node);
+            Assert.AreEqual(kind, result.RunKind); Assert.AreEqual(configuration, result.BuildConfiguration);
+            Assert.AreEqual((bool?)fixture, result.IsFixture); Assert.AreEqual("ordinary-save-id", result.SaveId);
+            Assert.AreEqual((bool?)false, result.ObservationEnabled);
+        }
+        var malformed = EquipmentPayload(); var wrong = malformed["inspectors"]!["dawn"]!;
+        wrong["buildConfiguration"] = "release"; wrong["isFixture"] = "false"; wrong["saveId"] = " ";
+        var unknown = Project(malformed);
+        Assert.IsNull(unknown.BuildConfiguration); Assert.IsNull(unknown.IsFixture); Assert.IsNull(unknown.SaveId);
+        Assert.IsTrue(unknown.HasFieldIssues);
+    }
+
+    [TestMethod]
+    public void OtherIdentityOrNewSessionCannotReuseEquipmentOrSaveIdentity()
+    {
+        var node = EquipmentPayload(); node["processId"] = 99;
+        var mismatch = Project(node);
+        Assert.IsNull(mismatch.SaveId); Assert.IsNull(mismatch.IsFixture); Assert.IsNull(mismatch.BuildConfiguration);
+        Assert.IsFalse(mismatch.HeldItemKnown); Assert.IsNull(mismatch.HeldItemId); Assert.IsFalse(mismatch.FlightGliderInstanceKnown);
+        var waiting = RuntimeSummary.Project(null, Current with { ProcessId = 43 }, Now);
+        Assert.IsNull(waiting.SaveId); Assert.IsFalse(waiting.HeldItemKnown);
+        var inspectorError = EquipmentPayload(); inspectorError["inspectors"]!["dawn"]!["error"] = "probe failed";
+        Assert.IsNull(Project(inspectorError).SaveId); Assert.IsFalse(Project(inspectorError).HeldItemKnown);
+    }
+
+    [TestMethod]
+    public void ExitedEquipmentIsRetainedOnlyAsLastSnapshot()
+    {
+        var node = EquipmentPayload(); node["status"] = "exited";
+        var result = Project(node, Current with { IsRunning = false, ExitCode = 0 });
+        Assert.IsTrue(result.IsLastSnapshot); Assert.IsFalse(result.CanShowLiveMetrics);
+        Assert.IsTrue(result.HeldItemKnown); Assert.AreEqual("dawn.wood", result.HeldItemId);
+        Assert.AreEqual("ordinary-save-id", result.SaveId);
     }
 }

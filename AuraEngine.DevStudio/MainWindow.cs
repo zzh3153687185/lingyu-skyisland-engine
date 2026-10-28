@@ -147,7 +147,13 @@ internal sealed class MainWindow : Window
         runtimePage.RowDefinitions.Add(new RowDefinition());
         var summaryPanel = new StackPanel { Margin = new Thickness(4, 2, 4, 10) };
         foreach (var row in _summaryRows) summaryPanel.Children.Add(row);
-        runtimePage.Children.Add(summaryPanel);
+        // Keep a readable raw-JSON area even when long identities wrap at the minimum window size.
+        runtimePage.Children.Add(new ScrollViewer
+        {
+            Content = summaryPanel, MaxHeight = 200,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
+        });
         Grid.SetRow(_data, 1); runtimePage.Children.Add(_data);
         tabs.Items.Add(new TabItem { Header = T("RuntimeData"), Content = runtimePage, Padding = new Thickness(14, 8, 14, 8) });
         tabs.Items.Add(new TabItem { Header = T("Logs"), Content = _log, Padding = new Thickness(14, 8, 14, 8) });
@@ -282,10 +288,10 @@ internal sealed class MainWindow : Window
         string process = context.IsRunning ? T("SummaryProcessRunning") : context.ExitCode is int exit
             ? string.Format(T("SummaryProcessExited"), exit) : T("SummaryProcessNotRunning");
         _summaryRows[0].Text = string.Format(T("SummarySession"), Unknown(context.VersionId),
-            context.SessionDirectory is null ? T("SummaryUnknown") : Path.GetFileName(context.SessionDirectory),
+            context.SessionDirectory is null ? T("SummaryUnknown") : Short(Path.GetFileName(context.SessionDirectory)),
             Short(summary.SessionId), context.ProcessId?.ToString() ?? T("SummaryUnknown"), process, RuntimeStatus(summary.RuntimeStatus),
             summary.ReportedProcessId?.ToString() ?? T("SummaryUnknown"));
-        _summaryRows[0].ToolTip = context.SessionDirectory;
+        _summaryRows[0].ToolTip = context.SessionDirectory + "\n" + summary.SessionId;
         string freshness = summary.Availability != RuntimeSummaryAvailability.Available ? T("SummaryData_" + summary.Availability)
             : summary.ClockAhead ? T("SummaryClockAhead") : summary.Age is TimeSpan age
                 ? string.Format(T("SummaryAge"), age.TotalSeconds.ToString("F1")) : T("SummaryUnknown");
@@ -295,10 +301,21 @@ internal sealed class MainWindow : Window
             summary.HasFieldIssues || summary.HasInspectorError ? T("SummaryFieldWarning") : "");
         string mode = T(summary.RunKind is "normal" ? "SummaryNormalRun" : summary.RunKind is "developer" ? "SummaryDeveloperRun" : "SummaryUnknown");
         _summaryRows[2].Text = string.Format(T("SummaryMode"), mode,
-            Flag(summary.ObservationEnabled), Flag(summary.ObservationPaused));
+            Flag(summary.ObservationEnabled), Flag(summary.ObservationPaused), Unknown(summary.BuildConfiguration),
+            Flag(summary.IsFixture), Short(summary.SaveId));
+        _summaryRows[2].ToolTip = summary.SaveId;
         _summaryRows[3].Text = string.Format(T(summary.IsLastSnapshot ? "SummaryLastOperation" : "SummaryOperation"),
             Unknown(summary.InputMode), Unknown(summary.Overlay), Flag(summary.HasFocus), Flag(summary.WorldTimeFlow), Flag(summary.AwaitingInputRelease));
-        _summaryRows[4].Text = T("SummaryEquipmentMissing");
+        string heldItem = summary.HeldItemKnown ? summary.HeldItemId ?? T("SummaryEmptySlot") : T("SummaryUnknown");
+        string heldInstance = summary.HeldInstanceKnown ? summary.HeldInstanceId is null ? T("SummaryNoInstanceId") : Short(summary.HeldInstanceId) : T("SummaryUnknown");
+        string gliderInstance = summary.FlightGliderInstanceKnown ? summary.FlightGliderInstanceId is null ? T("SummaryNoInstanceId") : Short(summary.FlightGliderInstanceId) : T("SummaryUnknown");
+        string gliderRule = summary.FlightGliderSelection == "first-inventory-instance" ? T("SummaryFirstInventoryGlider") : T("SummaryUnknown");
+        _summaryRows[4].Text = string.Format(T(summary.IsLastSnapshot ? "SummaryLastEquipment" : "SummaryEquipment"),
+            summary.SelectedSlot is int slot ? (slot + 1).ToString() : T("SummaryUnknown"), heldItem, heldInstance, gliderInstance, gliderRule);
+        _summaryRows[4].ToolTip = string.Format(T("SummaryEquipmentDetail"),
+            summary.SelectedSlot?.ToString() ?? T("SummaryUnknown"), heldItem,
+            summary.HeldInstanceKnown ? summary.HeldInstanceId ?? T("SummaryNoInstanceId") : T("SummaryUnknown"),
+            summary.FlightGliderInstanceKnown ? summary.FlightGliderInstanceId ?? T("SummaryNoInstanceId") : T("SummaryUnknown"), gliderRule);
         _summaryRows[1].Foreground = summary.IsLastSnapshot || summary.Availability != RuntimeSummaryAvailability.Available || summary.ClockAhead
             ? Brush("#E3BF78") : Foreground;
         _fps.Text = summary.CanShowLiveMetrics && summary.Fps is double fps ? fps.ToString("F1") : "—";
