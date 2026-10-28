@@ -21,12 +21,12 @@
 | Q15 | 清洁自包含包/无SDK机器/默认Release全程 | QA14包已实机，普通守卫仍未过 | 干净4eaa9f2、411载荷解压零差异/31shader；提前铜刃/120电再飞仍未及时锁定，死亡后正常退出0。最新普通副本qa14-normal-player-20261028，源29不变；需实时控制QA，完整路线/异机仍待；QA_DAWN_QA14_20261028.md |
 | Q16 | 按资源分类的真实保存刷新 | A→B专项通过 | 独立RefreshQA实际C#/Dawn CSV/游戏resx/PNG更新、同SaveId/背包/HP/位置保持；Profiles旧表A保留、新资料用B；工作台resx需重建重开，QA_REFRESH_MATRIX_20261024.md。不等于任意资源热更新或旧表解析已完善 |
 | Q17 | 末次返家又折回导致风脊0电困档 | 普通铜翼边界GUI通过（Debug观察） | 60/30余电可折回，0禁确认且点击状态不变，快速重启一次退回30至原陆地；再取消请求正常到主岛0电。1280/1920实查；火36 GUI仍待，QA_DAWN_RETURN_AND_TARGET_20261026.md |
-| Q18 | 附近目标固定鼠标入口 | 候选实现/Debug战斗通过，普通待 | 同岛8格/活敌/视线/距离排序8例，Debug/Release各223通过、cbe远端CI成功；固定按钮锁守卫、切铜刃/浆果/真击败/隐藏卡实见。取消及普通守卫待；DESIGN_DAWN_TARGET_BUTTON_20261026.md |
+| Q18 | 附近目标固定鼠标入口 | Debug锁定/战斗/明确取消通过，普通待 | 保留8项选择检查和既有战斗；10/28显式Debug观察实测目标guardian→null、守卫150HP不再减少。QA_DAWN_TARGET_CANCEL_20261028.md；右键/多目标/遮挡组合及普通守卫仍待 |
 | Q19 | 放置拒绝原因与中心距离说明 | 三类拒绝、取消与合法放置GUI通过 | 10/28独立Debug夹具真实制作箱，中心超距/人物占地/岛缘地面说明与点击一致，拒绝不扣实例，合法放/拆回保持实例；QA_DAWN_PLACEMENT_GUI_20261028.md |
 | Q20 | 飞行面板与观察模式的只读标记 | Debug真实World/失焦pause采样通过 | 10/28实际Inspect及截图核对overlay/focus/TimeFlow/观察字段；旧树会缓存，须交叉核查。普通Release新Inspect仍待，QA_STUDIO_SUMMARY_GUI_20261028.md |
 | Q21 | 工作台数据身份/时效/模式摘要 | 运行/退出/最小窗口和QA03头尾缩写通过 | 实机修对比度，等待→运行→末次退出/指标清空，1040×680可达；QA03独立包已补最后头尾缩写截图与保存停止。QA_DAWN_EQUIPMENT_INSPECT_20261028.md、QA_STUDIO_QA03_20261028.md |
 | Q22 | 真实手持、SaveId与编译/夹具身份 | Debug切槽及Release开发档身份GUI通过 | Debug木→铜刃→空槽；Release同SaveId/夹具/真实实例亦实测。普通无development协议时不发布此Inspector，不冒称normal实时字段已测；QA_DAWN_RELEASE_PLACEMENT_20261028.md |
-| Q23 | AI观察—输入—刷新时序证据 | 14边界检查及切窗元数据GUI通过 | 原采样保留；新schema2记录旧输入图/新捕获图，实际856×511→1283×751→856×511、关闭新图null。标签不当自动测量，尺寸不当backbuffer；QA_CAPTURE_METADATA_20261028.md，无效率对照结论 |
+| Q23 | AI观察—输入—刷新时序证据 | 16边界检查、切窗及失效代次实测通过 | schema2区分旧图/新图，关闭新图null；pending截图被显式作废后不重新准入，真实工作台先false后新观察true。QA_CAPTURE_METADATA_20261028.md、QA_CAPTURE_INVALIDATION_20261028.md；无效率对照结论 |
 | Q24 | 预览说明板点击穿透误放 | Debug及Release双尺寸同档回归通过 | 同板修前消耗箱、修后不放，正常地面仍成功；Release1920特意以绿色可放地面作板下对照，箱实例/SaveId不变。QA_DAWN_PLACEMENT_GUI_20261028.md、QA_DAWN_RELEASE_PLACEMENT_20261028.md |
 
 2026-10-27后台轮：Dawn33d04ce整合工具，远端40360263214成功、Release253/253，守护28/11另计；Profiles源和两工作副本各29文件零差异。本轮没有普通路线推进、没有本地游戏/编译；旧QA12不是新源码运行包。配置读取11例属于工程解析，不等于物品玩法生效；摘要GUI、真实热/长时守护仍待。详见最新DAWN_PROGRESS与QA_STUDIO_INFRA_20261027.md。
