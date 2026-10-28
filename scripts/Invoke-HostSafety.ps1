@@ -24,11 +24,29 @@ if($ProcessesFile){
 if($Mode -eq 'Watch' -and $registered.Count -eq 0){throw 'Watch requires explicit process registrations; no broad process matching is supported.'}
 $runId=[guid]::NewGuid().ToString('N');$log=Join-Path $LogDirectory ($runId+'.jsonl')
 function Write-Record($Kind,$Data){@{AtUtc=[DateTimeOffset]::UtcNow;RunId=$runId;Kind=$Kind;Data=$Data}|ConvertTo-Json -Depth 12 -Compress|Add-Content -LiteralPath $log -Encoding utf8}
+function Test-RegisteredTargetsExited {
+    # Read-only and conservative: a reused PID or unreadable process keeps the guard
+    # alive until its deadline. Only absence/actual exit counts as finished here.
+    foreach($entry in $registered){
+        $process=$null
+        try {
+            try {$process=[Diagnostics.Process]::GetProcessById([int]$entry.Pid)} catch [ArgumentException] {continue}
+            if(!$process.HasExited){return $false}
+        } catch {return $false} finally {if($null -ne $process){$process.Dispose()}}
+    }
+    return $true
+}
 $state=New-HostSafetyState;$clock=[Diagnostics.Stopwatch]::StartNew();$loadsStopped=$false;$stoppedAt=$null;$stopAttempted=$false;$finalLogError=$null
 try {
     New-Item -ItemType Directory -Path $LogDirectory -Force|Out-Null
     Write-Record 'start' @{Mode=$Mode;DurationSeconds=$DurationSeconds;IntervalSeconds=$IntervalSeconds;DryRun=[bool]$DryRun;AllowEmergencyShutdown=[bool]$AllowEmergencyShutdown;Registered=$registered}
     do {
+        # Keep observing after a safety-triggered stop: the existing cooling and
+        # explicitly authorized escalation window must not be cut short by cleanup.
+        if($Mode -eq 'Watch' -and !$stopAttempted -and (Test-RegisteredTargetsExited)){
+            Write-Record 'targets-exited' @{ElapsedSeconds=$clock.Elapsed.TotalSeconds}
+            break
+        }
         $sample=Get-HostSafetySample -ExpectedGpuId $GpuId
         if(!$GpuId -and $sample.Gpu.Id){$GpuId=$sample.Gpu.Id}
         $decision=Get-HostSafetyDecision $sample $state $GpuId -LoadsStopped $loadsStopped -StoppedAtUtc $stoppedAt -AllowEmergencyShutdown ([bool]$AllowEmergencyShutdown)

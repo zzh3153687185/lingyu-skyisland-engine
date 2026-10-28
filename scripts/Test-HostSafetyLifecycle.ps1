@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop';Set-StrictMode -Version Latest
-# Only this ignored test copy has an unknown/failing probe; production has no injected-temperature input.
+# Only ignored test copies have simulated probes; production has no injected-temperature input.
 $testRoot=Join-Path (Split-Path -Parent $PSScriptRoot) ('.dev-studio/host-safety/lifecycle-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $testRoot -Force|Out-Null
 $shell=Join-Path $PSHOME 'pwsh.exe';$owned=[Collections.Generic.List[Diagnostics.Process]]::new();$script:passed=0
@@ -62,16 +62,53 @@ function Get-HostSafetySample {
     throw 'isolated test probe failure'
 }
 '@
-$normalDir=Join-Path $testRoot 'unknown-copy';$failDir=Join-Path $testRoot 'failing-copy'
-foreach($directory in @($normalDir,$failDir)){
+$hot=@'
+function Get-HostSafetySample {
+    param([string]$ExpectedGpuId='', [int]$ProbeTimeoutSeconds=5)
+    return @{TestIsolation='hot-only';Gpu=@{Known=$true;Id='GPU-00000000-0000-0000-0000-000000000001';SampledAtUtc=[DateTimeOffset]::UtcNow;Mode='absolute';Current=95;Stop=90;Shutdown=110};System=@{Known=$true;SampledAtUtc=[DateTimeOffset]::UtcNow;FreeMemoryBytes=4GB;FreeDiskBytes=20GB}}
+}
+'@
+$normalDir=Join-Path $testRoot 'unknown-copy';$failDir=Join-Path $testRoot 'failing-copy';$hotDir=Join-Path $testRoot 'hot-copy'
+foreach($directory in @($normalDir,$failDir,$hotDir)){
     New-Item -ItemType Directory -Path $directory -Force|Out-Null
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Invoke-HostSafety.ps1') -Destination (Join-Path $directory 'Invoke-HostSafety.ps1')
-    $replacement=if($directory -ceq $normalDir){$unknown}else{$failing}
+    $replacement=if($directory -ceq $normalDir){$unknown}elseif($directory -ceq $hotDir){$hot}else{$failing}
     $isolated=$source.Substring(0,$probe.Extent.StartOffset)+$replacement+$source.Substring($probe.Extent.EndOffset)
     Set-Content -LiteralPath (Join-Path $directory 'HostSafety.psm1') -Value $isolated -Encoding utf8
 }
 $normalScript=Join-Path $normalDir 'Invoke-HostSafety.ps1';$failingScript=Join-Path $failDir 'Invoke-HostSafety.ps1'
+$hotScript=Join-Path $hotDir 'Invoke-HostSafety.ps1'
 try {
+    $hotHelper=Start-Helper
+    $registrations=Write-Registrations 'safety-stop' @((Register-Owned $hotHelper))
+    $hotLog=Join-Path $testRoot 'safety-stop-log';$result=Start-Watch $hotScript $registrations $hotLog
+    Assert-That 'safety-triggered stop retains the monitoring window after the helper exits' ($result.ExitCode -eq 0 -and $result.Seconds -ge 15 -and $result.Seconds -lt 30 -and $hotHelper.HasExited)
+    $journal=Read-Journal $hotLog
+    Assert-That 'isolated hot stop is real for the owned helper and never early-exits or requests shutdown' (@($journal|Where-Object Kind -ceq 'stop-task').Count -eq 1 -and @($journal|Where-Object {$_.Kind -in @('targets-exited','shutdown-request')}).Count -eq 0 -and @($journal|Where-Object {$_.Kind -ceq 'sample' -and $_.Data.Sample.TestIsolation -ceq 'hot-only'}).Count -ge 3 -and ($journal[-1].Data.Results -join ',') -ceq 'already-exited')
+
+    $short=Start-Owned @('-NoProfile','-NonInteractive','-Command','Start-Sleep -Seconds 3; exit 7')
+    $shortEntry=Register-Owned $short
+    $registrations=Write-Registrations 'early-exit' @($shortEntry)
+    $earlyLog=Join-Path $testRoot 'early-exit-log';$result=Start-Watch $normalScript $registrations $earlyLog
+    $short.WaitForExit()
+    Assert-That 'all targets exiting ends watch before its deadline without changing task exit code' ($result.ExitCode -eq 0 -and $result.Seconds -lt 15 -and $short.ExitCode -eq 7)
+    $journal=Read-Journal $earlyLog
+    Assert-That 'early exit journal records targets-exited and actual already-exited cleanup' (@($journal|Where-Object Kind -ceq 'targets-exited').Count -eq 1 -and $journal[-1].Kind -ceq 'guard-ended' -and ($journal[-1].Data.Results -join ',') -ceq 'already-exited')
+
+    $mixedShort=Start-Owned @('-NoProfile','-NonInteractive','-Command','Start-Sleep -Seconds 3')
+    $mixedLive=Start-Helper
+    $registrations=Write-Registrations 'mixed-exit' @((Register-Owned $mixedShort),(Register-Owned $mixedLive))
+    $mixedLog=Join-Path $testRoot 'mixed-exit-log';$result=Start-Watch $normalScript $registrations $mixedLog
+    Assert-That 'one exited target never ends protection for another live registered target' ($result.ExitCode -eq 0 -and $result.Seconds -ge 15 -and $result.Seconds -lt 30 -and $mixedLive.HasExited)
+    $journal=Read-Journal $mixedLog
+    Assert-That 'mixed lifecycle keeps expiry and per-target cleanup evidence' (@($journal|Where-Object Kind -ceq 'targets-exited').Count -eq 0 -and ($journal[-1].Data.Results -join ',') -ceq 'already-exited,stopped')
+
+    $registrations=Write-Registrations 'already-exited' @($shortEntry)
+    $pastLog=Join-Path $testRoot 'already-exited-log';$result=Start-Watch $normalScript $registrations $pastLog
+    Assert-That 'already exited target at watch startup ends promptly' ($result.ExitCode -eq 0 -and $result.Seconds -lt 10)
+    $journal=Read-Journal $pastLog
+    Assert-That 'already exited startup does not probe hardware or report a task stop' (@($journal|Where-Object Kind -ceq 'sample').Count -eq 0 -and @($journal|Where-Object Kind -ceq 'targets-exited').Count -eq 1 -and ($journal[-1].Data.Results -join ',') -ceq 'already-exited')
+
     $exact=Start-Helper;$other=Start-Helper
     $exactEntry=Register-Owned $exact;$otherEntry=Register-Owned $other
     $wrongEntry=$otherEntry.Clone();$wrongEntry.StartTimeUtc=([DateTimeOffset]::Parse($wrongEntry.StartTimeUtc).AddSeconds(1)).ToString('o')
