@@ -20,7 +20,7 @@ internal sealed class MainWindow : Window
     private readonly TextBox _log = Viewer();
     private readonly TextBox _data = Viewer();
     private readonly TextBlock[] _summaryRows = Enumerable.Range(0, 5).Select(_ => new TextBlock
-    { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 5) }).ToArray();
+    { TextWrapping = TextWrapping.Wrap, Foreground = Brush("#E7EDF7"), Margin = new Thickness(0, 0, 0, 5) }).ToArray();
     private readonly TextBox _errorDetail = Viewer();
     private readonly ListBox _errors = new() { DisplayMemberPath = nameof(ErrorEntry.Title) };
     private readonly TextBlock _status = new();
