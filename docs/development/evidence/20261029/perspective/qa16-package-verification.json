@@ -1,0 +1,13 @@
+{
+  "DifferenceCount": 0,
+  "CheckedAtUtc": "2026-10-29T11:15:51.7649344+00:00",
+  "ManifestPath": "C:\\AuraEngineDawn\\.dev-studio\\qa\\qa16-art-20261029\\payload-manifest.json",
+  "SchemaVersion": 1,
+  "Root": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa16-extracted-20261029",
+  "Truncated": false,
+  "Passed": true,
+  "ExpectedFileCount": 426,
+  "ActualFileCount": 426,
+  "Differences": [],
+  "ManifestFileCount": 426
+}

@@ -1,0 +1,10 @@
+{
+  "SHA256": "7E5A4385793E67A7309C5C8381BE06B4A0F74C5A836D292A36B0DE423C67ACF3",
+  "SourceCommit": "8d6d3e5ce3315d065cbb15149159cefe5fd35c82",
+  "DirtySource": false,
+  "PayloadFiles": 426,
+  "Shaders": 31,
+  "Bytes": 86580362,
+  "Zip": "C:\\AuraEngineDawn\\artifacts\\dawn\\dawn-qa16-art-20261029.zip",
+  "Extracted": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa16-extracted-20261029"
+}

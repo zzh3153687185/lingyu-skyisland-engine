@@ -17,6 +17,14 @@
 
 QA15标题实机显示俯视设备/阵盘悬浮拼贴在远景上，观感未通过自检。后续最小修正只去掉两张标题装饰，保留标题远景和菜单；地图/规则/存档不受影响。新的包与回归在下方补记，不将QA15冒称包含该修正。
 
+## QA16标题修正与普通包补验
+
+源 `8d6d3e5ce3315d065cbb15149159cefe5fd35c82`，只移除标题两张俯视地面装饰，地图/规则/存档沿用QA15。`artifacts/dawn/dawn-qa16-art-20261029.zip` 为最新干净新玩家包，86,580,362字节，SHA256 `7E5A4385793E67A7309C5C8381BE06B4A0F74C5A836D292A36B0DE423C67ACF3`；426载荷解压与运行后原解压目录哈希均零差异、31锁定着色器。准确head的 [40863710789](https://github.com/zzh3153687185/lingyu-skyisland-engine/actions/runs/40863710789) success，稳定检查280/280；实际PR merge checkout为9d56494（完整值见最终检查点），不是直接checkout PR head。
+
+实际QA目录 `.dev-studio/qa/qa16-normal-20261029` 从已正常关闭的QA15普通副本复制完整29文件，使用QA16解压exe与Content、包内CLR，虚假的全局DOTNET_ROOT。真实标题→Continue→新洞口→原生X保存退出0，stderr0，守护自然退出0；`qa16-title-vista.png` / `qa16-normal-continue.png`。SaveId e70bb22c0d2942738f0132eaa6ad77b1、normal/非fixture、(-18,-12)/100HP/90电/槽3铜刃保持。QA15源及QA14受保护源各29文件再次哈希零差异。
+
+该普通测试目录不带exe，exe在 `artifacts/dawn/qa16-extracted-20261029`；新zip是无玩家档包，不是新的普通接力包。旧QA14接力zip仍是旧美术，不能混称最新交付。实际无SDK异机和普通守卫至结局仍待。
+
 ## 未测与下一步
 
 主策审阅新画面；当前批次建造预览GUI、角色/敌人/飞行的整体投影与动画、全部缩放/光照、声音实听、异机DPI/GPU/实体键盘、实际参与者复现和人工Review。普通守卫→结局完整Release体验仍待，旧观察辅助通关不替代。没有新赠物、改档、改战斗平衡或自动合主线。
