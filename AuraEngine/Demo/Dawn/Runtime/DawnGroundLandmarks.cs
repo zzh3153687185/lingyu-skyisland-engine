@@ -12,14 +12,22 @@ public static class DawnGroundLandmarks
     // Its shallow visual eye is north of the production apron, between (not on) the crystal nodes.
     public static IReadOnlyList<DawnGroundLandmark> All { get; } = new[]
     {
-        new DawnGroundLandmark("spring.eye", "Demo/Dawn/Art/spirit-spring-v1.png", 11, -8.5, 3.6f, 2.4f),
+        new DawnGroundLandmark("spring.eye", "Demo/Dawn/Art/spirit-spring-topdown-v2.png", 11, -8.5, 3.6f, 3f),
         Platform("home.takeoff"),
-        Platform("ridge.landing")
+        Platform("ridge.landing"),
+        Array("relic.entrance"),
+        Array("xuanhuang.gate")
     };
 
     private static DawnGroundLandmark Platform(string anchorId)
     {
         var anchor = DawnMapAnchors.Get(anchorId);
-        return new(anchorId, "Demo/Dawn/Art/takeoff-platform-v1.png", anchor.X, anchor.Y, 3.8f, 2.4f);
+        return new(anchorId, "Demo/Dawn/Art/takeoff-pad-topdown-v2.png", anchor.X, anchor.Y, 3.8f, 3f);
+    }
+
+    private static DawnGroundLandmark Array(string anchorId)
+    {
+        var anchor=DawnMapAnchors.Get(anchorId);
+        return new(anchorId,"Demo/Dawn/Art/portal-ground-v2.png",anchor.X,anchor.Y,4,4);
     }
 }

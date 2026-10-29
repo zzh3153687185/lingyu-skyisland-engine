@@ -14,8 +14,12 @@ public sealed partial class DawnSession
     private bool _linkingMode;
     private int _deviceSequence;
     private string? NearbyDevice()
-        =>_sim.State.Devices.Values.Where(d=>Distance(d.X+_catalog.Devices[d.TypeId].Width*.5,d.Y+_catalog.Devices[d.TypeId].Height*.5,Position)<3)
-            .OrderBy(d=>Distance(d.X,d.Y,Position)).Select(d=>d.Id).FirstOrDefault();
+        =>FindNearestDevice(_sim.State.Devices.Values,_catalog,Position);
+
+    internal static string? FindNearestDevice(IEnumerable<DawnDeviceState> devices,DawnCatalog catalog,vec2 position)
+        =>devices.Select(d=>new{Device=d,Distance=Distance(d.X+catalog.Devices[d.TypeId].Width*.5,d.Y+catalog.Devices[d.TypeId].Height*.5,position)})
+            .Where(d=>d.Distance<3).OrderBy(d=>d.Distance).ThenBy(d=>d.Device.Id,StringComparer.Ordinal)
+            .Select(d=>d.Device.Id).FirstOrDefault();
     private void Interact()
     {
         if(_flying||_placingType is not null||_linkingMode)return;

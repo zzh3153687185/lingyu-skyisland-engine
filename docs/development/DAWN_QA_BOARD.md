@@ -28,6 +28,8 @@
 | Q22 | 真实手持、SaveId与编译/夹具身份 | Debug切槽及Release开发档身份GUI通过 | Debug木→铜刃→空槽；Release同SaveId/夹具/真实实例亦实测。普通无development协议时不发布此Inspector，不冒称normal实时字段已测；QA_DAWN_RELEASE_PLACEMENT_20261028.md |
 | Q23 | AI观察—输入—刷新时序证据 | 16边界检查、切窗及失效代次实测通过 | schema2区分旧图/新图，关闭新图null；pending截图被显式作废后不重新准入，真实工作台先false后新观察true。QA_CAPTURE_METADATA_20261028.md、QA_CAPTURE_INVALIDATION_20261028.md；无效率对照结论 |
 | Q24 | 预览说明板点击穿透误放 | Debug及Release双尺寸同档回归通过 | 同板修前消耗箱、修后不放，正常地面仍成功；Release1920特意以绿色可放地面作板下对照，箱实例/SaveId不变。QA_DAWN_PLACEMENT_GUI_20261028.md、QA_DAWN_RELEASE_PLACEMENT_20261028.md |
+| Q25 | 俯视地图投影与实际资产 | 主要场景自检完成；主策验收待 | 设备/工棚/洞口、地面阵/泉/起飞台、脚下云海与贴地岩缘；产线/洞口/古阵双尺寸原生图、工棚白天1920。角色/敌人/飞行动画、所有光照/缩放与最终展示仍待；ART_DAWN_PROJECTION_20261029.md |
+| Q26 | 最近设备交互距离一致性 | 同SaveId/位置Release GUI回归通过 | 修前1920开熔炉、修后1280开最近矿机；范围和排序统一中心，原严格3格不变，6回归检查，源29文件零差异。不是同像素坐标或普通全流程验收 |
 
 2026-10-27后台轮：Dawn33d04ce整合工具，远端40360263214成功、Release253/253，守护28/11另计；Profiles源和两工作副本各29文件零差异。本轮没有普通路线推进、没有本地游戏/编译；旧QA12不是新源码运行包。配置读取11例属于工程解析，不等于物品玩法生效；摘要GUI、真实热/长时守护仍待。详见最新DAWN_PROGRESS与QA_STUDIO_INFRA_20261027.md。
 

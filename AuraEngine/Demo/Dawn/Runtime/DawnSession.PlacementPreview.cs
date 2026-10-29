@@ -50,8 +50,7 @@ public sealed partial class DawnSession
         =>check.Success?DawnText.Get("PlacementReady"):PlacementFailureText(check.Code);
     private (Texture2D Texture,rect Source) PlacementTexture(string typeId)
     {
-        string asset=typeId.Split('.')[^1] switch
-        {"spirit_collector"=>"collector-sample-v2","furnace"=>"furnace-v1","miner"=>"miner-v1","press"=>"press-v1","assembler"=>"assembler-v1",_=>"chest-v1"};
+        string asset=DawnArtProjection.DeviceAsset(typeId);
         if(_placementTextures.TryGetValue(asset,out var found))return found;
         if(!_placementCleanupRegistered)
         {
@@ -87,13 +86,7 @@ public sealed partial class DawnSession
         var art=PlacementTexture(placement.Type.Id);
         vec2 anchor=Project(placement.X+placement.Type.Width*.5,placement.Y+placement.Type.Height);
         float cellWidth=(Project(1,0)-Project(0,0)).Length(),cellHeight=(Project(0,1)-Project(0,0)).Length();
-        vec2 size=new(placement.Type.Width*cellWidth,(placement.Type.Height+1)*cellHeight);
-        if(placement.Type.Id=="dawn.device.chest")
-        {
-            // Match the placed chest's opaque PNG aspect, not the device's 1x1 collision footprint.
-            float fit=MathF.Min(size.X/art.Source.Width,size.Y/art.Source.Height);
-            size=new(art.Source.Width*fit,art.Source.Height*fit);
-        }
+        vec2 size=DawnArtProjection.Fit(placement.Type.Width*cellWidth,(placement.Type.Height+1)*cellHeight,art.Source.Width,art.Source.Height);
         vec2 position=anchor-new vec2(size.X*.5f,size.Y);
         GameStates.Global.SpriteBatch.Draw(art.Texture,new rect(_canvas.Offset+position*_canvas.Scale,size*_canvas.Scale),art.Source,color*.48f,0,vec2.Zero,vec2.One,SpriteEffects.None,.045f);
         string reason=PlacementFeedback(placement.Check);

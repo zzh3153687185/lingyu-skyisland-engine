@@ -1,0 +1,107 @@
+[
+  {
+    "SHA256": "BA7C8AEA432BADDAC968C7AD46C7E93EAB3074D73168BCD2206896D1D1962079",
+    "Height": 1122,
+    "Width": 1402,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/workshop-topdown-v2.png",
+    "Status": "superseded sample; retained for comparison, not runtime-selected"
+  },
+  {
+    "SHA256": "388DBE374C49DF45C4F9E8AADD7994F7B3959429D16AC497F95560C91252329E",
+    "Height": 1355,
+    "Width": 1161,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/collector-topdown-v3.png",
+    "Status": "superseded sample; retained for comparison, not runtime-selected"
+  },
+  {
+    "SHA256": "5C42F9EE80BE0183E26B83F759465B6BDE42CB7B5DA8A4351D79CE4CBFD32382",
+    "Height": 941,
+    "Width": 1672,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/cloudsea-overhead-v2.png",
+    "Status": "candidate; owner review required"
+  },
+  {
+    "SHA256": "D5C4123A57DF28A3ACA8EE53F02EAD27C1618F956734D077AC1BE7D7C4D676A7",
+    "Height": 724,
+    "Width": 2172,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/cliff-edge-v2.png",
+    "Status": "candidate; owner review required"
+  },
+  {
+    "SHA256": "11DACE5FAB98A6C23EC0793C8F82724CF48E5FD5C2407D473B7A6FACBF8C371E",
+    "Height": 1330,
+    "Width": 1182,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/miner-topdown-v3.png",
+    "Status": "candidate; owner review required"
+  },
+  {
+    "SHA256": "E0D31D4AB7321F4C253AB9872109AC752F21DBAA27F9E7E65A78DFA31742CA90",
+    "Height": 1330,
+    "Width": 1182,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/furnace-topdown-v3.png",
+    "Status": "candidate; owner review required"
+  },
+  {
+    "SHA256": "BF70A314A16AC5D392DCBE1C162EDAAF02020161ADC64E0619AA70320E0B1244",
+    "Height": 1305,
+    "Width": 1206,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/collector-topdown-v4.png",
+    "Status": "candidate; owner review required"
+  },
+  {
+    "SHA256": "624421571AAC2B07F3DB0715E037A43FAD0940984D57B647DB6D3C258280ECBC",
+    "Height": 1330,
+    "Width": 1182,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/press-topdown-v2.png",
+    "Status": "candidate; owner review required"
+  },
+  {
+    "SHA256": "EE8243F74479CB70B0F86856C2DF54005DDABC0A3DDC4C32AF904B4227E27B3D",
+    "Height": 1330,
+    "Width": 1182,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/assembler-topdown-v2.png",
+    "Status": "candidate; owner review required"
+  },
+  {
+    "SHA256": "B7B16C9F3D31587D853F9C6A9CFEDF18F3C83CF8BFC0E33297F6EF862072F467",
+    "Height": 1330,
+    "Width": 1183,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/chest-topdown-v2.png",
+    "Status": "candidate; owner review required"
+  },
+  {
+    "SHA256": "90F76BE4BA26A519C116216E440AAD90842FEF6E5E71E4DB5ACA40A08513F32C",
+    "Height": 1051,
+    "Width": 1496,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/cave-topdown-v2.png",
+    "Status": "candidate; owner review required"
+  },
+  {
+    "SHA256": "FE19EDE854F8366173C173484E5CEA3A2A137AC0559B20256EA8CAC2FEE49AF9",
+    "Height": 1254,
+    "Width": 1254,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/portal-ground-v2.png",
+    "Status": "candidate; owner review required"
+  },
+  {
+    "SHA256": "31B111C778F98C586CC7330D0A27E25C57E3DC68794D3BB0B3A58D22B1A80EC7",
+    "Height": 1161,
+    "Width": 1355,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/spirit-spring-topdown-v2.png",
+    "Status": "candidate; owner review required"
+  },
+  {
+    "SHA256": "98B90E2B8B49BC294F3971E8E9745201A93D015DCBEE7EF5029263E972A1E5DC",
+    "Height": 1122,
+    "Width": 1402,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/takeoff-pad-topdown-v2.png",
+    "Status": "candidate; owner review required"
+  },
+  {
+    "SHA256": "733176DAB6F1C0DFCF85666AE4C9716519F9F5D7AB7163478476DC280AD91C6F",
+    "Height": 1190,
+    "Width": 1322,
+    "Relative": "AuraEngine/Content/Demo/Dawn/Art/workshop-topdown-v3.png",
+    "Status": "candidate; owner review required"
+  }
+]

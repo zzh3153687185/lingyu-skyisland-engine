@@ -1,0 +1,123 @@
+{
+  "tool": "built-in image_gen; no paid API",
+  "date": "2026-10-29",
+  "scope": "User correction: high overhead north-up world, in-world acceptance required; no gameplay change.",
+  "assets": [
+    {
+      "file": "workshop-topdown-v2.png",
+      "source": "exec-426cf4af-ce76-4fe7-8c05-4ea94bb99285.png",
+      "references": [
+        "AuraEngine/Content/Demo/Dawn/Art/workshop-v1.png",
+        "AuraEngine/Content/Textures/ent_yun_zhu0.png",
+        "AuraEngine/Content/Textures/over_oak_tree.png"
+      ],
+      "prompt": "Use case: style-transfer. Edit target image 1: the old wood-and-jade-roof workshop game sprite. Images 2 and 3 are ONLY palette/pixel-density references for the existing white-haired teal-clothed player and oak tree. Redraw image 1 for a NORTH-UP HIGH OVERHEAD 2D game camera looking DOWN at the building, approximately 60 degrees downward, orthographic, with no horizon and no vanishing point. This is NOT a front elevation or a side-scrolling game, NOT a 45-degree diagonal isometric diamond. Ground east/west edges run screen-horizontal, ground north/south edges run screen-vertical. Show a DEEP rectangular roof top as the dominant 65 percent of the visible object, a clearly visible deep horizontal workbench top on the south side, and only SHORT front walls/posts at the bottom. Preserve concept: modest worn Chinese timber artisan shed, muted teal mossy tiled roof, stone footings, aged dull bronze joints, workbench, small simple tools, teal cloth. Subdue golden ornament. Fully isolated complete silhouette on genuine transparent background, 10 percent empty margin, no ground tile, no grass patch, no baked cast shadow, no glow, no text. Production game sprite, logical 160 by 128 coarse pixels with crisp large square clusters, restrained 18-color palette and three-value shading. Every detail must survive rendering near 160px wide next to the 32x64 player. Roof must have substantial NORTH-SOUTH depth, not just a shallow sloping front canopy. One building only, no comparison sheet.",
+      "status": "superseded sample; retained for comparison, not runtime-selected"
+    },
+    {
+      "file": "collector-topdown-v3.png",
+      "source": "exec-a01e7557-85c5-46e2-bd79-cfc7f5a51603.png",
+      "references": [
+        "collector-sample-v2.png",
+        "workshop-topdown-v2.png",
+        "ent_yun_zhu0.png"
+      ],
+      "prompt": "Use case: style-transfer. Image 1 is the edit target: a wood/bronze spirit collector tower. Image 2 is the accepted direction for high-overhead perspective (the deep roof of the workshop), image 3 is original player pixel-density reference. Redraw the collector from a HIGH NORTH-UP OVERHEAD GAME CAMERA, about 60 degrees looking down. Camera sees the TOP of its large ring and a WIDE DEEP footprint with front and rear feet distinctly separated north/south. The ring is broad and almost circular, not a thin frontal ellipse. A squat low wide timber/aged bronze four-foot structure on mossy stone, one jade crystal visible inside from above, short posts, restrained teal bands, no giant upright spire. Keep the concept and palette but prioritize 3x3 ground footprint over vertical height. Axis-aligned rectangular ground layout; east/west is screen horizontal, north/south screen vertical. NOT a front elevation, not side-scrolling, not diagonal isometric diamond. One isolated production sprite, logical96x112 coarse square pixels, 18-color restrained earthy palette, 3-tone shading, clear contours beside the original 32x64 player. Full transparent background and margins, no ground plate, no cast shadow, no glow, no microtexture, no text. Only one collector, complete feet and silhouette. Top surfaces take more visual area than front supports.",
+      "status": "superseded sample; retained for comparison, not runtime-selected"
+    },
+    {
+      "file": "cloudsea-overhead-v2.png",
+      "source": "exec-29061600-b45a-4cf1-8d91-6c13064dfe81.png",
+      "references": [],
+      "prompt": "Use case: stylized-concept. Production background texture for the EMPTY SPACE BELOW islands in a north-up overhead Chinese fantasy pixel-art 2D game. The camera looks straight DOWN through layers of clouds far BELOW the player, not toward the horizon. Wide landscape frame 16:9. An understated blue-grey and desaturated jade atmosphere, broad loosely scattered ivory cloud banks with muted blue-grey undersides seen from ABOVE, open quiet blue gaps in the center. Calm low contrast so foreground grass, player, devices and flight warnings remain readable. Clouds have crisp chunky hand-pixel clusters at an effective 576x324 art density, limited palette, no painterly smoothing. No horizon, no sun or moon, no skyline, no mountains, NO floating islands, no buildings, no side-view cliff faces, no objects, no text, no border. Do not form a decorative frame around an empty center; scatter clouds naturally at multiple depths. Opaque background covering full canvas.",
+      "status": "candidate; owner review required"
+    },
+    {
+      "file": "cliff-edge-v2.png",
+      "source": "exec-ae724ab3-e62b-46ba-a81d-4243df2a2a6b.png",
+      "references": [],
+      "prompt": "Use case: stylized-concept. Production terrain sprite for a NORTH-UP OVERHEAD 2D pixel-art game. A single shallow exposed SOUTH EDGE of a floating island seen from high above: a continuous HORIZONTAL rocky ledge band, straight contiguous top rim across full width, muted grey blocky stone, very sparse moss at the rim and a few fine dangling roots. Canvas wide landscape 4:1. The asset is an edge texture strip repeated under the actual walkable tile boundary, NOT an entire island. Vertical drop is shallow, about 1 tile below a 4-tile wide run; lower silhouette subtly uneven but no long inverted mountain spikes. No upper grassy land surface or detached boulders; no horizon, sun, clouds or scenic background. Orthographic high overhead camera, top surfaces slightly visible along rim, short vertical rock face below, no perspective vanishing point, no diagonal isometric diamond. Match earthy old pixel RPG stone palette; crisp chunky square clusters, approximately128x32 logical pixels, three tones, dark restrained outlines. Genuine transparent empty background above and below band, rock must meet both left and right image edges at the SAME heights for horizontal tiling. No cast shadow, no glow, no text, no separate objects, no concept sheet.",
+      "status": "candidate; owner review required"
+    },
+    {
+      "file": "miner-topdown-v3.png",
+      "source": "exec-ad6ae290-3739-47a9-b103-198b39d819b3.png",
+      "prompt": "Production game sprite: ONE mining machine, BIRD'S EYE 80 DEGREE OVERHEAD VIEW, camera almost directly above, NORTH UP. This is a square PLAN-VIEW machine on a square world map. Its deep rectangular base has long left/right rails running SCREEN VERTICALLY; back feet at top corners and front feet at bottom corners. A BIG HORIZONTAL CIRCULAR GEAR lies FLAT on top and occupies most of the central square, with jade hub. Under the horizontal gear is a downward drill which is MOSTLY OCCLUDED by the gear and chassis; only a small drill tip and copper rubble peek out at the SOUTH bottom. SHORT low four wood blocks support the chassis. You should see mostly TOP FACES, very little front vertical height. No tall derrick, no standing vertical wheel, no long upright pillars, no front elevation, no side scroller, no diagonal isometric diamond. Modest fantasy wood/aged bronze mechanism, desaturated teal binding, grey stone pads. Coarse hand-pixel game art at logical64x72, dark outlines, three value materials, muted earthy palette consistent with reference player and tree. Genuine transparent background, complete object with 10percent margin, no ground patch, cast shadow, glow, text or other objects. References are ONLY palette and coarse pixel density, do not imitate their side-on character posture. One sprite, no labels or frame.",
+      "status": "candidate; owner review required"
+    },
+    {
+      "file": "furnace-topdown-v3.png",
+      "source": "exec-61f5c60a-9447-41b2-94a8-6f8593cfcec5.png",
+      "prompt": "Production 2D game sprite. ONE squat stone smelting furnace seen from a BIRD'S-EYE HIGH OVERHEAD 80 DEGREE camera, almost straight down, NORTH UP. The visible shape is a broad rounded grey STONE DOME TOP filling most of a square footprint; a small circular dark top flue with dull bronze rim at the NORTH rear, a thin orange fire-door opening only at the SOUTH edge. Camera sees top stone courses and the full deep base outline around it. Very little vertical front wall, no tall chimney stack or long supporting posts. Ground X axis horizontal and Y axis vertical, not diagonal isometric. Main stone palette muted warm greys and moss, dark wood clamps, modest tarnished copper and a tiny desaturated teal jade indicator, a little warm coal glow confined to the small south opening. Coarse pixel art at logical64x72 with crisp square clusters, 3-tone materials, 18 restrained colors; clean silhouette legible at64px. References ONLY establish the corrected plan-view camera and world pixel density. Full object on genuine transparent background with 10percent margins. No ground patch, no cast shadow, no halo, no backdrop, no text, no tall front-elevation oven.",
+      "status": "candidate; owner review required"
+    },
+    {
+      "file": "collector-topdown-v4.png",
+      "source": "exec-919e1377-76c8-4660-8d71-2559b002f8ba.png",
+      "prompt": "Production 2D game sprite, ONE spirit-energy collector seen from a BIRD'S EYE HIGH OVERHEAD80 degree north-up camera, almost straight down. A large HORIZONTAL flat circular bronze collecting ring on a deep square wooden platform. Four SHORT corner supports on mossy grey stone feet, front and rear feet clearly separated north/south. Jade crystal in central socket inside the ring, concentric inner copper ring, restrained desaturated teal bindings. Camera sees mostly TOP FACES: near-circular ring, deep base, crystal facets; only a tiny amount of vertical post wall. No tall tripod, no large upright spire, no long legs, no front elevation. Main plan footprint3x3 tiles, logical96x104 coarse square pixels with3-value shading. Muted dark wood, tarnished bronze (NOT bright gold), grey mossy stone and jade. Reference1 supplies the high-overhead machine camera/palette, reference2 supplies world player scale only. Ground east/west screen horizontal and north/south screen vertical, no rotated diamond isometric, no perspective convergence. One complete isolated object, genuine transparent background and10percent margins, no ground patch, baked cast shadow, glow, text, backdrop or extra objects. Crisp broad pixel clusters legible near96px.",
+      "status": "candidate; owner review required"
+    },
+    {
+      "file": "press-topdown-v2.png",
+      "source": "exec-1687240c-4f78-4945-bdf3-199a761b13c8.png",
+      "prompt": "Production game sprite: ONE copper roller press, HIGH OVERHEAD75-80 degree north-up orthographic camera, same camera and muted pixel style as reference furnace and miner. Deep square timber machine bed takes most of image. Two short bronze rollers run EAST-WEST across the middle, a copper sheet lies flat on a deep visible SOUTH output tray, a small pressure screw/gear at NORTH, squat short corner supports on grey stone feet. See TOP faces of rollers, machine bed and copper sheet; only a short front apron, no tall upright twin-pillared front-elevation press. Ground x-axis horizontal/y-axis vertical; no diagonal isometric diamond. Dark wood, weathered dull copper, sparse desaturated teal bands and jade bolt, restrained warm copper sheet. Coarse square pixel clusters, logical64x72, 18-color palette and3-value shading, clean readable silhouette beside32x64 player. Reference images are projection/material guides, not extra objects to copy. Genuine transparent background with10percent margins; no grass/ground patch, no cast shadow, no glow, no text, no surrounding props. One complete machine only.",
+      "status": "candidate; owner review required"
+    },
+    {
+      "file": "assembler-topdown-v2.png",
+      "source": "exec-a0539d9e-649b-4ecd-99d4-59ccbf82d135.png",
+      "prompt": "Production2D pixel game sprite: ONE artisan assembly workbench, HIGH OVERHEAD75-80degree north-up orthographic camera, matching reference furnace/miner camera, muted palette and coarse density. A DEEP square wooden tabletop occupies almost entire image, four short corner feet and a thin south front apron. On the TOP, a clearly visible half-built copper-and-ivory GLIDER with two symmetrical small wings, one jade spindle, a small gear/tool cluster on north edge, a rolled paper plan without readable text. Top-down work surface, NOT frontal desk/standing workshop. Dark old wood, grey mossy stone feet, tarnished bronze corners, sparse desaturated teal straps, parchment ivory, subdued highlights. Logical64x72 coarse crisp pixel clusters and3tone materials, no microtexture. Ground east/west horizontal and north/south vertical, no diagonal isometric diamond, no perspective vanishing point. Full single isolated object on genuine transparent background and10percent margins, no grass/ground patch, baked shadow, external glow, text, UI or scenic background. Top faces dominate, front legs barely visible. Reference images only set camera/material family; do not copy a furnace or drill into the workbench.",
+      "status": "candidate; owner review required"
+    },
+    {
+      "file": "chest-topdown-v2.png",
+      "source": "exec-0d1f42eb-87b5-4fc7-864c-a00a78538bff.png",
+      "prompt": "Production2D game sprite: ONE small closed wooden logistics CHEST, high-overhead75-80degree north-up orthographic view, mostly visible square TOP LID with a THIN short south/front face and tiny jade latch at south edge. Square deep footprint, plank lines and two narrow aged bronze straps run north-south. No diagonal rotated isometric box, no tall front wall, no pedestal, no legs, no platform, no stone feet. Modest dark wood, dull bronze, small desaturated teal tag on one side, 3-value shading. Same coarse pixel density and subdued material family as reference machines; logical32x36 sprite, very simple readable clusters. Ground x axis screen-horizontal/y-axis vertical, no perspective convergence. Genuine transparent background with15percent margin, complete single chest, no ground patch, cast shadow, glow, text or contents. References supply camera and palette only; do not turn the chest into a machine or workshop.",
+      "status": "candidate; owner review required"
+    },
+    {
+      "file": "cave-topdown-v2.png",
+      "source": "exec-694f7947-a636-46f7-8404-f89b809f3024.png",
+      "prompt": "Production pixel-art2D game landmark: ONE ruined cave entrance in a LOW broad rocky mound, HIGH OVERHEAD75degree north-up orthographic camera looking DOWN. We see a large DEEP mossy grey ROCK TOP covering the north/back two-thirds of the mound, broken stones and a few small timber braces. Only a SHORT DARK recessed opening cut into SOUTH front edge, with a short stone approach visible INSIDE the silhouette. Entrance remains readable but not a giant tall front-facing black arch. Small desaturated teal cloth tied to one brace, modest tarnished bronze joint, mostly weathered grey stone and dark brown timber. Ground north/south is vertical and east/west horizontal, no diagonal diamond isometric. Coarse large pixel clusters at logical160x112, limited3-tone materials, no microtexture. Camera/style as reference high-overhead furnace; oak/player only palette/pixel density. One complete isolated mound with10percent transparent margin, no surrounding terrain tile, extra trees, sky, horizon, cast shadow, glow, readable text, decorative border. It should sit naturally on a top-down grassy map beside a32x64 player approaching its south opening.",
+      "status": "candidate; owner review required"
+    },
+    {
+      "file": "portal-ground-v2.png",
+      "source": "exec-f7d9975b-4811-4050-b652-348096ad662f.png",
+      "prompt": "Production terrain landmark for a north-up OVERHEAD2D fantasy game: ONE ancient TELEPORTATION ARRAY lying FLAT on the ground, seen directly from ABOVE. A deep circular old grey stone dais with worn outer stones, concentric tarnished bronze inlays and a small jade center, four short broken marker stones around rim, sparse moss and muted teal carved geometric marks. No standing gateway or tall arch. Its full circular ground surface is visible; faint short south-facing stone edge only, not a giant front wall. Orient any square details horizontally/vertically, not rotated diamond isometric. Coarse chunky pixel clusters at logical128x128, restrained grey/dark wood/aged copper/jade palette,3value materials matching reference furnace and oak. Subtle unlit center, runtime will own glow; no baked rays, particles or external glow. Entire one dais isolated on genuine transparent background,10percent margins. No surrounding grass/terrain tile, no clouds/sky/horizon, no cast shadow, no readable text or UI, no decorative frame. It will be laid flat behind the player in the actual grassy map so the player can stand at its center.",
+      "status": "candidate; owner review required"
+    },
+    {
+      "file": "spirit-spring-topdown-v2.png",
+      "source": "exec-d205faa4-b739-4381-b711-6162125d7180.png",
+      "prompt": "Production terrain sprite for NORTH-UP OVERHEAD2D pixel game. ONE shallow spirit spring viewed almost directly from ABOVE75-80degrees, a wide roughly circular POOL of muted jade water occupying most of its footprint, irregular low grey mossy stone rim, subtle concentric ripples and a few partly submerged flat stones. A tiny short turquoise upwelling at NORTH back, NOT a tall waterfall or upright fountain. Top water surface dominates; low stone tops visible, almost no front vertical wall. Ground east/west screen horizontal and north/south vertical. Logical112x96 large crisp pixel clusters, restrained grey/jade/ivory palette and3tone shading, matching reference furnace stone and original oak green. Full isolated shape with10percent genuine transparent margins, no rectangular ground tile, grass backdrop, sky, horizon, cast shadow, halo, external glow, text, figures, objects or border. It will be laid flat underneath the character on grass; do not draw an eye-level landscape.",
+      "status": "candidate; owner review required"
+    },
+    {
+      "file": "takeoff-pad-topdown-v2.png",
+      "source": "exec-b6defdcb-53be-4eb5-a521-9d722424eff7.png",
+      "prompt": "Production ground landmark sprite, one rectangular wooden TAKEOFF PAD for a NORTH-UP OVERHEAD2D fantasy game, camera looks DOWN75-80degrees. A broad deep flat plank deck, north and south edges horizontal, left and right edges vertical, no trapezoid convergence and no diagonal isometric diamond. A simple desaturated teal wing emblem painted FLAT across center with a small jade rivet; restrained aged copper corner brackets, grey stone pads just peeking outside four corners. Only a very thin SOUTH deck edge, no tall front legs, no upright flagpoles, no railing or gate. Four small short teal fabric streamers lie near the north corners rather than tower above it. Deep floor TOP surface dominates. Logical128x96 coarse square pixel clusters, restrained18color darkwood/grey/tarnished bronze/teal palette,3value shading matching reference high-overhead machines. Genuine transparent background and10percent margins, one complete isolated pad, no surrounding ground/grass, cast shadow, halo, sky, horizon, text, frame or people. Will be laid FLAT under the player's feet, not a front-view stage.",
+      "status": "candidate; owner review required"
+    },
+    {
+      "file": "workshop-topdown-v3.png",
+      "source": "exec-081714ca-e8ec-4db2-8e86-fd0da94d4898.png",
+      "prompt": "Production2D game building sprite: one modest timber artisan workshop shed, HIGH OVERHEAD75-80degree NORTH-UP orthographic camera, same high camera as reference mining machine and furnace. A DEEP almost-square tiled ROOF TOP fills85percent of visible building area. We see BOTH broad slopes of a low gabled mossy muted-teal roof, ridge running east-west horizontally across the middle, roof extends far NORTH and SOUTH with parallel left/right eaves. Only a THIN short south-front strip under the eave shows the timber beam, a little workbench TOP sticking out at SOUTH, two small grey stone footings and teal cloth. No huge upright front wall, no long front columns, no eye-level side-scrolling hut. Main ground axes horizontal/vertical, no diagonal isometric diamond or perspective convergence. Old dark timber, muted teal/grey-blue weathered tiles, grey stone, very sparse dull bronze joints, NO bright golden roof spikes. Coarse crisp pixel art at logical160x144, large square pixel clusters and3-value materials like reference machines; no microtexture. Complete single building, genuine transparent background with10percent margins; no terrain patch, cast shadow, glow, sky, horizon, text, surrounding props or characters. References define overhead viewpoint/material family only, do NOT copy the machine into the roof. The whole roof and visible workbench must be legible beside a32x64 walking character.",
+      "status": "candidate; owner review required"
+    }
+  ],
+  "rejected": [
+    {
+      "file": "furnace-topdown-v2.png",
+      "prompt": "Use case: style-transfer. Image1 is the old device to REDRAW, image2 (collector-topdown) supplies the corrected HIGH OVERHEAD north-up projection; image3 original player is the pixel-density/palette reference. Production sprite for a 2D orthographic map viewed DOWN at about60 degrees. Horizontal east/west and vertical north/south ground axes, no diagonal isometric diamond, no vanishing point. Deep clearly visible TOP SURFACES and north/south separated feet, SHORT front posts/walls, squat broad device occupying2x2 ground tiles, logical64x80 coarse square pixels, large clean clusters, 18 muted earthy colors, dark wood/aged dull copper/desaturated teal/grey stone, three-tone shading, less bright gold ornament. Complete single isolated object, full transparent background and10percent margins; no ground plate, glow, cast shadow, text, microtexture, scenic backdrop. It must look natural beside original32x64 player walking around it, not a frontal side-scrolling machine. Preserve device identity and material family. Subject: compact stone copper-smelting furnace with a broad rounded TOP dome and clearly visible deep top flue opening, a short rear bronze chimney, small SOUTH-facing arched fire opening and coal glow confined inside, low timber supports on grey stone feet. Top/dome takes more visual area than the fire-door front wall.",
+      "source": "exec-8b9f308f-ee9e-4446-85f7-588ade1aa53e.png",
+      "reason": "Old reference view dominates; still tall/front-facing, not selected for runtime."
+    },
+    {
+      "file": "miner-topdown-v2.png",
+      "prompt": "Use case: style-transfer. Image1 is the old device to REDRAW, image2 (collector-topdown) supplies the corrected HIGH OVERHEAD north-up projection; image3 original player is the pixel-density/palette reference. Production sprite for a 2D orthographic map viewed DOWN at about60 degrees. Horizontal east/west and vertical north/south ground axes, no diagonal isometric diamond, no vanishing point. Deep clearly visible TOP SURFACES and north/south separated feet, SHORT front posts/walls, squat broad device occupying2x2 ground tiles, logical64x80 coarse square pixels, large clean clusters, 18 muted earthy colors, dark wood/aged dull copper/desaturated teal/grey stone, three-tone shading, less bright gold ornament. Complete single isolated object, full transparent background and10percent margins; no ground plate, glow, cast shadow, text, microtexture, scenic backdrop. It must look natural beside original32x64 player walking around it, not a frontal side-scrolling machine. Preserve device identity and material family. Subject: squat four-corner timber mining rig, deep square support frame viewed from above, a clearly visible TOP bronze gear and jade drive head above a short drilling spindle entering a copper rock pocket, rear and front feet visibly separated. Avoid tall narrow front-elevation derrick. Wide top chassis dominates, bronze drill/ore recognizable at game size.",
+      "source": "exec-280c6d1e-4d5b-4278-88f4-c2b4aff2f4dd.png",
+      "reason": "Old reference view dominates; still tall/front-facing, not selected for runtime."
+    }
+  ]
+}

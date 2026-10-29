@@ -63,8 +63,8 @@ public sealed partial class DawnSession
             data.UIData.UICoordSourceXY=bounds;
             if(preserveAspect)
             {
-                float fit=MathF.Min(width/bounds.Width,height/bounds.Height);
-                width=bounds.Width*fit;height=bounds.Height*fit;
+                var fit=DawnArtProjection.Fit(width,height,bounds.Width,bounds.Height);
+                width=fit.X;height=fit.Y;
             }
             data.UIData.UISize=new(width,height);data.UIData.UVAnchor=new(.5f,1);
             data.UIData.ZOffset=-.1f;data.UIData.ZMode=ZMode.Vertical;
@@ -72,11 +72,11 @@ public sealed partial class DawnSession
         public override void Update(IFrameEventArgs args)
         {
             foreach(var prop in _props.Values)prop.Data.UIData.UITexture=null;
-            Prop("landmark.cave","Demo/Dawn/Art/cave-v1.png",-18,-13,6,4);
+            Prop("landmark.cave","Demo/Dawn/Art/cave-topdown-v2.png",-18,-13,6,4,preserveAspect:true);
             // The opening by the book is not the sealed west side door. Give the
             // interaction at (-23,-12) a smaller entrance recessed one tile north,
             // so the player at the interaction point sorts in front of its frame.
-            Prop("landmark.cave.side-door","Demo/Dawn/Art/cave-v1.png",-23,-13,3.2f,2.1f);
+            Prop("landmark.cave.side-door","Demo/Dawn/Art/cave-topdown-v2.png",-23,-13,3.2f,2.1f,preserveAspect:true);
             Prop("landmark.cave.approach.1","Textures/over_gravel0.png",-20.4,-11.7,.7f,.32f);
             Prop("landmark.cave.approach.2","Textures/over_gravel1.png",-21.7,-11.9,.65f,.3f);
             if(!session._save.SealOpen)
@@ -87,9 +87,8 @@ public sealed partial class DawnSession
                 Prop("landmark.cave.chamber.step","Textures/over_gravel0.png",-24.5,-11.9,.75f,.32f);
                 Prop("landmark.cave.reliquary","Textures/over_gravel1.png",-26,-12.08,1.1f,.42f);
             }
-            Prop("landmark.workshop","Demo/Dawn/Art/workshop-v1.png",-2,-2,5,4);
-            Prop("landmark.portal","Demo/Dawn/Art/portal-v1.png",18,-18,4,5);
-            Prop("landmark.arrival","Demo/Dawn/Art/portal-v1.png",150,-2,4,5);
+            Prop("landmark.workshop","Demo/Dawn/Art/workshop-topdown-v3.png",-2,-2,5,4,preserveAspect:true);
+            // Ancient arrays are flat ground art at their actual interaction anchors.
             foreach(var scenery in DawnScenery.Props)
             {
                 // In particular the west tree at (-26.5,-11) used to cover the
@@ -120,11 +119,10 @@ public sealed partial class DawnSession
             foreach(var device in session._sim.State.Devices.Values)
             {
                 var type=session._catalog.Devices[device.TypeId];
-                string asset=device.TypeId.Split('.')[^1] switch
-                { "spirit_collector"=>"collector-sample-v2", "furnace"=>"furnace-v1", "miner"=>"miner-v1", "press"=>"press-v1", "assembler"=>"assembler-v1", _=>"chest-v1" };
+                string asset=DawnArtProjection.DeviceAsset(device.TypeId);
                 double sway=device.Status==Simulation.DawnDeviceStatus.Working?Math.Sin(args.SceneTime*.8)*.025:0;
                 Prop(device.Id,"Demo/Dawn/Art/"+asset+".png",device.X+type.Width*.5+sway,device.Y+type.Height,type.Width,type.Height+1,
-                    preserveAspect:device.TypeId=="dawn.device.chest");
+                    preserveAspect:true);
             }
             if(session._flying)
                 Prop("equipment.glider","Demo/Dawn/Art/glider-v1.png",session.Position.X,session.Position.Y-.35,3.5f,1.35f+(float)Math.Sin(args.SceneTime*.16)*.12f);

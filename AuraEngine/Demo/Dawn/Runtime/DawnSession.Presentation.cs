@@ -54,7 +54,7 @@ public sealed partial class DawnSession
     {
         UiTextBlock(DawnText.Get("PortalHelp"),220,175,520,1.1f,maxLines:9);
         _canvas.Text(DawnText.Format("PortalHeldTalisman",_sim.Inventory.Count("dawn.ancient_talisman")),220,375,1,DawnCanvas.Amber,.01f);
-        PresentationArt("Demo/Dawn/Art/portal-v1.png",765,152,270,330);
+        PresentationArt("Demo/Dawn/Art/portal-ground-v2.png",765,152,270,330);
         PresentationArt("Demo/Dawn/Art/ancient-talisman-v1.png",744,351,90,120);
         bool available=_sim.Inventory.Count("dawn.ancient_talisman")>0&&!_save.TalismanConsumed
             &&_save.SealOpen&&_sim.State.UnlockedTech.Contains("dawn.tech.ancient")&&Distance(18,-18,Position)<=2;
@@ -68,10 +68,10 @@ public sealed partial class DawnSession
         float progress=(float)Math.Clamp(_portalPresentationElapsed/PortalPresentationSeconds,0,1);
         _canvas.HitArea(0,0,1280,720,()=>{});
         _canvas.Box(-1000,-1000,3280,2720,new col(8,22,29),.10f);
-        _canvas.Picture("Demo/Dawn/Art/sky-v1.png",-20,-18,1320,756,col.White*(.30f+.30f*progress),.09f);
+        _canvas.Picture("Demo/Dawn/Art/cloudsea-overhead-v2.png",-20,-18,1320,756,col.White*(.30f+.30f*progress),.09f);
         _canvas.Box(0,0,1280,720,new col(4,15,24)*.45f,.08f);
         float scale=1+.12f*progress;
-        PresentationArt("Demo/Dawn/Art/portal-v1.png",640-240*scale,80-30*progress,480*scale,540*scale,1,.06f);
+        PresentationArt("Demo/Dawn/Art/portal-ground-v2.png",640-240*scale,80-30*progress,480*scale,540*scale,1,.06f);
         PresentationArt("Demo/Dawn/Art/ancient-talisman-v1.png",578,244,124,170,MathF.Max(0,1-progress*1.6f),.05f);
         for(int i=0;i<22;i++)
         {
@@ -97,9 +97,9 @@ public sealed partial class DawnSession
     {
         _canvas.HitArea(0,0,1280,720,()=>{});
         _canvas.Box(-1000,-1000,3280,2720,new col(10,26,32),.10f);
-        _canvas.Picture("Demo/Dawn/Art/sky-v1.png",-20,-18,1320,756,col.White*.58f,.09f);
+        _canvas.Picture("Demo/Dawn/Art/cloudsea-overhead-v2.png",-20,-18,1320,756,col.White*.58f,.09f);
         _canvas.Box(46,80,414,570,new col(12,30,36,220),.08f);
-        PresentationArt("Demo/Dawn/Art/portal-v1.png",78,120,350,460,1,.07f);
+        PresentationArt("Demo/Dawn/Art/portal-ground-v2.png",78,120,350,460,1,.07f);
         PresentationArt("Demo/Dawn/Art/book-v1.png",64,505,120,120,1,.06f);
         PresentationArt("Demo/Dawn/Art/ancient-key-v1.png",338,534,86,86,1,.06f);
         _canvas.Text(DawnText.Get("EndingArrivalPlace"),76,96,1.2f,DawnCanvas.Amber,.04f);
@@ -128,32 +128,41 @@ public sealed partial class DawnSession
 
     private readonly DawnCanvas _skyCanvas=new();
     public void DrawGround(IFrameEventArgs args)=>_groundArt.DrawGround(args);
-    private static readonly vec2[] CliffEdges=CreateCliffEdges();
-    private static vec2[] CreateCliffEdges()
+    private rect? _cliffStripBounds;
+    private rect CliffStripBounds()
     {
-        var edges=new List<vec2>();
-        foreach(var island in new[]{(X:0f,Rx:35f,Ry:25f),(X:67f,Rx:12f,Ry:10f),(X:150f,Rx:16f,Ry:12f)})
+        if(_cliffStripBounds is { } cached)return cached;
+        var texture=_skyCanvas.Texture("Demo/Dawn/Art/cliff-edge-v2.png");
+        var pixels=new col[texture.Width*texture.Height];texture.GetData(pixels);
+        int top=texture.Height,bottom=-1;
+        for(int y=0;y<texture.Height;y++)for(int x=0;x<texture.Width;x++)
+            if(pixels[y*texture.Width+x].A>=220){top=Math.Min(top,y);bottom=Math.Max(bottom,y);}
+        if(bottom<top)throw new System.IO.InvalidDataException("Cliff edge has no opaque pixels.");
+        // Preserve the full horizontal span for tiling; crop only transparent vertical margins.
+        return (_cliffStripBounds=new rect(0,top,texture.Width,bottom-top+1)).Value;
+    }
+    private void DrawIslandRim()
+    {
+        var bounds=CliffStripBounds();
+        foreach(var edge in DawnIslandRim.SouthEdges)
         {
-            int count=(int)(MathF.PI*(island.Rx+island.Ry)/2);
-            for(int i=0;i<count;i++){float angle=i*MathF.Tau/count;edges.Add(new(island.X+MathF.Cos(angle)*island.Rx,MathF.Sin(angle)*island.Ry));}
+            vec2 screen=new vec2(edge.X,edge.Y)*SceneData.Camera.ViewTransform+GameStates.Global.Window.Size*.5f;
+            vec2 point=(screen-_skyCanvas.Offset)/_skyCanvas.Scale;
+            float tile=SceneData.Camera.Scale/_skyCanvas.Scale;
+            if(point.X+tile<0||point.X>1280||point.Y+tile*1.2f<0||point.Y-tile*.08f>720)continue;
+            int slice=((edge.X%4)+4)%4;
+            float left=MathF.Floor(bounds.Width*slice/4f),right=MathF.Floor(bounds.Width*(slice+1)/4f);
+            // Overlap the turf by .08 cell under the World surface; no floating whole-island sprites.
+            _skyCanvas.Picture("Demo/Dawn/Art/cliff-edge-v2.png",point.X,point.Y-tile*.08f,tile+.25f,tile*1.2f,
+                source:new rect(left,bounds.Y,right-left,bounds.Height));
         }
-        return edges.OrderBy(p=>p.Y).ToArray();
     }
     public void DrawSkyBackground(float sceneTime)
     {
         _skyCanvas.Begin();
         _skyCanvas.Box(-1000,-1000,3280,2720,new col(102,166,178));
-        _skyCanvas.Picture("Demo/Dawn/Art/sky-v1.png",-20-MathF.Sin(sceneTime*.0008f)*8,-18,1320,756);
-        // Island sides sit behind the transparent World surface; terrain hides the turf lip.
-        // These are visual props only. Ground/collision/save coordinates stay unchanged.
-        foreach(vec2 edge in CliffEdges)
-        {
-            vec2 screen=edge*SceneData.Camera.ViewTransform+GameStates.Global.Window.Size*.5f;
-            vec2 point=(screen-_skyCanvas.Offset)/_skyCanvas.Scale;
-            float tile=SceneData.Camera.Scale/_skyCanvas.Scale,width=4.8f*tile,height=6.1f*tile;
-            if(point.X+width*.5f<0||point.X-width*.5f>1280||point.Y+height<0||point.Y-height*.14f>720)continue;
-            _skyCanvas.Picture("Demo/Dawn/Art/cliff-v1.png",point.X-width*.5f,point.Y-height*.14f,width,height);
-        }
+        _skyCanvas.Picture("Demo/Dawn/Art/cloudsea-overhead-v2.png",-20-MathF.Sin(sceneTime*.0008f)*8,-18,1320,756);
+        DrawIslandRim();
     }
 
     private void DrawCombatAndTravel()
