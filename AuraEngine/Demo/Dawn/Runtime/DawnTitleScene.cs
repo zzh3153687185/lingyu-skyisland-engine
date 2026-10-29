@@ -32,9 +32,7 @@ public sealed class DawnTitleScene : Scene<DawnTitleScene.TitleData>
             _canvas.Begin();
             _canvas.Box(-200,-200,1680,1120,new col(12,24,30),.95f);
             _canvas.Picture("Demo/Dawn/Art/sky-v1.png",-20+MathF.Sin(args.SceneTime*.001f)*8,-18,1320,756,col.White,.70f);
-            // Title illustration keeps its cinematic horizon; object cameos match the actual map assets.
-            _canvas.Picture("Demo/Dawn/Art/portal-ground-v2.png",825,190,330,330,col.White,.55f);
-            _canvas.ItemIcon("dawn.spirit_collector",660,350,235,255,col.White,.50f);
+            // A cinematic vista belongs here; top-down floor sprites do not float in the sky.
             _canvas.Box(60,70,430,570,new col(12,29,34,240),.30f);
             _canvas.Text(DawnText.Get("Title"),95,112,3,DawnCanvas.Jade);
             _canvas.Text(DawnText.Get("Subtitle"),98,183,1,DawnCanvas.Muted);
