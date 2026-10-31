@@ -52,6 +52,14 @@ pwsh -NoProfile -File scripts/Invoke-HostSafety.ps1 -Mode Watch -ProcessesFile <
 
 生命周期验证入口为`pwsh -NoProfile -File scripts/Test-HostSafetyLifecycle.ps1`。它将真实脚本复制到忽略目录下的本次GUID目录，仅在副本把采样替换为明确unknown或显式异常；生产脚本没有测试温度入口。不会调用NVIDIA/CIM或请求关机，测试进程全部隐藏、低负载，仅睡眠；测试退出负责清理自己持有的子进程handle。日志和副本保留在`.dev-studio/host-safety/lifecycle-<GUID>/`供核对。
 
+2026-11-01 增加受控 QA 入口 `scripts/qa/Invoke-GuardedProcess.ps1`：先单独完成安全预检，准备全新且为空的输出目录，再传入可执行文件、工作目录、输出目录的绝对路径，以及进程参数数组。它启动并登记自己拥有的进程，清除继承的 `AURA_*` 环境变量，启动 Watch 并在进程退出后通过 `HostSafetyCoordinator.psm1` 等待守护自然结束。调用示例：
+
+```powershell
+& ./scripts/qa/Invoke-GuardedProcess.ps1 -Executable $exe -WorkingDirectory $work -OutputDirectory $emptyDir -ProcessArguments @('--content-mode','dawn') -DurationSeconds 300 -IntervalSeconds 15 -AllowEmergencyShutdown
+```
+
+`-AllowEmergencyShutdown` 默认关闭；仅在明确获授权时传入，沿用 Watch 对持续异常及停载后状态的既有判断。`result.json` 记录开关、进程退出码、是否由调用器强制停止、守护结果和错误；`watch` 子目录保留采样和动作日志。若等待超时返回 `ObservationPending`，不会为调用器超时而杀死 Watch；必须停止新增负载并继续观察，操作系统或会话外部终止进程仍可能中断观察。Watch 本身只探测 C 盘余量，重负载前仍需检查实际资源所在的 D 盘。独立测试为 `scripts/qa/Test-GuardedProcess.ps1` 与 `scripts/qa/Test-HostSafetyCoordinator.ps1`，只启动本测试登记的睡眠进程，以隔离副本模拟采样，不发出关机命令。旧 `.dev-studio/qa` 下 20 秒后强停守护的历史包装只保留作证据，不得复制复用。
+
 2026-10-27本轮最终执行退出0、11项通过：入口超过8项拒绝；两组15秒Watch分别验证正常到期仅停准确登记进程、错误StartTime不停止、DryRun保留；采样异常和日志目录初始化失败仍清理准确登记进程；可写JSONL记录原因与最终真实结果；最终无自有helper/watch残留。证据目录`.dev-studio/host-safety/lifecycle-56b376fb682b4070af070b750af1e90b/`。首轮验证揭示时间精度导致的错误拒绝，已用上述修复及28项模拟断言覆盖；没有误停其他进程。
 
 未测：真实热/资源触发的紧急停工作负载、真实关机、长时间守护、Ctrl+C、过热硬件、其他GPU/驱动版本、CPU/核显/SSD温度传感器。不要制造过热来验收。守护时限不含最后一次有超时限制的探针和逐个登记进程的退出等待；应为收尾额外预留时间。
