@@ -469,12 +469,38 @@ public sealed partial class DawnSession
         _canvas.Box(250+(Position.X+35)*3.6f,300+Position.Y*5,10,10,DawnCanvas.Amber,.005f);
         _canvas.Text(DawnText.Get("MapHelp"),220,565,1,DawnCanvas.Muted,.01f);
     }
+    private bool DeviceLabelAvoidsHud(float textX,float textY,float textWidth)
+    {
+        // These coordinates are in DawnCanvas's 1280x720 logical space. The
+        // entire padded nameplate must remain on canvas and clear of fixed HUD.
+        float left=textX-4,top=textY-2,right=textX+textWidth+4,bottom=textY+18;
+        if(left<0||top<0||right>1280||bottom>639)return false;
+        static bool Intersects(float l,float t,float r,float b,float x,float y,float w,float h)
+            =>l<x+w&&r>x&&t<y+h&&b>y;
+        if(Intersects(left,top,right,bottom,18,18,330,178))return false; // left status panels
+        if(Intersects(left,top,right,bottom,900,18,362,142))return false; // quest panel
+        if(_overlay.Length==0&&Intersects(left,top,right,bottom,368,18,517,38))return false; // toolbar
+        if(_save.RunKind=="developer"&&Intersects(left,top,right,bottom,368,64,532,24))return false; // badge
+        return true;
+    }
     private void DrawWorldMarkers()
     {
         foreach(var device in _sim.State.Devices.Values)
         {
-            var type=_catalog.Devices[device.TypeId];vec2 p=Project(device.X+type.Width*.5,device.Y);
-            _canvas.Text(type.Name,p.X-25,p.Y-12,.75f,DawnCanvas.Ink,.04f);
+            var type=_catalog.Devices[device.TypeId];
+            // Device art extends up to one world unit above its footprint. Anchor
+            // the caption above that area, and measure the actual localized text.
+            vec2 p=Project(device.X+type.Width*.5,device.Y-1);
+            float labelWidth=UiTextWidth(type.Name,.75f),labelX=p.X-labelWidth*.5f,labelY=p.Y-20;
+            if(!DeviceLabelAvoidsHud(labelX,labelY,labelWidth))
+                // The art is bottom-anchored at Y+Height. Try below it rather
+                // than covering a fixed HUD panel or the device artwork.
+                labelY=Project(device.X+type.Width*.5,device.Y+type.Height).Y+4;
+            if(DeviceLabelAvoidsHud(labelX,labelY,labelWidth))
+            {
+                _canvas.Box(labelX-4,labelY-2,labelWidth+8,20,new col(15,29,33,224),.045f);
+                _canvas.Text(type.Name,labelX,labelY,.75f,DawnCanvas.Ink,.04f);
+            }
             if(!_linkingMode)continue;
             var input=Project(device.X,device.Y+type.Height*.5);var output=Project(device.X+type.Width,device.Y+type.Height*.5);
             _canvas.Box(input.X-5,input.Y-5,10,10,DawnCanvas.Amber,.04f);_canvas.Box(output.X-5,output.Y-5,10,10,DawnCanvas.Jade,.04f);
