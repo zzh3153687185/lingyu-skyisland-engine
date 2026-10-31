@@ -1,0 +1,36 @@
+{
+  "SaveId": "e70bb22c0d2942738f0132eaa6ad77b1",
+  "RunKind": "normal",
+  "IsFixture": false,
+  "X": -18,
+  "Y": -12,
+  "HP": 100,
+  "SelectedSlot": 3,
+  "Battery": 90,
+  "Grave": {
+    "RegionId": "dawn.ridge",
+    "X": 60,
+    "Y": 0,
+    "Items": {
+      "dawn.stone": 5,
+      "dawn.copper_plate": 6,
+      "dawn.copper_ore": 11,
+      "dawn.wood": 1
+    }
+  },
+  "Guardian": {
+    "Id": "dawn.enemy.guardian",
+    "TypeId": "dawn.enemy.guardian",
+    "RegionId": "dawn.ridge",
+    "X": 58.573646545410156,
+    "Y": 0,
+    "SpawnX": 67,
+    "SpawnY": 0,
+    "HP": 180,
+    "Defeated": false,
+    "DropClaimed": false,
+    "RespawnSeconds": 0
+  },
+  "ChapterComplete": false,
+  "SourceProfilesUnchanged": true
+}

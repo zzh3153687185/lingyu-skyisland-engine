@@ -1,0 +1,24 @@
+{
+  "WorkingDirectory": "D:\\Game\\LingyuDev\\AuraEngineDawn\\.dev-studio\\qa\\qa17-normal-20261101\\runtime",
+  "AllowEmergencyShutdown": true,
+  "ChildExitCode": 0,
+  "GuardIntervalSeconds": 15,
+  "ElapsedSeconds": 570.6316805,
+  "AtUtc": "2026-10-31T23:53:23.5636448+00:00",
+  "Error": null,
+  "Arguments": [
+    "--content-mode",
+    "dawn"
+  ],
+  "Observation": {
+    "State": "Exited",
+    "ProcessId": 15116,
+    "Seconds": 7.0283815,
+    "ExitCode": 0
+  },
+  "Executable": "D:\\Game\\LingyuDev\\AuraEngineDawn\\artifacts\\dawn\\qa16-extracted-20261029\\AuraEngine.DesktopGL.exe",
+  "ChildStarted": true,
+  "ForcedBySupervisor": false,
+  "GuardScript": "D:\\Game\\LingyuDev\\AuraEngineDawn\\scripts\\Invoke-HostSafety.ps1",
+  "GuardDurationSeconds": 600
+}
