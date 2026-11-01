@@ -33,6 +33,14 @@ export function summarize(records) {
   }
   const phases = ['observe', 'input', 'refresh'];
   const completedObservations = records.filter(r => r.outcome === 'observed' || r.outcome === 'refreshed');
+  const bySequence = new Map(records.map(r => [r.sequence, r]));
+  const actions = records.filter(r => actionKinds.has(r.kind));
+  const linkState = r => {
+    if (!Number.isSafeInteger(r.observationSequence)) return 'unavailable';
+    const source = bySequence.get(r.observationSequence);
+    return source && source.sequence < r.sequence && source.observationUsable === true &&
+      (source.outcome === 'observed' || source.outcome === 'refreshed') ? 'resolved' : 'unresolved';
+  };
   return {
     recordCount: records.length,
     // Failure phases are recorded tool failures, not evidence of game failure.
@@ -43,6 +51,8 @@ export function summarize(records) {
       unusable: completedObservations.filter(r => r.observationUsable === false).length,
       unknown: completedObservations.filter(r => typeof r.observationUsable !== 'boolean').length,
     },
+    sourceObservationLink: Object.fromEntries(['resolved', 'unresolved', 'unavailable']
+      .map(state => [state, actions.filter(r => linkState(r) === state).length])),
     durations,
   };
 }

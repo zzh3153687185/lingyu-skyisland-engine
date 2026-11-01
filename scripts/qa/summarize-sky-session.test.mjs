@@ -51,6 +51,17 @@ test('distinguishes unusable and missing observation flags on completed observat
   assert.equal(result.unknownOutcome, 1);
 });
 
+test('identifies source links only when a usable earlier observation is present', () => {
+  const records = [
+    {schemaVersion:2,sequence:1,kind:'observe',outcome:'observed',observationUsable:true},
+    {schemaVersion:2,sequence:2,kind:'click',outcome:'refreshed',observationSequence:1,observationUsable:false},
+    {schemaVersion:2,sequence:3,kind:'click',outcome:'unknown',observationSequence:2},
+    {schemaVersion:2,sequence:4,kind:'pressKey',outcome:'refreshed',observationSequence:7},
+    {schemaVersion:2,sequence:5,kind:'click',outcome:'unknown'},
+  ];
+  assert.deepEqual(summarize(records).sourceObservationLink, {resolved:1,unresolved:2,unavailable:1});
+});
+
 test('summarizes records produced by the real schema-2 recorder', async () => {
   const records = [];
   const window = {id:42,app:'process:mock.exe'};
@@ -68,6 +79,7 @@ test('summarizes records produced by the real schema-2 recorder', async () => {
   assert.equal(result.durations.decisionGapMs.median, 10);
   assert.equal(result.durations.inputApiMs.median, 2);
   assert.equal(result.durations.refreshMs.median, 3);
+  assert.deepEqual(result.sourceObservationLink, {resolved:1,unresolved:0,unavailable:0});
 });
 
 test('CLI omits private payload and rejects oversized files without echoing the path', async () => {
