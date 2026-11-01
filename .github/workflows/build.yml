@@ -39,6 +39,10 @@ jobs:
       - name: Check read-only artifact manifest validation
         shell: pwsh
         run: ./scripts/qa/Test-FileManifest.Tests.ps1
+      - name: Check experimental process-tree guard
+        shell: pwsh
+        timeout-minutes: 20
+        run: ./scripts/qa/Test-GuardedProcess.ps1
       - name: Restore and build
         shell: pwsh
         run: ./scripts/verify-build.ps1 -Configuration Release
