@@ -86,7 +86,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
       record.outcome = 'observed';
       record.capture = captureMetadata(state);
       record.observationUsable = generation === invalidationGeneration;
-      current = record.observationUsable ? { state, capture: record.capture, observedMonotonicMs: end.mono } : null;
+      current = record.observationUsable ? { state, capture: record.capture, observedMonotonicMs: end.mono, sequence: record.sequence } : null;
       return { state, record, logStatus: await publish(record) };
     } catch (cause) {
       current = null;
@@ -137,6 +137,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
     const record = recordFor(kind, window, start);
     const generation = invalidationGeneration;
     record.observationCapture = observation.capture;
+    record.observationSequence = observation.sequence;
     record.inputFrame = inputFrame;
     record.decisionGapMs = elapsed(observation.observedMonotonicMs, start.mono);
     record.inputAttempted = true;
@@ -159,7 +160,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
       record.outcome = 'refreshed';
       record.capture = captureMetadata(state);
       record.observationUsable = generation === invalidationGeneration;
-      current = record.observationUsable ? { state, capture: record.capture, observedMonotonicMs: end.mono } : null;
+      current = record.observationUsable ? { state, capture: record.capture, observedMonotonicMs: end.mono, sequence: record.sequence } : null;
       return { state, record, logStatus: await publish(record) };
     } catch (cause) {
       current = null;
