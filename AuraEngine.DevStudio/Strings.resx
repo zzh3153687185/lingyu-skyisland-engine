@@ -5,6 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="WindowTitle" xml:space="preserve"><value>灵域天空岛 · 开发工作台</value></data>
+  <data name="UiLogDropped" xml:space="preserve"><value>待显示队列已丢弃 {0} 条较早输出；显示历史和文件日志也有各自限制。</value></data>
   <data name="Brand" xml:space="preserve"><value>AURAENGINE  /  DEVELOPMENT STUDIO</value></data>
   <data name="Heading" xml:space="preserve"><value>开发工作台</value></data>
   <data name="Subtitle" xml:space="preserve"><value>选择版本与测试点，运行真实游戏，查看数据与问题</value></data>
