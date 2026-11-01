@@ -32,11 +32,17 @@ export function summarize(records) {
     };
   }
   const phases = ['observe', 'input', 'refresh'];
+  const completedObservations = records.filter(r => r.outcome === 'observed' || r.outcome === 'refreshed');
   return {
     recordCount: records.length,
     // Failure phases are recorded tool failures, not evidence of game failure.
     failuresByPhase: Object.fromEntries(phases.map(p => [p, records.filter(r => r.failurePhase === p).length])),
     unknownOutcome: records.filter(r => r.outcome !== 'observed' && r.outcome !== 'refreshed').length,
+    observationUsability: {
+      usable: completedObservations.filter(r => r.observationUsable === true).length,
+      unusable: completedObservations.filter(r => r.observationUsable === false).length,
+      unknown: completedObservations.filter(r => typeof r.observationUsable !== 'boolean').length,
+    },
     durations,
   };
 }

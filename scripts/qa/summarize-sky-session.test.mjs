@@ -39,6 +39,18 @@ test('invalid timing values remain unknown rather than being coerced to zero', (
   assert.equal(summary.durations.refreshMs.unknown, 1);
 });
 
+test('distinguishes unusable and missing observation flags on completed observations', () => {
+  const records = [
+    {schemaVersion:2,sequence:1,kind:'observe',outcome:'observed',observationUsable:false},
+    {schemaVersion:2,sequence:2,kind:'click',outcome:'refreshed',observationUsable:true},
+    {schemaVersion:2,sequence:3,kind:'observe',outcome:'observed'},
+    {schemaVersion:2,sequence:4,kind:'observe',outcome:'unknown',observationUsable:false},
+  ];
+  const result = summarize(records);
+  assert.deepEqual(result.observationUsability, {usable:1,unusable:1,unknown:1});
+  assert.equal(result.unknownOutcome, 1);
+});
+
 test('summarizes records produced by the real schema-2 recorder', async () => {
   const records = [];
   const window = {id:42,app:'process:mock.exe'};
