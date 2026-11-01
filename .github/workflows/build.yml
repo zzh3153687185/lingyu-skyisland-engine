@@ -35,6 +35,7 @@ jobs:
         run: |
           node --version
           node --test scripts/qa/sky-session-recorder.test.mjs
+          node --test scripts/qa/summarize-sky-session.test.mjs
       - name: Check read-only artifact manifest validation
         shell: pwsh
         run: ./scripts/qa/Test-FileManifest.Tests.ps1
