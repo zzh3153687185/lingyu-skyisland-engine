@@ -1,0 +1,36 @@
+namespace AuraEngine.Demo.Dawn.Runtime;
+
+// Shared by dynamic panel drawing and device-name placement, in the canvas's
+// 1280x720 logical coordinates. Visibility belongs to each frame, not saves.
+internal readonly record struct DawnHudVisibility(
+    bool Toolbar, bool DeveloperBadge, bool CombatCard, bool PlacementHint, bool PlacementInfo,
+    bool FlightProgress, bool FlightControls, bool QaIndicator, bool QaPaused);
+
+internal static class DawnHudLayout
+{
+    internal static readonly rect CombatCard = new(368,96,514,74);
+    internal static readonly rect PlacementHint = new(195,510,890,50);
+    internal static readonly rect PlacementInfo = new(350,565,660,60);
+    internal static readonly rect FlightProgress = new(450,108,420,42);
+    internal static readonly rect FlightControls = new(350,470,620,157);
+    internal static readonly rect QaActive = new(368,177,514,28);
+    internal static readonly rect QaPaused = new(368,177,514,66);
+
+    internal static bool DeviceLabelAvoidsHud(float textX,float textY,float textWidth,DawnHudVisibility visible)
+    {
+        float left=textX-4,top=textY-2,right=textX+textWidth+4,bottom=textY+18;
+        if(left<0||top<0||right>1280||bottom>639)return false;
+        bool Intersects(rect area) => left<area.Right&&right>area.Left&&top<area.Bottom&&bottom>area.Top;
+        if(Intersects(new rect(18,18,330,178)))return false;
+        if(Intersects(new rect(900,18,362,142)))return false;
+        if(visible.Toolbar&&Intersects(new rect(368,18,517,38)))return false;
+        if(visible.DeveloperBadge&&Intersects(new rect(368,64,532,24)))return false;
+        if(visible.CombatCard&&Intersects(CombatCard))return false;
+        if(visible.PlacementHint&&Intersects(PlacementHint))return false;
+        if(visible.PlacementInfo&&Intersects(PlacementInfo))return false;
+        if(visible.FlightProgress&&Intersects(FlightProgress))return false;
+        if(visible.FlightControls&&Intersects(FlightControls))return false;
+        if(visible.QaIndicator&&Intersects(visible.QaPaused?QaPaused:QaActive))return false;
+        return true;
+    }
+}

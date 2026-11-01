@@ -123,11 +123,16 @@ public sealed partial class DawnSession
         return moved;
     }
 
-    private void DrawTargetCombat()
+    private (DawnEnemyState? Enemy,DawnEnemyState? Candidate) ResolveTargetCombat()
     {
-        if(!CanUseMouseNavigation())return;
+        if(!CanUseMouseNavigation())return (null,null);
         var enemy=_combatTargetId is not null&&_save.EnemyStates.TryGetValue(_combatTargetId,out var current)&&!current.Defeated?current:null;
         var candidate=enemy is null?NearestCombatTarget():null;
+        return (enemy,candidate);
+    }
+
+    private void DrawTargetCombat(DawnEnemyState? enemy,DawnEnemyState? candidate)
+    {
         if(enemy is null&&candidate is null)return;
         if(enemy is not null)
         {
@@ -138,8 +143,9 @@ public sealed partial class DawnSession
                 _canvas.Box(point.X+MathF.Cos(angle)*17-1,point.Y+MathF.Sin(angle)*9-1,3,3,DawnCanvas.Amber,.043f);
             }
         }
-        _canvas.Box(368,96,514,74,new col(12,28,32,242),.09f);
-        _canvas.HitArea(368,96,514,74,()=>{});
+        rect area=DawnHudLayout.CombatCard;
+        _canvas.Box(area.X,area.Y,area.Width,area.Height,new col(12,28,32,242),.09f);
+        _canvas.HitArea(area.X,area.Y,area.Width,area.Height,()=>{});
         if(enemy is not null)
         {
             string name=DawnText.Get(enemy.TypeId=="dawn.enemy.guardian"?"TargetEnemyGuardian":"TargetEnemyMossling");

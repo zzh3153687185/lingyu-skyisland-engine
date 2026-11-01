@@ -78,10 +78,17 @@ public sealed partial class DawnSession
         _canvas.Begin();
         if(_overlay=="portal_transition"){DrawPortalPresentation();DrawActionFeedback();return;}
         if(_overlay=="ending"){DrawChapterEnding();DrawActionFeedback();return;}
-        DrawWorldMarkers();
-        DrawPlacementPreview();
+        var combat=ResolveTargetCombat();
+        var placement=ResolvePlacementPreview();
+        var hud=new DawnHudVisibility(_overlay.Length==0,_save.RunKind=="developer",
+            combat.Enemy is not null||combat.Candidate is not null,
+            _overlay.Length==0&&(_placingType is not null||_linkingMode),
+            placement is not null,
+            _flying,_flying&&_overlay.Length==0,_qaAutoPause&&_overlay.Length==0,_qaPaused);
+        DrawWorldMarkers(hud);
+        DrawPlacementPreview(placement);
         DrawCombatAndTravel();
-        DrawTargetCombat();
+        DrawTargetCombat(combat.Enemy,combat.Candidate);
         _canvas.Box(18,18,330,90,new col(12,28,32,235));
         _canvas.Text(DawnText.Get("Title"),32,28,1.4f,DawnCanvas.Jade);
         _canvas.Text(DawnText.Format("Health",Math.Ceiling(_save.PlayerHP)),32,59);
@@ -115,13 +122,15 @@ public sealed partial class DawnSession
             string hint=DawnText.Get(_placingType is not null?"PlacementHint":"LinkDragHint");
             int separator=hint.IndexOf('：');
             if(separator>=0)hint=hint[..(separator+1)]+"\n"+hint[(separator+1)..];
-            _canvas.Box(195,510,890,50,new col(12,28,32,245),.035f);
-            _canvas.HitArea(195,510,890,50,()=>{});
+            rect hintArea=DawnHudLayout.PlacementHint;
+            _canvas.Box(hintArea.X,hintArea.Y,hintArea.Width,hintArea.Height,new col(12,28,32,245),.035f);
+            _canvas.HitArea(hintArea.X,hintArea.Y,hintArea.Width,hintArea.Height,()=>{});
             UiTextBlock(hint,210,519,860,1,DawnCanvas.Amber,2);
         }
         if(_flying)
         {
-            _canvas.Box(450,108,420,42,new col(12,28,32,235),.05f);
+            rect progressArea=DawnHudLayout.FlightProgress;
+            _canvas.Box(progressArea.X,progressArea.Y,progressArea.Width,progressArea.Height,new col(12,28,32,235),.05f);
             _canvas.Text(DawnText.Format("FlightProgress",Math.Round(_flightProgress*100)),465,120,1.2f,DawnCanvas.Jade,.04f);
             DrawFlightControls();
         }
@@ -469,21 +478,7 @@ public sealed partial class DawnSession
         _canvas.Box(250+(Position.X+35)*3.6f,300+Position.Y*5,10,10,DawnCanvas.Amber,.005f);
         _canvas.Text(DawnText.Get("MapHelp"),220,565,1,DawnCanvas.Muted,.01f);
     }
-    private bool DeviceLabelAvoidsHud(float textX,float textY,float textWidth)
-    {
-        // These coordinates are in DawnCanvas's 1280x720 logical space. The
-        // entire padded nameplate must remain on canvas and clear of fixed HUD.
-        float left=textX-4,top=textY-2,right=textX+textWidth+4,bottom=textY+18;
-        if(left<0||top<0||right>1280||bottom>639)return false;
-        static bool Intersects(float l,float t,float r,float b,float x,float y,float w,float h)
-            =>l<x+w&&r>x&&t<y+h&&b>y;
-        if(Intersects(left,top,right,bottom,18,18,330,178))return false; // left status panels
-        if(Intersects(left,top,right,bottom,900,18,362,142))return false; // quest panel
-        if(_overlay.Length==0&&Intersects(left,top,right,bottom,368,18,517,38))return false; // toolbar
-        if(_save.RunKind=="developer"&&Intersects(left,top,right,bottom,368,64,532,24))return false; // badge
-        return true;
-    }
-    private void DrawWorldMarkers()
+    private void DrawWorldMarkers(DawnHudVisibility hud)
     {
         foreach(var device in _sim.State.Devices.Values)
         {
@@ -492,11 +487,11 @@ public sealed partial class DawnSession
             // the caption above that area, and measure the actual localized text.
             vec2 p=Project(device.X+type.Width*.5,device.Y-1);
             float labelWidth=UiTextWidth(type.Name,.75f),labelX=p.X-labelWidth*.5f,labelY=p.Y-20;
-            if(!DeviceLabelAvoidsHud(labelX,labelY,labelWidth))
+            if(!DawnHudLayout.DeviceLabelAvoidsHud(labelX,labelY,labelWidth,hud))
                 // The art is bottom-anchored at Y+Height. Try below it rather
                 // than covering a fixed HUD panel or the device artwork.
                 labelY=Project(device.X+type.Width*.5,device.Y+type.Height).Y+4;
-            if(DeviceLabelAvoidsHud(labelX,labelY,labelWidth))
+            if(DawnHudLayout.DeviceLabelAvoidsHud(labelX,labelY,labelWidth,hud))
             {
                 _canvas.Box(labelX-4,labelY-2,labelWidth+8,20,new col(15,29,33,224),.045f);
                 _canvas.Text(type.Name,labelX,labelY,.75f,DawnCanvas.Ink,.04f);

@@ -73,10 +73,14 @@ public sealed partial class DawnSession
     }
     private void PlacementEdge(vec2 first,vec2 second,col color)
         =>DrawingUtil.DrawLine(_canvas.Offset+first*_canvas.Scale,_canvas.Offset+second*_canvas.Scale,2*_canvas.Scale,color,.04f,Textures.PixUnit);
-    private void DrawPlacementPreview()
+    private PlacementView? ResolvePlacementPreview()
     {
-        if(_placingType is null||_overlay.Length>0||_flying)return;
-        var placement=InspectPlacement(SceneData.PlayerController.MouseHandler.WorldPosition);if(placement is null)return;
+        if(_placingType is null||_overlay.Length>0||_flying)return null;
+        return InspectPlacement(SceneData.PlayerController.MouseHandler.WorldPosition);
+    }
+    private void DrawPlacementPreview(PlacementView? placement)
+    {
+        if(placement is null)return;
         col color=placement.Check.Success?DawnCanvas.Jade:new col(232,109,91);
         for(int y=placement.Y;y<placement.Y+placement.Type.Height;y++)for(int x=placement.X;x<placement.X+placement.Type.Width;x++)
         {
@@ -90,8 +94,9 @@ public sealed partial class DawnSession
         vec2 position=anchor-new vec2(size.X*.5f,size.Y);
         GameStates.Global.SpriteBatch.Draw(art.Texture,new rect(_canvas.Offset+position*_canvas.Scale,size*_canvas.Scale),art.Source,color*.48f,0,vec2.Zero,vec2.One,SpriteEffects.None,.045f);
         string reason=PlacementFeedback(placement.Check);
-        _canvas.Box(350,565,660,60,new col(12,28,32,240),.035f);
-        _canvas.HitArea(350,565,660,60,()=>{});
+        rect infoArea=DawnHudLayout.PlacementInfo;
+        _canvas.Box(infoArea.X,infoArea.Y,infoArea.Width,infoArea.Height,new col(12,28,32,240),.035f);
+        _canvas.HitArea(infoArea.X,infoArea.Y,infoArea.Width,infoArea.Height,()=>{});
         _canvas.Text(DawnText.Format("PlacementFootprint",placement.Type.Name,placement.Type.Width,placement.Type.Height,placement.X,placement.Y),365,574,1,color,.03f);
         _canvas.Text(FitUiText(reason,630),365,598,1,color,.03f);
     }

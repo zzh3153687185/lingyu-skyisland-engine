@@ -23,8 +23,9 @@ public sealed partial class DawnSession
     {
         if(!_flying||_overlay.Length>0)return;
         // Generic button backgrounds use .08/.07, so keep this backing behind them.
-        _canvas.Box(350,470,620,157,new col(12,28,32,242),.09f);
-        _canvas.HitArea(350,470,620,157,()=>{});
+        rect area=DawnHudLayout.FlightControls;
+        _canvas.Box(area.X,area.Y,area.Width,area.Height,new col(12,28,32,242),.09f);
+        _canvas.HitArea(area.X,area.Y,area.Width,area.Height,()=>{});
         _canvas.Text(DawnText.Get("FlightMouseHelp"),365,485,1,DawnCanvas.Muted,.04f);
         UiButton(DawnText.Get("FlightRequestReturn"),775,470,150,()=>SetOverlay("flight_abort"));
         _canvas.Text(DawnText.Get("FlightLaneLabel"),365,524,1,DawnCanvas.Ink,.04f);

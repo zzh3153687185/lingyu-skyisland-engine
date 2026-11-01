@@ -51,7 +51,8 @@ public sealed partial class DawnSession
     private void DrawQaPauseBadge()
     {
         if(!_qaAutoPause||_overlay.Length>0)return;
-        _canvas.Box(368,177,514,_qaPaused?66:28,new col(35,30,18,245),.0005f);
+        rect area=_qaPaused?DawnHudLayout.QaPaused:DawnHudLayout.QaActive;
+        _canvas.Box(area.X,area.Y,area.Width,area.Height,new col(35,30,18,245),.0005f);
         _canvas.Text(DawnText.Get(_qaPaused?_qaPauseReason:"QaProbeActive"),380,184,1,DawnCanvas.Amber,.0004f);
         if(_qaPaused)_canvas.Text(DawnText.Get("QaPauseContinue"),380,214,1,DawnCanvas.Ink,.0004f);
     }
