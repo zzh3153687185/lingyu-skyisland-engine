@@ -41,6 +41,16 @@ export function summarize(records) {
     return source && source.sequence < r.sequence && source.observationUsable === true &&
       (source.outcome === 'observed' || source.outcome === 'refreshed') ? 'resolved' : 'unresolved';
   };
+  // A later usable capture in the same ordered log supersedes an older source.
+  // Missing, mixed or unlogged records can still make the session ambiguous.
+  let latestCapture = 0;
+  let supersededSourceWarnings = 0;
+  for (const r of records) {
+    if (actionKinds.has(r.kind) && linkState(r) === 'resolved' && r.observationSequence < latestCapture)
+      supersededSourceWarnings++;
+    if ((r.outcome === 'observed' || r.outcome === 'refreshed') && r.observationUsable === true)
+      latestCapture = r.sequence;
+  }
   return {
     recordCount: records.length,
     // Failure phases are recorded tool failures, not evidence of game failure.
@@ -53,6 +63,7 @@ export function summarize(records) {
     },
     sourceObservationLink: Object.fromEntries(['resolved', 'unresolved', 'unavailable']
       .map(state => [state, actions.filter(r => linkState(r) === state).length])),
+    supersededSourceWarnings,
     durations,
   };
 }

@@ -62,6 +62,18 @@ test('identifies source links only when a usable earlier observation is present'
   assert.deepEqual(summarize(records).sourceObservationLink, {resolved:1,unresolved:2,unavailable:1});
 });
 
+test('warns when a recorded newer observation supersedes an input source', () => {
+  const records = [
+    {schemaVersion:2,sequence:1,kind:'observe',outcome:'observed',observationUsable:true},
+    {schemaVersion:2,sequence:2,kind:'click',outcome:'refreshed',observationSequence:1,observationUsable:true},
+    {schemaVersion:2,sequence:3,kind:'click',outcome:'refreshed',observationSequence:1,observationUsable:true},
+    {schemaVersion:2,sequence:4,kind:'click',outcome:'refreshed',observationSequence:3,observationUsable:true},
+  ];
+  const result = summarize(records);
+  assert.equal(result.supersededSourceWarnings, 1);
+  assert.deepEqual(result.sourceObservationLink, {resolved:3,unresolved:0,unavailable:0});
+});
+
 test('summarizes records produced by the real schema-2 recorder', async () => {
   const records = [];
   const window = {id:42,app:'process:mock.exe'};
