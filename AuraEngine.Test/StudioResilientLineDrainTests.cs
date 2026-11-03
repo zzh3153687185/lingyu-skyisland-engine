@@ -24,6 +24,18 @@ public sealed class StudioResilientLineDrainTests
         }
     }
 
+    private sealed class ReadThenCancelReader(OperationCanceledException cancellation) : TextReader
+    {
+        private bool _sent;
+        public override ValueTask<int> ReadAsync(Memory<char> buffer, CancellationToken cancellationToken = default)
+        {
+            if (_sent) return ValueTask.FromException<int>(cancellation);
+            _sent = true;
+            "line\n".AsSpan().CopyTo(buffer.Span);
+            return ValueTask.FromResult(5);
+        }
+    }
+
     [TestMethod]
     public async Task SinkFailureDoesNotStopDrainingAndIsReturned()
     {
@@ -59,6 +71,46 @@ public sealed class StudioResilientLineDrainTests
             await ResilientLineDrain.DrainAsync(reader, 8, (_, _) => throw sinkError));
         Assert.AreSame(sinkError, error.SinkFailure);
         Assert.IsInstanceOfType(error.InnerException, typeof(IOException));
+    }
+
+    [TestMethod]
+    public async Task CancellationAfterSinkFailurePreservesBothAndRemainsCanceled()
+    {
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var cancellation = new OperationCanceledException(cts.Token);
+        var sinkError = new IOException("simulated sink failure");
+        using var reader = new ReadThenCancelReader(cancellation);
+        var task = ResilientLineDrain.DrainAsync(reader, 8, (_, _) => throw sinkError);
+        var error = await Assert.ThrowsExceptionAsync<ResilientLineDrain.CanceledAfterSinkFailureException>(async () => await task);
+        Assert.IsTrue(task.IsCanceled);
+        Assert.AreEqual(cts.Token, error.CancellationToken);
+        Assert.AreSame(cancellation, error.InnerException);
+        Assert.AreSame(sinkError, error.SinkFailure);
+    }
+
+    [TestMethod]
+    public async Task CancellationWithoutPriorSinkFailurePropagatesUnchanged()
+    {
+        using var cts = new CancellationTokenSource();
+        var cancellation = new OperationCanceledException(cts.Token);
+        using var reader = new ReadThenCancelReader(cancellation);
+        var task = ResilientLineDrain.DrainAsync(reader, 8, (_, _) => { });
+        var error = await Assert.ThrowsExceptionAsync<OperationCanceledException>(async () => await task);
+        Assert.IsTrue(task.IsCanceled);
+        Assert.AreSame(cancellation, error);
+    }
+
+    [TestMethod]
+    public async Task CancellationFromSinkIsNotTreatedAsARecoverableFailure()
+    {
+        using var cts = new CancellationTokenSource();
+        var cancellation = new OperationCanceledException(cts.Token);
+        using var reader = new StringReader("line\n");
+        var task = ResilientLineDrain.DrainAsync(reader, 8, (_, _) => throw cancellation);
+        var error = await Assert.ThrowsExceptionAsync<OperationCanceledException>(async () => await task);
+        Assert.IsTrue(task.IsCanceled);
+        Assert.AreSame(cancellation, error);
     }
 
     [TestMethod]

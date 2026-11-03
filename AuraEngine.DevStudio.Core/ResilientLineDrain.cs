@@ -14,6 +14,12 @@ public static class ResilientLineDrain
         public Exception SinkFailure { get; } = sinkFailure;
     }
 
+    public sealed class CanceledAfterSinkFailureException(OperationCanceledException cancellation, Exception sinkFailure)
+        : OperationCanceledException("Reading was canceled after the output sink had already failed.", cancellation, cancellation.CancellationToken)
+    {
+        public Exception SinkFailure { get; } = sinkFailure;
+    }
+
     public static async Task<Result> DrainAsync(TextReader reader, int maxLineChars,
         Action<string, bool> sink, CancellationToken cancellationToken = default)
     {
@@ -36,7 +42,11 @@ public static class ResilientLineDrain
                 }
             }, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception error) when (sinkFailure is not null && error is not OutOfMemoryException and not OperationCanceledException)
+        catch (OperationCanceledException error) when (sinkFailure is not null)
+        {
+            throw new CanceledAfterSinkFailureException(error, sinkFailure);
+        }
+        catch (Exception error) when (sinkFailure is not null && error is not OutOfMemoryException)
         {
             throw new ReadAfterSinkFailureException(error, sinkFailure);
         }
