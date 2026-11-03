@@ -8,6 +8,12 @@ public static class ResilientLineDrain
 {
     public sealed record Result(long LinesRead, long TruncatedLines, Exception? SinkFailure);
 
+    public sealed class ReadAfterSinkFailureException(Exception readFailure, Exception sinkFailure)
+        : IOException("Reading failed after the output sink had already failed.", readFailure)
+    {
+        public Exception SinkFailure { get; } = sinkFailure;
+    }
+
     public static async Task<Result> DrainAsync(TextReader reader, int maxLineChars,
         Action<string, bool> sink, CancellationToken cancellationToken = default)
     {
@@ -15,18 +21,25 @@ public static class ResilientLineDrain
         ArgumentNullException.ThrowIfNull(sink);
         long lines = 0, truncated = 0;
         Exception? sinkFailure = null;
-        await BoundedLineReader.DrainAsync(reader, maxLineChars, (line, wasTruncated) =>
+        try
         {
-            lines++;
-            if (wasTruncated) truncated++;
-            if (sinkFailure is not null) return;
-            try { sink(line, wasTruncated); }
-            catch (Exception error) when (error is not OutOfMemoryException and not OperationCanceledException)
+            await BoundedLineReader.DrainAsync(reader, maxLineChars, (line, wasTruncated) =>
             {
-                // No further sink calls. Continue consuming so this failure alone cannot fill the pipe.
-                sinkFailure = error;
-            }
-        }, cancellationToken).ConfigureAwait(false);
+                lines++;
+                if (wasTruncated) truncated++;
+                if (sinkFailure is not null) return;
+                try { sink(line, wasTruncated); }
+                catch (Exception error) when (error is not OutOfMemoryException and not OperationCanceledException)
+                {
+                    // No further sink calls. Continue consuming so this failure alone cannot fill the pipe.
+                    sinkFailure = error;
+                }
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception error) when (sinkFailure is not null && error is not OutOfMemoryException and not OperationCanceledException)
+        {
+            throw new ReadAfterSinkFailureException(error, sinkFailure);
+        }
         return new Result(lines, truncated, sinkFailure);
     }
 }

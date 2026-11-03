@@ -12,6 +12,18 @@ public sealed class StudioResilientLineDrainTests
             => ValueTask.FromException<int>(new IOException("simulated read failure"));
     }
 
+    private sealed class ReadThenFailReader : TextReader
+    {
+        private bool _sent;
+        public override ValueTask<int> ReadAsync(Memory<char> buffer, CancellationToken cancellationToken = default)
+        {
+            if (_sent) return ValueTask.FromException<int>(new IOException("simulated read failure"));
+            _sent = true;
+            "line\n".AsSpan().CopyTo(buffer.Span);
+            return ValueTask.FromResult(5);
+        }
+    }
+
     [TestMethod]
     public async Task SinkFailureDoesNotStopDrainingAndIsReturned()
     {
@@ -36,6 +48,17 @@ public sealed class StudioResilientLineDrainTests
         using var reader = new FailingReader();
         await Assert.ThrowsExceptionAsync<IOException>(async () =>
             await ResilientLineDrain.DrainAsync(reader, 8, (_, _) => { }));
+    }
+
+    [TestMethod]
+    public async Task ReaderFailureAfterSinkFailureRetainsBothErrors()
+    {
+        using var reader = new ReadThenFailReader();
+        var sinkError = new IOException("simulated sink failure");
+        var error = await Assert.ThrowsExceptionAsync<ResilientLineDrain.ReadAfterSinkFailureException>(async () =>
+            await ResilientLineDrain.DrainAsync(reader, 8, (_, _) => throw sinkError));
+        Assert.AreSame(sinkError, error.SinkFailure);
+        Assert.IsInstanceOfType(error.InnerException, typeof(IOException));
     }
 
     [TestMethod]
