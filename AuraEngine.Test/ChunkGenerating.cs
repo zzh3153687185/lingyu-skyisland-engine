@@ -42,14 +42,15 @@ public class ChunkGenerating
             for (int j = -1; j <= 1; j++)
             {
                 CellData[] grid = world.DataBuffers.Island.Generate(world, i, j);
+                Assert.AreEqual(BlockChunk.CHUNK_SIZE * BlockChunk.CHUNK_SIZE, grid.Length);
 
                 using var writer = new StreamWriter($"chunk_{i}_{j}.txt");
-                for (int t = 0; t < grid.GetLength(1); t++)
+                for (int y = 0; y < BlockChunk.CHUNK_SIZE; y++)
                 {
-                    for (int s = 0; s < grid.GetLength(0); s++)
+                    for (int x = 0; x < BlockChunk.CHUNK_SIZE; x++)
                     {
-                        writer.Write(grid[(s << BlockChunk.CHUNK_SIZE_BIT) | t].ToString());
-                        if (s < grid.GetLength(0) - 1) writer.Write(' ');
+                        writer.Write(grid[x | (y << BlockChunk.CHUNK_SIZE_BIT)].ToString());
+                        if (x < BlockChunk.CHUNK_SIZE - 1) writer.Write(' ');
                     }
                     writer.WriteLine();
                 }

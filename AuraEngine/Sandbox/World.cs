@@ -1,5 +1,8 @@
 ﻿using AuraEngine.Profile;
 
+using System;
+using System.Linq;
+
 namespace AuraEngine.Sandbox;
 
 public class World : IWorldBufferProvider
@@ -47,7 +50,10 @@ public class World : IWorldBufferProvider
         this.GameTicks.Start();
     }
 
-    public bool Disposed { get; private set; } = false;
+    private volatile bool _disposed;
+    private bool _disposeCompleted;
+    private readonly object _disposeLock = new();
+    public bool Disposed => this._disposed;
 
     IIdTables IWorldBufferProvider.IdTable => this.WorldTables;
     ITimeInteracter IWorldBufferProvider.TimeInteracter => this.GlobalData.TimeManager;
@@ -57,9 +63,24 @@ public class World : IWorldBufferProvider
 
     public void Dispose()
     {
-        this.Disposed = true;
-        this.Settings.Save();
-        this.GlobalData.Save();
-        this.Files.SaveAll();
+        // A tick callback cannot join its own thread. Reject before changing state;
+        // request disposal from the scene/application thread instead.
+        if (this.GameTicks.IsCurrentThread)
+            throw new InvalidOperationException("Dispose the world from the scene or application thread, not a world tick callback.");
+
+        lock (this._disposeLock)
+        {
+            if (this._disposeCompleted) return;
+            this._disposed = true;
+            if (!this.GameTicks.Stop(TimeSpan.FromSeconds(5)))
+                throw new TimeoutException("World tick callbacks did not stop within five seconds. World files were not saved; retry disposal after the callback has returned.");
+
+            this.Settings.Save();
+            this.GlobalData.Save();
+            Exception[] failures = this.Files.SaveAll().ToArray();
+            if (failures.Length > 0)
+                throw new AggregateException("One or more world profiles failed to save.", failures);
+            this._disposeCompleted = true;
+        }
     }
 }

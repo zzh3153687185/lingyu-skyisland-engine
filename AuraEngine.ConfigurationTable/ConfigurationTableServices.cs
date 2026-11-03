@@ -1,7 +1,5 @@
 ﻿using AuraEngine.Framework.Initialize;
 using CsvHelper.Configuration;
-using CsvHelper.Delegates;
-using System.Globalization;
 using System.Text;
 
 namespace AuraEngine.ConfigurationTable;
@@ -13,26 +11,52 @@ public static class ConfigurationTableUtils
     [GameInitializer(250)]
     public static void InitializeConfigurationTable()
     {
-        var itemTable = GetRecordFromTable("table_item.csv");
+        const string tableFilename = "table_item.csv";
+        try
+        {
+            using CsvReader itemTable = (CsvReader)GetRecordFromTable(tableFilename);
+            if (!itemTable.Read()) throw new InvalidDataException($"Configuration table '{tableFilename}' has no header.");
+            itemTable.ReadHeader();
+            while (itemTable.Read())
+            {
+                // CsvHelper processes quoted fields lazily. Access every field so
+                // initialization verifies syntax without inventing item value types.
+                for (int column = 0; column < itemTable.Parser.Count; column++)
+                    _ = itemTable.GetField(column);
+            }
+        }
+        catch (CsvHelperException exception)
+        {
+            throw new InvalidDataException($"Invalid configuration table '{tableFilename}'.", exception);
+        }
     }
 
     static CsvConfiguration _defaultConfig = new(new("zh-CN"))
     {
-        Delimiter = "|", 
-        Encoding = Encoding.UTF8,   
-        HasHeaderRecord = true,   
-        MissingFieldFound = null,   
-        HeaderValidated = null,  
-        BadDataFound = null  
+        Delimiter = "\t",
+        Encoding = Encoding.UTF8,
+        HasHeaderRecord = true,
+        DetectColumnCountChanges = true
     };
 
+    /// <summary>
+    /// Opens a TAB-delimited table before its first read. The returned object is a
+    /// <see cref="CsvReader"/>; the caller must dispose it to close the owned stream.
+    /// </summary>
     public static object GetRecordFromTable(string tableFilename)
     {
-        using StreamReader sr = new(
-            Path.Combine(Profile.FileBuffer.ProfileDirectory, TableDirectory, tableFilename)
+        StreamReader sr = new(
+            Path.Combine(Profile.FileBuffer.ProfileDirectory, TableDirectory, tableFilename),
+            Encoding.UTF8, detectEncodingFromByteOrderMarks: true
         );
-        CsvReader reader = new(sr, _defaultConfig );
-        return reader;
-
+        try
+        {
+            return new CsvReader(sr, _defaultConfig, leaveOpen: false);
+        }
+        catch
+        {
+            sr.Dispose();
+            throw;
+        }
     }
 }

@@ -1,0 +1,22 @@
+{
+  "Root": "C:\\AuraEngineStudio\\.dev-studio\\qa\\manifest-b9812ac568f44e209f1c15d73b54a1bf\\empty-directory",
+  "ManifestFileCount": 2,
+  "Truncated": false,
+  "DifferenceCount": 2,
+  "SchemaVersion": 1,
+  "CheckedAtUtc": "2026-10-28T09:59:44.8451853+00:00",
+  "ActualFileCount": 0,
+  "Differences": [
+    {
+      "Relative": "a.txt",
+      "Reason": "missing-file"
+    },
+    {
+      "Relative": "sub\\b.txt",
+      "Reason": "missing-file"
+    }
+  ],
+  "Passed": false,
+  "ManifestPath": "C:\\AuraEngineStudio\\.dev-studio\\qa\\manifest-b9812ac568f44e209f1c15d73b54a1bf\\empty-actual\\manifest.json",
+  "ExpectedFileCount": 2
+}

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="WindowTitle" xml:space="preserve"><value>灵域天空岛 · 开发工作台</value></data>
+  <data name="UiLogDropped" xml:space="preserve"><value>待显示队列已丢弃 {0} 条较早输出；显示历史和文件日志也有各自限制。</value></data>
+  <data name="Brand" xml:space="preserve"><value>AURAENGINE  /  DEVELOPMENT STUDIO</value></data>
+  <data name="Heading" xml:space="preserve"><value>开发工作台</value></data>
+  <data name="Subtitle" xml:space="preserve"><value>选择版本与测试点，运行真实游戏，查看数据与问题</value></data>
+  <data name="Version" xml:space="preserve"><value>运行版本</value></data>
+  <data name="Node" xml:space="preserve"><value>启动节点 / 运行中跳转目标</value></data>
+  <data name="Snapshot" xml:space="preserve"><value>测试资料副本</value></data>
+  <data name="BuildBefore" xml:space="preserve"><value>启动 / 重启前增量构建</value></data>
+  <data name="Launch" xml:space="preserve"><value>构建并启动</value></data>
+  <data name="BuildOnly" xml:space="preserve"><value>仅构建所选版本</value></data>
+  <data name="Restart" xml:space="preserve"><value>保存并快速重启</value></data>
+  <data name="Jump" xml:space="preserve"><value>进入所选测试节点</value></data>
+  <data name="Stop" xml:space="preserve"><value>保存并停止</value></data>
+  <data name="ForceStop" xml:space="preserve"><value>强制停止（可能丢失未保存状态）</value></data>
+  <data name="CaptureName" xml:space="preserve"><value>停止后保存副本 · 英文名称</value></data>
+  <data name="Capture" xml:space="preserve"><value>捕获当前测试资料</value></data>
+  <data name="Fetch" xml:space="preserve"><value>拉取远端分支信息</value></data>
+  <data name="FPS" xml:space="preserve"><value>帧率</value></data>
+  <data name="Memory" xml:space="preserve"><value>托管内存</value></data>
+  <data name="Scene" xml:space="preserve"><value>当前场景</value></data>
+  <data name="RuntimeData" xml:space="preserve"><value>运行数据</value></data>
+  <data name="Logs" xml:space="preserve"><value>构建与运行日志</value></data>
+  <data name="Errors" xml:space="preserve"><value>错误与堆栈</value></data>
+  <data name="OpenSession" xml:space="preserve"><value>打开会话资料</value></data>
+  <data name="NoSession" xml:space="preserve"><value>每次启动创建独立会话，普通玩家存档不会被用作测试输入。</value></data>
+  <data name="FreshState" xml:space="preserve"><value>新建隔离测试资料</value></data>
+  <data name="Welcome" xml:space="preserve"><value>工作台已就绪。选择版本与节点后启动；调试数据在游戏加载完成后更新。</value></data>
+  <data name="Idle" xml:space="preserve"><value>就绪 · 尚未启动</value></data>
+  <data name="Working" xml:space="preserve"><value>正在处理，请查看日志</value></data>
+  <data name="Running" xml:space="preserve"><value>游戏运行中</value></data>
+  <data name="Exited" xml:space="preserve"><value>进程已退出 · 代码</value></data>
+  <data name="DataHint" xml:space="preserve"><value>运行游戏后，此处显示真实场景、角色、世界和内容模块数据。&#10;&#10;C# 修改通过增量构建与重启生效；测试节点和资料副本用于减少重复操作。</value></data>
+  <data name="WaitingData" xml:space="preserve"><value>正在等待游戏诊断连接。可在日志页查看启动进度。</value></data>
+  <data name="NoProtocol" xml:space="preserve"><value>此历史版本仅支持普通启动。可查看输出日志与退出码；运行数据和节点跳转未接入。</value></data>
+  <data name="Error" xml:space="preserve"><value>开发工作台</value></data>
+  <data name="OperationFailed" xml:space="preserve"><value>操作失败 · 查看日志与错误页</value></data>
+  <data name="RefreshError" xml:space="preserve"><value>数据读取问题</value></data>
+  <data name="CloseWithGame" xml:space="preserve"><value>游戏仍在运行。是否先保存并退出游戏，再关闭工作台？</value></data>
+  <data name="ForceStopConfirm" xml:space="preserve"><value>强制停止会跳过正常保存，可能丢失当前测试状态。确定终止本次工作台启动的游戏进程？</value></data>
+  <data name="SourceMissing" xml:space="preserve"><value>未找到版本源码目录。</value></data>
+  <data name="InvalidCommit" xml:space="preserve"><value>远端版本未解析为有效提交，请先拉取分支信息。</value></data>
+  <data name="Fetched" xml:space="preserve"><value>远端分支信息已更新；本地未提交改动保持原样。</value></data>
+  <data name="StopBeforeBuild" xml:space="preserve"><value>请先停止游戏，再构建其源码。</value></data>
+  <data name="AlreadyRunning" xml:space="preserve"><value>已有游戏进程，请先停止或使用快速重启。</value></data>
+  <data name="BuildFirst" xml:space="preserve"><value>没有找到可运行产物，请启用启动前构建。</value></data>
+  <data name="SnapshotVersionWarning" xml:space="preserve"><value>副本来自不同代码版本；请检查兼容性。原提交：</value></data>
+  <data name="LaunchFailed" xml:space="preserve"><value>游戏进程未能启动。</value></data>
+  <data name="SessionStarted" xml:space="preserve"><value>已启动隔离会话 · PID</value></data>
+  <data name="NotRunning" xml:space="preserve"><value>游戏尚未运行。</value></data>
+  <data name="ProtocolNotReady" xml:space="preserve"><value>诊断通道尚未准备好，或当前版本不支持。</value></data>
+  <data name="CommandSent" xml:space="preserve"><value>已发送命令</value></data>
+  <data name="CommandResult" xml:space="preserve"><value>命令结果</value></data>
+  <data name="CommandRejected" xml:space="preserve"><value>游戏拒绝了命令</value></data>
+  <data name="ForceStopped" xml:space="preserve"><value>进程已强制停止。此会话未保证正常保存。</value></data>
+  <data name="StopTimedOut" xml:space="preserve"><value>尚未完成正常退出。请检查错误页；必要时使用明确的强制停止按钮。</value></data>
+  <data name="ProcessExited" xml:space="preserve"><value>游戏进程退出 · 代码</value></data>
+  <data name="StopBeforeSnapshot" xml:space="preserve"><value>捕获前必须正常停止游戏，避免不完整存档。</value></data>
+  <data name="Captured" xml:space="preserve"><value>已捕获测试资料副本</value></data>
+  <data name="CommandFailed" xml:space="preserve"><value>构建或命令失败，退出码：</value></data>
+  <data name="CompilerMissing" xml:space="preserve"><value>未找到工程匹配版本的内容编译器，请先构建。</value></data>
+  <data name="ChooseVersion" xml:space="preserve"><value>请选择运行版本。</value></data>
+  <data name="ChooseNode" xml:space="preserve"><value>请选择测试节点。</value></data>
+  <data name="Status_loading" xml:space="preserve"><value>正在加载资源</value></data>
+  <data name="Status_running" xml:space="preserve"><value>运行中 · 诊断已连接</value></data>
+  <data name="Status_stopping" xml:space="preserve"><value>正在保存并退出</value></data>
+  <data name="Status_crashed" xml:space="preserve"><value>发生异常 · 查看错误页</value></data>
+  <data name="Status_exited" xml:space="preserve"><value>正常退出</value></data>
+  <data name="Status_terminated" xml:space="preserve"><value>已终止</value></data>
+  <data name="Status_starting" xml:space="preserve"><value>正在启动诊断</value></data>
+  <data name="SnapshotWarning" xml:space="preserve"><value>已跳过无效的副本资料：</value></data>
+  <data name="NormalExitRequired" xml:space="preserve"><value>仅可捕获正常退出并完成保存的会话。请先检查退出错误。</value></data>
+  <data name="UnknownBuild" xml:space="preserve"><value>未记录构建来源</value></data>
+  <data name="DirtyBuild" xml:space="preserve"><value> + 本地修改</value></data>
+  <data name="StaleBuildWarning" xml:space="preserve"><value>警告：当前产物的来源未记录，或源码已变化。请启用启动前构建，再进行版本验收。</value></data>
+  <data name="SourceChangedDuringBuild" xml:space="preserve"><value>构建期间源码发生变化，本次未启动游戏。请等待编辑完成后重新构建。</value></data>
+  <data name="SummaryUnknown" xml:space="preserve"><value>未提供</value></data>
+  <data name="SummaryNone" xml:space="preserve"><value>无</value></data>
+  <data name="SummaryYes" xml:space="preserve"><value>是</value></data>
+  <data name="SummaryNo" xml:space="preserve"><value>否</value></data>
+  <data name="SummaryProcessRunning" xml:space="preserve"><value>进程仍在运行</value></data>
+  <data name="SummaryProcessExited" xml:space="preserve"><value>进程已退出，代码 {0}</value></data>
+  <data name="SummaryProcessNotRunning" xml:space="preserve"><value>没有运行中的进程</value></data>
+  <data name="SummarySession" xml:space="preserve"><value>会话：{0} · {1} · 诊断ID {2} · PID {3}（数据 {6}） · {4}；诊断状态：{5}</value></data>
+  <data name="SummaryNormalRun" xml:space="preserve"><value>普通旅程（normal）</value></data>
+  <data name="SummaryDeveloperRun" xml:space="preserve"><value>开发测试（developer）</value></data>
+  <data name="SummaryFreshness" xml:space="preserve"><value>数据：{0} · 发布于 {1}　{2}{3}</value></data>
+  <data name="SummaryAge" xml:space="preserve"><value>{0} 秒前发布</value></data>
+  <data name="SummaryClockAhead" xml:space="preserve"><value>时钟异常：发布时间在未来</value></data>
+  <data name="SummaryLastSnapshot" xml:space="preserve"><value>【末次数据，不代表当前仍在游玩】</value></data>
+  <data name="SummaryFieldWarning" xml:space="preserve"><value>【字段缺损或模块诊断错误，详见原始 JSON】</value></data>
+  <data name="SummaryData_NoSession" xml:space="preserve"><value>尚无会话</value></data>
+  <data name="SummaryData_NoProtocol" xml:space="preserve"><value>此版本未报告诊断协议，不推断游戏模式</value></data>
+  <data name="SummaryData_WaitingForData" xml:space="preserve"><value>等待或未能读取本会话数据</value></data>
+  <data name="SummaryData_InvalidState" xml:space="preserve"><value>诊断根结构无效，未采用其中指标</value></data>
+  <data name="SummaryData_UnsupportedSchema" xml:space="preserve"><value>未提供受支持的数据版本，未采用其中指标</value></data>
+  <data name="SummaryData_IdentityUnverified" xml:space="preserve"><value>未能按真实进程核对身份，未采用其中指标</value></data>
+  <data name="SummaryData_IdentityMismatch" xml:space="preserve"><value>数据与当前进程或版本不符，未采用其中指标</value></data>
+  <data name="SummaryMode" xml:space="preserve"><value>模式：{0}；构建 {3}；夹具 {4}；存档ID {5}；观察启用 {1} / 暂停 {2}</value></data>
+  <data name="SummaryOperation" xml:space="preserve"><value>操作：{0}；面板 {1}；有焦点 {2} / 世界计时 {3} / 等待松键 {4}</value></data>
+  <data name="SummaryLastOperation" xml:space="preserve"><value>末次操作：{0}；面板 {1}；有焦点 {2} / 世界计时 {3} / 等待松键 {4}</value></data>
+  <data name="SummaryEquipmentMissing" xml:space="preserve"><value>手持与装备：本版本未提供实时字段；背包中有物品不代表已手持或已装备。</value></data>
+  <data name="SummaryEmptySlot" xml:space="preserve"><value>空槽</value></data>
+  <data name="SummaryNoInstanceId" xml:space="preserve"><value>无实例ID</value></data>
+  <data name="SummaryFirstInventoryGlider" xml:space="preserve"><value>按库存顺序首个</value></data>
+  <data name="SummaryEquipment" xml:space="preserve"><value>手持：快捷槽 {0} · {1} · 实例 {2}；飞行铜翼实例 {3}（{4}）</value></data>
+  <data name="SummaryLastEquipment" xml:space="preserve"><value>末次手持：快捷槽 {0} · {1} · 实例 {2}；末次飞行铜翼实例 {3}（{4}）</value></data>
+  <data name="SummaryEquipmentDetail" xml:space="preserve"><value>报告槽位（0基）：{0}
+手持物品：{1}
+手持实例：{2}
+飞行选用实例：{3}
+飞行选择规则：{4}。这不是独立装备开关；无实例ID不等于未携带铜翼。</value></data>
+</root>

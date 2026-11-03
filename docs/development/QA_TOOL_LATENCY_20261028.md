@@ -1,0 +1,77 @@
+# AI实机操作耗时记录候选
+
+这是INFRA / RESEARCH的小型采样工具，对应研究台账R01的实时操作延迟。它不自主选择窗口、坐标或动作，不循环玩游戏，不发送文本，不接触认证、网络或存档。游戏仍是协作方法的验证载体；工具时序不能替代展示质量、玩家体验和人工Review。
+
+## 使用边界
+
+`scripts/qa/sky-session-recorder.mjs`只包装官方`sky.get_window_state`、`sky.click`和`sky.press_key`。调用者先按computer-use技能初始化`@oai/sky`，从实际返回对象选定唯一合法目标窗口，确认截图确为目标、电脑可用及本次安全守护，再把真实`sky`传入。模块检查窗口形状及后续身份相等，不宣称能证明对象来源或截图内容正确。
+
+保留技能规定的两cell节奏：第一cell观察并停下，人工/模型读取画面；第二cell只做一个已决定动作并立即刷新。不连续拼接多个输入，不自动重试。任何绕过模块的输入、焦点/布局改变或其他工具交互后，调用`invalidate()`，在新cell重新观察。
+
+```js
+globalThis.createRecorder = (await import('file:///C:/AuraEngineStudio/scripts/qa/sky-session-recorder.mjs')).createSkySessionRecorder;
+globalThis.latencyRecords = [];
+globalThis.recorder = createRecorder({
+  sky,
+  sink: record => { latencyRecords.push(record); },
+  tags: { version: '填写实际构建', mode: '填写实际模式', resolution: '填写实测尺寸', scenario: 'Studio-summary' },
+});
+// cell 1：先观察，读完输出后停止。
+globalThis.sample = await recorder.observe(studio, { include_screenshot: true, include_text: true });
+nodeRepl.write(sample.state.accessibility?.tree ?? '');
+```
+
+另一个cell，填刚才实际观察到的索引（不照抄示例数字）：
+
+```js
+globalThis.sample = await recorder.click({ state: sample.state, element_index: observedIndex }, { include_screenshot: true, include_text: true });
+nodeRepl.write(JSON.stringify({ timing: sample.record, logStatus: sample.logStatus }));
+```
+
+坐标动作必须同时给当前截图的`screenshotId`、`x`、`y`。按键接口为`recorder.pressKey({ state: sample.state, key: 'Escape' }, refreshOptions)`，拒绝Windows/Meta快捷键。模块只提供这三种主动调用及`invalidate()`；没有调度器、自动恢复或键鼠后台线程。
+
+## 记录内容与解释
+
+10/28后续候选升级schemaVersion=2：`capture`只保存本次sky返回的截图数及各帧width/height，`observationCapture`保存该次输入所依据的旧观察尺寸，坐标输入另记所选截图的`inputFrame`。大小缺失/无效保持null，刷新失败时新capture仍null；最多保存16帧尺寸并标记截断，不保存截图ID、URL、内容或其他字段。旧schema1日志保持原样，不回填。
+
+这些字段是**sky捕获图的逻辑边界**，不是游戏backbuffer、物理屏幕、DPI或渲染分辨率。调用者的resolution标签仍是声明，不随窗口自动改写，不能与实际capture混为一项；版本/模式也仍需另外核对。它补的是R20所见标签失效的观测缺口，没有自动识别画面内容、加速操作或消除实时控制间隔。
+
+该升级本机14/14检查通过，另有实际游戏5条观察/输入采样，完整记录了小→大→小窗口尺寸及关闭后的capture=null；见[尺寸采样QA](QA_CAPTURE_METADATA_20261028.md)。下方8项与旧5步数字保留原时点，不倒改历史记录。
+
+后续失效竞态修正：`invalidate()`增加代次，截图或输入后刷新尚未返回时作废，迟到的结果不能重新成为可输入观察。`observationUsable`表示捕获完成时是否接受该观察；调用者仍须通过记录器做下一步检查。它不会撤回已发出的输入，也不会省略其后刷新；捕获结果可供核实，失效后必须新cell重新observe。新增两个受控Promise回归，Node总16/16本机通过；真实UI补验另记，旧14项及历史日志不回填。
+
+- 每次操作记录UTC、monotonic起止、操作类别、窗口ID、应用basename以及显式标签。白名单标签为version/build/mode/resolution/scenario，不自动推测版本、分辨率、模式或暂停状态。
+- `observeMs`是一次观察API耗时；`decisionGapMs`是前一次返回观察到输入调用开始的间隔，包含模型、工具传输、记录写出和外部等待，**不能称纯模型推理时间**。
+- `inputApiMs`是一个输入API的等待时间，不证明游戏已经采纳动作；`refreshMs`是随后的刷新API耗时。`api-acknowledged`只表示API已正常返回，实际效果还需读取新画面和游戏诊断。
+- 默认不记录输入键值、坐标、索引、窗口标题、完整进程路径、异常消息、屏幕文本、截图payload、会话JSON或token。sink由调用者提供，模块自身不读写磁盘和网络；调用者不得在标签或sink中加入凭据。截图仍由官方sky正常返回供当次观察，模块不会复制截图进日志。
+- 输入开始前旧state立即失效。输入失败或刷新失败均抛`SkyRecorderError`，`retrySafe=false`、`state=null`，记录失败阶段；输入API失败时结果未知，刷新失败时保留API已返回这一事实但应用效果仍未知。必须新cell观察后重新判断，不能复用旧坐标。
+- sink失败单独以`logStatus='failed'`返回/附在错误上，不重试输入，不把已发生输入说成没有发送。若输入与sink同时失败，错误仍保留`inputOutcome='unknown'`。成功刷新但sink失败仍有新state，操作者须保存返回的record或明确标记证据缺失。
+- 缺少/旧观察、截图ID不符和并发操作在调用sky前拒绝。UTC可能被系统校时，耗时用monotonic；逆行或无效monotonic差值记null，不伪装成0。
+
+## 验证与待采样
+
+纯Node测试入口：`node --test scripts/qa/sky-session-recorder.test.mjs`，使用已有Node 20或更新运行时、固定时钟与合法形状的假sky，不安装npm依赖、不启动GUI、游戏或.NET。本机根复核8/8通过、退出0；CI另设相同检查，真实远端结果另记。这个QA脚本不影响普通游戏包的运行依赖。涵盖一个输入与紧接刷新、观察过期、输入/刷新失败失效、sink失败与未知结果、当前截图校验、敏感payload不进日志及并发拒绝。
+
+2026-10-28实际使用已有runtime `C:/Users/97216/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe` 执行上述入口：**8/8通过，退出0**，最后一轮约124ms。失败用例还核对输入失败的已耗API时间及刷新失败的已耗刷新时间，未知的是应用效果，不把已知等待时间抹成空白。没有安装依赖或访问真实sky。
+
+本次子任务尚未进行真实GUI采样；根任务需要在实际新Studio界面采集3–5步，把真实构建/模式/尺寸和各条耗时记录附在此文或QA证据中。此处不预填延迟，不将假sky耗时当实测，更不据3–5步宣称整体效率提高。
+
+## 根实机采样补记
+
+2026-10-28 09:50，工作台为Dawn66ce587本机构建的Release；电脑空闲，WPF初始1280×850。按顺序实际打开版本菜单、选晨岛、打开节点菜单、选飞行准备、点击构建启动，前五次输入数据如下（毫秒，四舍五入）：
+
+| 动作 | 观察结束到输入 | 输入API | 随后刷新 |
+| --- | ---: | ---: | ---: |
+| 打开版本 | 3925 | 123 | 264 |
+| 选择晨岛 | 3517 | 121 | 163 |
+| 打开节点 | 4321 | 121 | 275 |
+| 选择节点 | 4184 | 121 | 163 |
+| 构建并启动 | 5017 | 121 | 576 |
+
+这是单次小样本描述，不代表均值、效率改善或纯推理耗时；点击构建的API返回也不等于异步构建已完成。随后真实游戏两次恢复和木→铜刃→空槽操作的日志另留在Dawn `docs/development/evidence/20261028/equipment/input-timing.jsonl`。结束时共34条观察/输入记录，两个调用者各有独立sequence，联合键应含scenario，不能只用sequence去重。
+
+关闭工具那次输入API已返回、刷新失败（目标窗口已经不存在）；记录保留unknown及refresh阶段，另用实际窗口列表/进程退出核实关闭，不重发点击。它是“输入结果与观测结果分开”的真实案例，不是游戏崩溃。
+
+**标签限制**：本次工作台标签在初始化后没有随尺寸改变；后续最小窗口调整的记录仍带初始尺寸标签，因此不能据该标签宣称当时仍1280×850。只以上表前五步作同尺寸样本；其余尺寸以相应截图和调整记录为准。后续操作者改变尺寸、模式或版本后必须作废旧观察，并创建带新标签的记录器，不能把自填标签当自动测量或事后改原始日志。
+
+数据足以表明本次几个简单交互也存在秒级观察—输入间隔，不能回填为此前QA13未采样步骤的延迟，不能证明全部实时游戏不可由AI测试；默认Release连续节奏仍需独立验收。
