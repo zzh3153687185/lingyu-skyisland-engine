@@ -226,7 +226,14 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
                 else if(_linkingMode)HandleLinkDrag();
                 else
                 {
-                    if(GameStates.KeyInput.OnPress(Keys.E))Interact();
+                    if(GameStates.KeyInput.OnPress(Keys.E))
+                    {
+                        Interact();
+                        // Dialogue and travel prompts pause immediately; equipment
+                        // windows remain realtime as in the existing overlay policy.
+                        if(_save.PlayerHP>0&&_overlay.Length>0&&_overlay is not "device" and not "storage" and not "production")
+                        {SceneData.World.GlobalData.TimeFlow=false;SyncPlayer();return;}
+                    }
                     if(GameStates.KeyInput.OnPress(Keys.Q))Eat("dawn.berry");
                     if(GameStates.KeyInput.OnPress(Keys.R))Eat("dawn.healing_paste");
                     if(MouseSystem.IsLeftClick())
