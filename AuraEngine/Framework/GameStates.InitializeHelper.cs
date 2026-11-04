@@ -1,10 +1,14 @@
 ﻿using AuraEngine.Framework.Initialize;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Profile;
+using AuraEngine.AssetLoading;
+using AuraEngine.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
+using System.Reflection.PortableExecutable;
 using System.Threading;
 
 namespace AuraEngine.Framework
@@ -110,6 +114,7 @@ namespace AuraEngine.Framework
                     }
                 }
                 _initializeData.InitializeMethods = initializeMethods;
+                int completed = 0;
                 while (queue.Count > 0)
                 {
                     var method = queue.Dequeue();
@@ -120,8 +125,10 @@ namespace AuraEngine.Framework
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"Error invoking initializer method {method.Name} in {method.DeclaringType?.FullName ?? "Global"}: {ex.Message}");
+                        Exception cause = ex is TargetInvocationException { InnerException: Exception inner } ? inner : ex;
+                        throw new ResourceFaultException(LoadingErrors.Format("InitializerFailed", method.DeclaringType?.FullName ?? string.Empty, method.Name), cause);
                     }
+                    completed++;
                     Interlocked.Increment(ref _initializeData.initializedMethodCount);
                     foreach(var to in edges[method])
                     {
@@ -133,7 +140,9 @@ namespace AuraEngine.Framework
                             queue.Enqueue(to, attr.EstimatedWorkTime);
                         }
                     }
-                } 
+                }
+                if (completed != initializeMethods.Count)
+                    throw new ResourceFaultException(LoadingErrors.Format("InitializerCycle", completed, initializeMethods.Count));
             }
 
             public static Assembly[] LoadAssemblies()
@@ -151,18 +160,33 @@ namespace AuraEngine.Framework
 
                 foreach (string dllPath in paths)
                 {
-                    try
-                    {
-                        Assembly assembly = Assembly.LoadFrom(dllPath);
-                        assemblies.Add(assembly);
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Cannot load {Path.GetFileName(dllPath)}: {ex.Message}");
-                    }
+                    Assembly? assembly = LoadManagedAssembly(dllPath);
+                    if (assembly is not null) assemblies.Add(assembly);
                 }
 
                 return [.. assemblies];
+            }
+
+            private static Assembly? LoadManagedAssembly(string dllPath)
+            {
+                try
+                {
+                    // Self-contained output also contains native PE libraries. They are not
+                    // initializer candidates; a damaged managed assembly must still fail visibly.
+                    using FileStream stream = File.OpenRead(dllPath);
+                    using PEReader reader = new(stream);
+                    if (!reader.HasMetadata) return null;
+                    AssemblyName identity=AssemblyName.GetAssemblyName(dllPath);
+                    // Self-contained packages include the CLR's own core library. It cannot be
+                    // loaded a second time from disk; reuse the already bound identity.
+                    Assembly? bound=AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a=>a.FullName==identity.FullName);
+                    if(bound is not null)return bound;
+                    return Assembly.LoadFrom(dllPath);
+                }
+                catch (Exception exception)
+                {
+                    throw new ResourceFaultException(LoadingErrors.Format("AssemblyLoadFailed", Path.GetFullPath(dllPath)), exception);
+                }
             }
         }
     }

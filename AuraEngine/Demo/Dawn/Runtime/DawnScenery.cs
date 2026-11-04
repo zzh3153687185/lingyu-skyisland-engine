@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+
+namespace AuraEngine.Demo.Dawn.Runtime;
+
+/// <summary>Presentation only: an existing texture and a foot anchor, with no item or collider.</summary>
+public readonly record struct DawnSceneryProp(
+    string Id, string Texture, double X, double Y, float Width, float Height,
+    bool MatchesExistingCollision = false);
+
+/// <summary>
+/// A small, hand-composed set of landmark frames. WorldArt may render these as transient props;
+/// this class never attaches itself to a session, creates resources, or modifies the map.
+/// Hide a prop when OverlapsFootprint finds a player-built device, and reserve resource points
+/// even while their nodes are depleted. Decorative trees/flowers are not harvest targets.
+/// </summary>
+public static class DawnScenery
+{
+    private static readonly DawnSceneryProp[] Candidates =
+    {
+        // An asymmetric frame around the opening: leave the book, elder, door and exit in light.
+        Tree("cave.west",-26.5,-11,2.4f,3.8f),
+        Tree("cave.north",-23,-18,2.3f,3.6f),
+        Tree("cave.east",-12.5,-16.5,2.2f,3.5f),
+        Small("cave.moss.01","over_grass1.png",-24,-15.4,.8f,.5f),
+        Small("cave.moss.02","over_grass0.png",-22.7,-16.3,.8f,.5f),
+
+        // A grove off the left edge of the home clearing, not random trees across the work yard.
+        Tree("home.grove.01",-16,3,2.5f,3.8f),
+        Tree("home.grove.02",-16,7,2.2f,3.6f),
+        Tree("home.grove.03",-13,10,2.4f,3.7f),
+        Small("home.understory.01","over_grass1.png",-15,8,.9f,.6f),
+        Small("home.understory.02","over_grass0.png",-14,9.6,.8f,.5f),
+        Small("home.flowers.01","over_flower_blue.png",-13.7,5.8,.65f,.65f),
+        Small("home.flowers.02","over_flower_blue.png",-14.4,6.4,.55f,.55f),
+
+        // The spring's north bank frames the reserved, empty production apron to its south.
+        Tree("spring.grove.01",-1,-15,2.3f,3.6f),
+        Tree("spring.grove.02",3,-16,2.5f,3.8f),
+        Tree("spring.grove.03",5,-17,2.2f,3.5f),
+        Small("spring.bank.01","over_grass1.png",3.8,-14.2,.9f,.55f),
+        Small("spring.flowers.01","over_flower_blue.png",.3,-13.5,.65f,.65f),
+        Small("spring.flowers.02","over_flower_pink.png",1,-14,.55f,.55f),
+
+        // Small outer anchors keep the departure apron open and point along the cliff edge.
+        Small("takeoff.stone.01","over_gravel1.png",27,-5,1.1f,.75f),
+        Small("takeoff.stone.02","over_gravel0.png",24,7.5,.85f,.65f),
+        Small("relic.stone.01","over_gravel1.png",13,-21,1.1f,.8f),
+        Small("relic.stone.02","over_gravel0.png",23,-16,.9f,.65f),
+        Small("relic.flowers.01","over_flower_blue.png",22,-18.5,.65f,.65f),
+
+        // These two rocks visualize the boulders already present in DawnMap.Walkable.
+        // MatchesExistingCollision documents the correspondence; never add another collider.
+        new("dawn.scenery.ridge.cover.north","Textures/over_gravel1.png",65,-3,2.4f,1.8f,true),
+        new("dawn.scenery.ridge.cover.south","Textures/over_gravel0.png",70,3,2.4f,1.8f,true),
+        Tree("ridge.north.01",63,-6,2.3f,3.6f),
+        Tree("ridge.north.02",72,-6,2.5f,3.8f),
+
+        // Two distant silhouettes leave the arrival gateway and walkable ending scene legible.
+        Tree("arrival.west",141,-6,2.4f,3.8f),
+        Tree("arrival.east",159,5,2.4f,3.7f),
+        Small("arrival.flowers.01","over_flower_yellow.png",144,-4,.65f,.65f)
+    };
+
+    // The exact current interaction/resource positions are deliberately reserved. The consumer
+    // should additionally filter live device bounds; these reservations do not create collision.
+    private static readonly (double X,double Y,double Radius)[] ReservedPoints =
+    {
+        (-18,-12,2.5),(-16.5,-12,2.1),(-23,-12,2.1),(-2,0,3.5),(27,0,2.2),
+        (18,-18,2.6),(60,0,2.2),(67,0,1.7),(150,0,3),
+        (-12,0,1.6),(-9,4,1.6),(-7,7,1.6),(-5,3,1.6),
+        (-4,-6,1.6),(-8,-4,1.6),(-10,8,1.6),(1,7,1.6),(5,8,1.6),
+        (-4,11,1.6),(-1,14,1.6),(5,13,1.6),(12,12,1.6),(18,9,1.6),
+        (7,-9,1.6),(9,-10,1.6),(12,-10,1.6),(15,-8,1.6),
+        (-5,-4,1.6),(-3,-5,1.6),(2,-7,1.6),(-7,-1,1.6),(-3,5,1.6),(4,6,1.6)
+    };
+
+    public static IReadOnlyList<DawnSceneryProp> Props { get; } = Array.AsReadOnly(CreateProps());
+
+    private static DawnSceneryProp Tree(string id,double x,double y,float width,float height)
+        => new("dawn.scenery."+id,"Textures/over_oak_tree.png",x,y,width,height);
+
+    private static DawnSceneryProp Small(string id,string texture,double x,double y,float width,float height)
+        => new("dawn.scenery."+id,"Textures/"+texture,x,y,width,height);
+
+    private static DawnSceneryProp[] CreateProps()
+    {
+        var result=new List<DawnSceneryProp>();
+        foreach (var prop in Candidates)
+        {
+            if (!DawnMap.IsGround(prop.X,prop.Y)) continue;
+            double radius=Math.Max(.3,prop.Width*.45);
+            if (!prop.MatchesExistingCollision && DawnGroundArt.GuidePathDistance(prop.X,prop.Y)<radius+1.1) continue;
+            // Keep this entire zone available for the first production network and later replanning.
+            if (OverlapsFootprint(prop,5,-11,20,17,.7)) continue;
+            bool reserved=false;
+            foreach (var point in ReservedPoints)
+                if (Distance(prop.X,prop.Y,point.X,point.Y)<radius+point.Radius) { reserved=true; break; }
+            if (!reserved) result.Add(prop);
+        }
+        return result.ToArray();
+    }
+
+    /// <summary>Caller checks all saved resource nodes, including depleted ones, before drawing.</summary>
+    public static bool OverlapsPoint(DawnSceneryProp prop,double x,double y,double clearance=1.6)
+        => Distance(prop.X,prop.Y,x,y)<Math.Max(.3,prop.Width*.45)+clearance;
+
+    /// <summary>Caller hides decoration intersecting any live device footprint; this never moves it.</summary>
+    public static bool OverlapsFootprint(DawnSceneryProp prop,double x,double y,double width,double height,double margin=.6)
+    {
+        double radius=Math.Max(.3,prop.Width*.45)+margin;
+        double nearestX=Math.Clamp(prop.X,x,x+width),nearestY=Math.Clamp(prop.Y,y,y+height);
+        return Distance(prop.X,prop.Y,nearestX,nearestY)<radius;
+    }
+
+    private static double Distance(double x,double y,double a,double b)
+        => Math.Sqrt((x-a)*(x-a)+(y-b)*(y-b));
+}

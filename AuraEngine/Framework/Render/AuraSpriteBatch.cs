@@ -345,7 +345,10 @@ namespace AuraEngine.Framework.Render
 
             this._batcher.Insert(new VertexItem(texture, this.TextureSortKey(depth), indices, vpctVertexs, specificShader ?? this._effect));
         }
-        public unsafe void DrawString(FontWrapper font, string text, vec2 position, Color color, IShader? specificShader = null)
+        public void DrawString(FontWrapper font, string text, vec2 position, Color color, IShader? specificShader = null)
+            => DrawString(font, text, position, color, specificShader, null);
+
+        public unsafe void DrawString(FontWrapper font, string text, vec2 position, Color color, IShader? specificShader, SamplerState? samplerState)
         {
             SpriteFont spriteFont = font.Font;
             this.CheckValid(spriteFont, text);
@@ -390,6 +393,7 @@ namespace AuraEngine.Framework.Render
                     _uvBR = _texCoordBR / spriteFont.Texture.Size; 
                     SpriteBatchItem spriteBatchItem;
                     spriteBatchItem = new RectangleItem(vector.X, vector.Y, (float)ptr2->BoundsInTexture.Width, (float)ptr2->BoundsInTexture.Height, color, _uvTL, _uvBR, 0.0f, spriteFont.Texture, sortKey, specificShader ?? this._effect);
+                    spriteBatchItem.SamplerOverride = samplerState;
 
                     this._batcher.Insert(spriteBatchItem);
                     zero += vec2.UnitX * (ptr2->Width + ptr2->RightSideBearing);
@@ -399,12 +403,18 @@ namespace AuraEngine.Framework.Render
             this.FlushIfNeeded();
         }
         public void DrawString(FontWrapper spriteFont, string text, vec2 position, Color color, float rotation, vec2 origin, float scale, SpriteEffects effects, float layerDepth, IShader? specificShader = null)
+            => DrawString(spriteFont, text, position, color, rotation, origin, scale, effects, layerDepth, specificShader, null);
+
+        public void DrawString(FontWrapper spriteFont, string text, vec2 position, Color color, float rotation, vec2 origin, float scale, SpriteEffects effects, float layerDepth, IShader? specificShader, SamplerState? samplerState)
         {
             vec2 scale2 = new(scale, scale);
-            this.DrawString(spriteFont, text, position, color, rotation, origin, scale2, effects, layerDepth, specificShader);
+            this.DrawString(spriteFont, text, position, color, rotation, origin, scale2, effects, layerDepth, specificShader, samplerState);
         }
 
-        public unsafe void DrawString(FontWrapper font, string text, vec2 position, Color color, float rotation, vec2 origin, vec2 scale, SpriteEffects effects, float layerDepth, IShader? specificShader = null)
+        public void DrawString(FontWrapper font, string text, vec2 position, Color color, float rotation, vec2 origin, vec2 scale, SpriteEffects effects, float layerDepth, IShader? specificShader = null)
+            => DrawString(font, text, position, color, rotation, origin, scale, effects, layerDepth, specificShader, null);
+
+        public unsafe void DrawString(FontWrapper font, string text, vec2 position, Color color, float rotation, vec2 origin, vec2 scale, SpriteEffects effects, float layerDepth, IShader? specificShader, SamplerState? samplerState)
         {
             SpriteFont spriteFont = font.Font;
             this.CheckValid(spriteFont, text);
@@ -514,6 +524,7 @@ namespace AuraEngine.Framework.Render
                     {
                         spriteBatchItem = new RectangleItem(position2.X, position2.Y, 0f, 0f, (float)ptr2->BoundsInTexture.Width * scale.X, (float)ptr2->BoundsInTexture.Height * scale.Y, num2, num, color, _uvTL, _uvBR, layerDepth, spriteFont.Texture, sortKey, specificShader ?? this._effect);
                     }
+                    spriteBatchItem.SamplerOverride = samplerState;
                     this._batcher.Insert(spriteBatchItem);
                     zero2 += vec2.UnitX * (ptr2->Width + ptr2->RightSideBearing);
                 }

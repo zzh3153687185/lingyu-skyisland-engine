@@ -50,11 +50,13 @@ test('coordinate record distinguishes observed bounds from resized refresh and c
   const observed = await f.recorder.observe(window);
   const result = await f.recorder.click({ state: observed.state, screenshotId: 's1', x: 12, y: 20 });
   assert.equal(result.record.schemaVersion, 2);
+  assert.equal(result.record.observationSequence, observed.record.sequence);
   assert.deepEqual(result.record.observationCapture.frames, [{ width: 854, height: 510 }]);
   assert.deepEqual(result.record.inputFrame, { width: 854, height: 510 });
   assert.deepEqual(result.record.capture.frames, [{ width: 1283, height: 749 }]);
   assert.equal(result.record.tags.resolution, '1280x720 old caller label');
   const next = await f.recorder.pressKey({ state: result.state, key: 'Escape' });
+  assert.equal(next.record.observationSequence, result.record.sequence);
   assert.deepEqual(next.record.observationCapture.frames, [{ width: 1283, height: 749 }]);
   assert.equal(next.record.inputFrame, null);
 });

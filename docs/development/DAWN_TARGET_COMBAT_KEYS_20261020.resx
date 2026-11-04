@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="TargetCombatTooFar" xml:space="preserve"><value>目标超过 8 格，请靠近后重新点击。</value></data>
+  <data name="TargetCombatLost" xml:space="preserve"><value>目标已离开当前岛屿或超过 8 格，锁定结束。</value></data>
+  <data name="TargetCombatBlocked" xml:space="preserve"><value>无法安全接近目标，锁定结束；请调整位置。</value></data>
+  <data name="TargetEnemyGuardian" xml:space="preserve"><value>遗迹守卫</value></data>
+  <data name="TargetEnemyMossling" xml:space="preserve"><value>苔虫</value></data>
+  <data name="TargetCombatStatus" xml:space="preserve"><value>已锁定 {0}　生命 {1}</value></data>
+  <data name="TargetCombatHint" xml:space="preserve"><value>自动接近与攻击；右键移动或打开菜单取消</value></data>
+</root>

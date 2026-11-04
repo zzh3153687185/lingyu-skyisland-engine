@@ -1,0 +1,17 @@
+{
+  "GameExited": true,
+  "AtUtc": "2026-10-28T09:15:31.4427673+00:00",
+  "GuardCleanup": "coordinator identity-normalized helper; earlier string comparison did not stop guards",
+  "SourceHashDifferences": 0,
+  "Results": [
+    {
+      "Result": "already-exited",
+      "Pid": 15016
+    },
+    {
+      "Result": "stopped",
+      "Pid": 31660
+    }
+  ],
+  "SourceFiles": 27
+}

@@ -82,6 +82,7 @@ namespace AuraEngine.Framework
         public static void Initialize(Game game, MonogameSettings settings)
         {
             _game = game;
+            KeyInput.Attach(game);
             AuraSpriteBatch batch = new(game.GraphicsDevice);
             _global = new Globals()
             {

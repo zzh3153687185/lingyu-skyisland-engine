@@ -1,0 +1,38 @@
+{
+  "scope": "Dawn candidate Q14 visual landmarks only",
+  "date": "2026-10-21",
+  "generator": "Built-in image_gen.imagegen; no CLI or paid API",
+  "generationCalls": 2,
+  "editsAfterGeneration": "None. Original transparent PNG bytes copied unchanged. Existing runtime alpha>=220 import and opaque UV crop operate only in GPU memory.",
+  "reviewedStyleReferences": [
+    "C:/AuraEngineDawn/AuraEngine/Content/Demo/Dawn/Art/workshop-v1.png",
+    "C:/AuraEngineDawn/AuraEngine/Content/Demo/Dawn/Art/collector-sample-v2.png",
+    "C:/AuraEngineDawn/AuraEngine/Content/Demo/Dawn/Art/glider-v1.png"
+  ],
+  "assets": [
+    {
+      "asset": "AuraEngine/Content/Demo/Dawn/Art/spirit-spring-v1.png",
+      "original": "C:/Users/97216/.codex/generated_images/01a15496-6e7e-7db2-9ef4-069b93565878/exec-5baf477d-8799-4a00-b096-23daa7053f1d.png",
+      "sha256": "0795F78BF2DAF25E789DDEB7E35C0A9B7026D1415B92B155D81173ABE93F3348",
+      "width": 1536,
+      "height": 1024,
+      "pixelFormat": "32bpp ARGB",
+      "transparentBackground": true,
+      "references": ["workshop-v1.png", "collector-sample-v2.png"],
+      "placement": "Ground decal centred (11,-8.5), width3.6 height2.4, inside unchanged dawn.spring region; no interactive point or collider.",
+      "prompt": "Create ONE production-ready transparent PNG game environment sprite for the existing Dawn sky-island game. The attached images are STYLE REFERENCES ONLY: match their deliberate chunky pixel-art edges, modest top-down/front 2.5D RPG view, muted moss green, warm gray stone, teal and restrained warm gold. Subject: a SMALL SHALLOW SPIRIT SPRING EYE, a low natural oval of mossy stones with clear luminous turquoise water emerging between two small worn rock slabs, a few tiny reeds, subtle pale-turquoise ripples clearly identifying a spring. It must look like a shallow ground decoration a character can walk near and across, not a deep pond, not an impassable river, not a building or machine. Ground footprint wider than tall, visual top-down oval roughly 3:2 width:height, low height only, all decoration contained in that low footprint. Show enough teal water to read clearly at 180px wide. Strictly isolated sprite with genuine alpha transparency outside the stones; no black or solid background, no scene, no grass terrain rectangle, no drop-shadow backdrop, no text, no UI rings/arrows/outline marker, no character, no duplicate sprite, no border or sprite sheet. Small crisp pixel clusters rather than smooth illustration; consistent style with the references, natural irregular stones, no huge glow halo. Centre the complete subject with modest transparent margins. Preserve transparent alpha in final PNG."
+    },
+    {
+      "asset": "AuraEngine/Content/Demo/Dawn/Art/takeoff-platform-v1.png",
+      "original": "C:/Users/97216/.codex/generated_images/01a15496-6e7e-7db2-9ef4-069b93565878/exec-71a860cd-268d-4c59-b0ea-5296eb4cd890.png",
+      "sha256": "1AB9758D7A41723CEA8B4C4640C9CD9373CAEEB368D00EF445FB8556DEA30BE0",
+      "width": 1536,
+      "height": 1024,
+      "pixelFormat": "32bpp ARGB",
+      "transparentBackground": true,
+      "references": ["workshop-v1.png", "glider-v1.png", "collector-sample-v2.png"],
+      "placement": "Ground decal width3.8 height2.4 centred directly on DawnMapAnchors home.takeoff(27,0) and ridge.landing(60,0); no interaction/collision changes.",
+      "prompt": "Create ONE finished transparent PNG environment sprite for the existing Dawn sky-island game, using the attached workshop, copper glider and collector as STYLE REFERENCES ONLY. Match the chunky crisp pixel-art clusters, dark warm outline, top-down/front 2.5D RPG camera, dark brown wood, moss-worn gray stone, teal fabric/paint and restrained brass fittings. Subject: a LOW WALKABLE DEPARTURE LANDING DECK for a handcrafted glider, small rectangular weathered wooden planks on a shallow stone base, view from above enough to see the broad EMPTY WALKABLE centre. A modest teal-and-brass stylized WING EMBLEM is inset into the centre boards and two SHORT low wooden fixtures at the rear corners hold small teal windstreamer pennants, making it immediately recognizable as a takeoff/return platform. Complete floor footprint roughly 3:2 width:height, low and compact: no tall structures, no gate or canopy, no aircraft/glider itself, no occupants, no machine, no high railing or fence blocking entry. One complete platform only, centered, minimal transparent margins. Genuine alpha transparency around the complete isolated sprite, no sky, no grass or terrain rectangle, no background, no solid black, no giant shadow or glow, no text/numbers, no UI arrows, no wireframe or circular marker, no sprite sheet. Must remain readable at about 210px wide and have a clear unoccupied central standing spot. Production game asset in the SAME established style, not a mockup."
+    }
+  ]
+}

@@ -30,7 +30,7 @@ public partial class WorldScene
         {
             return new RenderTarget2D(
                 GameStates.Global.Device, width, height,
-                false, SurfaceFormat.Color, DepthFormat.Depth16)
+                false, SurfaceFormat.Color, DepthFormat.Depth16, 0, RenderTargetUsage.PreserveContents)
             { Name = this.Name + "_FIRST" };
         }
         private int _width, _height;

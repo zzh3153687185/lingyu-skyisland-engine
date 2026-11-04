@@ -129,7 +129,8 @@ public partial class WorldBuffer
         private void Add(IWorldEntity entity)
         {
             this._entities.Add(entity.Id, entity);
-            this._templateMap.TryAdd(entity.Id, entity.Data.TemplateId);
+            if (this._world.WorldTables.GetEntity(entity.Data.TemplateId).Persistent)
+                this._templateMap.TryAdd(entity.Id, entity.Data.TemplateId);
         }
 
         List<IWorldEntity> _toUpdate = [];
@@ -165,7 +166,8 @@ public partial class WorldBuffer
         public IWorldEntity<IPlayerEntityData> GetPlayer(PlayerIdentityToken token)
         {
             if (this._players.TryGetValue(token, out var id))
-                return this.Load<IPlayerEntityData>(id);
+                return this._entities.TryGetValue(id, out IWorldEntity? existing)
+                    ? (IWorldEntity<IPlayerEntityData>)existing : this.Load<IPlayerEntityData>(id);
             else
             {
                 IWorldEntity<IPlayerEntityData> ret = this.Create<IPlayerEntityData>(

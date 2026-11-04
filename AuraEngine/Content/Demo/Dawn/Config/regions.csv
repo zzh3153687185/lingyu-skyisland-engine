@@ -1,0 +1,9 @@
+id,name,realm,concentration,energy_supply_per_second,production_rate_multiplier,access,landmarks
+dawn.cave,晨洞,自然界,low,4,0.75,initial_story_spawn,无字书与岚伯与封印侧门
+dawn.homestead,溪边工棚,自然界,medium,8,1,walk,旧工棚与泉地高浓度区与安全资源
+dawn.orefield,铜脉坡,自然界,medium,8,1,walk,铜矿与苔虫
+dawn.spring,泉眼,自然界,high,12,1.25,walk,集灵选址与晶簇
+dawn.ridge,风脊岛,自然界,high,12,1.25,flight,苔甲守卫与多面体钥与返航台
+dawn.cave.seal,封印侧室,自然界,low,4,0.75,polyhedron_key,饕餮封印剪影与残简与古匣
+dawn.relic,古代界域遗迹,自然界,high,12,1.25,walk_after_talisman,古代阵与消耗护符确认
+xuanhuang.arrival,玄黄渡口,玄黄界,medium,8,1,ancient_talisman,可游览结束区与守门人

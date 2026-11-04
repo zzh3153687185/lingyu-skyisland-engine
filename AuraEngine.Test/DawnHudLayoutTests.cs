@@ -1,0 +1,48 @@
+using AuraEngine.Demo.Dawn.Runtime;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace AuraEngine.Test;
+
+[TestClass,TestCategory("CI")]
+public sealed class DawnHudLayoutTests
+{
+    private static readonly DawnHudVisibility Normal = new(
+        Toolbar:false,DeveloperBadge:false,CombatCard:false,PlacementHint:false,PlacementInfo:false,
+        FlightProgress:false,FlightControls:false,QaIndicator:false,QaPaused:false);
+
+    [TestMethod]
+    public void CombatCardOnlyReservesItsAreaWhenActuallyVisible()
+    {
+        Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(450,110,64,Normal));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(450,110,64,Normal with {CombatCard=true}));
+        Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(450,180,64,Normal with {CombatCard=true}));
+    }
+
+    [TestMethod]
+    public void PlacementHintAndFlightControlsReserveTheirOwnActiveAreas()
+    {
+        Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(500,520,64,Normal));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(500,520,64,Normal with {PlacementHint=true}));
+        Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(500,590,64,Normal with {PlacementHint=true}));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(500,590,64,Normal with {PlacementInfo=true}));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(500,590,64,Normal with {FlightControls=true}));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(500,110,64,Normal with {FlightProgress=true}));
+    }
+
+    [TestMethod]
+    public void QaIndicatorReservesExpandedAreaOnlyWhenPaused()
+    {
+        Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(500,220,64,Normal with {QaIndicator=true}));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(500,220,64,Normal with {QaIndicator=true,QaPaused=true}));
+        Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(500,220,64,Normal with {QaIndicator=false,QaPaused=true}));
+    }
+
+    [TestMethod]
+    public void ExistingStaticHudAndCanvasEdgeRulesRemainInForce()
+    {
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(100,80,64,Normal));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(1200,200,100,Normal));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(500,625,64,Normal));
+        Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(500,300,64,Normal));
+    }
+}

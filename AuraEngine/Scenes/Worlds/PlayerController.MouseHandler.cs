@@ -133,6 +133,12 @@ public partial class WorldScene
 
                 this.CalcMouseLocation();
 
+                if (this.SceneData.World.Settings.DemoId == "dawn")
+                {
+                    this._mouseState = this.SceneData.Dawn?.HasOverlay == true ? WorldMouseState.OnUI : WorldMouseState.OnBlock;
+                    return;
+                }
+
                 this.CalcMouseState();
 
                 if (this._mouseState == WorldMouseState.OnBlock)

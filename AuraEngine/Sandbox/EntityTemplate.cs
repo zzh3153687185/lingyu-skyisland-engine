@@ -7,6 +7,7 @@ namespace AuraEngine.Sandbox;
 public abstract class EntityTemplate : ISandboxTemplate
 {
     public Type EntityDataType { get; protected set; } = typeof(EntityData);
+    public virtual bool Persistent => true;
 
     public string NamespaceIdentifier
     {

@@ -1,0 +1,32 @@
+{
+  "PackageInfo": {
+    "shaderCompilerSha256": "A5ED20E6E155708AFA4BBD8CC41CB51B103D7FBCDF980F8EC398BAE742AFF9C9",
+    "runtime": "win-x64",
+    "version": "dawn-qa13-20261028",
+    "shaderCompiler": "MonoGame-mgfxc/3.8.4/OpenGL",
+    "commit": "03a83f0ed26e0e91e1d4f4d376fa9c0d527a2d8c",
+    "packagedAtUtc": "2026-10-28T09:32:09.8667137+08:00",
+    "selfContained": true,
+    "dirtySource": false,
+    "shaderCount": 31,
+    "shaderSourceFingerprint": "134DE6755B1865D78930C0BC76DEF1DCD3B2FD3480D4BC2A00C2207467FB510A",
+    "acceptance": "Build and static package checks only. Runtime QA must be recorded separately."
+  },
+  "PayloadFiles": 411,
+  "ExtractedPayloadFiles": 411,
+  "PayloadDifference": 0,
+  "Archive": "C:\\AuraEngineDawn\\artifacts\\dawn\\dawn-qa13-20261028.zip",
+  "ArchiveBytes": 72297368,
+  "ArchiveSHA256": "29F2E6B6065E71ED6ACDA483475866B020740B2C8F44B00D872C02416A619DFA",
+  "Extracted": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa13-extracted-20261028",
+  "WorkingCopy": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa13-normal-player-20261028",
+  "SourceProfiles": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa12-normal-recovery-20261026\\Profiles",
+  "SourceFiles": 29,
+  "CopiedFiles": 29,
+  "SourceDifference": 0,
+  "CopyDifference": 0,
+  "HistoricDifference": 0,
+  "ShaderFiles": 31,
+  "JourneySaveId": "e70bb22c0d2942738f0132eaa6ad77b1",
+  "Executable": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa13-normal-player-20261028\\AuraEngine.DesktopGL.exe"
+}

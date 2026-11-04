@@ -1,0 +1,309 @@
+{
+  "projectionCorrection": "2026-10-29 owner rejected the old front-facing world composition. Old acceptance is superseded. Current high-overhead candidates and full prompts: ART_DAWN_PROJECTION_20261029.md / ART_DAWN_PROJECTION_PROMPTS_20261029.json. In-world owner review still pending; palette-only approval is insufficient.",
+  "generator": "built-in image_gen; no paid API or CLI fallback",
+  "candidateVersion": "dawn-0.1",
+  "additionalAssetRecords": [
+    "DAWN_KEY_ART_PROVENANCE_20261021.json"
+  ],
+  "stylePrompt": "Current map contract after owner feedback 2026-10-29: high-overhead north-up orthographic 2D view, deep visible top surfaces and north/south footprint; no front elevation or diagonal isometric diamond. Muted dark wood/tarnished bronze/jade/grey stone, crisp coarse clusters. Map sky is clouds below without horizon; ground arrays/pads are rendered flat behind actors. Preserve source aspect. Accept only through real map comparison beside original player/tree at actual scale and both target resolutions; no palette-only approval.",
+  "references": [
+    "Content/Demo/Dawn/Art/miner-topdown-v3.png",
+    "Content/Demo/Dawn/Art/furnace-topdown-v3.png",
+    "Content/Textures/over_oak_tree.png",
+    "Content/Textures/ent_yun_zhu0.png"
+  ],
+  "import": "Generated RGBA assets use alpha>=220 hard edge import and opaque-bounds UV crop; no source PNG is destructively edited. WorldScene owns lighting and shadows. Inspect at actual size before final approval.",
+  "assets": [
+    {
+      "file": "collector-sample-v2.png",
+      "purpose": "3x3 spirit collector",
+      "status": "Historical asset: superseded for map rendering by 2026-10-29 projection correction; retained for comparison.",
+      "prompt": "Keep tripod, suspended jade crystal, bronze circular ring and teal cloth; simplify to 64x96 logical chunky pixel clusters, 18-color palette, 3-tone shading, no halo or baked shadow. Full isolated transparent sprite."
+    },
+    {
+      "file": "furnace-v1.png",
+      "status": "Historical asset: superseded for map rendering by 2026-10-29 projection correction; retained for comparison.",
+      "subject": "Compact copper smelting furnace of grey fieldstone, dark arched fire chamber with orange coals, short bronze chimney, reinforced wooden supports and jade indicator."
+    },
+    {
+      "file": "miner-v1.png",
+      "status": "Historical asset: superseded for map rendering by 2026-10-29 projection correction; retained for comparison.",
+      "subject": "Mining machine with wooden frame, bronze gear wheel and diagonal bronze drill into copper rock, teal strap and jade power socket."
+    },
+    {
+      "file": "press-v1.png",
+      "status": "Historical asset: superseded for map rendering by 2026-10-29 projection correction; retained for comparison.",
+      "subject": "Copper plate press with stout wooden twin columns on mossy stone, horizontal bronze roller and upper screw, copper sheet emerging from front bed, jade studs and teal ties."
+    },
+    {
+      "file": "assembler-v1.png",
+      "status": "Historical asset: superseded for map rendering by 2026-10-29 projection correction; retained for comparison.",
+      "subject": "Artisan assembly workbench with wooden legs, bronze tabletop rim, half-built copper glider wings, gears, jade spindle and teal front cloth."
+    },
+    {
+      "file": "chest-v1.png",
+      "status": "Historical asset: superseded for map rendering by 2026-10-29 projection correction; retained for comparison.",
+      "subject": "Single small squat wooden logistics chest, square1x1 tile footprint, bronze bands, jade latch, teal side tag; no pedestal, loose contents or additional props;32x32 logical density."
+    },
+    {
+      "file": "elder-v1.png",
+      "status": "candidate; final in-world QA pending",
+      "subject": "Single idle elderly craftsman, grey topknot and moustache, weathered tan coat over muted teal tunic, brown trousers/boots and bronze tool pouch; player-reference chunky32x64 pixel style,1x2 tiles, transparent margins, no duplicate poses."
+    },
+    {
+      "file": "cave-v1.png",
+      "sourceImage": "exec-66817978-303a-4985-a966-5628187f0f11.png",
+      "sourceDirectory": "C:\\Users\\97216\\.codex\\generated_images\\01a0cc6d-a0bc-7331-81de-688eb9dbbb94",
+      "promptSet": {
+        "commonStyle": "Production top-down Chinese fantasy pixel-art game sprite. Match references: muted jade/teal, aged bronze, dark wood, mossy grey stone, crisp square clusters, bold silhouette, three-value material shading, dark outline; no microtexture, painterly blur, UI, text, baked shadow, halo or scenic backdrop. Centered complete silhouette with transparent margins. Background panorama is the explicit opaque exception.",
+        "subject": "Ruined mossy stone cave arch, dark recessed opening, broken timber supports and one teal cloth; front/top view, 5x3 tiles, 160x96 logical clusters.",
+        "referenceImages": [
+          "collector-sample-v2.png",
+          "elder-v1.png"
+        ]
+      },
+      "status": "Historical asset: superseded for map rendering by 2026-10-29 projection correction; retained for comparison.",
+      "width": 1619,
+      "height": 971,
+      "sha256": "4837b702fba9090185993eaff6babde852c28f81672573a1db7feeef406700cb",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "importBoundsAtAlpha220": [
+        67,
+        106,
+        1554,
+        905
+      ]
+    },
+    {
+      "file": "portal-v1.png",
+      "sourceImage": "exec-1930a224-6d6a-43bd-8d71-afc855114d33.png",
+      "sourceDirectory": "C:\\Users\\97216\\.codex\\generated_images\\01a0cc6d-a0bc-7331-81de-688eb9dbbb94",
+      "promptSet": {
+        "commonStyle": "Production top-down Chinese fantasy pixel-art game sprite. Match references: muted jade/teal, aged bronze, dark wood, mossy grey stone, crisp square clusters, bold silhouette, three-value material shading, dark outline; no microtexture, painterly blur, UI, text, baked shadow, halo or scenic backdrop. Centered complete silhouette with transparent margins. Background panorama is the explicit opaque exception.",
+        "subject": "Dormant ancient stone oval gateway with bronze braces, jade sockets and non-linguistic geometry; transparent opening, 4x5 tile form, 128x160 logical clusters.",
+        "referenceImages": [
+          "cave-v1.png",
+          "collector-sample-v2.png"
+        ]
+      },
+      "status": "Historical asset: superseded for map rendering by 2026-10-29 projection correction; retained for comparison.",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "296558c91b1853b8532c9f97ddd6cb5fa889da6ea632b38b6d3601cec00345ed",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "importBoundsAtAlpha220": [
+        37,
+        109,
+        1090,
+        1267
+      ]
+    },
+    {
+      "file": "workshop-v1.png",
+      "sourceImage": "exec-8ae62b4e-efdf-4a30-88b4-ec8b4df65e0c.png",
+      "sourceDirectory": "C:\\Users\\97216\\.codex\\generated_images\\01a0cc6d-a0bc-7331-81de-688eb9dbbb94",
+      "promptSet": {
+        "commonStyle": "Production top-down Chinese fantasy pixel-art game sprite. Match references: muted jade/teal, aged bronze, dark wood, mossy grey stone, crisp square clusters, bold silhouette, three-value material shading, dark outline; no microtexture, painterly blur, UI, text, baked shadow, halo or scenic backdrop. Centered complete silhouette with transparent margins. Background panorama is the explicit opaque exception.",
+        "subject": "Open-front weathered timber workshop, mossy teal roof, stone footings, workbench with vise, hanging rope/tools/copper scraps; 5x4 tiles.",
+        "referenceImages": [
+          "collector-sample-v2.png",
+          "cave-v1.png"
+        ]
+      },
+      "status": "Historical asset: superseded for map rendering by 2026-10-29 projection correction; retained for comparison.",
+      "width": 1402,
+      "height": 1122,
+      "sha256": "c4ad3353fa060304a3c1422e77c48aedb64898446b609568c6209f65010770e0",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "importBoundsAtAlpha220": [
+        47,
+        105,
+        1355,
+        1027
+      ]
+    },
+    {
+      "file": "guardian-v1.png",
+      "sourceImage": "exec-d6641ca3-d334-49cb-a6ec-75e538266291.png",
+      "sourceDirectory": "C:\\Users\\97216\\.codex\\generated_images\\01a0cc6d-a0bc-7331-81de-688eb9dbbb94",
+      "promptSet": {
+        "commonStyle": "Production top-down Chinese fantasy pixel-art game sprite. Match references: muted jade/teal, aged bronze, dark wood, mossy grey stone, crisp square clusters, bold silhouette, three-value material shading, dark outline; no microtexture, painterly blur, UI, text, baked shadow, halo or scenic backdrop. Centered complete silhouette with transparent margins. Background panorama is the explicit opaque exception.",
+        "subject": "Squat ancient stone and bronze moss-armored automaton, jade core and powerful arms, short sturdy feet, slight top/front view; 64x80 logical pixel silhouette.",
+        "referenceImages": [
+          "collector-sample-v2.png",
+          "cave-v1.png"
+        ]
+      },
+      "status": "candidate; final resolutions and complete presentation QA pending",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "31cdcfdc1b7a98b2af887666344eed99e46c942854037279b0b11295f2b97ea8",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "importBoundsAtAlpha220": [
+        9,
+        178,
+        1107,
+        1275
+      ]
+    },
+    {
+      "file": "mossling-v1.png",
+      "sourceImage": "exec-2a34bb06-bf70-47a4-8961-2055965e5fc8.png",
+      "sourceDirectory": "C:\\Users\\97216\\.codex\\generated_images\\01a0cc6d-a0bc-7331-81de-688eb9dbbb94",
+      "promptSet": {
+        "commonStyle": "Production top-down Chinese fantasy pixel-art game sprite. Match references: muted jade/teal, aged bronze, dark wood, mossy grey stone, crisp square clusters, bold silhouette, three-value material shading, dark outline; no microtexture, painterly blur, UI, text, baked shadow, halo or scenic backdrop. Centered complete silhouette with transparent margins. Background panorama is the explicit opaque exception.",
+        "subject": "Small biological moss-covered caterpillar beetle, six dark feet, segmented leafy back, tiny grey stones and amber eyes; 32x32 logical silhouette.",
+        "referenceImages": [
+          "guardian-v1.png",
+          "cave-v1.png"
+        ]
+      },
+      "status": "candidate; final resolutions and complete presentation QA pending",
+      "width": 1376,
+      "height": 1143,
+      "sha256": "cec191896250bfbf7f9328e5d3c743f3815b7565a02d3c362a192c175e633079",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "importBoundsAtAlpha220": [
+        273,
+        275,
+        1193,
+        985
+      ]
+    },
+    {
+      "file": "sky-v1.png",
+      "sourceImage": "exec-84d2f191-e180-426e-9811-85e1e455643f.png",
+      "sourceDirectory": "C:\\Users\\97216\\.codex\\generated_images\\01a0cc6d-a0bc-7331-81de-688eb9dbbb94",
+      "promptSet": {
+        "commonStyle": "Production top-down Chinese fantasy pixel-art game sprite. Match references: muted jade/teal, aged bronze, dark wood, mossy grey stone, crisp square clusters, bold silhouette, three-value material shading, dark outline; no microtexture, painterly blur, UI, text, baked shadow, halo or scenic backdrop. Centered complete silhouette with transparent margins. Background panorama is the explicit opaque exception.",
+        "subject": "Opaque 16:9 dawn pixel panorama, muted cyan sky, off-white clouds, distant rocky floating islands and tiny pagodas; spacious center, 640x360 logical canvas.",
+        "referenceImages": [
+          "cave-v1.png",
+          "portal-v1.png"
+        ]
+      },
+      "status": "candidate; final resolutions and complete presentation QA pending",
+      "width": 1672,
+      "height": 941,
+      "sha256": "ccbdba6fe907181b7d6b85c5c471b7392c3ccd0aa5c6c166c61b904ad73b7abc",
+      "alphaRange": [
+        255,
+        255
+      ],
+      "importBoundsAtAlpha220": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "file": "book-v1.png",
+      "sourceImage": "exec-29d09520-4139-427e-b52d-8a0a7bffc75a.png",
+      "sourceDirectory": "C:\\Users\\97216\\.codex\\generated_images\\01a0cc6d-a0bc-7331-81de-688eb9dbbb94",
+      "promptSet": {
+        "commonStyle": "Production top-down Chinese fantasy pixel-art game sprite. Match references: muted jade/teal, aged bronze, dark wood, mossy grey stone, crisp square clusters, bold silhouette, three-value material shading, dark outline; no microtexture, painterly blur, UI, text, baked shadow, halo or scenic backdrop. Centered complete silhouette with transparent margins. Background panorama is the explicit opaque exception.",
+        "subject": "Closed ancient wordless teal cloth book, worn bronze corner protectors, pale jade seal and ribbon; 32x32 logical, recognizable at small scale.",
+        "referenceImages": [
+          "collector-sample-v2.png",
+          "elder-v1.png"
+        ]
+      },
+      "status": "candidate; final resolutions and complete presentation QA pending",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "3953ab44f0fc3c2b551f98b1c99cbe4247587a6a3e0ca239b9ad191f6f47533e",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "importBoundsAtAlpha220": [
+        252,
+        269,
+        1018,
+        1080
+      ]
+    },
+    {
+      "file": "glider-v1.png",
+      "sourceImage": "exec-3d26fc8b-2457-44e3-bbe4-df6e412eaec4.png",
+      "sourceDirectory": "C:\\Users\\97216\\.codex\\generated_images\\01a0cc6d-a0bc-7331-81de-688eb9dbbb94",
+      "promptSet": {
+        "commonStyle": "Production top-down Chinese fantasy pixel-art game sprite. Match references: muted jade/teal, aged bronze, dark wood, mossy grey stone, crisp square clusters, bold silhouette, three-value material shading, dark outline; no microtexture, painterly blur, UI, text, baked shadow, halo or scenic backdrop. Centered complete silhouette with transparent margins. Background panorama is the explicit opaque exception.",
+        "subject": "Symmetric outstretched mechanical copper glider with teal cloth panels, bronze ribs, dark timber frame and compact center harness; no person; 96x48 logical wing silhouette.",
+        "referenceImages": [
+          "collector-sample-v2.png",
+          "workshop-v1.png"
+        ]
+      },
+      "status": "candidate; final resolutions and complete presentation QA pending",
+      "width": 1774,
+      "height": 887,
+      "sha256": "2bd99df563ac7e43bd45342d671397fcd8b863f93adae46e362f3c3e690c7989",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "importBoundsAtAlpha220": [
+        50,
+        203,
+        1725,
+        683
+      ]
+    },
+    {
+      "file": "cliff-v1.png",
+      "sourceImage": "exec-7059a333-af9b-49ab-80fd-fd73d5b96e21.png",
+      "sourceDirectory": "C:\\Users\\97216\\.codex\\generated_images\\01a0cc6d-a0bc-7331-81de-688eb9dbbb94",
+      "subject": "Reusable front orthographic cliff-face segment. Cave/collector references. Chunky mossy grey limestone and hanging rock tips, transparent margins, no backdrop or cast shadow. Generated via built-in image_gen; full production prompt retained in task tool history.",
+      "references": [
+        "cave-v1.png",
+        "collector-sample-v2.png"
+      ],
+      "sha256": "8CCB11B4ADF74E849707822D107133EBCB2B08EDBD20636823674C209914ABEE",
+      "status": "Historical asset: superseded for map rendering by 2026-10-29 projection correction; retained for comparison."
+    },
+    {
+      "file": "copper-ore-v1.png",
+      "sourceImage": "exec-5b56481b-40e9-4649-a14f-baaef5a41d8f.png",
+      "referenceImages": [
+        "cave-v1.png"
+      ],
+      "prompt": "One isolated top-down 3/4 copper ore node: broad dark-grey angular rocks, rust-orange native copper veins and bright facets; logical48x40 clean chunky pixel clusters, three-value shading, dark outline,12% transparent margins; no tools/ground/text/shadow/halo; match referenced cave.",
+      "sha256": "0CE5311155D1BAF25DD36E6630CE21FF1E89A31A373488C718FB741EDD79AFA4",
+      "status": "candidate imported and seen at world resource points; final UI icon and complete playthrough QA pending"
+    },
+    {
+      "file": "spirit-crystal-v1.png",
+      "sourceImage": "exec-dbc3390d-9f33-4118-9b66-565ecad3080e.png",
+      "referenceImages": [
+        "collector-sample-v2.png"
+      ],
+      "prompt": "One isolated cluster of three pale jade hexagonal spirit crystals on tiny dark-grey rock; logical32x40, mint/teal, three-tone shading, chunky crisp pixels and dark outline, transparent20% margins; no ring/frame/container/halo/shadow; match reference collector crystal.",
+      "sha256": "273EA8589889BAFFF48FA240B251996F7C6B4835B9D83D266793A381EADDAC2D",
+      "status": "candidate imported and seen at world resource points; final UI icon and complete playthrough QA pending"
+    }
+  ],
+  "originalStylePrompt": "Production sprite for a 2D pixel RPG, matching reference spirit collector's earthy wood/aged bronze/desaturated jade palette, reference oak tree pixel density and dark outlines. One isolated complete object on genuinely transparent alpha background. No backdrop, halo, baked shadow, text, grid or extra objects. Chunky clean pixel clusters at 64x96 logical pixels, three-tone material shading, muted old copper with teal accents, thin dark outlines. Top-down 3/4 orthographic projection, centered, 12% empty margins, all feet visible. Logical footprint 2x2 tiles and visual height 3 tiles.",
+  "originalReferences": [
+    "Content/Demo/Dawn/Art/collector-sample-v2.png",
+    "Content/Textures/over_oak_tree.png",
+    "Content/Textures/ent_yun_zhu0.png"
+  ],
+  "currentAssetRecord": "ART_DAWN_PROJECTION_PROMPTS_20261029.json"
+}

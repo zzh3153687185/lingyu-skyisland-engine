@@ -39,6 +39,9 @@ public partial class WorldScene
 
         public override void Update(IFrameEventArgs args)
         {
+            // Dawn owns its small original ambience and its focus/pause lifecycle.
+            // Keep the upstream overworld soundtrack for every other world.
+            if (this.SceneData.World.Settings.DemoId == "dawn") return;
             if (this._state == PlayState.None)
             {
                 this._state = PlayState.Loading;

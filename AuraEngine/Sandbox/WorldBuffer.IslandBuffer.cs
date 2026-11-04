@@ -236,6 +236,7 @@ public partial class WorldBuffer
 
         private IslandTemplate SelectTemplateFor(vec2i loc, SeedType rng)
         {
+            if (this._world.Settings.DemoId == "dawn") return new AuraEngine.Demo.Dawn.Runtime.DawnIsland();
             IslandTemplate template;
             if (this.SavedData.IslandIds.TryGetValue(loc, out IDType templateId))
                 template = this._world.WorldTables.GetIsland(templateId);

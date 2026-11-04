@@ -1,5 +1,6 @@
 using AuraEngine.Framework;
 using AuraEngine.Utilities;
+using AuraEngine.Development;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -25,6 +26,14 @@ namespace AuraEngine
         public AuraEngineGame()
         {
             this._graphicsDeviceManager = new GraphicsDeviceManager(this);
+            bool dawn=DevelopmentRuntime.Options?.ContentMode=="dawn"||DevelopmentRuntime.Options?.NodeId.StartsWith("dawn.",StringComparison.Ordinal)==true;
+            if(dawn)
+            {
+                _graphicsDeviceManager.PreferredBackBufferWidth=1280;
+                _graphicsDeviceManager.PreferredBackBufferHeight=720;
+                _settings.EscQuit=false;
+                Window.AllowAltF4=true;
+            }
             _graphicsDeviceManager.GraphicsProfile = GraphicsProfile.Reach;
             _graphicsDeviceManager.PreferMultiSampling = false;
             _graphicsDeviceManager.PreferHalfPixelOffset = false;

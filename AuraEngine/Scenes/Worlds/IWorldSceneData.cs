@@ -18,4 +18,5 @@ public interface IWorldSceneData : ISceneData
     new IWorldSurfaceManager SurfaceManager { get; }
     ISyncInteractManager SyncInteractManager { get; } 
     IAnimation Animation { get; }
+    AuraEngine.Demo.Dawn.Runtime.DawnSession? Dawn { get; }
 }

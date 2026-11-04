@@ -17,6 +17,8 @@ public sealed class WorldSettings
     public WorldDifficulty Difficulty { get; init; }
     public WorldSeed Seeds { get; init; } = new WorldSeed();
     public string DisplayName { get; init; } = string.Empty;
+    /// <summary>Explicit opt-in content module; ordinary worlds keep their existing generation and input.</summary>
+    public string? DemoId { get; init; }
     private string _directoryName = null!;
     public int DayLengthTicks { get; set; } = 24000;
     public float GameTicksPerSecond { get; set; } = 20.0f;

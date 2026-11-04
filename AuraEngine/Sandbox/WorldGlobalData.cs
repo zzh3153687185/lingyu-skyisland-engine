@@ -113,6 +113,7 @@ public class WorldGlobalData
 
     private void WorldTimeUpdate(IWorldEventArgs args)
     {
+        if(!this.TimeFlow)return;
         float scale = 1.0f;
 #if DEBUG
         if (GameStates.KeyInput.Hold(Keys.RightControl)) scale = 60.0f;

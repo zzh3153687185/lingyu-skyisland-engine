@@ -1,0 +1,13 @@
+{
+  "SchemaVersion": 1,
+  "Differences": [],
+  "Truncated": false,
+  "Passed": true,
+  "ManifestPath": "C:\\AuraEngineDawn\\.dev-studio\\qa\\qa16-art-20261029\\normal-source-manifest.json",
+  "ActualFileCount": 29,
+  "CheckedAtUtc": "2026-10-29T11:22:00.2562576+00:00",
+  "ExpectedFileCount": 29,
+  "ManifestFileCount": 29,
+  "DifferenceCount": 0,
+  "Root": "C:\\AuraEngineDawn\\.dev-studio\\qa\\qa15-normal-20261029\\Profiles"
+}

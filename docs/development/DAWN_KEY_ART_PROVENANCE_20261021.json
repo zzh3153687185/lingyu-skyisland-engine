@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "recordDate": "2026-10-21",
+  "scope": "Independent Dawn candidate art; not approved formal-game art.",
+  "generator": "Built-in image_gen via imagegen skill; exactly two generation calls; no paid API or CLI fallback.",
+  "skillSource": "C:/Users/97216/.codex/skills/.system/imagegen/SKILL.md",
+  "referenceImagesInspected": [
+    "AuraEngine/Content/Demo/Dawn/Art/guardian-v1.png",
+    "AuraEngine/Content/Demo/Dawn/Art/collector-sample-v2.png",
+    "AuraEngine/Content/Demo/Dawn/Art/book-v1.png"
+  ],
+  "referenceDelivery": "These existing PNGs were inspected with view_image in the same task and named/described in the prompts. No explicit referenced_image_paths or num_last_images_to_include argument was passed for the new-image generation calls.",
+  "delivery": "Each returned source PNG was copied byte-for-byte to the specified Content path. Original generated output is retained. No source or final PNG was edited or resized.",
+  "validationMethod": "Source alpha and hash inspection; in-memory System.Drawing preview of alpha>=220 crop at maximum 32px dimension and 4x nearest enlargement on light/dark backgrounds. Python/Pillow was used only for read-only alpha statistics, not to edit or save images. No game build/run/GUI or in-world screenshot.",
+  "importCompatibility": "Current DawnWorldArt.GetTexture applies alpha<220 -> transparent and alpha>=220 -> opaque, then crops to retained bounds. This existing behavior was inspected, not changed.",
+  "qaDocument": "docs/development/QA_DAWN_KEY_ART_20261021.md",
+  "assets": [
+    {
+      "id": "dawn.polyhedron_key",
+      "file": "AuraEngine/Content/Demo/Dawn/Art/ancient-key-v1.png",
+      "sourcePath": "C:\\Users\\97216\\.codex\\generated_images\\01a15496-2796-7941-8aef-71bc7e804140\\exec-f40e559f-5219-40ad-b22c-cb789a6f6296.png",
+      "outputPath": "C:\\AuraEngineDawn\\AuraEngine\\Content\\Demo\\Dawn\\Art\\ancient-key-v1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "6673aa40b1c4bf79fd0b9f56e93b35ed9be962aee2902b9b0b92bdc5c4bb5135",
+      "toolArguments": {
+        "prompt": "Use case: stylized-concept. Asset type: one finished inventory and world-pickup sprite for the Chinese fantasy pixel-art RPG Dawn. Create ONLY ONE ancient polyhedral key, matching the already viewed guardian-v1, collector-sample-v2 and book-v1 reference assets: muted aged bronze/copper-gold, desaturated jade/teal, dark brown almost-black outlines, chunky square pixel clusters and three-value material shading. Subject: a compact palm-sized dodecahedral mechanical key, a solid readable many-sided bronze body with broad jade inset faces, beveled copper edges and one small dark central socket; its angular silhouette must clearly differ from a loose crystal or round coin. The guardian's jade core and bronze armor are the material reference. Slight top/front three-quarter orthographic view; not a photoreal render. Centered single complete object on genuinely transparent alpha, with 16 percent empty margin all sides. Designed to remain recognizable when the opaque object is only 32 by 32 pixels: about 24 by 24 logical pixel clusters across the object, simple broad facets, strong angular silhouette, no micro-detail. Clean crisp nearest-neighbor-style pixel edges with no soft painterly blur. Upper-left light. No scene, ground, scenery, pedestal, decorative card, container, UI, text, letters, watermark, cast shadow, drop shadow, glow, halo, particles, chain or extra objects. Preserve actual transparent background; do not paint a checkerboard.",
+        "transparent_background": true
+      },
+      "alpha": {
+        "range": [
+          0,
+          255
+        ],
+        "fullyTransparentPixels": 1182617,
+        "partiallyTransparentPixels": 388125,
+        "fullyOpaquePixels": 1774,
+        "nontransparentOuterEdgePixels": 0,
+        "file": "ancient-key-v1.png",
+        "retainedAtAlpha220": 381634,
+        "discardedNonzeroBelow220": 8265,
+        "outerEdgeAlphaMax": 0,
+        "nonzeroAlphaModes": [
+          [
+            253,
+            320498
+          ],
+          [
+            254,
+            49490
+          ],
+          [
+            252,
+            5244
+          ],
+          [
+            255,
+            1774
+          ],
+          [
+            1,
+            1162
+          ],
+          [
+            251,
+            1138
+          ]
+        ]
+      },
+      "boundsAtAlpha220": [
+        268,
+        244,
+        988,
+        981
+      ],
+      "boundsConvention": "left, top, right-exclusive, bottom-exclusive",
+      "previewObjectPixels": [
+        31,
+        32
+      ],
+      "staticVisualResult": "Candidate: bronze/jade faceted silhouette and central socket distinguish it from the tall talisman at 31x32px; small facet details become texture.",
+      "status": "Static candidate inspection complete; code integration and actual in-world/UI readability, lighting, occlusion and pickup/drop QA pending; final human acceptance required."
+    },
+    {
+      "id": "dawn.ancient_talisman",
+      "file": "AuraEngine/Content/Demo/Dawn/Art/ancient-talisman-v1.png",
+      "sourcePath": "C:\\Users\\97216\\.codex\\generated_images\\01a15496-2796-7941-8aef-71bc7e804140\\exec-4d38005c-8822-4738-94ed-16936fec7a34.png",
+      "outputPath": "C:\\AuraEngineDawn\\AuraEngine\\Content\\Demo\\Dawn\\Art\\ancient-talisman-v1.png",
+      "width": 1086,
+      "height": 1448,
+      "sha256": "61cb32396782477c0cf51de362cf1fa06b8d4b40f4d81df14d4b8467ab47ea96",
+      "toolArguments": {
+        "prompt": "Use case: stylized-concept. Asset type: one finished inventory and world-pickup sprite for the Chinese fantasy pixel-art RPG Dawn. Create ONLY ONE ancient teleportation talisman. Match the already viewed guardian-v1, collector-sample-v2 and book-v1 assets and the just-generated polyhedral key: muted aged bronze/copper-gold, desaturated jade/teal, dark brown almost-black outlines, chunky square pixel clusters, three-value material shading. This is a different item from the many-sided key: a distinctly tall, flat palm-sized jade tablet with a stepped arch-shaped top, thick old-bronze rim, a large simple dark-teal portal-shaped inset at its center, and one short sturdy bronze loop at the top. Lower tablet end has a broad two-step silhouette. Two small bronze fastening brackets; broad pale-jade center highlight. An ancient crafted solid jade-and-bronze artifact, NOT a paper spell, book, jewelry chain, coin, key, elaborate medallion or high-tech gadget. Slight top/front three-quarter orthographic view matching the book; upper-left light. Centered single complete object on genuinely transparent alpha with 16 percent empty margin all sides. Designed to remain recognizable when the opaque object is only about 24 by 32 pixels: clean broad chunky pixel facets, readable tall tablet and portal motif, simple strong silhouette, no micro-detail or tiny runes. Crisp nearest-neighbor-style pixel edges, no painterly blur. No scene, ground, pedestal, UI, card, text, writing, letters, watermark, cast shadow, drop shadow, glow, halo, particles, ribbon, chain or extra objects. Preserve actual transparent background; do not paint a checkerboard.",
+        "transparent_background": true
+      },
+      "alpha": {
+        "range": [
+          0,
+          255
+        ],
+        "fullyTransparentPixels": 1136464,
+        "partiallyTransparentPixels": 435194,
+        "fullyOpaquePixels": 870,
+        "nontransparentOuterEdgePixels": 130,
+        "file": "ancient-talisman-v1.png",
+        "retainedAtAlpha220": 422793,
+        "discardedNonzeroBelow220": 13271,
+        "outerEdgeAlphaMax": 1,
+        "nonzeroAlphaModes": [
+          [
+            253,
+            392624
+          ],
+          [
+            252,
+            15676
+          ],
+          [
+            1,
+            4783
+          ],
+          [
+            251,
+            3710
+          ],
+          [
+            254,
+            3246
+          ],
+          [
+            250,
+            1740
+          ]
+        ]
+      },
+      "boundsAtAlpha220": [
+        318,
+        132,
+        780,
+        1299
+      ],
+      "boundsConvention": "left, top, right-exclusive, bottom-exclusive",
+      "previewObjectPixels": [
+        13,
+        32
+      ],
+      "staticVisualResult": "Candidate: tall stepped jade tablet and dark portal motif remain identifiable at 13x32px; minor brackets merge. Preserve cropped aspect ratio.",
+      "status": "Static candidate inspection complete; code integration and actual in-world/UI readability, lighting, occlusion and pickup/drop QA pending; final human acceptance required."
+    }
+  ]
+}
+

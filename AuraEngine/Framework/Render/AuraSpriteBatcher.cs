@@ -54,14 +54,14 @@ namespace AuraEngine.Framework.Render
                     auraSpriteBatch._spritePass.Apply(); 
                 }
                 graphicsDevice.Textures[0] = item.Texture;
-                graphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, item.Vertexs, 0, item.Vertexs.Length, item.Indices, 0, item.PrimitiveCount, VertexPositionColorTexture.VertexDeclaration);
+                DrawItemPrimitives(item, VertexPositionColorTexture.VertexDeclaration);
             }
             private void DrawItemSampler(IShader effect, SpriteBatchItem item)
             {
                 if (this._lastShader == effect)
                 {
                     graphicsDevice.Textures[0] = item.Texture;
-                    graphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, item.Vertexs, 0, item.Vertexs.Length, item.Indices, 0, item.PrimitiveCount, VertexPositionColorTexture.VertexDeclaration);
+                    DrawItemPrimitives(item, VertexPositionColorTexture.VertexDeclaration);
                     return;
                 }
                 
@@ -89,7 +89,24 @@ namespace AuraEngine.Framework.Render
 
                 graphicsDevice.Textures[0] = item.Texture;
                 effect.ApplyTextures(1);
-                graphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, item.Vertexs, 0, item.Vertexs.Length, item.Indices, 0, item.PrimitiveCount, Vp3ct.VertexDeclaration);
+                DrawItemPrimitives(item, Vp3ct.VertexDeclaration);
+            }
+
+            private void DrawItemPrimitives(SpriteBatchItem item, VertexDeclaration declaration)
+            {
+                // Apply after the item's effect, and restore exactly that effect's sampler.
+                // Text filtering must not bleed into the next pixel-art sprite, even on error.
+                SamplerState previous = graphicsDevice.SamplerStates[0];
+                SamplerState? selected = item.SamplerOverride;
+                try
+                {
+                    if (selected is not null) graphicsDevice.SamplerStates[0] = selected;
+                    graphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, item.Vertexs, 0, item.Vertexs.Length, item.Indices, 0, item.PrimitiveCount, declaration);
+                }
+                finally
+                {
+                    if (selected is not null) graphicsDevice.SamplerStates[0] = previous;
+                }
             }
         }
     }

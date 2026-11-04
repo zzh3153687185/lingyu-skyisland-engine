@@ -1,0 +1,9 @@
+id,name,region_id,spawn_anchor,world_profile,loadout_profile,completed_quest_through,unlocked_technology,xp,unspent_tech_points,battery_energy,guardian_state,seal_open,talisman_held,talisman_consumed,automated_plates,ridge_arrived
+dawn.new_game,完整苏醒,dawn.cave,cave.wake,baseline,empty,,,0,0,0,alive,false,0,0,0,false
+dawn.first_ingot,首次熔铜前,dawn.homestead,home.workshop,starter_furnace,starter,dawn.quest.tools,,35,1,0,alive,false,0,0,0,false
+dawn.automation,连接第一条产线,dawn.spring,home.production,unlinked_line,automation,dawn.quest.power,dawn.tech.metal|dawn.tech.fire|dawn.tech.automation,125,3,0,alive,false,0,0,0,false
+dawn.flight_ready,初次起飞前,dawn.homestead,home.takeoff,linked_full_line,flight,dawn.quest.automation,dawn.tech.metal|dawn.tech.fire|dawn.tech.automation|dawn.tech.flight,200,6,120,alive,false,0,0,6,false
+dawn.guardian,守卫战前,dawn.ridge,ridge.landing,linked_full_line,expedition,dawn.quest.glider,dawn.tech.metal|dawn.tech.fire|dawn.tech.automation|dawn.tech.flight,225,8,90,alive,false,0,0,6,true
+dawn.talisman,封印侧门前,dawn.cave,cave.side_door,linked_full_line,with_key,dawn.quest.guardian,dawn.tech.metal|dawn.tech.fire|dawn.tech.automation|dawn.tech.flight|dawn.tech.ancient,250,9,90,defeated_looted,false,0,0,6,true
+dawn.crossing,古代传送阵前,dawn.relic,relic.entrance,linked_full_line,with_talisman,dawn.quest.talisman,dawn.tech.metal|dawn.tech.fire|dawn.tech.automation|dawn.tech.flight|dawn.tech.ancient,275,10,90,defeated_looted,true,1,0,6,true
+dawn.ending,玄黄到达后,xuanhuang.arrival,xuanhuang.gate,linked_full_line,after_crossing,dawn.quest.crossing,dawn.tech.metal|dawn.tech.fire|dawn.tech.automation|dawn.tech.flight|dawn.tech.ancient,300,11,90,defeated_looted,true,0,1,6,true

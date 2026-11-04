@@ -107,9 +107,10 @@ public class InputMethodManager
      
     public void CloseInputMethod()
     {
-        if (!_immEnable) return;
         _immEnable = false;
-        SDL_StopTextInput();
+        // SDL may re-enable text input while a window is recreated or gains focus.
+        // The managed flag alone is not authoritative for the native IME state.
+        if (SDL_IsTextInputActive()) SDL_StopTextInput();
     }
      
     public void MoveInputMethod(vec2i position, int width = 200, int height = 30)

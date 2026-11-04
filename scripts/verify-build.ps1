@@ -32,6 +32,10 @@ try {
 
     dotnet build $buildTarget --configuration $Configuration --no-restore --nologo -p:AutoRestoreMGCBTool=false "-p:MGCBCommand=$mgcbDll"
     if ($LASTEXITCODE -ne 0) { throw "Solution build failed ($LASTEXITCODE)." }
+    $mgfxcDll = Get-ChildItem -LiteralPath $mgcbTools -Filter mgfxc.dll -File -Recurse -ErrorAction Stop | Select-Object -First 1 -ExpandProperty FullName
+    $shaderDirectory = Join-Path $repoRoot "AuraEngine.DesktopGL/bin/$Configuration/net10.0/Content/Shaders"
+    $shaderSummary = & (Join-Path $PSScriptRoot 'compile-shaders.ps1') -ShaderDirectory $shaderDirectory -CompilerPath $mgfxcDll
+    if ($shaderSummary.ShaderCount -lt 1) { throw 'No precompiled shader output was produced.' }
 }
 finally {
     Pop-Location

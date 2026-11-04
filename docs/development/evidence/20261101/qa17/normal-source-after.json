@@ -1,0 +1,13 @@
+{
+  "DifferenceCount": 0,
+  "ManifestPath": "D:\\Game\\LingyuDev\\Migration-20261029\\qa16-normal-migration-manifest.json",
+  "Differences": [],
+  "SchemaVersion": 1,
+  "Root": "D:\\Game\\LingyuDev\\AuraEngineDawn\\.dev-studio\\qa\\qa16-normal-20261029\\Profiles",
+  "Truncated": false,
+  "ExpectedFileCount": 29,
+  "CheckedAtUtc": "2026-10-31T23:54:09.5335871+00:00",
+  "Passed": true,
+  "ManifestFileCount": 29,
+  "ActualFileCount": 29
+}

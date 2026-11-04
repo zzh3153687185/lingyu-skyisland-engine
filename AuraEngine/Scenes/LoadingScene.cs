@@ -219,7 +219,7 @@ internal sealed partial class LoadingScene : Scene<ILoadingSceneData>
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Failed to load intro music: " + ex.Message);
+                throw new ResourceFaultException(LoadingErrors.Format("IntroMusicFailed", Path.GetFullPath(Path.Combine("Content", "Musics", "heaven_awaits.ogg"))), ex);
             }
             this.Data.IMM.CloseInputMethod();
             if (_introMusicFactory != null)
@@ -241,6 +241,7 @@ internal sealed partial class LoadingScene : Scene<ILoadingSceneData>
 
     public override void Update(GameTime args)
     {
+            if (LoadingFailure is Exception failure) throw failure;
         if (AssetLoadingStates.LightContentLoaded)
         {
             var data = (LoadingSceneData)this.Data;

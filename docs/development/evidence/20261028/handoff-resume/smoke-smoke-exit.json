@@ -1,0 +1,9 @@
+{
+  "ExitCode": 0,
+  "AtUtc": "2026-10-28T10:50:40.7011973+00:00",
+  "GuardCleanup": "natural-exit-0",
+  "ElapsedSeconds": 106.703811,
+  "GameExited": true,
+  "ForcedBySupervisor": false,
+  "GameStarted": true
+}

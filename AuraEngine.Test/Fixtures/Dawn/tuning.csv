@@ -1,0 +1,4 @@
+id,name,cost,valid_target,benefit,tradeoff,stack_policy
+dawn.tuning.none,基础结构,,glider_or_device,无附加变化,无,exactly_one
+dawn.tuning.fire,火性轻翼,dawn.spirit_crystal:1,dawn.glider,飞行速度乘1.10,航段能耗30变36,exactly_one
+dawn.tuning.earth,土性固械,dawn.stone:4,production_device,最大耐久乘1.25,生产速率乘0.90,exactly_one

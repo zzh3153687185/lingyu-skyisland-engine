@@ -1,0 +1,8 @@
+id,name,cost_points,prerequisite_ids,visibility_condition,effects
+dawn.tech.metal,金工初识,1,,crafted:dawn.copper_ingot:1,解锁压机铜板铜刃
+dawn.tech.fire,借火集灵,1,,crafted:dawn.copper_ingot:1,解锁集灵塔与灵力熔铜
+dawn.tech.automation,机巧相续,2,dawn.tech.metal|dawn.tech.fire,crafted:dawn.copper_plate:1,解锁矿机与总装台
+dawn.tech.flight,乘风初翼,2,dawn.tech.automation,automation:dawn.copper_plate:6,解锁电池与铜翼飞行器
+dawn.tech.ancient,古代解读,1,dawn.tech.flight,flight_arrival:dawn.ridge|key:dawn.polyhedron_key,解读封印残简并启用古代遗迹
+dawn.tech.wood,木养入门,1,,gathered:dawn.herb:1,解锁回春膏
+dawn.tech.earth,土工养护,1,dawn.tech.metal,device_completed_batch:1,单次铜锭维护恢复量50变75

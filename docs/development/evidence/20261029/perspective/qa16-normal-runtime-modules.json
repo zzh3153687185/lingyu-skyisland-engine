@@ -1,0 +1,14 @@
+[
+  {
+    "ModuleName": "hostfxr.dll",
+    "FileName": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa16-extracted-20261029\\hostfxr.dll"
+  },
+  {
+    "ModuleName": "coreclr.dll",
+    "FileName": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa16-extracted-20261029\\coreclr.dll"
+  },
+  {
+    "ModuleName": "clrjit.dll",
+    "FileName": "C:\\AuraEngineDawn\\artifacts\\dawn\\qa16-extracted-20261029\\clrjit.dll"
+  }
+]

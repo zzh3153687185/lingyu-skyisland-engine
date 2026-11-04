@@ -1,4 +1,4 @@
-﻿using AuraEngine.Framework;
+using AuraEngine.Framework;
 using AuraEngine.Framework.Initialize;
 using AuraEngine.Framework.Render;
 using AuraEngine.Utilities;
@@ -10,7 +10,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using System.Threading;
 
 namespace AuraEngine.AssetLoading
 {
@@ -70,22 +69,20 @@ namespace AuraEngine.AssetLoading
             var loader = GameStates.Global.DefaultContents;
             string root = loader.RootDirectory;
 
-            foreach (var (type, assetAttribute) in assetContainers)
+            try
             {
-                LoadIn(Path.Combine(loader.RootDirectory, Path.Combine(assetAttribute.Paths)), loader, type, heavy);
-                loader.RootDirectory = root;
-
-                // temporarily we have not so much heavy content
-                // to test the loading scene async we sleep in the loading thread.
-                if (heavy)
+                foreach (var (type, assetAttribute) in assetContainers)
                 {
-                    Thread.Sleep(500 * 1);
-
+                    LoadIn(Path.Combine(root, Path.Combine(assetAttribute.Paths)), loader, type, heavy);
                     solved++;
-                    AssetLoadingStates.HeavyLoadingProgress = solved * 1.0f / assetContainers.Count;
+                    if (heavy) AssetLoadingStates.HeavyLoadingProgress = solved * 1.0f / assetContainers.Count;
                 }
             }
-            AssetLoadingStates.LoadingInfo = null;
+            finally
+            {
+                loader.RootDirectory = root;
+                AssetLoadingStates.LoadingInfo = null;
+            }
         }
 
         private static List<(Type, AssetAttribute)> GetLoadTargets(bool heavy)
@@ -114,43 +111,43 @@ namespace AuraEngine.AssetLoading
 
         private static void LoadIn(string root, ContentManager loader, Type target, bool heavy, bool forceReload = false)
         {
-            loader.RootDirectory = root;
-            foreach (var prop in target.GetProperties())
+            string originalRoot = loader.RootDirectory;
+            try
             {
-                if (prop.GetCustomAttributes(typeof(AssetAttribute), false).FirstOrDefault() is not AssetAttribute assetAttribute)
-                    continue;
-                if (prop.SetMethod is null)
+                loader.RootDirectory = root;
+                foreach (var prop in target.GetProperties())
                 {
-                    Console.WriteLine($"Property {prop.Name} in {target.Name} is not writable. Skipping asset loading for this property.");
-                    continue; // skip properties that are not writable
-                }
-                if (!prop.SetMethod.IsStatic)
-                {
-                    Console.WriteLine($"Property {prop.Name} in {target.Name} is not static. Skipping asset loading for this property.");
-                    continue; // skip non-static properties
-                }
-                if (assetAttribute.Heavy && !heavy)
-                    continue; // skip heavy assets if not loading heavy content
-                string[] paths = assetAttribute.Paths;
-                if (paths.Length == 0)
-                    continue;
-                if (prop.GetValue(prop.DeclaringType) != null && !forceReload)
-                    continue; // already loaded
-                string fullPath = Path.Combine(paths);
-                try
-                {
-                    prop.SetValue(prop.DeclaringType, LoadProperty(loader, target, prop.PropertyType, fullPath));
-                }
-                catch (ContentLoadException e)
-                {
-                    Console.WriteLine($"Warn: Failed to load asset for property {prop.Name} in {target.Name}. {e.Message}");
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine($"Error: Failed to load asset for property {prop.Name} in {target.Name}. Error: {e.Message}");
-                    throw new ResourceFaultException($"When loading asset for property {prop.Name} in {target.Name}, fatal error occured.", e);
+                    if (prop.GetCustomAttributes(typeof(AssetAttribute), false).FirstOrDefault() is not AssetAttribute assetAttribute)
+                        continue;
+                    if (prop.SetMethod is null)
+                    {
+                        Console.WriteLine($"Property {prop.Name} in {target.Name} is not writable. Skipping asset loading for this property.");
+                        continue; // skip properties that are not writable
+                    }
+                    if (!prop.SetMethod.IsStatic)
+                    {
+                        Console.WriteLine($"Property {prop.Name} in {target.Name} is not static. Skipping asset loading for this property.");
+                        continue; // skip non-static properties
+                    }
+                    if (assetAttribute.Heavy && !heavy)
+                        continue; // skip heavy assets if not loading heavy content
+                    string[] paths = assetAttribute.Paths;
+                    if (paths.Length == 0)
+                        continue;
+                    if (prop.GetValue(prop.DeclaringType) != null && !forceReload)
+                        continue; // already loaded
+                    string fullPath = Path.Combine(paths);
+                    try
+                    {
+                        prop.SetValue(prop.DeclaringType, LoadProperty(loader, target, prop.PropertyType, fullPath));
+                    }
+                    catch (Exception e)
+                    {
+                        throw new ResourceFaultException(LoadingErrors.Format("AssetLoadFailed", target.FullName!, prop.Name, Path.GetFullPath(Path.Combine(root, fullPath))), e);
+                    }
                 }
             }
+            finally { loader.RootDirectory = originalRoot; }
         }
 
         /// <summary>

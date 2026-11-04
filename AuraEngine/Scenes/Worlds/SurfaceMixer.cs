@@ -19,6 +19,7 @@ public partial class WorldScene
             var uiWorld = this.SceneData.SurfaceManager.WorldUI;
             var uiEscape = this.SceneData.SurfaceManager.EscapeUI;
             var surf = this.SceneData.SurfaceManager.Default;
+            this.SceneData.Dawn?.DrawSkyBackground(args.SceneTime);
             if (world.RenderTarget is not null)
                 spb.Draw(
                     world.RenderTarget,
