@@ -199,7 +199,15 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _save.GameSeconds+=dt;_saveClock+=dt;
         _save.InvulnerabilitySeconds=Math.Max(0,_save.InvulnerabilitySeconds-dt);
         _attackCooldown=Math.Max(0,_attackCooldown-dt);_foodCooldown=Math.Max(0,_foodCooldown-dt);
-        if(_flying)UpdateFlight(dt);
+        if(_flying)
+        {
+            UpdateFlight(dt);
+            // First ridge arrival opens a pausing dialogue during UpdateFlight.
+            // Do not advance enemies or production after that overlay appears.
+            // A lethal flight hit must still reach the existing death handling below.
+            if(_overlay=="dialogue"&&_save.PlayerHP>0)
+            {SceneData.World.GlobalData.TimeFlow=false;SyncPlayer();return;}
+        }
         else if(_overlay.Length==0)
         {
             for(int slot=0;slot<8;slot++)if(GameStates.KeyInput.OnPress((Keys)((int)Keys.D1+slot)))_handSlot=slot;
