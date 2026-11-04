@@ -43,7 +43,14 @@ public sealed partial class DawnSession
             enemy.Defeated=true;enemy.RespawnSeconds=0;_sim.RecordGameplayEvent("killed",enemy.TypeId);
             _audio.Play(DawnAudioCue.EnemyDefeated);
             if(enemy.TypeId!="dawn.enemy.guardian")
-                _sim.Inventory.TryExchange(new Dictionary<string,long>(),new Dictionary<string,long>{{"dawn.berry",1}});
+            {
+                var drop=_sim.Inventory.TryExchange(new Dictionary<string,long>(),new Dictionary<string,long>{{"dawn.berry",1}});
+                if(!drop.Success)
+                {
+                    if(drop.Code=="inventory_full"){Toast(DawnText.Get("EnemyDropInventoryFull"));_audio.Play(DawnAudioCue.Error);}
+                    else Result(drop);
+                }
+            }
             Save();
         }
     }

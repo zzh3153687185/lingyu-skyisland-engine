@@ -29,6 +29,7 @@
   <data name="NeedTool" xml:space="preserve"><value>铜矿较坚硬，请先用木与石制作粗制工具。</value></data>
   <data name="Gathered" xml:space="preserve"><value>获得 {0} × {1}</value></data>
   <data name="GraveRecovered" xml:space="preserve"><value>已拾取能装入背包的遗落材料；其余仍在坟包中。</value></data>
+  <data name="EnemyDropInventoryFull" xml:space="preserve"><value>背包已满，本次未能获得敌人掉落的浆果。</value></data>
   <data name="DoorNeedsKey" xml:space="preserve"><value>门上有多面体凹槽。风脊岛的守卫或许留有线索。</value></data>
   <data name="NeedAncient" xml:space="preserve"><value>在无字书中学习“古代解读”，才能读懂封印。</value></data>
   <data name="NothingNearby" xml:space="preserve"><value>靠近目标两格内，再按 E 交互。</value></data>

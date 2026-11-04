@@ -100,6 +100,22 @@ public sealed class DawnSimulationTests
     }
 
     [TestMethod, TestCategory("CI")]
+    public void EnemyBerryFitsEmptyOrPartiallyFilledStackButFullInventoryRejectsIt()
+    {
+        var s = Create(1);
+        var berry = new Dictionary<string, long> { ["dawn.berry"] = 1 };
+        Assert.IsTrue(s.Inventory.TryExchange(Empty, berry).Success);
+        Give(s, "dawn.berry", 62);
+        Assert.IsTrue(s.Inventory.TryExchange(Empty, berry).Success, "A partial stack must remain usable even when no slot is empty.");
+        Assert.AreEqual(64L, s.Inventory.Count("dawn.berry"));
+        string before = Json(s);
+        var rejected = s.Inventory.TryExchange(Empty, berry);
+        Assert.IsFalse(rejected.Success);
+        Assert.AreEqual("inventory_full", rejected.Code);
+        Assert.AreEqual(before, Json(s), "A rejected drop must not change inventory or progress.");
+    }
+
+    [TestMethod, TestCategory("CI")]
     public void KeyPageBypassesFullMaterialSlotsAndCannotBeClaimedTwice()
     {
         var s = Create(1);
