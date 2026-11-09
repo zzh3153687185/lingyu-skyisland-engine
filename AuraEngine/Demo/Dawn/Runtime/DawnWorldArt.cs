@@ -140,7 +140,10 @@ public sealed partial class DawnSession
                 if(phase=="windup"){width*=1.10f;height*=.90f;}
                 if(phase=="recover"){width*=.96f;height*=.96f;}
                 if(brain?.HitSeconds>0){width*=1.12f;height*=.92f;}
-                Prop(enemy.Id,"Demo/Dawn/Art/"+(guardian?"guardian-v1.png":"mossling-v1.png"),enemy.X,enemy.Y+bounce,width,height);
+                // The top-down candidate is wide: fit its opaque bounds without stretching,
+                // while retaining the existing bottom-centre anchor and enemy position.
+                Prop(enemy.Id,"Demo/Dawn/Art/"+(guardian?"guardian-topdown-v2.png":"mossling-v1.png"),enemy.X,enemy.Y+bounce,width,height,
+                    preserveAspect:guardian);
             }
             if(session._save.Grave is { } grave)Prop("grave","Textures/item_gravel.png",grave.X,grave.Y,1,1);
             if(session._save.SealOpen&&!session._save.TalismanClaimed)Prop("talisman","Demo/Dawn/Art/ancient-talisman-v1.png",-26,-12,.48f,1.2f);
