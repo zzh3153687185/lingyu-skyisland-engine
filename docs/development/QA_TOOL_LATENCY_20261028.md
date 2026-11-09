@@ -30,6 +30,16 @@ nodeRepl.write(JSON.stringify({ timing: sample.record, logStatus: sample.logStat
 
 坐标动作必须同时给当前截图的`screenshotId`、`x`、`y`。按键接口为`recorder.pressKey({ state: sample.state, key: 'Escape' }, refreshOptions)`，拒绝Windows/Meta快捷键。模块只提供这三种主动调用及`invalidate()`；没有调度器、自动恢复或键鼠后台线程。
 
+### 可选的过期观察保护
+
+创建 recorder 时，调用者可额外提供 `maxDecisionGapMs: limitChosenByCaller`，其中值为自行决定的有限、非负毫秒数；不提供时保持原有行为，不自动设定阈值。输入前从上次观察或刷新完成的 monotonic 时间计算间隔，恰好等于阈值允许，超过阈值或时钟回退、无法得到有效间隔时拒绝。拒绝会使旧观察失效，必须重新观察和判断；它发生在调用 sky 输入 API 之前，不会发送点击或按键，也不会自动刷新或重试。
+
+拒绝记录为 `outcome='rejected-before-input'`、`inputAttempted=false`、`inputOutcome='not-attempted'`，包含阈值、可测决策间隔、来源序号及拒绝原因；`decision-gap-unknown` 表示时间不可测，`stale-observation` 表示超过阈值。sink 出错仍以 `logStatus='failed'` 披露，调用者应保留错误中的记录。此保护只避免根据超过调用者阈值的观察发送输入，不降低工具或模型延迟；即使没有超过阈值，画面也可能已变化，API 返回不证明游戏已响应。调用者仍须核对画面和结果，焦点/布局变动仍需主动 invalidate。
+
+不论阈值是否启用，调用者注入的时钟读数异常或类型无效时，不发送新输入；若发生在输入前，记录 `clock-unavailable` 的未尝试拒绝，若发生在观察时则报告 `failurePhase='clock'` 并要求重新观察。若输入 API 已返回后时钟才失效，保留 `inputAttempted=true` 与 `api-acknowledged`，不自动重试；实际游戏效果仍未知。不可测的时间为 null，锁会释放，旧观察不可复用。
+
+启用阈值时，还会检查每次观察、输入 API 及随后的刷新各自的起止单调时间：回退或无法计算时不产生可用于下一次输入的观察。观察阶段异常不会发送输入；输入或刷新阶段异常无法撤销已发输入，应依据实际 API 返回保留 `inputOutcome`，并重新观察。未启用阈值时，有限时钟回退仍沿用原有行为：该耗时记为 null，不能将其解释为零耗时。
+
 ## 记录内容与解释
 
 10/28后续候选升级schemaVersion=2：`capture`只保存本次sky返回的截图数及各帧width/height，`observationCapture`保存该次输入所依据的旧观察尺寸，坐标输入另记所选截图的`inputFrame`。大小缺失/无效保持null，刷新失败时新capture仍null；最多保存16帧尺寸并标记截断，不保存截图ID、URL、内容或其他字段。旧schema1日志保持原样，不回填。

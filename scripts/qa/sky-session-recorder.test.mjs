@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createSkySessionRecorder, SkyRecorderError } from './sky-session-recorder.mjs';
 
 const window = { id: 17, app: 'process:C:\\private-user\\game\\AuraEngine.exe', title: 'do not log title' };
-function fixture({ inputError = false, refreshError = false, sinkError = false, frames, tags = {} } = {}) {
+function fixture({ inputError = false, refreshError = false, sinkError = false, frames, tags = {}, maxDecisionGapMs } = {}) {
   let mono = 0;
   let captures = 0;
   const calls = [];
@@ -19,12 +19,334 @@ function fixture({ inputError = false, refreshError = false, sinkError = false, 
     async click(request) { calls.push({ kind: 'click', request }); mono += 4; if (inputError) throw new Error('private input detail'); },
     async press_key(request) { calls.push({ kind: 'key', request }); mono += 4; if (inputError) throw new Error('private key detail'); },
   };
-  const recorder = createSkySessionRecorder({ sky, clock,
+  const recorder = createSkySessionRecorder({ sky, clock, maxDecisionGapMs,
     tags: { version: 'qa13', mode: 'normal', secret: 'must-not-appear', ...tags },
     sink: async record => { logs.push(record); if (sinkError) throw new Error('private sink detail'); },
   });
   return { recorder, calls, logs, advance: ms => { mono += ms; } };
 }
+
+test('guard is opt-in, accepts the exact boundary, and rejects invalid thresholds', async () => {
+  const unrestricted = fixture();
+  const first = await unrestricted.recorder.observe(window);
+  unrestricted.advance(100_000);
+  const allowed = await unrestricted.recorder.pressKey({state:first.state, key:'Escape'});
+  assert.equal(allowed.record.decisionGapMs, 100_000);
+  assert.equal(allowed.record.inputOutcome, 'api-acknowledged');
+
+  for (const limit of [0, 10]) {
+    const f = fixture({maxDecisionGapMs:limit});
+    const observation = await f.recorder.observe(window);
+    f.advance(limit);
+    const result = await f.recorder.click({state:observation.state,element_index:1});
+    assert.equal(result.record.decisionGapMs, limit);
+    assert.equal(result.record.maxDecisionGapMs, limit);
+    assert.equal(result.record.inputOutcome, 'api-acknowledged');
+  }
+  for (const value of [null, -1, NaN, Infinity, -Infinity, '10', true]) {
+    assert.throws(() => fixture({maxDecisionGapMs:value}), /finite nonnegative/);
+  }
+});
+
+test('expired click or key is logged as not attempted, consumes observation, and needs a fresh one', async () => {
+  for (const kind of ['click', 'key']) {
+    const f = fixture({maxDecisionGapMs:10});
+    const observed = await f.recorder.observe(window);
+    f.advance(11);
+    const action = () => kind === 'click'
+      ? f.recorder.click({state:observed.state,element_index:1})
+      : f.recorder.pressKey({state:observed.state,key:'Escape'});
+    await assert.rejects(action(), error => {
+      assert.ok(error instanceof SkyRecorderError);
+      assert.equal(error.inputAttempted, false);
+      assert.equal(error.inputOutcome, 'not-attempted');
+      assert.equal(error.retrySafe, false);
+      assert.equal(error.logStatus, 'written');
+      assert.equal(error.record.outcome, 'rejected-before-input');
+      assert.equal(error.record.rejectionReason, 'stale-observation');
+      assert.equal(error.record.failurePhase, undefined);
+      assert.equal(error.record.observationSequence, observed.record.sequence);
+      assert.equal(error.record.observationUsable, false);
+      assert.equal(error.record.decisionGapMs, 11);
+      assert.equal(error.record.maxDecisionGapMs, 10);
+      assert.equal(error.record.inputApiMs, null);
+      return true;
+    });
+    assert.deepEqual(f.calls.map(call => call.kind), ['capture']);
+    assert.equal(f.logs.length, 2);
+    for (const privateValue of ['private-user', 'private text', 'secret-payload', 'Escape']) {
+      assert.equal(JSON.stringify(f.logs).includes(privateValue), false, privateValue);
+    }
+    await assert.rejects(action(), /superseded/);
+    const fresh = await f.recorder.observe(window);
+    await f.recorder.pressKey({state:fresh.state,key:'Escape'});
+    assert.deepEqual(f.calls.map(call => call.kind), ['capture','capture','key','capture']);
+  }
+});
+
+test('explicit invalidation and an unknowable clock gap fail closed when guarded', async () => {
+  const f = fixture({maxDecisionGapMs:10});
+  const first = await f.recorder.observe(window);
+  f.recorder.invalidate();
+  await assert.rejects(f.recorder.pressKey({state:first.state,key:'Escape'}), /superseded/);
+  const second = await f.recorder.observe(window);
+  f.advance(-1);
+  await assert.rejects(f.recorder.pressKey({state:second.state,key:'Escape'}), error => {
+    assert.equal(error.record.outcome, 'rejected-before-input');
+    assert.equal(error.record.rejectionReason, 'decision-gap-unknown');
+    assert.equal(error.record.decisionGapMs, null);
+    assert.equal(error.inputAttempted, false);
+    return true;
+  });
+  assert.deepEqual(f.calls.map(call => call.kind), ['capture','capture']);
+  await assert.rejects(f.recorder.pressKey({state:second.state,key:'Escape'}), /superseded/);
+});
+
+test('sink failure cannot turn a stale rejection into an input failure', async () => {
+  const f = fixture({sinkError:true,maxDecisionGapMs:0});
+  const observed = await f.recorder.observe(window);
+  f.advance(1);
+  await assert.rejects(f.recorder.pressKey({state:observed.state,key:'Escape'}), error => {
+    assert.equal(error.logStatus, 'failed');
+    assert.equal(error.inputAttempted, false);
+    assert.equal(error.inputOutcome, 'not-attempted');
+    assert.equal(error.record.outcome, 'rejected-before-input');
+    return true;
+  });
+  assert.deepEqual(f.calls.map(call => call.kind), ['capture']);
+});
+
+test('guard refuses nonnumeric clock readings instead of treating coerced values as fresh', async () => {
+  for (const bad of [null, undefined, '0', NaN, Infinity, Symbol('x'), 1n]) {
+    const times = [0, 1, bad, 2, 3];
+    let inputs = 0;
+    const sky = {
+      get_window_state: async () => ({window,accessibility:{}}),
+      click: async () => { inputs++; }, press_key: async () => { inputs++; },
+    };
+    const recorder = createSkySessionRecorder({sky,maxDecisionGapMs:10,clock:{utcNow:()=>'',monotonicNow:()=>times.shift()}});
+    const observed = await recorder.observe(window);
+    await assert.rejects(recorder.click({state:observed.state,element_index:0}), error => {
+      assert.equal(error.record.rejectionReason, 'clock-unavailable');
+      assert.equal(error.record.decisionGapMs, null);
+      assert.equal(error.inputAttempted, false);
+      return true;
+    });
+    assert.equal(inputs, 0);
+    const fresh = await recorder.observe(window);
+    assert.equal(fresh.record.outcome, 'observed');
+  }
+});
+
+test('clock exceptions before or after observation do not send input or leave the recorder busy', async () => {
+  for (const which of ['utc', 'mono']) {
+    for (const at of [1, 2]) {
+      for (const guarded of [false, true]) {
+        let stamps = 0;
+        let inputs = 0;
+        let captures = 0;
+        const sky = {
+          get_window_state: async () => { captures++; return {window,accessibility:{}}; },
+          click: async () => { inputs++; }, press_key: async () => { inputs++; },
+        };
+        const clock = {
+          utcNow: () => { stamps++; if (which === 'utc' && stamps === at) throw new Error('secret'); return ''; },
+          monotonicNow: () => { if (which === 'mono' && stamps === at) throw new Error('secret'); return stamps; },
+        };
+        const recorder = createSkySessionRecorder({sky,clock,maxDecisionGapMs:guarded ? 100 : undefined});
+        await assert.rejects(recorder.observe(window), error => {
+          assert.equal(error.record.failurePhase, 'clock');
+          assert.equal(error.inputAttempted, false);
+          assert.equal(error.inputOutcome, 'not-attempted');
+          assert.equal(error.state, null);
+          return true;
+        });
+        assert.equal(inputs, 0);
+        assert.equal(captures, at === 1 ? 0 : 1);
+        const fresh = await recorder.observe(window);
+        assert.equal(fresh.record.outcome, 'observed');
+      }
+    }
+  }
+});
+
+test('Symbol and BigInt clock values cannot strand the observation lock', async () => {
+  for (const bad of [Symbol('clock'), 1n]) {
+    for (const at of [1, 2]) {
+      for (const guarded of [false, true]) {
+        let stamps = 0;
+        let inputs = 0;
+        const sky = {get_window_state:async()=>({window,accessibility:{}}),click:async()=>{inputs++;},press_key:async()=>{inputs++;}};
+        const clock = {utcNow:()=>{stamps++;return '';},monotonicNow:()=>stamps===at ? bad : stamps};
+        const recorder = createSkySessionRecorder({sky,clock,maxDecisionGapMs:guarded ? 100 : undefined});
+        await assert.rejects(recorder.observe(window), error => {
+          assert.equal(error.record.failurePhase, 'clock');
+          assert.equal(error.inputAttempted, false);
+          assert.equal(error.record.inputOutcome, 'not-attempted');
+          return true;
+        });
+        assert.equal(inputs, 0);
+        const fresh = await recorder.observe(window);
+        assert.equal(fresh.record.outcome, 'observed');
+      }
+    }
+  }
+});
+
+test('clock failure immediately before action rejects without input and releases the lock', async () => {
+  for (const guarded of [false, true]) {
+    let stamps = 0;
+    let inputs = 0;
+    const sky = {get_window_state:async()=>({window,accessibility:{}}), click:async()=>{inputs++;}, press_key:async()=>{inputs++;}};
+    const clock = {utcNow:()=>{if (++stamps === 3) throw new Error('secret');return '';},monotonicNow:()=>stamps};
+    const recorder = createSkySessionRecorder({sky,clock,maxDecisionGapMs:guarded ? 100 : undefined});
+    const observed = await recorder.observe(window);
+    await assert.rejects(recorder.click({state:observed.state,element_index:0}), error => {
+      assert.equal(error.record.outcome, 'rejected-before-input');
+      assert.equal(error.record.rejectionReason, 'clock-unavailable');
+      assert.equal(error.inputAttempted, false);
+      assert.equal(error.inputOutcome, 'not-attempted');
+      return true;
+    });
+    assert.equal(inputs, 0);
+    await assert.rejects(recorder.click({state:observed.state,element_index:0}), /superseded/);
+    const fresh = await recorder.observe(window);
+    assert.equal(fresh.record.outcome, 'observed');
+  }
+});
+
+test('clock failure after acknowledged input preserves acknowledgement and never retries', async () => {
+  let stamps = 0;
+  let inputs = 0;
+  let captures = 0;
+  const sky = {get_window_state:async()=>{captures++;return {window,accessibility:{}};},click:async()=>{inputs++;},press_key:async()=>{inputs++;}};
+  const clock = {utcNow:()=>{if (++stamps === 4) throw new Error('secret');return '';},monotonicNow:()=>stamps};
+  const recorder = createSkySessionRecorder({sky,clock,maxDecisionGapMs:100});
+  const observed = await recorder.observe(window);
+  await assert.rejects(recorder.click({state:observed.state,element_index:0}), error => {
+    assert.equal(error.record.failurePhase, 'clock');
+    assert.equal(error.inputAttempted, true);
+    assert.equal(error.inputOutcome, 'api-acknowledged');
+    assert.equal(error.record.inputApiMs, 1);
+    assert.equal(error.record.inputEndedAtUtc, null);
+    assert.equal(error.record.inputEndedMonotonicMs, 4);
+    assert.equal(error.retrySafe, false);
+    return true;
+  });
+  assert.equal(inputs, 1);
+  assert.equal(captures, 1);
+  await assert.rejects(recorder.click({state:observed.state,element_index:0}), /superseded/);
+  const fresh = await recorder.observe(window);
+  assert.equal(fresh.record.outcome, 'observed');
+});
+
+test('clock failure after refresh keeps acknowledgement without reusing the captured state', async () => {
+  let stamps = 0;
+  let inputs = 0;
+  let captures = 0;
+  const sky = {get_window_state:async()=>{captures++;return {window,accessibility:{}};},click:async()=>{inputs++;},press_key:async()=>{inputs++;}};
+  const clock = {utcNow:()=>{stamps++;return '';},monotonicNow:()=>stamps===5 ? 1n : stamps};
+  const recorder = createSkySessionRecorder({sky,clock,maxDecisionGapMs:100});
+  const observed = await recorder.observe(window);
+  await assert.rejects(recorder.click({state:observed.state,element_index:0}), error => {
+    assert.equal(error.record.failurePhase, 'clock');
+    assert.equal(error.record.capture, null);
+    assert.equal(error.inputAttempted, true);
+    assert.equal(error.inputOutcome, 'api-acknowledged');
+    return true;
+  });
+  assert.equal(inputs, 1);
+  assert.equal(captures, 2);
+  await assert.rejects(recorder.click({state:observed.state,element_index:0}), /superseded/);
+  const fresh = await recorder.observe(window);
+  assert.equal(fresh.record.outcome, 'observed');
+});
+
+test('guard rejects an observation whose clock regressed and releases the lock', async () => {
+  const times = [100, 0, 1, 2, 3, 4, 5, 6];
+  let inputs = 0;
+  const state = {window, accessibility:{}};
+  const sky = {get_window_state:async()=>state,click:async()=>{inputs++;},press_key:async()=>{inputs++;}};
+  const recorder = createSkySessionRecorder({sky,maxDecisionGapMs:5,clock:{utcNow:()=>'',monotonicNow:()=>times.shift()}});
+  await assert.rejects(recorder.observe(window), error => {
+    assert.equal(error.record.failurePhase, 'clock');
+    assert.equal(error.record.observeMs, null);
+    assert.equal(error.record.observationUsable, false);
+    assert.equal(error.inputAttempted, false);
+    assert.equal(error.state, null);
+    return true;
+  });
+  await assert.rejects(recorder.click({state,element_index:0}), /superseded/);
+  assert.equal(inputs, 0);
+  const fresh = await recorder.observe(window);
+  await recorder.click({state:fresh.state,element_index:0});
+  assert.equal(inputs, 1);
+});
+
+test('guard invalidates input-time regression after acknowledgement even when sink fails', async () => {
+  const times = [0, 1, 2, 1, 2, 3, 4];
+  let inputs = 0;
+  let captures = 0;
+  const sky = {get_window_state:async()=>{captures++;return {window,accessibility:{}};},click:async()=>{inputs++;},press_key:async()=>{inputs++;}};
+  const recorder = createSkySessionRecorder({sky,maxDecisionGapMs:5,clock:{utcNow:()=>'',monotonicNow:()=>times.shift()},sink:async()=>{throw new Error('sink');}});
+  const observed = await recorder.observe(window);
+  await assert.rejects(recorder.click({state:observed.state,element_index:0}), error => {
+    assert.equal(error.record.failurePhase, 'clock');
+    assert.equal(error.record.inputApiMs, null);
+    assert.equal(error.record.observationUsable, false);
+    assert.equal(error.inputAttempted, true);
+    assert.equal(error.inputOutcome, 'api-acknowledged');
+    assert.equal(error.logStatus, 'failed');
+    assert.equal(error.state, null);
+    assert.equal(error.retrySafe, false);
+    return true;
+  });
+  assert.equal(inputs, 1);
+  assert.equal(captures, 1);
+  await assert.rejects(recorder.click({state:observed.state,element_index:0}), /superseded/);
+  const fresh = await recorder.observe(window);
+  assert.equal(fresh.record.outcome, 'observed');
+  assert.equal(inputs, 1);
+});
+
+test('guard invalidates refresh-time regression after acknowledgement and records no usable state', async () => {
+  const times = [0, 1, 2, 3, 2, 4, 5, 6];
+  let inputs = 0;
+  let captures = 0;
+  const sky = {get_window_state:async()=>{captures++;return {window,accessibility:{}};},click:async()=>{inputs++;},press_key:async()=>{inputs++;}};
+  const recorder = createSkySessionRecorder({sky,maxDecisionGapMs:5,clock:{utcNow:()=>'',monotonicNow:()=>times.shift()}});
+  const observed = await recorder.observe(window);
+  await assert.rejects(recorder.click({state:observed.state,element_index:0}), error => {
+    assert.equal(error.record.failurePhase, 'clock');
+    assert.equal(error.record.inputApiMs, 1);
+    assert.equal(error.record.refreshMs, null);
+    assert.equal(error.record.capture, null);
+    assert.equal(error.record.observationUsable, false);
+    assert.equal(error.inputAttempted, true);
+    assert.equal(error.inputOutcome, 'api-acknowledged');
+    assert.equal(error.state, null);
+    return true;
+  });
+  assert.equal(inputs, 1);
+  assert.equal(captures, 2);
+  await assert.rejects(recorder.click({state:observed.state,element_index:0}), /superseded/);
+  assert.equal((await recorder.observe(window)).record.outcome, 'observed');
+});
+
+test('clock rollback with guard disabled preserves existing unknown timing behavior', async () => {
+  const times = [100, 0, 1, 0, 1];
+  let inputs = 0;
+  const sky = {get_window_state:async()=>({window,accessibility:{}}),click:async()=>{inputs++;},press_key:async()=>{inputs++;}};
+  const recorder = createSkySessionRecorder({sky,clock:{utcNow:()=>'',monotonicNow:()=>times.shift()}});
+  const observed = await recorder.observe(window);
+  assert.equal(observed.record.observeMs, null);
+  assert.equal(observed.record.observationUsable, true);
+  const result = await recorder.click({state:observed.state,element_index:0});
+  assert.equal(result.record.inputApiMs, null);
+  assert.equal(result.record.inputOutcome, 'api-acknowledged');
+  assert.equal(result.record.observationUsable, true);
+  assert.equal(inputs, 1);
+});
 
 test('timing separates decision gap, one input API and immediate refresh', async () => {
   const f = fixture();
