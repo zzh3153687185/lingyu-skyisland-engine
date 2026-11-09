@@ -199,9 +199,11 @@ public sealed class DawnLaunchProtocolTests
     }
 
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public void ExplicitContinueRecoveryPreservesCorruptMainAndTheGoodBackupInEachMode(bool developer)
+    [DataRow(false, false)]
+    [DataRow(false, true)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public void ExplicitContinueRecoveryPreservesCorruptMainAndTheGoodBackupInEachMode(bool developer, bool nullRegion)
     {
         var catalog = Catalog();
         string path = DawnLaunchState.SavePathFor(Profiles, developer);
@@ -209,16 +211,23 @@ public sealed class DawnLaunchProtocolTests
         var state = DawnLaunchState.CreateNew(catalog, developer);
         store.Save(state); state.PlayerHP = 79; store.Save(state);
         byte[] goodBackup = File.ReadAllBytes(store.BackupPath);
-        File.WriteAllText(path, "{broken current");
+        string broken = "{broken current";
+        if (nullRegion)
+        {
+            var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            node["RegionId"] = null;
+            broken = node.ToJsonString();
+        }
+        File.WriteAllText(path, broken);
         Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.Continue(Profiles, catalog, developer, backup: false));
-        Assert.AreEqual("{broken current", File.ReadAllText(path));
+        Assert.AreEqual(broken, File.ReadAllText(path));
         var recovered = DawnLaunchState.Continue(Profiles, catalog, developer, backup: true);
         Assert.AreEqual(100.0, recovered.PlayerHP);
         Assert.AreEqual(state.SaveId, recovered.SaveId);
         Assert.AreEqual(100.0, new DawnSaveStore(path, catalog).Load().PlayerHP);
         CollectionAssert.AreEqual(goodBackup, File.ReadAllBytes(store.BackupPath));
         string archive = Directory.GetFiles(Path.GetDirectoryName(path)!, "journey.json.corrupt-*").Single();
-        Assert.AreEqual("{broken current", File.ReadAllText(archive));
+        Assert.AreEqual(broken, File.ReadAllText(archive));
         Assert.IsFalse(File.Exists(store.TempPath));
     }
 
