@@ -1,0 +1,13 @@
+{
+  "side": "left",
+  "sessionId": "0ba19c8af8404b50ad54cb5c3d8e353a",
+  "status": "exited",
+  "timestamp": "2026-11-10T07:53:24.4564797+08:00",
+  "mode": "developer",
+  "fixture": true,
+  "build": "Debug",
+  "target": "dawn.enemy.guardian",
+  "playerHP": 56,
+  "guardianHP": 150,
+  "lastError": null
+}
