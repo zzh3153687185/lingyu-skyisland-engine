@@ -67,11 +67,13 @@ public sealed partial class DawnSession
         BeginTargetCombat(target);
     }
 
-    private static bool HitsEnemyBody(DawnEnemyState enemy,vec2 mouse)
+    internal static bool HitsEnemyBody(DawnEnemyState enemy,vec2 mouse)
     {
         bool guardian=enemy.TypeId=="dawn.enemy.guardian";
-        double halfWidth=guardian?1:.55,height=guardian?2.7:.85;
-        // A small visual margin covers the existing bounce/squash animation.
+        // The guardian's static 2.5-wide top-down candidate needs a matching
+        // selection half-width; leave the mossling and vertical bounds intact.
+        double halfWidth=guardian?1.25:.55,height=guardian?2.7:.85;
+        // A small visual margin helps with bounce; wider animation phases are not fully covered.
         return mouse.X>=enemy.X-halfWidth-.12&&mouse.X<=enemy.X+halfWidth+.12
             &&mouse.Y>=enemy.Y-height-.12&&mouse.Y<=enemy.Y+.12;
     }
