@@ -1,0 +1,35 @@
+name: Guardian click Debug QA only
+
+on:
+  pull_request:
+    branches: [codex/guardian-visible-click]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Verify required candidate baseline
+        shell: pwsh
+        run: |
+          git merge-base --is-ancestor 557408c387f9771ad80b0b7d01c89ddcf9db0de4 HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate baseline is missing.' }
+      - name: Build isolated Debug QA package
+        shell: pwsh
+        run: ./scripts/package-guardian-click-debug-qa.ps1 -Version guardian-click-debug-qa-20261110
+      - name: Upload Debug QA artifact without player saves
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardian-click-debug-qa-20261110-win-x64
+          path: artifacts/dawn/guardian-click-debug-qa-20261110-win-x64/
+          if-no-files-found: error
+          retention-days: 7
