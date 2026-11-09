@@ -29,7 +29,7 @@ try {
     $compilerVersion = [Reflection.AssemblyName]::GetAssemblyName($compiler).Version
     if ($compilerVersion.Major -ne 3 -or $compilerVersion.Minor -ne 8 -or $compilerVersion.Build -ne 4) { throw 'Unexpected shader compiler assembly version.' }
     New-Item -ItemType Directory -Force -Path $packageRoot | Out-Null
-    dotnet publish AuraEngine.DesktopGL/AuraEngine.DesktopGL.csproj -c Release -r win-x64 --self-contained true -o $output --nologo -p:PublishSingleFile=false -p:PublishTrimmed=false -p:DebugType=portable -p:AutoRestoreMGCBTool=false "-p:MGCBCommand=$mgcb"
+    dotnet publish AuraEngine.DesktopGL/AuraEngine.DesktopGL.csproj -c Debug -r win-x64 --self-contained true -o $output --nologo -p:PublishSingleFile=false -p:PublishTrimmed=false -p:DebugType=portable -p:AutoRestoreMGCBTool=false "-p:MGCBCommand=$mgcb"
     if ($LASTEXITCODE -ne 0) { throw 'Self-contained Windows publish failed. The incomplete package must not be distributed.' }
 
     $shaderDirectory = Join-Path $output 'Content/Shaders'
@@ -44,11 +44,11 @@ try {
     $commit = (git rev-parse HEAD).Trim()
     $dirty = -not [string]::IsNullOrWhiteSpace((git status --porcelain | Out-String))
     @{
-        version = $Version; commit = $commit; dirtySource = $dirty
+        version = $Version; commit = $commit; dirtySource = $dirty; buildConfiguration = 'Debug'; qaOnly = $true
         packagedAtUtc = [DateTimeOffset]::UtcNow.ToString('o'); runtime = 'win-x64'; selfContained = $true
         shaderCompiler = 'MonoGame-mgfxc/3.8.4/OpenGL'; shaderCompilerSha256 = (Get-FileHash -LiteralPath $compiler -Algorithm SHA256).Hash
         shaderSourceFingerprint = $shaderSummary.SourceFingerprint; shaderCount = $shaderSummary.ShaderCount
-        acceptance = 'Build and static package checks only. Runtime QA must be recorded separately.'
+        acceptance = 'DEBUG QA ONLY. Explicit observation mode changes real-time pacing. Not for players or Release acceptance.'
     } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'package-info.json') -Encoding utf8
     @'
 @echo off
@@ -66,7 +66,8 @@ if not "%gameExit%"=="0" (
 exit /b %gameExit%
 '@ | Set-Content -LiteralPath (Join-Path $output 'Start-Dawn.cmd') -Encoding ascii
     Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/development/DAWN_PACKAGE_README.md') -Destination (Join-Path $output 'README.md')
+    'DEBUG QA ONLY: observation mode may pause gameplay. Never treat this package as a player Release.' | Set-Content -LiteralPath (Join-Path $output 'QA_ONLY_WARNING.txt') -Encoding ascii
     Write-Host "Package built: $output"
-    Write-Host "Self-contained win-x64; $($shaderSummary.ShaderCount) pinned effects. Launch Start-Dawn.cmd from an extracted copy and complete runtime QA before distribution."
+    Write-Host "DEBUG QA ONLY - self-contained win-x64; $($shaderSummary.ShaderCount) pinned effects. Launch Start-Dawn.cmd from an extracted copy and complete runtime QA before distribution."
 }
 finally { Pop-Location }
