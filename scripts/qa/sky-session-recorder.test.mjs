@@ -574,3 +574,270 @@ test('invalidation during post-input refresh preserves the one acknowledged inpu
   assert.equal(inputs, 1);
   assert.equal(captures, 2);
 });
+
+function deferredSink() {
+  let resolve, reject;
+  const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+}
+
+function boundedSinkFixture(sink, sinkTimeoutMs) {
+  let captures = 0, inputs = 0, sinkCalls = 0;
+  const sky = {
+    async get_window_state() { captures++; return { window, accessibility: { tree: 'safe' }, screenshots: [] }; },
+    async click() { inputs++; },
+    async press_key() { inputs++; },
+  };
+  const options = { sky, sink: record => { sinkCalls++; return sink(record, sinkCalls); } };
+  if (sinkTimeoutMs !== undefined) options.sinkTimeoutMs = sinkTimeoutMs;
+  const recorder = createSkySessionRecorder(options);
+  return { recorder, counts: () => ({ captures, inputs, sinkCalls }) };
+}
+
+test('sink timeout is opt-in and validates the supported timer range', async () => {
+  const sky = { get_window_state: async () => ({ window, screenshots: [] }), click: async () => {}, press_key: async () => {} };
+  for (const timeout of [null, -1, NaN, Infinity, -Infinity, '1', true, 1.5, 2_147_483_648]) {
+    assert.throws(() => createSkySessionRecorder({ sky, sinkTimeoutMs: timeout }), /sinkTimeoutMs/);
+  }
+  assert.doesNotThrow(() => createSkySessionRecorder({ sky, sinkTimeoutMs: 0 }));
+  assert.doesNotThrow(() => createSkySessionRecorder({ sky, sinkTimeoutMs: 2_147_483_647 }));
+  const disabled = await createSkySessionRecorder({ sky, sinkTimeoutMs: 1 }).observe(window);
+  assert.equal(disabled.logStatus, 'disabled');
+  const immediate = await createSkySessionRecorder({ sky, sinkTimeoutMs: 0, sink: () => {} }).observe(window);
+  assert.equal(immediate.logStatus, 'written');
+  const fails = await createSkySessionRecorder({ sky, sinkTimeoutMs: 0, sink: () => { throw new Error('private'); } }).observe(window);
+  assert.equal(fails.logStatus, 'failed');
+  const rejects = await createSkySessionRecorder({ sky, sinkTimeoutMs: 0, sink: async () => { throw new Error('private'); } }).observe(window);
+  assert.equal(rejects.logStatus, 'failed');
+});
+
+test('without an explicit timeout the original sink wait and busy lock remain in force', async () => {
+  const deferred = deferredSink();
+  const f = boundedSinkFixture(() => deferred.promise);
+  let complete = false;
+  const pending = f.recorder.observe(window).then(value => { complete = true; return value; });
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(complete, false);
+  await assert.rejects(f.recorder.observe(window), /busy/);
+  deferred.resolve();
+  const observed = await pending;
+  assert.equal(observed.logStatus, 'written');
+  assert.deepEqual(f.counts(), { captures: 1, inputs: 0, sinkCalls: 1 });
+});
+
+test('a never-settling sink times out, releases the lock, and never queues further sink writes', async () => {
+  const deferred = deferredSink();
+  const f = boundedSinkFixture(() => deferred.promise, 10);
+  const first = await f.recorder.observe(window);
+  assert.equal(first.logStatus, 'timeout-unknown');
+  f.recorder.invalidate();
+  await assert.rejects(f.recorder.click({ state: first.state, element_index: 0 }), /superseded/);
+  const second = await f.recorder.observe(window);
+  assert.equal(second.logStatus, 'blocked-pending');
+  const third = await f.recorder.observe(window);
+  assert.equal(third.logStatus, 'blocked-pending');
+  assert.deepEqual(f.counts(), { captures: 3, inputs: 0, sinkCalls: 1 });
+  deferred.resolve();
+  await new Promise(resolve => setImmediate(resolve));
+  const fourth = await f.recorder.observe(window);
+  assert.equal(fourth.logStatus, 'written');
+  assert.equal(f.counts().sinkCalls, 2);
+});
+
+test('an acknowledged input stays acknowledged when the following sink never completes', async () => {
+  const deferred = deferredSink();
+  const f = boundedSinkFixture((_record, call) => call === 1 ? undefined : deferred.promise, 10);
+  const first = await f.recorder.observe(window);
+  const result = await f.recorder.click({ state: first.state, element_index: 0 });
+  assert.equal(result.logStatus, 'timeout-unknown');
+  assert.equal(result.record.inputAttempted, true);
+  assert.equal(result.record.inputOutcome, 'api-acknowledged');
+  assert.equal(result.record.outcome, 'refreshed');
+  await assert.rejects(f.recorder.click({ state: first.state, element_index: 0 }), /superseded/);
+  f.recorder.invalidate();
+  await assert.rejects(f.recorder.click({ state: result.state, element_index: 0 }), /superseded/);
+  const next = await f.recorder.observe(window);
+  assert.equal(next.logStatus, 'blocked-pending');
+  assert.equal(f.counts().inputs, 1);
+  assert.equal(f.counts().sinkCalls, 2);
+  deferred.resolve();
+});
+
+test('input failure remains unknown and is not retried when error logging times out', async () => {
+  const deferred = deferredSink();
+  let calls = 0;
+  const sky = {
+    async get_window_state() { return { window, accessibility: { tree: '' }, screenshots: [] }; },
+    async click() { calls++; throw new Error('private'); },
+    async press_key() { calls++; },
+  };
+  let writes = 0;
+  const recorder = createSkySessionRecorder({ sky, sinkTimeoutMs: 10,
+    sink: () => ++writes === 1 ? undefined : deferred.promise });
+  const observed = await recorder.observe(window);
+  await assert.rejects(recorder.click({ state: observed.state, element_index: 0 }), error => {
+    assert.equal(error.logStatus, 'timeout-unknown');
+    assert.equal(error.inputAttempted, true);
+    assert.equal(error.inputOutcome, 'unknown');
+    assert.equal(error.retrySafe, false);
+    return true;
+  });
+  await assert.rejects(recorder.click({ state: observed.state, element_index: 0 }), /superseded/);
+  assert.equal((await recorder.observe(window)).logStatus, 'blocked-pending');
+  assert.equal(calls, 1);
+  deferred.resolve();
+});
+
+test('stale input rejection remains explicitly unsent if its sink times out', async () => {
+  const deferred = deferredSink();
+  let tick = 0, calls = 0, writes = 0;
+  const sky = {
+    async get_window_state() { return { window, accessibility: { tree: '' }, screenshots: [] }; },
+    async click() { calls++; }, async press_key() { calls++; },
+  };
+  const recorder = createSkySessionRecorder({ sky, maxDecisionGapMs: 0, sinkTimeoutMs: 10,
+    clock: { utcNow: () => '', monotonicNow: () => tick },
+    sink: () => ++writes === 1 ? undefined : deferred.promise });
+  const observed = await recorder.observe(window);
+  tick++;
+  await assert.rejects(recorder.click({ state: observed.state, element_index: 0 }), error => {
+    assert.equal(error.logStatus, 'timeout-unknown');
+    assert.equal(error.inputAttempted, false);
+    assert.equal(error.inputOutcome, 'not-attempted');
+    assert.equal(error.record.rejectionReason, 'stale-observation');
+    return true;
+  });
+  await assert.rejects(recorder.click({ state: observed.state, element_index: 0 }), /superseded/);
+  assert.equal((await recorder.observe(window)).logStatus, 'blocked-pending');
+  assert.equal(calls, 0);
+  assert.equal(writes, 2);
+  deferred.reject(new Error('late private failure'));
+  await new Promise(resolve => setImmediate(resolve));
+});
+
+test('late success and rejection cannot alter the returned status and allow later writes only after settling', async () => {
+  for (const settle of ['resolve', 'reject']) {
+    const deferred = deferredSink();
+    const f = boundedSinkFixture((_record, call) => call === 1 ? deferred.promise : undefined, 10);
+    const first = await f.recorder.observe(window);
+    assert.equal(first.logStatus, 'timeout-unknown');
+    assert.equal((await f.recorder.observe(window)).logStatus, 'blocked-pending');
+    deferred[settle](new Error('private'));
+    await new Promise(resolve => setImmediate(resolve));
+    const after = await f.recorder.observe(window);
+    assert.equal(after.logStatus, 'written');
+    assert.equal(first.logStatus, 'timeout-unknown');
+    assert.equal(f.counts().sinkCalls, 2);
+    assert.equal(f.counts().inputs, 0);
+  }
+});
+
+test('invalidating while a timed sink is pending cannot revive its captured state', async () => {
+  const deferred = deferredSink();
+  let entered;
+  const started = new Promise(resolve => { entered = resolve; });
+  const f = boundedSinkFixture(() => { entered(); return deferred.promise; }, 10);
+  const operation = f.recorder.observe(window);
+  await started;
+  f.recorder.invalidate();
+  const result = await operation;
+  assert.equal(result.logStatus, 'timeout-unknown');
+  // observationUsable denotes acceptance at capture, not at eventual return.
+  assert.equal(result.record.observationUsable, true);
+  result.record.observationUsable = false;
+  result.record.observationUsable = true; // Editing a returned record cannot revive current.
+  await assert.rejects(f.recorder.click({ state: result.state, element_index: 0 }), /superseded/);
+  assert.equal((await f.recorder.observe(window)).logStatus, 'blocked-pending');
+  assert.equal(f.counts().inputs, 0);
+  deferred.resolve();
+});
+
+test('opt-in timeout isolates late sink and caller mutations from nested capture metadata', async () => {
+  const deferred = deferredSink();
+  let sinkRecord, captures = 0, inputs = 0, writes = 0;
+  const sky = {
+    async get_window_state() {
+      const n = ++captures;
+      return { window, accessibility: { tree: '' }, screenshots: [{ id: 's' + n, width: n === 1 ? 854 : 640, height: 510 }] };
+    },
+    async click() { inputs++; }, async press_key() { inputs++; },
+  };
+  const recorder = createSkySessionRecorder({ sky, sinkTimeoutMs: 10, tags: { version: 'verified' },
+    sink: record => {
+      if (++writes !== 1) {
+        record.inputAttempted = false;
+        record.inputOutcome = 'not-attempted';
+        record.observationCapture.frames[0].width = 3;
+        record.capture.frames[0].width = 4;
+        return;
+      }
+      sinkRecord = record;
+      return deferred.promise.then(() => {
+        record.capture.frames[0].width = 2;
+        record.tags.version = 'tampered';
+        record.window.id = 99;
+      });
+    },
+  });
+  const observed = await recorder.observe(window);
+  assert.equal(observed.logStatus, 'timeout-unknown');
+  assert.notEqual(sinkRecord, observed.record);
+  assert.notEqual(sinkRecord.capture, observed.record.capture);
+  // The caller may alter its own returned record; internal capture must not alias it.
+  observed.record.capture.frames[0].width = 123;
+  const first = await recorder.click({ state: observed.state, screenshotId: 's1', x: 1, y: 1 });
+  assert.equal(first.logStatus, 'blocked-pending');
+  assert.equal(first.record.observationCapture.frames[0].width, 854);
+  assert.equal(first.record.inputOutcome, 'api-acknowledged');
+  first.record.capture.frames[0].width = 456;
+  deferred.resolve();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(observed.record.capture.frames[0].width, 123);
+  assert.equal(observed.record.tags.version, 'verified');
+  assert.equal(observed.record.window.id, window.id);
+  const second = await recorder.click({ state: first.state, screenshotId: 's2', x: 2, y: 2 });
+  assert.equal(second.logStatus, 'written');
+  assert.equal(second.record.inputAttempted, true);
+  assert.equal(second.record.inputOutcome, 'api-acknowledged');
+  assert.equal(second.record.observationCapture.frames[0].width, 640);
+  assert.equal(second.record.capture.frames[0].width, 640);
+  assert.equal(inputs, 2);
+});
+
+test('a delayed success or rejection cannot rewrite an acknowledged input record', async () => {
+  for (const settlement of ['resolve', 'reject']) {
+    const deferred = deferredSink();
+    let writes = 0, inputs = 0;
+    const sky = {
+      async get_window_state() { return { window, accessibility: { tree: '' }, screenshots: [{ id: 'frame', width: 854, height: 510 }] }; },
+      async click() { inputs++; }, async press_key() { inputs++; },
+    };
+    const recorder = createSkySessionRecorder({ sky, sinkTimeoutMs: 10,
+      sink: record => {
+        if (++writes === 1) return;
+        return deferred.promise.then(
+          () => { record.inputAttempted = false; record.inputOutcome = 'not-attempted'; record.capture.frames[0].width = 1; },
+          error => { record.inputAttempted = false; record.inputOutcome = 'not-attempted'; record.capture.frames[0].width = 1; throw error; },
+        );
+      },
+    });
+    const observed = await recorder.observe(window);
+    const result = await recorder.click({ state: observed.state, element_index: 0 });
+    assert.equal(result.logStatus, 'timeout-unknown');
+    deferred[settlement](new Error('late private rejection'));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(result.record.inputAttempted, true);
+    assert.equal(result.record.inputOutcome, 'api-acknowledged');
+    assert.equal(result.record.capture.frames[0].width, 854);
+    assert.equal(result.logStatus, 'timeout-unknown');
+    assert.equal(inputs, 1);
+  }
+});
+
+test('the default sink path retains its historical shared-record behavior', async () => {
+  let sinkRecord;
+  const f = boundedSinkFixture(record => { sinkRecord = record; });
+  const observed = await f.recorder.observe(window);
+  assert.equal(sinkRecord, observed.record);
+  assert.equal(observed.logStatus, 'written');
+});

@@ -27,11 +27,14 @@ function captureMetadata(state) {
   };
 }
 
-export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags = {}, maxDecisionGapMs }) {
+export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags = {}, maxDecisionGapMs, sinkTimeoutMs }) {
   if (!sky || typeof sky.get_window_state !== 'function' || typeof sky.click !== 'function' || typeof sky.press_key !== 'function') {
     throw new TypeError('Pass an initialized, documented sky client.');
   }
   if (sink !== undefined && typeof sink !== 'function') throw new TypeError('sink must be a function.');
+  if (sinkTimeoutMs !== undefined && (!Number.isInteger(sinkTimeoutMs) || sinkTimeoutMs < 0 || sinkTimeoutMs > 2_147_483_647)) {
+    throw new TypeError('sinkTimeoutMs must be an integer from 0 to 2147483647 when enabled.');
+  }
   if (maxDecisionGapMs !== undefined && (typeof maxDecisionGapMs !== 'number' || !Number.isFinite(maxDecisionGapMs) || maxDecisionGapMs < 0)) {
     throw new TypeError('maxDecisionGapMs must be a finite nonnegative number when enabled.');
   }
@@ -40,6 +43,8 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
   let busy = false;
   let sequence = 0;
   let invalidationGeneration = 0;
+  // At most one timed-out write can remain outstanding. Do not queue or retry writes.
+  let pendingSink = null;
 
   function validateWindow(window) {
     if (!window || !Number.isInteger(window.id) || typeof window.app !== 'string' || !window.app) {
@@ -66,8 +71,28 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
   }
   async function publish(record) {
     if (!sink) return 'disabled';
-    try { await sink(record); return 'written'; }
-    catch { return 'failed'; } // A logging failure never retries or disguises an input outcome.
+    if (sinkTimeoutMs === undefined) {
+      try { await sink(record); return 'written'; }
+      catch { return 'failed'; } // Preserve the original unbounded behavior unless explicitly enabled.
+    }
+    if (pendingSink !== null) return 'blocked-pending';
+    let result;
+    // A timed-out sink can keep running after the caller receives record. Give it
+    // an isolated snapshot so a late write/mutation cannot rewrite input evidence.
+    try { result = sink(structuredClone(record)); }
+    catch { return 'failed'; }
+    // Convert both eventual outcomes to a value. Even a rejection after the deadline
+    // is observed, and cannot turn an acknowledged input into an automatic retry.
+    const pending = Promise.resolve(result).then(() => 'written', () => 'failed');
+    pendingSink = pending;
+    void pending.then(() => { if (pendingSink === pending) pendingSink = null; });
+    let timer;
+    try {
+      return await Promise.race([
+        pending,
+        new Promise(resolve => { timer = setTimeout(() => resolve('timeout-unknown'), sinkTimeoutMs); }),
+      ]);
+    } finally { clearTimeout(timer); }
   }
   function finish(record, end) {
     record.endedAtUtc = end.utc;
@@ -104,7 +129,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
         record.outcome = 'observed';
         record.capture = captureMetadata(state);
         record.observationUsable = generation === invalidationGeneration;
-        current = record.observationUsable ? { state, capture: record.capture, observedMonotonicMs: end.mono, sequence: record.sequence } : null;
+        current = record.observationUsable ? { state, capture: sinkTimeoutMs === undefined ? record.capture : structuredClone(record.capture), observedMonotonicMs: end.mono, sequence: record.sequence } : null;
         return { state, record, logStatus: await publish(record) };
       } catch (cause) {
         current = null;
@@ -156,7 +181,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
       const start = stamp();
       const record = recordFor(kind, window, start);
       const generation = invalidationGeneration;
-      record.observationCapture = observation.capture;
+      record.observationCapture = sinkTimeoutMs === undefined ? observation.capture : structuredClone(observation.capture);
       record.observationSequence = observation.sequence;
       record.inputFrame = inputFrame;
       record.decisionGapMs = elapsed(observation.observedMonotonicMs, start.mono);
@@ -199,7 +224,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
         record.outcome = 'refreshed';
         record.capture = captureMetadata(state);
         record.observationUsable = generation === invalidationGeneration;
-        current = record.observationUsable ? { state, capture: record.capture, observedMonotonicMs: end.mono, sequence: record.sequence } : null;
+        current = record.observationUsable ? { state, capture: sinkTimeoutMs === undefined ? record.capture : structuredClone(record.capture), observedMonotonicMs: end.mono, sequence: record.sequence } : null;
         return { state, record, logStatus: await publish(record) };
       } catch (cause) {
         current = null;
