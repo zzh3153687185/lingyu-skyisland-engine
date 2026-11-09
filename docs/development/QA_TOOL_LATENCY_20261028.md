@@ -8,8 +8,16 @@
 
 保留技能规定的两cell节奏：第一cell观察并停下，人工/模型读取画面；第二cell只做一个已决定动作并立即刷新。不连续拼接多个输入，不自动重试。任何绕过模块的输入、焦点/布局改变或其他工具交互后，调用`invalidate()`，在新cell重新观察。
 
+以下例子中的 `engineRepoRoot` 必须指向**包含本记录器版本的实际引擎工作树根目录**。默认读取 `nodeRepl.cwd`；若当前目录是协调仓、其他版本或失效目录，请先把该变量改成目标引擎工作树的绝对路径。导入前检查文件是否存在，并通过 `pathToFileURL` 处理空格、中文和平台路径，不依赖某台电脑的盘符或目录联接。请先按当前环境初始化 `sky` 并选出唯一的真实 `studio` 窗口；本例只展示记录器使用，不代替窗口身份和用户占用检查。
+
 ```js
-globalThis.createRecorder = (await import('file:///C:/AuraEngineStudio/scripts/qa/sky-session-recorder.mjs')).createSkySessionRecorder;
+globalThis.engineRepoRoot = nodeRepl.cwd; // 若非目标引擎工作树根目录，改为它的绝对路径。
+globalThis.nodePath = await import('node:path');
+if (!nodePath.isAbsolute(engineRepoRoot)) throw new Error('请填写引擎工作树根目录的绝对路径');
+globalThis.recorderPath = nodePath.join(engineRepoRoot, 'scripts', 'qa', 'sky-session-recorder.mjs');
+await (await import('node:fs/promises')).access(recorderPath);
+globalThis.recorderUrl = (await import('node:url')).pathToFileURL(recorderPath).href;
+globalThis.createRecorder = (await import(recorderUrl)).createSkySessionRecorder;
 globalThis.latencyRecords = [];
 globalThis.recorder = createRecorder({
   sky,
@@ -39,6 +47,20 @@ nodeRepl.write(JSON.stringify({ timing: sample.record, logStatus: sample.logStat
 不论阈值是否启用，调用者注入的时钟读数异常或类型无效时，不发送新输入；若发生在输入前，记录 `clock-unavailable` 的未尝试拒绝，若发生在观察时则报告 `failurePhase='clock'` 并要求重新观察。若输入 API 已返回后时钟才失效，保留 `inputAttempted=true` 与 `api-acknowledged`，不自动重试；实际游戏效果仍未知。不可测的时间为 null，锁会释放，旧观察不可复用。
 
 启用阈值时，还会检查每次观察、输入 API 及随后的刷新各自的起止单调时间：回退或无法计算时不产生可用于下一次输入的观察。观察阶段异常不会发送输入；输入或刷新阶段异常无法撤销已发输入，应依据实际 API 返回保留 `inputOutcome`，并重新观察。未启用阈值时，有限时钟回退仍沿用原有行为：该耗时记为 null，不能将其解释为零耗时。
+
+### 可选的日志接收等待上限（候选）
+
+创建记录器时可显式设置 `sinkTimeoutMs` 为 `0..2147483647` 的整数毫秒；未设置时保持原来等待 sink 的行为。仅当提供了 sink 时生效。该选项限制记录器等待 **异步日志 sink** 的时间：超时返回 `logStatus='timeout-unknown'`，表示写入是否发生未知，不表示写入失败、取消或终止。调用者必须保留本次返回值或 `SkyRecorderError` 中的 `record` 和 `logStatus`，人工核对并标明日志可能缺失；不能因超时重复输入。
+
+为避免单个 recorder 跟踪的未完成写入被反复累积，该写入未实际完成前，后续新事件不会再调用 sink，立即返回 `logStatus='blocked-pending'`；当前事件的 record 仍返回给调用者。先前写入迟到成功或失败后，后续事件才可再次尝试写入；两种结果都不会改变已经返回的 `timeout-unknown`。由于被阻挡事件没有自动补写，输出可能缺项，若调用者自行补写，可能改变顺序或产生重复，应按序号人工核对。迟到拒绝已由模块接收，不会自动重试或变成未处理的 Promise 拒绝。
+
+以上“最多一个未完成写入”只适用于**同一个 recorder 实例所跟踪的 sink 返回值**，且前提是该返回的 Promise 确实代表写入结束。不同 recorder 的写入互不受控；如果 sink 启动后台任务后提前返回或 resolve，后续后台副作用仍可能累积、乱序，记录器无法侦测或约束。这是可用性保护，不是完整审计门禁：如果观察的 sink 超时而调用者忽略 `logStatus`，仍可能发送下一次输入，后续记录也可能被 `blocked-pending` 跳过。需要强制完整审计时，上层必须自行明确实现失败即停止、保留记录及重新观察的策略；本模块尚未提供这一门禁。
+
+启用 `sinkTimeoutMs` 时，传给 sink 的 record 是独立深拷贝，内部用于下次记录的截图尺寸与返回给调用者的 record 也分别隔离；sink 迟到或调用者修改 record 不会更改已确认输入结果或内部 capture。该保护不改变传给调用者的真实 `state` 对象契约，也不代表画面没有变化。未启用超时时保留原来的共享 record 行为，不把它误写成已隔离。
+
+该上限不终止同步阻塞的 JavaScript sink、不约束 `sky` 观察或输入 API、游戏进程、调度暂停或硬件状态；超时后的观察不自动证明画面仍有效，布局或焦点变化仍需 `invalidate()`、重新观察并判断。输入 API 已返回时保留 `api-acknowledged`，不称为游戏已响应；失败路径同样保留原始输入结果。`observationUsable` 依旧是捕获完成时的状态，不是稍后交付时画面仍然有效的证明。
+
+候选本地验证：`node --unhandled-rejections=strict --test scripts/qa/sky-session-recorder.test.mjs scripts/qa/summarize-sky-session.test.mjs` 共 55 项通过；测试使用假 sky 和受控 Promise，包括迟到成功/失败尝试修改确认输入、嵌套截图尺寸以及调用者返回记录、未完成写入期间的后续事件和旧图拒绝。尚无真实 sky、游戏或远端 CI 的该候选证据，不以本地测试代替人工 Review。
 
 ## 记录内容与解释
 
