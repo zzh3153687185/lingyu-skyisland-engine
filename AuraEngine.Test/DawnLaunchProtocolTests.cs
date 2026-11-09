@@ -232,6 +232,49 @@ public sealed class DawnLaunchProtocolTests
     }
 
     [TestMethod]
+    [DataRow(false, "grave_region")]
+    [DataRow(true, "grave_region")]
+    [DataRow(false, "stack_item")]
+    [DataRow(true, "stack_item")]
+    [DataRow(false, "technology")]
+    [DataRow(true, "technology")]
+    [DataRow(false, "quest")]
+    [DataRow(true, "quest")]
+    [DataRow(false, "unique_key")]
+    [DataRow(true, "unique_key")]
+    public void NullNestedReferencesPermitExplicitRecoveryWithoutLosingBackup(bool developer, string defect)
+    {
+        var catalog = Catalog();
+        string path = DawnLaunchState.SavePathFor(Profiles, developer);
+        var store = new DawnSaveStore(path, catalog);
+        var state = DawnLaunchState.CreateNew(catalog, developer);
+        state.Grave = new DawnGraveState { RegionId = "dawn.cave", X = -18, Y = -12, Items = new() { ["dawn.wood"] = 1 } };
+        state.Simulation.Inventory.Slots[0] = new DawnItemStack { ItemId = "dawn.wood", Amount = 1 };
+        store.Save(state); state.PlayerHP = 79; store.Save(state);
+        byte[] backup = File.ReadAllBytes(store.BackupPath);
+        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        var simulation = node["Simulation"]!;
+        if (defect == "grave_region") node["Grave"]!["RegionId"] = null;
+        else if (defect == "stack_item") simulation["Inventory"]!["Slots"]![0]!["ItemId"] = null;
+        else
+        {
+            string field = defect == "technology" ? "UnlockedTech" : defect == "quest" ? "CompletedQuests" : "GrantedUniqueKeys";
+            ((System.Text.Json.Nodes.JsonArray)simulation[field]!).Add((System.Text.Json.Nodes.JsonNode?)null);
+        }
+        string broken = node.ToJsonString(); File.WriteAllText(path, broken);
+        Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.Continue(Profiles, catalog, developer, backup: false));
+        Assert.AreEqual(broken, File.ReadAllText(path));
+        var recovered = DawnLaunchState.Continue(Profiles, catalog, developer, backup: true);
+        Assert.AreEqual(100.0, recovered.PlayerHP);
+        Assert.AreEqual(state.SaveId, recovered.SaveId);
+        CollectionAssert.AreEqual(backup, File.ReadAllBytes(store.BackupPath));
+        string archive = Directory.GetFiles(Path.GetDirectoryName(path)!, "journey.json.corrupt-*").Single();
+        Assert.AreEqual(broken, File.ReadAllText(archive));
+        Assert.AreEqual(100.0, new DawnSaveStore(path, catalog).Load().PlayerHP);
+        Assert.IsFalse(File.Exists(store.TempPath));
+    }
+
+    [TestMethod]
     public void BothCorruptFilesAreRetainedAndCannotProduceAnAutomaticNewJourney()
     {
         var catalog = Catalog();
