@@ -275,6 +275,88 @@ public sealed class DawnLaunchProtocolTests
     }
 
     [TestMethod]
+    [DataRow(false, "device_type")]
+    [DataRow(true, "device_type")]
+    [DataRow(false, "device_region")]
+    [DataRow(true, "device_region")]
+    [DataRow(false, "link_source")]
+    [DataRow(true, "link_source")]
+    [DataRow(false, "link_target")]
+    [DataRow(true, "link_target")]
+    [DataRow(false, "link_item")]
+    [DataRow(true, "link_item")]
+    [DataRow(false, "buffer_item")]
+    [DataRow(true, "buffer_item")]
+    public void NullDeviceLinkAndNonemptyBufferReferencesPermitExplicitRecovery(bool developer, string defect)
+    {
+        var catalog = Catalog();
+        // Seed a complete, validated device network as a fault-injection fixture in each profile mode.
+        var state = DawnCheckpoints.Create("dawn.flight_ready", catalog);
+        if (!developer)
+        {
+            state.RunKind = "normal";
+            state.IsFixture = false;
+            state.CheckpointId = "dawn.new_game";
+        }
+        var buffer = state.Simulation.Links["home.link.ore"].Buffer;
+        buffer.ItemId = "dawn.copper_ore";
+        buffer.Lots.Add(new DawnMaterialLot { Amount = 1 });
+        string path = DawnLaunchState.SavePathFor(Profiles, developer);
+        var store = new DawnSaveStore(path, catalog);
+        store.Save(state); state.PlayerHP = 79; store.Save(state);
+        byte[] backup = File.ReadAllBytes(store.BackupPath);
+        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        var simulation = node["Simulation"]!;
+        var device = simulation["Devices"]!["home.furnace"]!;
+        var link = simulation["Links"]!["home.link.ore"]!;
+        switch (defect)
+        {
+            case "device_type": device["TypeId"] = null; break;
+            case "device_region": device["RegionId"] = null; break;
+            case "link_source": link["SourceId"] = null; break;
+            case "link_target": link["TargetId"] = null; break;
+            case "link_item": link["ItemId"] = null; break;
+            case "buffer_item": link["Buffer"]!["ItemId"] = null; break;
+            default: throw new ArgumentOutOfRangeException(nameof(defect));
+        }
+        string broken = node.ToJsonString();
+        File.WriteAllText(path, broken);
+        byte[] brokenBytes = File.ReadAllBytes(path);
+        Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.Continue(Profiles, catalog, developer, backup: false));
+        CollectionAssert.AreEqual(brokenBytes, File.ReadAllBytes(path));
+        var recovered = DawnLaunchState.Continue(Profiles, catalog, developer, backup: true);
+        Assert.AreEqual(100.0, recovered.PlayerHP);
+        Assert.AreEqual(state.SaveId, recovered.SaveId);
+        CollectionAssert.AreEqual(backup, File.ReadAllBytes(store.BackupPath));
+        string archive = Directory.GetFiles(Path.GetDirectoryName(path)!, "journey.json.corrupt-*").Single();
+        CollectionAssert.AreEqual(brokenBytes, File.ReadAllBytes(archive));
+        Assert.AreEqual(100.0, new DawnSaveStore(path, catalog).Load().PlayerHP);
+        Assert.IsFalse(File.Exists(store.TempPath));
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void EmptyBufferMayStillHaveNullItemId(bool developer)
+    {
+        var catalog = Catalog();
+        var state = DawnCheckpoints.Create("dawn.flight_ready", catalog);
+        if (!developer)
+        {
+            state.RunKind = "normal";
+            state.IsFixture = false;
+            state.CheckpointId = "dawn.new_game";
+        }
+        var buffer = state.Simulation.Links["home.link.ore"].Buffer;
+        Assert.AreEqual(0L, buffer.Amount);
+        buffer.ItemId = null!;
+        var store = new DawnSaveStore(DawnLaunchState.SavePathFor(Profiles, developer), catalog);
+        store.Save(state);
+        var loaded = DawnLaunchState.Continue(Profiles, catalog, developer, backup: false);
+        Assert.IsNull(loaded.Simulation.Links["home.link.ore"].Buffer.ItemId);
+    }
+
+    [TestMethod]
     public void BothCorruptFilesAreRetainedAndCannotProduceAnAutomaticNewJourney()
     {
         var catalog = Catalog();
