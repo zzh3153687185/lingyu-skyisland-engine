@@ -12,6 +12,62 @@ public sealed class DawnCombatTargetSelectionTests
         =>new(){Id=id,TypeId="dawn.enemy.mossling",X=x,Y=y,HP=hp,Defeated=defeated};
 
     [TestMethod]
+    [DataRow(-1.20)]
+    [DataRow(1.20)]
+    public void VisibleGuardianFistAtEitherSideCanBeSelected(double offsetX)
+    {
+        // At the static 2.5-wide candidate projection, both points correspond to
+        // opaque pixels (alpha >= 220) in the cropped guardian sprite's fists.
+        var guardian = Enemy("guardian", 67);
+        guardian.TypeId = "dawn.enemy.guardian";
+        Assert.IsTrue(DawnSession.HitsEnemyBody(guardian, new Vector2((float)(guardian.X + offsetX), -.5f)));
+    }
+
+    [TestMethod]
+    [DataRow(-1.10f, true)]
+    [DataRow(1.10f, true)]
+    [DataRow(-1.38f, false)]
+    [DataRow(1.38f, false)]
+    public void GuardianSelectionRemainsBoundedOutsideTheStaticSprite(float x, bool expected)
+    {
+        var guardian = Enemy("guardian", 0);
+        guardian.TypeId = "dawn.enemy.guardian";
+        Assert.AreEqual(expected, DawnSession.HitsEnemyBody(guardian, new Vector2(x, -.5f)));
+    }
+
+    [TestMethod]
+    [DataRow(-2.819f, true)]
+    [DataRow(.119f, true)]
+    [DataRow(-2.821f, false)]
+    [DataRow(.121f, false)]
+    public void GuardianVerticalSelectionBoundaryRemainsUnchanged(float y, bool expected)
+    {
+        var guardian = Enemy("guardian", 0);
+        guardian.TypeId = "dawn.enemy.guardian";
+        Assert.AreEqual(expected, DawnSession.HitsEnemyBody(guardian, new Vector2(0, y)));
+    }
+
+    [TestMethod]
+    [DataRow(-.669f, true)]
+    [DataRow(.669f, true)]
+    [DataRow(-.671f, false)]
+    [DataRow(.671f, false)]
+    public void MosslingHorizontalSelectionBoundaryRemainsUnchanged(float x, bool expected)
+    {
+        Assert.AreEqual(expected, DawnSession.HitsEnemyBody(Enemy("mossling", 0), new Vector2(x, -.5f)));
+    }
+
+    [TestMethod]
+    [DataRow(-.969f, true)]
+    [DataRow(.119f, true)]
+    [DataRow(-.971f, false)]
+    [DataRow(.121f, false)]
+    public void MosslingVerticalSelectionBoundaryRemainsUnchanged(float y, bool expected)
+    {
+        Assert.AreEqual(expected, DawnSession.HitsEnemyBody(Enemy("mossling", 0), new Vector2(0, y)));
+    }
+
+    [TestMethod]
     [DataRow(8.0,false,30.0,true)]
     [DataRow(8.0001,false,30.0,false)]
     [DataRow(2.0,true,30.0,false)]

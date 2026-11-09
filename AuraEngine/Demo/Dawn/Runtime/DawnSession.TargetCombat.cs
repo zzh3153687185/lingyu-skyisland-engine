@@ -67,7 +67,7 @@ public sealed partial class DawnSession
         BeginTargetCombat(target);
     }
 
-    private static bool HitsEnemyBody(DawnEnemyState enemy,vec2 mouse)
+    internal static bool HitsEnemyBody(DawnEnemyState enemy,vec2 mouse)
     {
         bool guardian=enemy.TypeId=="dawn.enemy.guardian";
         double halfWidth=guardian?1:.55,height=guardian?2.7:.85;
