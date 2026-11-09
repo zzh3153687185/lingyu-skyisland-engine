@@ -31,10 +31,26 @@ export function summarize(records) {
       min: values.length ? values[0] : null, max: values.length ? values.at(-1) : null,
     };
   }
-  const phases = ['observe', 'input', 'refresh'];
+  const phases = ['observe', 'input', 'refresh', 'clock'];
   const completedObservations = records.filter(r => r.outcome === 'observed' || r.outcome === 'refreshed');
   const bySequence = new Map(records.map(r => [r.sequence, r]));
   const actions = records.filter(r => actionKinds.has(r.kind));
+  const validGap = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  const validRejectionReason = r => {
+    if (r.rejectionReason === 'stale-observation')
+      return validGap(r.maxDecisionGapMs) && validGap(r.decisionGapMs) && r.decisionGapMs > r.maxDecisionGapMs;
+    if (r.rejectionReason === 'decision-gap-unknown')
+      return validGap(r.maxDecisionGapMs) && r.decisionGapMs === null;
+    if (r.rejectionReason === 'clock-unavailable')
+      return (r.maxDecisionGapMs === undefined || validGap(r.maxDecisionGapMs)) &&
+        (r.decisionGapMs === null || validGap(r.decisionGapMs)) &&
+        (r.startedAtUtc === null || r.startedMonotonicMs === null);
+    return false;
+  };
+  const knownPreInputRejection = r => actionKinds.has(r.kind) && r.outcome === 'rejected-before-input' &&
+    r.inputAttempted === false && r.inputOutcome === 'not-attempted' && r.failurePhase == null &&
+    r.inputApiMs == null && r.refreshMs == null && r.inputEndedAtUtc == null &&
+    r.inputEndedMonotonicMs == null && r.capture == null && r.observationUsable !== true && validRejectionReason(r);
   const linkState = r => {
     if (!Number.isSafeInteger(r.observationSequence)) return 'unavailable';
     const source = bySequence.get(r.observationSequence);
@@ -55,7 +71,9 @@ export function summarize(records) {
     recordCount: records.length,
     // Failure phases are recorded tool failures, not evidence of game failure.
     failuresByPhase: Object.fromEntries(phases.map(p => [p, records.filter(r => r.failurePhase === p).length])),
-    unknownOutcome: records.filter(r => r.outcome !== 'observed' && r.outcome !== 'refreshed').length,
+    rejectedBeforeInput: actions.filter(knownPreInputRejection).length,
+    unknownOutcome: records.filter(r => r.outcome !== 'observed' && r.outcome !== 'refreshed' &&
+      !knownPreInputRejection(r)).length,
     observationUsability: {
       usable: completedObservations.filter(r => r.observationUsable === true).length,
       unusable: completedObservations.filter(r => r.observationUsable === false).length,
