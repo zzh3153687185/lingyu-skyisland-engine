@@ -1,0 +1,29 @@
+name: Recovery package candidate
+
+on:
+  pull_request:
+    branches: [codex/fix-dawn-null-region]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build clean recovery candidate
+        shell: pwsh
+        run: ./scripts/package-dawn.ps1 -Version dawn-recovery-20261109
+      - name: Upload candidate without player saves
+        uses: actions/upload-artifact@v4
+        with:
+          name: dawn-recovery-20261109-win-x64
+          path: artifacts/dawn/dawn-recovery-20261109-win-x64/
+          if-no-files-found: error
+          retention-days: 7
