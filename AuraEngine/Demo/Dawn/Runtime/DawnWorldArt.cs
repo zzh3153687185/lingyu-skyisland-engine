@@ -136,14 +136,21 @@ public sealed partial class DawnSession
                 {if(guardian&&!enemy.DropClaimed)Prop(enemy.Id+".key","Demo/Dawn/Art/ancient-key-v1.png",enemy.X,enemy.Y,.98f,1);continue;}
                 string phase=session._brains.TryGetValue(enemy.Id,out var brain)?brain.Phase:"idle";
                 double bounce=phase=="idle"?Math.Sin(args.SceneTime*.18+enemy.X)*.045:phase=="charge"?Math.Sin(args.SceneTime*.9)*.10:0;
-                float width=guardian?2:1.1f,height=guardian?2.7f:.85f;
+                string enemyArt="Demo/Dawn/Art/"+(guardian?"guardian-topdown-v2.png":"mossling-v1.png");
+                float width=1.1f,height=.85f;
+                if(guardian)
+                {
+                    // Fit the alpha-cropped art first; animate the fitted size afterwards.
+                    // This candidate enlarges only the visual, not the target or collision.
+                    GetTexture(enemyArt);
+                    var bounds=_opaqueBounds[enemyArt];
+                    var fit=DawnArtProjection.Fit(2.5f,2.7f,bounds.Width,bounds.Height);
+                    width=fit.X;height=fit.Y;
+                }
                 if(phase=="windup"){width*=1.10f;height*=.90f;}
                 if(phase=="recover"){width*=.96f;height*=.96f;}
                 if(brain?.HitSeconds>0){width*=1.12f;height*=.92f;}
-                // The top-down candidate is wide: fit its opaque bounds without stretching,
-                // while retaining the existing bottom-centre anchor and enemy position.
-                Prop(enemy.Id,"Demo/Dawn/Art/"+(guardian?"guardian-topdown-v2.png":"mossling-v1.png"),enemy.X,enemy.Y+bounce,width,height,
-                    preserveAspect:guardian);
+                Prop(enemy.Id,enemyArt,enemy.X,enemy.Y+bounce,width,height);
             }
             if(session._save.Grave is { } grave)Prop("grave","Textures/item_gravel.png",grave.X,grave.Y,1,1);
             if(session._save.SealOpen&&!session._save.TalismanClaimed)Prop("talisman","Demo/Dawn/Art/ancient-talisman-v1.png",-26,-12,.48f,1.2f);
