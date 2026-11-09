@@ -17,11 +17,11 @@ public sealed partial class DawnSimulation
         DawnInventory.ValidateSnapshot(this._catalog, state.Inventory!);
         Check(state.XP >= 0 && state.TechPoints >= 0 && state.EventCounts!.All(e => !string.IsNullOrEmpty(e.Key) && e.Value >= 0), "Invalid progress counters.");
         foreach (string id in state.UnlockedTech!)
-            Check(this._catalog.Technologies.TryGetValue(id, out var technology) && technology.Prerequisites.All(state.UnlockedTech.Contains), "Unknown technology or missing prerequisite.");
+            Check(id is not null && this._catalog.Technologies.TryGetValue(id, out var technology) && technology.Prerequisites.All(state.UnlockedTech.Contains), "Unknown technology or missing prerequisite.");
         foreach (string id in state.CompletedQuests!)
-            Check(this._catalog.Quests.TryGetValue(id, out var quest) && (quest.Prerequisite is null || state.CompletedQuests.Contains(quest.Prerequisite)), "Unknown quest or missing prerequisite.");
+            Check(id is not null && this._catalog.Quests.TryGetValue(id, out var quest) && (quest.Prerequisite is null || state.CompletedQuests.Contains(quest.Prerequisite)), "Unknown quest or missing prerequisite.");
         foreach (string id in state.GrantedUniqueKeys!)
-            Check(this._catalog.Items.TryGetValue(id, out var item) && item.Critical, "Unknown unique key item.");
+            Check(id is not null && this._catalog.Items.TryGetValue(id, out var item) && item.Critical, "Unknown unique key item.");
         Check(FiniteNonnegative(state.BatteryEnergy) && state.BatteryEnergy <= BatteryCapacity && double.IsFinite(state.ChargingX) && double.IsFinite(state.ChargingY), "Invalid battery state.");
         var instanceIds = state.Inventory!.Slots.Where(s => s?.InstanceId is not null).Select(s => s!.InstanceId!).ToHashSet(StringComparer.Ordinal);
         void RegisterBufferInstances(DawnBufferState buffer)

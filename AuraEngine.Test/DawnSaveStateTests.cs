@@ -162,6 +162,7 @@ public sealed class DawnSaveStateTests
     [DataRow("truncated_json")]
     [DataRow("missing_version")]
     [DataRow("array_root")]
+    [DataRow("null_region")]
     public void CorruptMainIsPreservedAndRecoveryRequiresExplicitValidatedBackupChoice(string corruption)
     {
         var c = Catalog(); using var temp = new TempSave();
@@ -172,6 +173,7 @@ public sealed class DawnSaveStateTests
         string broken;
         if (corruption == "unknown_version") { node["SaveVersion"] = 900; broken = node.ToJsonString(); }
         else if (corruption == "missing_version") { node.Remove("SaveVersion"); broken = node.ToJsonString(); }
+        else if (corruption == "null_region") { node["RegionId"] = null; broken = node.ToJsonString(); }
         else broken = corruption == "array_root" ? "[]" : "{\"SaveVersion\":";
         File.WriteAllText(store.MainPath, broken);
         Assert.ThrowsException<InvalidDataException>(() => store.Load());
