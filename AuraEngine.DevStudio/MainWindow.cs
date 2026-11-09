@@ -23,7 +23,7 @@ internal sealed class MainWindow : Window
     private readonly TextBox _errorDetail = Viewer();
     private readonly ListBox _errors = new() { DisplayMemberPath = nameof(ErrorEntry.Title) };
     private readonly TextBlock _status = new();
-    private readonly TextBlock _identity = new();
+    private readonly TextBlock _identity = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _session = new();
     private readonly TextBlock _fps = new();
     private readonly TextBlock _memory = new();
@@ -37,6 +37,7 @@ internal sealed class MainWindow : Window
     private bool _busy;
     private bool _operationFailed;
     private bool _closingAfterStop;
+    private long _sourcePreviewGeneration;
     private string? _observedSession;
     private long _logPosition;
     private string _partialLine = "";
@@ -49,13 +50,14 @@ internal sealed class MainWindow : Window
     {
         _controller = new(repositoryRoot);
         _controller.Output += line => _lines.Enqueue(line);
+        _controller.SourceResolved += description => { ++_sourcePreviewGeneration; _identity.Text = description; };
         Title = T("WindowTitle");
         Width = 1280; Height = 850; MinWidth = 1040; MinHeight = 680;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Background = Brush("#0D1422"); Foreground = Brush("#E7EDF7");
         FontFamily = new FontFamily("Microsoft YaHei UI"); FontSize = 13;
         Content = BuildLayout();
-        _versions.SelectionChanged += (_, _) => SelectVersion();
+        _versions.SelectionChanged += async (_, _) => await SelectVersionAsync();
         _errors.SelectionChanged += (_, _) => _errorDetail.Text = (_errors.SelectedItem as ErrorEntry)?.Detail ?? "";
         _buildBefore.Content = T("BuildBefore");
         Closing += async (_, e) =>
@@ -108,6 +110,8 @@ internal sealed class MainWindow : Window
         sidebar.Children.Add(Label("Version")); sidebar.Children.Add(StyleCombo(_versions));
         _identity.TextWrapping = TextWrapping.Wrap; _identity.Foreground = Brush("#93A4BD"); _identity.FontSize = 11; _identity.Margin = new Thickness(0, 8, 0, 14);
         sidebar.Children.Add(_identity);
+        sidebar.Children.Add(Button("ChooseLocalSource", ChooseLocalSourceAsync, _idleButtons));
+        sidebar.Children.Add(Button("ClearLocalSource", ClearLocalSourceAsync, _idleButtons));
         sidebar.Children.Add(Label("Node")); sidebar.Children.Add(StyleCombo(_nodes));
         sidebar.Children.Add(Label("Snapshot")); sidebar.Children.Add(StyleCombo(_snapshots));
         _buildBefore.Margin = new Thickness(0, 15, 0, 10); _buildBefore.Foreground = Foreground; sidebar.Children.Add(_buildBefore);
@@ -206,13 +210,48 @@ internal sealed class MainWindow : Window
         _pending[id] = "";
     }
 
-    private void SelectVersion()
+    private async Task ChooseLocalSourceAsync()
+    {
+        var version = SelectedVersion();
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = T("ChooseLocalSourceDialog"), Multiselect = false };
+        if (dialog.ShowDialog(this) != true) return;
+        var source = await _controller.InspectLocalSourceAsync(dialog.FolderName);
+        var confirmation = string.Format(T("ConfirmLocalSource"), version.Title, source.Directory, source.Branch, source.Commit);
+        if (MessageBox.Show(this, confirmation, T("ConfirmLocalSourceTitle"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        await _controller.SetLocalSourceAsync(version, source.Directory);
+        await RefreshSourcePreviewAsync(version);
+    }
+
+    private async Task ClearLocalSourceAsync()
+    {
+        var version = SelectedVersion();
+        _controller.ClearLocalSource(version);
+        await RefreshSourcePreviewAsync(version);
+    }
+
+    private async Task SelectVersionAsync()
     {
         if (_versions.SelectedItem is not StudioVersion version) return;
-        _nodes.ItemsSource = version.Nodes;
-        _nodes.SelectedIndex = 0;
-        _identity.Text = version.SourceDirectory ?? version.GitRef;
-        RefreshSnapshots();
+        try
+        {
+            _nodes.ItemsSource = version.Nodes;
+            _nodes.SelectedIndex = 0;
+            RefreshSnapshots();
+            await RefreshSourcePreviewAsync(version);
+        }
+        catch (Exception error) { _identity.Text = T("SourcePreviewFailed") + "\n" + error.Message; }
+    }
+
+    private async Task RefreshSourcePreviewAsync(StudioVersion version)
+    {
+        var generation = ++_sourcePreviewGeneration;
+        _identity.Text = T("SourceChecking");
+        string description;
+        try { description = await _controller.DescribeSourceAsync(version); }
+        catch (Exception error) { description = T("SourcePreviewFailed") + "\n" + error.Message; }
+        // A slower previous selection must not replace the current selection or a running session.
+        if (generation == _sourcePreviewGeneration && ReferenceEquals(_versions.SelectedItem, version) && !_controller.IsRunning)
+            _identity.Text = description;
     }
 
     private void RefreshSnapshots()

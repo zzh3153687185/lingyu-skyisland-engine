@@ -7,7 +7,9 @@ namespace AuraEngine.DevStudio;
 
 internal sealed class StudioController(string repositoryRoot)
 {
+    private sealed record SourcePlan(string Kind, string Directory, string? GitRef, string? Commit);
     private Process? _game;
+    private readonly StudioLocalSources _localSources = new(Path.Combine(repositoryRoot, ".dev-studio"));
     private readonly object _outputLock = new();
     private readonly Dictionary<string, long> _fileLengths = new();
     public string RepositoryRoot { get; } = repositoryRoot;
@@ -21,24 +23,74 @@ internal sealed class StudioController(string repositoryRoot)
     public int? ProcessId => _game?.Id;
     public bool IsRunning => _game is not null && !_game.HasExited;
     public event Action<string>? Output;
+    public event Action<string>? SourceResolved;
 
     private void Report(string text) => Output?.Invoke(text);
 
-    public async Task<string> ResolveSourceAsync(StudioVersion version)
+    private async Task<string> ValidateGitWorktreeAsync(string directory)
     {
-        if (version.SourceDirectory is not null)
+        try
         {
-            var directory = Path.GetFullPath(Path.Combine(RepositoryRoot, version.SourceDirectory));
-            if (File.Exists(Path.Combine(directory, "AuraEngine.DesktopGL", "AuraEngine.DesktopGL.csproj")))
-                return directory;
+            var head = (await RunCommandAsync("git", directory, ["rev-parse", "--verify", "HEAD^{commit}"], false)).Trim();
+            if (head.Length != 40 || !head.All(char.IsAsciiHexDigit)) throw new InvalidDataException("Git HEAD 无效。");
+            return head;
         }
-        if (version.GitRef is null) throw new DirectoryNotFoundException(StudioText.Get("SourceMissing"));
-        var commit = (await RunCommandAsync("git", RepositoryRoot, ["rev-parse", "--verify", version.GitRef + "^{commit}"], false)).Trim();
+        catch (Exception error) when (error is InvalidOperationException or IOException or System.ComponentModel.Win32Exception)
+        {
+            throw new InvalidDataException($"指定的源码目录不是可读取的 Git 工作区，请重新选择或清除：{directory}", error);
+        }
+    }
+
+    public async Task<(string Directory, string Branch, string Commit)> InspectLocalSourceAsync(string directory)
+    {
+        var full = StudioLocalSources.ValidateExplicitDirectory(directory);
+        var commit = await ValidateGitWorktreeAsync(full);
+        var branch = (await RunCommandAsync("git", full, ["rev-parse", "--abbrev-ref", "HEAD"], false)).Trim();
+        return (full, branch == "HEAD" ? StudioText.Get("SourceDetachedHead") : branch, commit);
+    }
+
+    public async Task SetLocalSourceAsync(StudioVersion version, string directory)
+    {
+        var full = StudioLocalSources.ValidateExplicitDirectory(directory);
+        await ValidateGitWorktreeAsync(full);
+        _localSources.Set(version.Id, full);
+    }
+
+    public void ClearLocalSource(StudioVersion version) => _localSources.Clear(version.Id);
+
+    private async Task<SourcePlan> PlanSourceAsync(StudioVersion version)
+    {
+        var choice = _localSources.Choose(RepositoryRoot, version);
+        if (choice.Directory is string directory)
+        {
+            if (choice.Kind == "local") await ValidateGitWorktreeAsync(directory);
+            return new(choice.Kind, directory, null, null);
+        }
+        var reference = choice.GitRef ?? throw new DirectoryNotFoundException(StudioText.Get("SourceMissing"));
+        var commit = (await RunCommandAsync("git", RepositoryRoot, ["rev-parse", "--verify", reference + "^{commit}"], false)).Trim();
         if (commit.Length != 40 || !commit.All(char.IsAsciiHexDigit)) throw new InvalidDataException(StudioText.Get("InvalidCommit"));
         var checkout = StudioPaths.Child(DataRoot, "checkouts", version.Id + "-" + commit[..12]);
-        if (!Directory.Exists(checkout))
-            await RunCommandAsync("git", RepositoryRoot, ["worktree", "add", "--detach", checkout, commit]);
-        return checkout;
+        return new("git", checkout, reference, commit);
+    }
+
+    public async Task<string> DescribeSourceAsync(StudioVersion version)
+    {
+        var plan = await PlanSourceAsync(version);
+        var kind = StudioText.Get(plan.Kind switch { "local" => "SourceLocal", "manifest" => "SourceManifest", _ => "SourceGit" });
+        return kind + "\n" + plan.Directory + (plan.GitRef is null ? "" : "\n" + plan.GitRef + " @ " + plan.Commit![..12]);
+    }
+
+    public async Task<string> ResolveSourceAsync(StudioVersion version)
+    {
+        var plan = await PlanSourceAsync(version);
+        // This is the exact path subsequently passed to build and launch.
+        var kind = StudioText.Get(plan.Kind switch { "local" => "SourceLocal", "manifest" => "SourceManifest", _ => "SourceGit" });
+        var description = kind + "\n" + plan.Directory;
+        SourceResolved?.Invoke(description);
+        Report(StudioText.Get("ResolvedSource") + " " + description);
+        if (plan.Kind == "git" && !Directory.Exists(plan.Directory))
+            await RunCommandAsync("git", RepositoryRoot, ["worktree", "add", "--detach", plan.Directory, plan.Commit!]);
+        return plan.Directory;
     }
 
     public async Task FetchAsync()
