@@ -64,7 +64,7 @@ public static class DawnPlaythroughValidator
         }
         if (state.Grave is { } grave)
         {
-            Check(catalog.Regions.ContainsKey(grave.RegionId) && DawnMapAnchors.IsOnLand(grave.RegionId, grave.X, grave.Y) && grave.Items is not null, "Invalid grave location.");
+            Check(grave.RegionId is not null && catalog.Regions.ContainsKey(grave.RegionId) && DawnMapAnchors.IsOnLand(grave.RegionId, grave.X, grave.Y) && grave.Items is not null, "Invalid grave location.");
             foreach (var item in grave.Items)
                 Check(catalog.Items.TryGetValue(item.Key, out var definition) && definition.Category == "material" && !definition.Critical && item.Value > 0, "A grave may only contain positive material amounts.");
         }
