@@ -1,8 +1,8 @@
-name: Recovery package candidate
+name: Guardian scale Debug QA only
 
 on:
   pull_request:
-    branches: [codex/fix-dawn-null-region]
+    branches: [codex/guardian-scale-probe]
 
 permissions:
   contents: read
@@ -19,11 +19,11 @@ jobs:
           dotnet-version: 10.0.x
       - name: Build clean recovery candidate
         shell: pwsh
-        run: ./scripts/package-dawn.ps1 -Version dawn-recovery-20261109
+        run: ./scripts/package-dawn.ps1 -Version guardian-scale-debug-qa-20261109
       - name: Upload candidate without player saves
         uses: actions/upload-artifact@v4
         with:
-          name: dawn-recovery-20261109-win-x64
-          path: artifacts/dawn/dawn-recovery-20261109-win-x64/
+          name: guardian-scale-debug-qa-20261109-win-x64
+          path: artifacts/dawn/guardian-scale-debug-qa-20261109-win-x64/
           if-no-files-found: error
           retention-days: 7
