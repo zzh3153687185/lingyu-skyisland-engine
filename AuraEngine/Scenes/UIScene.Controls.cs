@@ -1,4 +1,4 @@
-﻿using AuraEngine.AssetLoading;
+using AuraEngine.AssetLoading;
 using AuraEngine.Framework.Input;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Framework.Render;
@@ -111,6 +111,8 @@ namespace AuraEngine.Scenes
             }
 #endif
             private ImageEntity _title = null!;
+            private TextEntity<UISceneData> _worldEntryNotice = null!;
+            public void ShowWorldEntryNotice(string message) => this._worldEntryNotice.Text = message;
             private LightTextButton
                 _continue = null!,
                 _createWorld = null!,
@@ -137,6 +139,12 @@ namespace AuraEngine.Scenes
             public override void Initialize(ISceneData data)
             {
                 base.Initialize(data);
+                this.AddInstance(this._worldEntryNotice = new TextEntity<UISceneData>("")
+                {
+                    Surface = this.SceneData.SurfaceManager.Default,
+                    Centre = new vec2(400, 459), Scale = .65f, Color = col.Gold,
+                    ShadowColor = col.Black, ShadowOffset = vec2.One, Depth = .01f
+                });
                 this.AddInstance(this._title = new ImageEntity(Textures.TitleUI)
                 {
                     Surface = this.SceneData.SurfaceManager.Default,

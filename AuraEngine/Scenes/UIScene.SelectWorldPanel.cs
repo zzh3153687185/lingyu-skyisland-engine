@@ -697,14 +697,19 @@ public sealed partial class UIScene
             if (this._interactionLocked) return;
             if (this._selectedIndex < 0 || this._selectedIndex >= this._worlds.Count) return;
 
-            this._interactionLocked = true;
-            this.DisableAllButtons();
-
             WorldSettings settings = this._worlds[this._selectedIndex];
-            Sounds.UIMenuTextClick.Play();
-
-            // Fire the event to let Controls handle closing the panel and playing the effect
-            WorldLoadRequested?.Invoke(settings);
+            // Reload metadata at click time: the list may be stale. Do not lock the panel,
+            // construct a World, change LastPlayedWorld or close the panel on rejection.
+            EngineMenuWorldGuard.TryOpen(
+                () => WorldSettings.LoadFromFile(settings.DirectoryName),
+                () =>
+                {
+                    this._interactionLocked = true;
+                    this.DisableAllButtons();
+                    Sounds.UIMenuTextClick.Play();
+                    WorldLoadRequested?.Invoke(settings);
+                },
+                this.SceneData.Controls.ShowWorldEntryNotice);
         }
 
         private void DisableAllButtons()
