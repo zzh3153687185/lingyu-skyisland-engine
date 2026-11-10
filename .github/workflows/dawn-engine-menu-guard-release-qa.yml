@@ -21,7 +21,7 @@ jobs:
       - name: Verify candidate baseline
         shell: pwsh
         run: |
-          git merge-base --is-ancestor 61429baa23162e55dcfca4e9b4c954ed166816d3 HEAD
+          git merge-base --is-ancestor cbe1c4f4830ec99486186051ba9426f6ec2fde96 HEAD
           if ($LASTEXITCODE -ne 0) { throw 'Required menu guard baseline is missing.' }
       - name: Build isolated Release QA package
         shell: pwsh
