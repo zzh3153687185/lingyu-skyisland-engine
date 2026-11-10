@@ -92,8 +92,8 @@ public sealed partial class UIScene
             // This notice belongs to the panel, rather than the hidden main menu.
             this._worldEntryNotice = new TextEntity<UISceneData>("")
             {
-                Surface = surface, Centre = new vec2(300, 459), Scale = .6f,
-                Color = col.Gold, ShadowColor = col.Black, ShadowOffset = vec2.One, Depth = .01f
+                Surface = surface, Centre = new vec2(300, 459), Scale = .72f,
+                Color = col.Gold, ShadowColor = col.Black, ShadowOffset = vec2.One, Depth = .15f
             };
             this.AddInstance(this._worldEntryNotice);
 
