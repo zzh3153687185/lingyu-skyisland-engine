@@ -13,7 +13,7 @@ internal static class EngineMenuWorldGuard
         try { settings = readSettings(); }
         catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException or System.Text.Json.JsonException or AuraEngine.Framework.ResourceFaultException)
         {
-            notify(IsChinese ? "无法读取世界设置，原存档未改动。" : "World settings could not be read; the save was not changed.");
+            notify(IsChinese ? "无法读取世界设置，未打开世界。" : "World settings could not be read; world not opened.");
             return false;
         }
         if (string.Equals(settings.DemoId, "dawn", StringComparison.Ordinal))

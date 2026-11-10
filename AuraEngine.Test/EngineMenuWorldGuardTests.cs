@@ -45,12 +45,15 @@ public sealed class EngineMenuWorldGuardTests
     public void ReadFailureDoesNotOpenOrChooseAnotherWorld()
     {
         int opened = 0, notified = 0;
+        string? notice = null;
         bool accepted = EngineMenuWorldGuard.TryOpen(
             () => throw new FileNotFoundException(),
-            () => opened++, _ => notified++);
+            () => opened++, message => { notified++; notice = message; });
         Assert.IsFalse(accepted);
         Assert.AreEqual(0, opened);
         Assert.AreEqual(1, notified);
+        Assert.IsFalse(notice!.Contains("未改动"));
+        Assert.IsFalse(notice.Contains("not changed", StringComparison.OrdinalIgnoreCase));
     }
 
     [TestMethod]

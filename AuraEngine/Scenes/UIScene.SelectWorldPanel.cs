@@ -31,6 +31,7 @@ public sealed partial class UIScene
         private BackgroundLeftOverlay _backgroundOverlay = null!;
 
         private TextEntity<UISceneData> _title = null!;
+        private TextEntity<UISceneData> _worldEntryNotice = null!;
         private TextEntity<UISceneData> _emptyLabel = null!;
         private TextEntity<UISceneData> _currentPageLabel = null!;
         private TextEntity<UISceneData> _pageSeparator = null!;
@@ -88,6 +89,13 @@ public sealed partial class UIScene
                 Surface = surface
             };
             this.AddInstance(this._backgroundOverlay);
+            // This notice belongs to the panel, rather than the hidden main menu.
+            this._worldEntryNotice = new TextEntity<UISceneData>("")
+            {
+                Surface = surface, Centre = new vec2(300, 459), Scale = .6f,
+                Color = col.Gold, ShadowColor = col.Black, ShadowOffset = vec2.One, Depth = .01f
+            };
+            this.AddInstance(this._worldEntryNotice);
 
             // Title at 10.5% height (center of 21% area), left aligned
             // Using 5% of width as left margin = 40px
@@ -709,7 +717,7 @@ public sealed partial class UIScene
                     Sounds.UIMenuTextClick.Play();
                     WorldLoadRequested?.Invoke(settings);
                 },
-                this.SceneData.Controls.ShowWorldEntryNotice);
+                message => this._worldEntryNotice.Text = message);
         }
 
         private void DisableAllButtons()
