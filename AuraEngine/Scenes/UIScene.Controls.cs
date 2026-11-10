@@ -142,8 +142,8 @@ namespace AuraEngine.Scenes
                 this.AddInstance(this._worldEntryNotice = new TextEntity<UISceneData>("")
                 {
                     Surface = this.SceneData.SurfaceManager.Default,
-                    Centre = new vec2(400, 459), Scale = .65f, Color = col.Gold,
-                    ShadowColor = col.Black, ShadowOffset = vec2.One, Depth = .01f
+                    Centre = new vec2(400, 459), Scale = .72f, Color = col.Gold,
+                    ShadowColor = col.Black, ShadowOffset = vec2.One, Depth = .15f
                 });
                 this.AddInstance(this._title = new ImageEntity(Textures.TitleUI)
                 {
