@@ -18,11 +18,16 @@ internal static class EngineMenuWorldGuard
         }
         if (string.Equals(settings.DemoId, "dawn", StringComparison.Ordinal))
         {
-            notify(IsChinese ? "晨岛存档请使用 Start-Dawn.cmd 启动。" : "Open this Dawn save using Start-Dawn.cmd.");
+            notify(IsChinese ? "晨岛：Start-Dawn.cmd 或 --content-mode dawn" : "Dawn: Start-Dawn.cmd or --content-mode dawn");
             return false;
         }
         open();
         return true;
+    }
+
+    internal static void ClearNoticeOnSelectionChange(int previous, int next, Action clear)
+    {
+        if (previous != next) clear();
     }
 
     private static bool IsChinese => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh";

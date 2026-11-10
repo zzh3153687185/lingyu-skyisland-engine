@@ -528,6 +528,7 @@ public sealed partial class UIScene
             if (this._interactionLocked) return;
             if (worldIndex < 0 || worldIndex >= this._worlds.Count) return;
 
+            EngineMenuWorldGuard.ClearNoticeOnSelectionChange(this._selectedIndex, worldIndex, () => this._worldEntryNotice.Text = "");
             this._selectedIndex = worldIndex;
             Sounds.UIMenuTextClick.Play();
 
@@ -638,6 +639,7 @@ public sealed partial class UIScene
         {
             if (this._interactionLocked) return;
             if (worldIndex < 0 || worldIndex >= this._worlds.Count) return;
+            EngineMenuWorldGuard.ClearNoticeOnSelectionChange(this._selectedIndex, worldIndex, () => this._worldEntryNotice.Text = "");
             this._selectedIndex = worldIndex;
             Sounds.UIMenuTextClick.Play();
         }
@@ -669,6 +671,7 @@ public sealed partial class UIScene
                 LastPlayedWorldDeleted?.Invoke(this, IGameEventArgs.Empty);
             }
 
+            this._worldEntryNotice.Text = "";
             this.ReloadWorlds();
 
             // Auto-select the next world after deletion

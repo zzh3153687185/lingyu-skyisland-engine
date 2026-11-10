@@ -23,6 +23,7 @@ public sealed class EngineMenuWorldGuardTests
         Assert.AreEqual(0, openCount);
         Assert.AreEqual(1, noticeCount);
         StringAssert.Contains(notice!, "Start-Dawn.cmd");
+        StringAssert.Contains(notice!, "--content-mode dawn");
         CollectionAssert.AreEqual(original, saved);
     }
 
@@ -80,4 +81,15 @@ public sealed class EngineMenuWorldGuardTests
             _ => notices++));
         Assert.AreEqual(0, notices);
     }
+    [TestMethod]
+    [DataRow(0, 1, 1)]
+    [DataRow(1, 1, 0)]
+    [DataRow(1, 0, 1)]
+    public void SelectionChangeClearsNoticeOnlyWhenSelectionChanges(int previous, int next, int expectedClears)
+    {
+        int cleared = 0;
+        EngineMenuWorldGuard.ClearNoticeOnSelectionChange(previous, next, () => cleared++);
+        Assert.AreEqual(expectedClears, cleared);
+    }
+
 }
