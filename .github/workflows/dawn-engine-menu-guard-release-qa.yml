@@ -1,0 +1,35 @@
+name: Dawn engine menu guard Release QA
+
+on:
+  pull_request:
+    branches: [codex/dawn-engine-menu-guard]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Verify candidate baseline
+        shell: pwsh
+        run: |
+          git merge-base --is-ancestor cbe1c4f4830ec99486186051ba9426f6ec2fde96 HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Required menu guard baseline is missing.' }
+      - name: Build isolated Release QA package
+        shell: pwsh
+        run: ./scripts/package-dawn.ps1 -Version dawn-menu-guard-release-qa-20261110
+      - name: Upload Release QA candidate without player saves
+        uses: actions/upload-artifact@v4
+        with:
+          name: dawn-menu-guard-release-qa-20261110-win-x64
+          path: artifacts/dawn/dawn-menu-guard-release-qa-20261110-win-x64/
+          if-no-files-found: error
+          retention-days: 7
