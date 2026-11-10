@@ -31,6 +31,7 @@ public sealed partial class UIScene
         private BackgroundLeftOverlay _backgroundOverlay = null!;
 
         private TextEntity<UISceneData> _title = null!;
+        private TextEntity<UISceneData> _worldEntryNotice = null!;
         private TextEntity<UISceneData> _emptyLabel = null!;
         private TextEntity<UISceneData> _currentPageLabel = null!;
         private TextEntity<UISceneData> _pageSeparator = null!;
@@ -88,6 +89,13 @@ public sealed partial class UIScene
                 Surface = surface
             };
             this.AddInstance(this._backgroundOverlay);
+            // This notice belongs to the panel, rather than the hidden main menu.
+            this._worldEntryNotice = new TextEntity<UISceneData>("")
+            {
+                Surface = surface, Centre = new vec2(300, 459), Scale = .72f,
+                Color = col.Gold, ShadowColor = col.Black, ShadowOffset = vec2.One, Depth = .15f
+            };
+            this.AddInstance(this._worldEntryNotice);
 
             // Title at 10.5% height (center of 21% area), left aligned
             // Using 5% of width as left margin = 40px
@@ -520,6 +528,7 @@ public sealed partial class UIScene
             if (this._interactionLocked) return;
             if (worldIndex < 0 || worldIndex >= this._worlds.Count) return;
 
+            EngineMenuWorldGuard.ClearNoticeOnSelectionChange(this._selectedIndex, worldIndex, () => this._worldEntryNotice.Text = "");
             this._selectedIndex = worldIndex;
             Sounds.UIMenuTextClick.Play();
 
@@ -630,6 +639,7 @@ public sealed partial class UIScene
         {
             if (this._interactionLocked) return;
             if (worldIndex < 0 || worldIndex >= this._worlds.Count) return;
+            EngineMenuWorldGuard.ClearNoticeOnSelectionChange(this._selectedIndex, worldIndex, () => this._worldEntryNotice.Text = "");
             this._selectedIndex = worldIndex;
             Sounds.UIMenuTextClick.Play();
         }
@@ -661,6 +671,7 @@ public sealed partial class UIScene
                 LastPlayedWorldDeleted?.Invoke(this, IGameEventArgs.Empty);
             }
 
+            this._worldEntryNotice.Text = "";
             this.ReloadWorlds();
 
             // Auto-select the next world after deletion
@@ -697,14 +708,19 @@ public sealed partial class UIScene
             if (this._interactionLocked) return;
             if (this._selectedIndex < 0 || this._selectedIndex >= this._worlds.Count) return;
 
-            this._interactionLocked = true;
-            this.DisableAllButtons();
-
             WorldSettings settings = this._worlds[this._selectedIndex];
-            Sounds.UIMenuTextClick.Play();
-
-            // Fire the event to let Controls handle closing the panel and playing the effect
-            WorldLoadRequested?.Invoke(settings);
+            // Reload metadata at click time: the list may be stale. Do not lock the panel,
+            // construct a World, change LastPlayedWorld or close the panel on rejection.
+            EngineMenuWorldGuard.TryOpen(
+                () => WorldSettings.LoadFromFile(settings.DirectoryName),
+                () =>
+                {
+                    this._interactionLocked = true;
+                    this.DisableAllButtons();
+                    Sounds.UIMenuTextClick.Play();
+                    WorldLoadRequested?.Invoke(settings);
+                },
+                message => this._worldEntryNotice.Text = message);
         }
 
         private void DisableAllButtons()
