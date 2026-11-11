@@ -136,7 +136,7 @@ public sealed partial class DawnSession
                 {if(guardian&&!enemy.DropClaimed)Prop(enemy.Id+".key","Demo/Dawn/Art/ancient-key-v1.png",enemy.X,enemy.Y,.98f,1);continue;}
                 string phase=session._brains.TryGetValue(enemy.Id,out var brain)?brain.Phase:"idle";
                 double bounce=phase=="idle"?Math.Sin(args.SceneTime*.18+enemy.X)*.045:phase=="charge"?Math.Sin(args.SceneTime*.9)*.10:0;
-                string enemyArt="Demo/Dawn/Art/"+(guardian?"guardian-topdown-v2.png":"mossling-v1.png");
+                string enemyArt="Demo/Dawn/Art/"+(guardian?"guardian-highview-candidate-a.png":"mossling-v1.png");
                 float width=1.1f,height=.85f;
                 if(guardian)
                 {
