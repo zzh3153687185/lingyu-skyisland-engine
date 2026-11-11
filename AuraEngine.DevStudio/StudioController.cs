@@ -171,7 +171,8 @@ internal sealed class StudioController(string repositoryRoot)
         if (File.Exists(stampPath)) provenance = JsonSerializer.Deserialize<BuildProvenance>(await File.ReadAllTextAsync(stampPath), StudioManifest.JsonOptions);
         Commit = provenance?.Commit ?? "unknown-build";
         BuildDescription = provenance is null ? StudioText.Get("UnknownBuild") : provenance.Commit[..Math.Min(12, provenance.Commit.Length)] + (provenance.DirtySource ? StudioText.Get("DirtyBuild") : "");
-        var currentFingerprint = await Task.Run(() => BuildProvenance.Fingerprint(source));
+        var currentFingerprint = provenance is null
+            ? null : await Task.Run(() => BuildProvenance.Fingerprint(source));
         var checkedAt = DateTimeOffset.Now;
         var inputStatus = BuildProvenance.CompareInputs(provenance, currentFingerprint);
         if (inputStatus != BuildInputStatus.Matching)
