@@ -92,7 +92,7 @@ internal sealed class StudioController(string repositoryRoot)
             await RunCommandAsync("git", RepositoryRoot, ["worktree", "add", "--detach", plan.Directory, plan.Commit!]);
         if (plan.Kind == "git")
             await StudioGitCheckout.ValidateAsync(RepositoryRoot, plan.Directory, plan.Commit!,
-                (directory, args) => RunCommandAsync("git", directory, args, false));
+                StudioGitCommand.RunAsync);
         return plan.Directory;
     }
 

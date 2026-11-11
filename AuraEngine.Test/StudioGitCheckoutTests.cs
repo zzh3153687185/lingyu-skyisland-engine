@@ -56,7 +56,19 @@ public sealed class StudioGitCheckoutTests
     }
 
     private Task Validate(string checkout, string? commit = null) =>
-        StudioGitCheckout.ValidateAsync(_repository, checkout, commit ?? _first, Git);
+        StudioGitCheckout.ValidateAsync(_repository, checkout, commit ?? _first, StudioGitCommand.RunAsync);
+
+    [TestMethod]
+    public async Task ProductionRunnerPreservesNulPathsAndDoesNotMixStderr()
+    {
+        var expected = await Git(_repository, ["worktree", "list", "--porcelain", "-z"]);
+        Assert.IsTrue(expected.Contains('\0'));
+        Assert.AreEqual(expected, await StudioGitCommand.RunAsync(_repository, ["worktree", "list", "--porcelain", "-z"]));
+        // Git executes aliases beginning with ! using its bundled shell, on Windows too.
+        var result = await StudioGitCommand.RunAsync(_repository,
+            ["-c", "alias.studio-output-test=!printf 'warning\\n' >&2; printf 'value\\0end'", "studio-output-test"]);
+        Assert.AreEqual("value\0end", result);
+    }
 
     [TestMethod]
     public async Task RegisteredCleanWorktreeAtExpectedHeadIsAccepted()
