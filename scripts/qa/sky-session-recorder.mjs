@@ -27,13 +27,17 @@ function captureMetadata(state) {
   };
 }
 
-export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags = {}, maxDecisionGapMs, sinkTimeoutMs }) {
+export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags = {}, maxDecisionGapMs, sinkTimeoutMs, requireAudit = false }) {
   if (!sky || typeof sky.get_window_state !== 'function' || typeof sky.click !== 'function' || typeof sky.press_key !== 'function') {
     throw new TypeError('Pass an initialized, documented sky client.');
   }
   if (sink !== undefined && typeof sink !== 'function') throw new TypeError('sink must be a function.');
+  if (typeof requireAudit !== 'boolean') throw new TypeError('requireAudit must be a boolean.');
   if (sinkTimeoutMs !== undefined && (!Number.isInteger(sinkTimeoutMs) || sinkTimeoutMs < 0 || sinkTimeoutMs > 2_147_483_647)) {
     throw new TypeError('sinkTimeoutMs must be an integer from 0 to 2147483647 when enabled.');
+  }
+  if (requireAudit && (sink === undefined || sinkTimeoutMs === undefined)) {
+    throw new TypeError('requireAudit needs an explicit sink and sinkTimeoutMs.');
   }
   if (maxDecisionGapMs !== undefined && (typeof maxDecisionGapMs !== 'number' || !Number.isFinite(maxDecisionGapMs) || maxDecisionGapMs < 0)) {
     throw new TypeError('maxDecisionGapMs must be a finite nonnegative number when enabled.');
@@ -45,6 +49,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
   let invalidationGeneration = 0;
   // At most one timed-out write can remain outstanding. Do not queue or retry writes.
   let pendingSink = null;
+  let auditLocked = false;
 
   function validateWindow(window) {
     if (!window || !Number.isInteger(window.id) || typeof window.app !== 'string' || !window.app) {
@@ -69,7 +74,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
       observationUsable: false,
     };
   }
-  async function publish(record) {
+  async function publishToSink(record) {
     if (!sink) return 'disabled';
     if (sinkTimeoutMs === undefined) {
       try { await sink(record); return 'written'; }
@@ -93,6 +98,16 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
         new Promise(resolve => { timer = setTimeout(() => resolve('timeout-unknown'), sinkTimeoutMs); }),
       ]);
     } finally { clearTimeout(timer); }
+  }
+  async function publish(record) {
+    const status = await publishToSink(record);
+    if (requireAudit && status !== 'written') {
+      // Sticky for this recorder: a late write cannot restore evidence completeness.
+      auditLocked = true;
+      invalidationGeneration++;
+      current = null;
+    }
+    return status;
   }
   function finish(record, end) {
     record.endedAtUtc = end.utc;
@@ -128,9 +143,10 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
         finish(record, end);
         record.outcome = 'observed';
         record.capture = captureMetadata(state);
-        record.observationUsable = generation === invalidationGeneration;
+        record.observationUsable = generation === invalidationGeneration && !auditLocked;
         current = record.observationUsable ? { state, capture: sinkTimeoutMs === undefined ? record.capture : structuredClone(record.capture), observedMonotonicMs: end.mono, sequence: record.sequence } : null;
-        return { state, record, logStatus: await publish(record) };
+        const logStatus = await publish(record);
+        return { state, record, logStatus, ...(requireAudit ? { auditLocked } : {}) };
       } catch (cause) {
         current = null;
         const end = stamp();
@@ -139,13 +155,18 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
         record.outcome = 'unknown';
         record.failurePhase = phase;
         const logStatus = await publish(record);
-        throw new SkyRecorderError('Observation failed; obtain a new observation before input.', { record, logStatus, state: null, inputAttempted: false, inputOutcome: 'not-attempted', retrySafe: false }, cause);
+        throw new SkyRecorderError('Observation failed; obtain a new observation before input.', { record, logStatus, state: null, inputAttempted: false, inputOutcome: 'not-attempted', retrySafe: false, ...(requireAudit ? { auditLocked } : {}) }, cause);
       }
     } finally { busy = false; }
   }
 
   async function act(kind, request, options = {}) {
     if (busy) throw new Error('Recorder is busy; concurrent observations/actions are forbidden.');
+    if (auditLocked) {
+      throw new SkyRecorderError('Audit evidence is incomplete; input is locked for this recorder.', {
+        auditLocked: true, inputAttempted: false, inputOutcome: 'not-attempted', state: null, retrySafe: false,
+      });
+    }
     if (!current || request?.state !== current.state) {
       throw new SkyRecorderError('Missing or superseded observation; observe and inspect again.', {
         inputAttempted: false, inputOutcome: 'not-attempted', state: null, retrySafe: false,
@@ -192,7 +213,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
         finish(record, start);
         const logStatus = await publish(record);
         throw new SkyRecorderError('Observation expired or its age is unknown; no input was attempted. Observe and inspect again.', {
-          record, logStatus, state: null, inputAttempted: false, inputOutcome: 'not-attempted', retrySafe: false,
+          record, logStatus, state: null, inputAttempted: false, inputOutcome: 'not-attempted', retrySafe: false, ...(requireAudit ? { auditLocked } : {}),
         });
       }
       record.inputAttempted = true;
@@ -223,9 +244,10 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
         finish(record, end);
         record.outcome = 'refreshed';
         record.capture = captureMetadata(state);
-        record.observationUsable = generation === invalidationGeneration;
+        record.observationUsable = generation === invalidationGeneration && !auditLocked;
         current = record.observationUsable ? { state, capture: sinkTimeoutMs === undefined ? record.capture : structuredClone(record.capture), observedMonotonicMs: end.mono, sequence: record.sequence } : null;
-        return { state, record, logStatus: await publish(record) };
+        const logStatus = await publish(record);
+        return { state, record, logStatus, ...(requireAudit ? { auditLocked } : {}) };
       } catch (cause) {
         current = null;
         const end = stamp();
@@ -236,7 +258,7 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
         record.failurePhase = phase;
         const logStatus = await publish(record);
         throw new SkyRecorderError('Input/refresh outcome is unknown; do not retry from old state. Observe in a new cell.', {
-          record, logStatus, state: null, inputAttempted: true, inputOutcome: record.inputOutcome, retrySafe: false,
+          record, logStatus, state: null, inputAttempted: true, inputOutcome: record.inputOutcome, retrySafe: false, ...(requireAudit ? { auditLocked } : {}),
         }, cause);
       }
     } finally { busy = false; }
@@ -247,5 +269,6 @@ export function createSkySessionRecorder({ sky, sink, clock = defaultClock, tags
     click: (request, options) => act('click', request, options),
     pressKey: (request, options) => act('pressKey', request, options),
     invalidate: () => { invalidationGeneration++; current = null; },
+    isAuditLocked: () => auditLocked,
   });
 }
