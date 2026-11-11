@@ -90,6 +90,9 @@ internal sealed class StudioController(string repositoryRoot)
         Report(StudioText.Get("ResolvedSource") + " " + description);
         if (plan.Kind == "git" && !Directory.Exists(plan.Directory))
             await RunCommandAsync("git", RepositoryRoot, ["worktree", "add", "--detach", plan.Directory, plan.Commit!]);
+        if (plan.Kind == "git")
+            await StudioGitCheckout.ValidateAsync(RepositoryRoot, plan.Directory, plan.Commit!,
+                StudioGitCommand.RunAsync);
         return plan.Directory;
     }
 
