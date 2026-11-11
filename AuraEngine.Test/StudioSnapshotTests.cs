@@ -135,4 +135,20 @@ public sealed class StudioSnapshotTests
         File.WriteAllText(Path.Combine(root, "build.ps1"), "build tooling changed");
         Assert.AreNotEqual(beforeScript, BuildProvenance.Fingerprint(root));
     }
+
+    [TestMethod]
+    public void BuildInputStatusComparesCurrentInputsWithRecordedSessionBuild()
+    {
+        string root = Path.Combine(_parent, "source");
+        Directory.CreateDirectory(root);
+        string path = Path.Combine(root, "Game.cs");
+        File.WriteAllText(path, "original");
+        var build = new BuildProvenance("commit", BuildProvenance.Fingerprint(root), DateTimeOffset.UtcNow, false);
+        Assert.AreEqual(BuildInputStatus.Matching, BuildProvenance.CompareInputs(build, BuildProvenance.Fingerprint(root)));
+        File.WriteAllText(path, "edited");
+        Assert.AreEqual(BuildInputStatus.Changed, BuildProvenance.CompareInputs(build, BuildProvenance.Fingerprint(root)));
+        Assert.AreEqual(BuildInputStatus.Unknown, BuildProvenance.CompareInputs(null, "hash"));
+        Assert.AreEqual(BuildInputStatus.Unknown, BuildProvenance.CompareInputs(build, null));
+        Assert.AreEqual(BuildInputStatus.Unknown, BuildProvenance.CompareInputs(build with { SourceFingerprint = "" }, "hash"));
+    }
 }

@@ -24,6 +24,7 @@ internal sealed class MainWindow : Window
     private readonly ListBox _errors = new() { DisplayMemberPath = nameof(ErrorEntry.Title) };
     private readonly TextBlock _status = new();
     private readonly TextBlock _identity = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _freshness = new() { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
     private readonly TextBlock _session = new();
     private readonly TextBlock _fps = new();
     private readonly TextBlock _memory = new();
@@ -110,6 +111,11 @@ internal sealed class MainWindow : Window
         sidebar.Children.Add(Label("Version")); sidebar.Children.Add(StyleCombo(_versions));
         _identity.TextWrapping = TextWrapping.Wrap; _identity.Foreground = Brush("#93A4BD"); _identity.FontSize = 11; _identity.Margin = new Thickness(0, 8, 0, 14);
         sidebar.Children.Add(_identity);
+        _freshness.Text = T("BuildInputsNotChecked");
+        _freshness.Foreground = Brush("#E3BF78");
+        _freshness.Margin = new Thickness(0, 0, 0, 4);
+        sidebar.Children.Add(_freshness);
+        sidebar.Children.Add(Button("CheckBuildInputs", RefreshBuildInputsAsync, _liveButtons));
         sidebar.Children.Add(Button("ChooseLocalSource", ChooseLocalSourceAsync, _idleButtons));
         sidebar.Children.Add(Button("ClearLocalSource", ClearLocalSourceAsync, _idleButtons));
         sidebar.Children.Add(Label("Node")); sidebar.Children.Add(StyleCombo(_nodes));
@@ -188,8 +194,10 @@ internal sealed class MainWindow : Window
         var version = SelectedVersion();
         var node = SelectedNode();
         var snapshot = (_snapshots.SelectedItem as SnapshotChoice)?.Name;
-        await _controller.LaunchAsync(version, node, _buildBefore.IsChecked == true, snapshot);
-        _identity.Text = version.Title + "\n" + _controller.BuildDescription + "\n" + _controller.SourceDirectory;
+        _freshness.Text = T("BuildInputsChecking");
+        try { await _controller.LaunchAsync(version, node, _buildBefore.IsChecked == true, snapshot); }
+        catch { _freshness.Text = T("BuildInputsNotChecked"); throw; }
+        ShowLaunchIdentity(version);
     }
 
     private async Task Restart()
@@ -200,8 +208,37 @@ internal sealed class MainWindow : Window
         // Capture the completed profile before rebuilding. Its name is unique; no prior state is overwritten.
         var temporaryName = "restart_" + DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff");
         _controller.Capture(temporaryName);
-        await _controller.LaunchAsync(SelectedVersion(), SelectedNode(), _buildBefore.IsChecked == true, temporaryName);
+        var version = SelectedVersion();
+        _freshness.Text = T("BuildInputsChecking");
+        try { await _controller.LaunchAsync(version, SelectedNode(), _buildBefore.IsChecked == true, temporaryName); }
+        catch { _freshness.Text = T("BuildInputsNotChecked"); throw; }
+        ShowLaunchIdentity(version);
         RefreshSnapshots();
+    }
+
+    private void ShowLaunchIdentity(StudioVersion version)
+    {
+        _identity.Text = version.Title + "\n" + _controller.BuildDescription + "\n" + _controller.SourceDirectory;
+        ShowBuildInputs(_controller.LastBuildInputStatus);
+    }
+
+    private async Task RefreshBuildInputsAsync()
+    {
+        _freshness.Text = T("BuildInputsChecking");
+        ShowBuildInputs(await _controller.CheckLaunchedInputsAsync());
+    }
+
+    private void ShowBuildInputs(BuildInputStatus status)
+    {
+        var key = status switch
+        {
+            BuildInputStatus.Matching => "BuildInputsMatch",
+            BuildInputStatus.Changed => "BuildInputsChanged",
+            _ => "BuildInputsUnknown"
+        };
+        _freshness.Foreground = Brush(status == BuildInputStatus.Matching ? "#8DDED2" : "#E3BF78");
+        _freshness.Text = T(key) + "\n" + string.Format(T("BuildInputsCheckedAt"), _controller.LastBuildInputCheckedAt.ToString("MM-dd HH:mm:ss"));
+        _freshness.ToolTip = T("BuildInputsScope");
     }
 
     private async Task TrackCommand(string type, string? node = null)
@@ -232,6 +269,7 @@ internal sealed class MainWindow : Window
     private async Task SelectVersionAsync()
     {
         if (_versions.SelectedItem is not StudioVersion version) return;
+        _freshness.Text = T("BuildInputsNotChecked");
         try
         {
             _nodes.ItemsSource = version.Nodes;
