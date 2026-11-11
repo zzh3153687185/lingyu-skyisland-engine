@@ -1,0 +1,57 @@
+name: Studio combined candidate QA package
+
+on:
+  push:
+    branches: [codex/qa-studio-combined-package]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      # Package the reviewed source commit, not this QA-only workflow commit.
+      - uses: actions/checkout@v4
+        with:
+          ref: d7eab77265416c5d9c8f23e5a232813a2ca94442
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Verify checkout and publish Studio
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $expected = 'd7eab77265416c5d9c8f23e5a232813a2ca94442'
+          if ((git rev-parse HEAD).Trim() -cne $expected) { throw 'Unexpected source commit.' }
+          if ((git status --porcelain | Out-String).Trim()) { throw 'Source checkout is not clean.' }
+          Write-Host "Source commit: $expected; QA workflow commit: $env:GITHUB_SHA"
+          ./scripts/package-studio.ps1 -Version studio-combined-qa-d7eab77
+      - name: Verify identity, file manifest and private-data exclusions
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = [IO.Path]::GetFullPath('artifacts/studio/studio-combined-qa-d7eab77-win-x64')
+          $info = Get-Content -LiteralPath (Join-Path $root 'package-info.json') -Raw | ConvertFrom-Json
+          if ($info.commit -cne 'd7eab77265416c5d9c8f23e5a232813a2ca94442' -or $info.dirtySource -ne $false -or $info.selfContained -ne $true) { throw 'Package identity is incorrect.' }
+          $private = Get-ChildItem -LiteralPath $root -Force -Recurse -Directory | Where-Object { $_.Name -in @('Profiles', '.dev-studio', '.git', 'Logs') }
+          if ($private) { throw 'Package includes a private or runtime data directory.' }
+          $rows = @(Get-Content -LiteralPath (Join-Path $root 'files.sha256.json') -Raw | ConvertFrom-Json)
+          $files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force | Where-Object { $_.Name -ne 'files.sha256.json' })
+          if ($rows.Count -eq 0 -or $rows.Count -ne $files.Count) { throw 'File manifest count is incorrect.' }
+          $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+          foreach ($row in $rows) {
+            if ($row.path -notmatch '^[A-Za-z0-9_./ -]+$' -or $row.path -match '(^|/)\.\.(/|$)' -or -not $seen.Add($row.path)) { throw 'Invalid or duplicate manifest path.' }
+            $path = [IO.Path]::GetFullPath((Join-Path $root $row.path))
+            if (-not $path.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Manifest path escaped package root.' }
+            $item = Get-Item -LiteralPath $path
+            if ($item.PSIsContainer -or $item.Length -ne $row.bytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $row.sha256) { throw "File manifest mismatch: $($row.path)" }
+          }
+          Write-Host "Verified $($rows.Count) files; files.sha256.json excludes itself. GUI and gameplay are not tested."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-combined-qa-d7eab77-win-x64
+          path: artifacts/studio/studio-combined-qa-d7eab77-win-x64/
+          if-no-files-found: error
+          retention-days: 7
