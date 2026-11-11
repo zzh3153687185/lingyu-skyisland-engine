@@ -116,3 +116,17 @@ nodeRepl.write(JSON.stringify({ timing: sample.record, logStatus: sample.logStat
 - 独立记录器阈值 60000ms，观察后间隔 14071.02ms，点击继续旅程：输入 API 已确认，新画面实际进入开场对白；见 [时限内证据](evidence/20261109/stale-guard/within-limit.jsonl)。数值仅为测试条件，不是推荐的通用安全阈值。
 
 日志落盘成功，窗口请求正常关闭并确认游戏进程退出。该测试只证明这两次安全菜单路径；不说明时间阈值能发现所有画面变化或实现实时战斗，不替代受击、焦点丢失、游戏内真实响应或人工审查。
+
+## 可选审计门禁候选：记录不完整后锁定后续输入
+
+`createSkySessionRecorder` 的 `requireAudit` 默认 `false`；显式设为 `true` 时，必须同时提供 `sink` 和 `sinkTimeoutMs`。记录器返回的任何 `logStatus` 如果不是 `written`，就把本记录器永久置为审计锁定，作废现有观察；之后 `click` / `pressKey` 会在调用 sky 前拒绝，并在错误上给出 `auditLocked=true`、`inputAttempted=false`、`retrySafe=false`。`isAuditLocked()` 可检查该状态。继续调用 `observe` 仅供检查；即便后续记录写入成功，或此前异步写入迟到完成、`invalidate()` 被调用，也不能自动解除锁定。
+
+调用方必须保留导致锁定的返回值或 `SkyRecorderError` 的原始 `record` 和 `logStatus`，停止本轮并将证据不完整标记为不可评估；核对结果、明确处理缺失或重复记录后，才可由负责人决定是否创建新 recorder 开始新一轮，并重新观察。新 recorder 是独立实例，不会自动修复或补齐先前记录；不能将旧结果伪装成完整日志。**该门禁只拦截通过该 recorder 的后续输入**，不能阻止调用者直接使用 sky、另建实例或外部程序操作。
+
+这是事后写入保护：如果日志在一次输入已发生后失败或超时，门禁无法撤销该输入、不能证明应用已执行，也不能保证 sink 已持久化或取消迟到副作用；原结果仍保留 `api-acknowledged` 或 `unknown`，不得自动重放。sink 返回的 Promise 必须真实代表写入完成；同步阻塞、提前 resolve、其他 recorder、sky 自身卡住或游戏状态变化不受此功能覆盖。未启用 `requireAudit` 保持现有默认行为；没有人工核验、真实 GUI / 游戏试验或针对生产审计的安全保证。
+
+本机受控假 sky / Promise 的严格 Node 回归覆盖：观察写入失败时零输入、已经发生输入后的超时、迟到成功/失败不自动解锁、并发与失效、正常写入允许输入，以及异常输入的结果不被日志失败掩盖。测试仅证明上述脚本边界，远端与真实场景另记。
+
+`observationUsable` 保留既有含义：**采样完成那一刻**观察是否可用，并不预见其后日志写入的结果。因此，首次采样完成后 sink 失败或超时，返回的 `record.observationUsable` 仍可为 `true`，但外层结果会给出 `auditLocked=true`，旧观察已被作废且任何输入都拒绝。门禁锁定后新采样的 `record.observationUsable=false`；在启用门禁的成功返回值及相关 `SkyRecorderError` 上，`auditLocked` 表示返回时的门禁状态。未启用门禁的返回格式保持原样。
+
+**汇总边界**：发送到 sink 的记录快照是在 sink 返回或超时之前构造的，不能含有事后才知道的返回状态。如果该写入超时后迟到成功，日志中可能有采样时 `observationUsable=true` 的条目，而返回结果已报告 `auditLocked=true`；不能事后假称已同步修改持久记录。必须另行保留结果侧的 `logStatus` / `auditLocked`，和原日志一起交接；若结果侧证据缺失则整轮不可评估。现有汇总器只处理记录流，不知道返回时门禁状态，其“观察可用”统计只指采样当时，不能证明后续输入被允许或审计完整。
