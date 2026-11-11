@@ -841,3 +841,152 @@ test('the default sink path retains its historical shared-record behavior', asyn
   assert.equal(sinkRecord, observed.record);
   assert.equal(observed.logStatus, 'written');
 });
+
+test('audit gate requires an explicit bounded sink and rejects invalid options', () => {
+  const sky = { get_window_state: async () => ({}), click: async () => {}, press_key: async () => {} };
+  for (const config of [{requireAudit:true}, {requireAudit:true,sink:async()=>{}}, {requireAudit:true,sinkTimeoutMs:10}]) {
+    assert.throws(() => createSkySessionRecorder({sky,...config}), /explicit sink and sinkTimeoutMs/);
+  }
+  for (const requireAudit of [null, 0, 'true']) {
+    assert.throws(() => createSkySessionRecorder({sky,requireAudit}), /must be a boolean/);
+  }
+  assert.equal(createSkySessionRecorder({sky}).isAuditLocked(), false);
+});
+
+function auditFixture(sink) {
+  const calls=[];
+  let capture=0;
+  const sky = {
+    async get_window_state() { calls.push('observe'); return {window, accessibility:{tree:'fixture'}, screenshots:[{id:`a${++capture}`,width:800,height:600}]}; },
+    async click() { calls.push('click'); },
+    async press_key() { calls.push('key'); },
+  };
+  return { recorder:createSkySessionRecorder({sky,sink,sinkTimeoutMs:10,requireAudit:true}), calls };
+}
+
+test('observation audit failure locks both input methods before any input, including after fresh observation', async () => {
+  let fail=true;
+  const f=auditFixture(async () => {if(fail)throw new Error('audit sink failed');});
+  const first=await f.recorder.observe(window);
+  assert.equal(first.logStatus,'failed');
+  assert.equal(first.record.observationUsable,true); // Capture-time status, before sink failure.
+  assert.equal(first.auditLocked,true); // Return-time status prohibits use of that observation.
+  assert.equal(f.recorder.isAuditLocked(),true);
+  await assert.rejects(f.recorder.click({state:first.state,element_index:1}), error => error.auditLocked && !error.inputAttempted);
+  fail=false;
+  f.recorder.invalidate();
+  const second=await f.recorder.observe(window);
+  assert.equal(second.logStatus,'written');
+  assert.equal(second.record.observationUsable,false); // Captured after the sticky lock.
+  assert.equal(second.auditLocked,true);
+  assert.equal(f.recorder.isAuditLocked(),true);
+  await assert.rejects(f.recorder.pressKey({state:second.state,key:'Escape'}), error => error.auditLocked && error.inputOutcome==='not-attempted');
+  assert.deepEqual(f.calls,['observe','observe']);
+});
+
+test('timed-out post-input log keeps acknowledged outcome and locks future input even after late completion', async () => {
+  const late=deferredSink(); let writes=0;
+  const f=auditFixture(() => ++writes===1 ? undefined : late.promise);
+  const first=await f.recorder.observe(window);
+  const action=await f.recorder.click({state:first.state,element_index:1});
+  assert.equal(action.logStatus,'timeout-unknown');
+  assert.equal(action.record.observationUsable,true); // Refresh happened before the timeout.
+  assert.equal(action.auditLocked,true);
+  assert.equal(action.record.inputAttempted,true);
+  assert.equal(action.record.inputOutcome,'api-acknowledged');
+  assert.equal(f.recorder.isAuditLocked(),true);
+  await assert.rejects(f.recorder.pressKey({state:action.state,key:'Escape'}), error => error.auditLocked && !error.inputAttempted);
+  late.resolve(); await late.promise; await Promise.resolve();
+  const after=await f.recorder.observe(window);
+  assert.equal(after.logStatus,'written');
+  assert.equal(after.record.observationUsable,false);
+  assert.equal(after.auditLocked,true);
+  await assert.rejects(f.recorder.click({state:after.state,element_index:1}), error => error.auditLocked && !error.inputAttempted);
+  assert.deepEqual(f.calls,['observe','click','observe','observe']);
+  assert.equal(action.record.inputOutcome,'api-acknowledged');
+});
+
+test('pending observation timeout cannot re-enable input after invalidation and late sink rejection', async () => {
+  const late=deferredSink();
+  const f=auditFixture(() => late.promise);
+  const pending=f.recorder.observe(window);
+  f.recorder.invalidate();
+  const result=await pending;
+  assert.equal(result.logStatus,'timeout-unknown');
+  assert.equal(f.recorder.isAuditLocked(),true);
+  late.reject(new Error('late')); await late.promise.catch(()=>{}); await Promise.resolve();
+  await assert.rejects(f.recorder.pressKey({state:result.state,key:'Escape'}), error => error.auditLocked && !error.inputAttempted);
+  assert.deepEqual(f.calls,['observe']);
+});
+
+test('fully written audit permits normal input, and concurrent action is refused while observation is pending', async () => {
+  const late=deferredSink(); let writes=0;
+  const f=auditFixture(() => ++writes===1 ? late.promise : undefined);
+  const pending=f.recorder.observe(window);
+  await assert.rejects(f.recorder.pressKey({state:{},key:'Escape'}), /busy/);
+  late.resolve();
+  const observed=await pending;
+  assert.equal(observed.logStatus,'written');
+  assert.equal(observed.auditLocked,false);
+  const result=await f.recorder.pressKey({state:observed.state,key:'Escape'});
+  assert.equal(result.logStatus,'written');
+  assert.equal(result.auditLocked,false);
+  assert.equal(result.record.inputOutcome,'api-acknowledged');
+  assert.equal(f.recorder.isAuditLocked(),false);
+  assert.deepEqual(f.calls,['observe','key','observe']);
+});
+
+test('never-settling observation sink locks input and later observations report blocked-pending', async () => {
+  const never=deferredSink(); let writes=0;
+  const f=auditFixture(() => {writes++; return never.promise;});
+  const first=await f.recorder.observe(window);
+  assert.equal(first.logStatus,'timeout-unknown');
+  const second=await f.recorder.observe(window);
+  assert.equal(second.logStatus,'blocked-pending');
+  assert.equal(writes,1);
+  await assert.rejects(f.recorder.click({state:second.state,element_index:1}), error => error.auditLocked && !error.inputAttempted);
+  assert.deepEqual(f.calls,['observe','observe']);
+  never.resolve(); await never.promise;
+});
+
+test('an input error remains unknown when failure logging times out and locks subsequent inputs', async () => {
+  const pending=deferredSink(); let writes=0, attempts=0;
+  const sky={ async get_window_state(){return {window,accessibility:{},screenshots:[]};}, async click(){attempts++;throw new Error('input unknown');}, async press_key(){attempts++;} };
+  const recorder=createSkySessionRecorder({sky,requireAudit:true,sinkTimeoutMs:10,sink:()=>++writes===1?undefined:pending.promise});
+  const observed=await recorder.observe(window);
+  await assert.rejects(recorder.click({state:observed.state,element_index:1}), error => {
+    assert.equal(error.logStatus,'timeout-unknown');
+    assert.equal(error.inputAttempted,true);
+    assert.equal(error.inputOutcome,'unknown');
+    assert.equal(error.record.failurePhase,'input');
+    return true;
+  });
+  assert.equal(recorder.isAuditLocked(),true);
+  await assert.rejects(recorder.pressKey({state:observed.state,key:'Escape'}),error=>error.auditLocked && !error.inputAttempted);
+  assert.equal(attempts,1);
+  pending.resolve(); await pending.promise;
+});
+
+test('capture-time usability and return-time audit lock remain distinct when a write completes late', async () => {
+  const late=deferredSink(); const snapshots=[]; let writes=0;
+  const f=auditFixture(record=>{snapshots.push(record); return ++writes===1 ? late.promise : undefined;});
+  const first=await f.recorder.observe(window);
+  assert.equal(first.record.observationUsable,true);
+  assert.equal(first.logStatus,'timeout-unknown');
+  assert.equal(first.auditLocked,true);
+  assert.equal(snapshots[0].observationUsable,true); // Snapshot sent before timeout; not proof of persistence.
+  late.resolve(); await late.promise; await Promise.resolve();
+  const second=await f.recorder.observe(window);
+  assert.equal(second.record.observationUsable,false);
+  assert.equal(second.auditLocked,true);
+  assert.equal(snapshots[1].observationUsable,false);
+  await assert.rejects(f.recorder.pressKey({state:second.state,key:'Escape'}),error=>error.auditLocked && !error.inputAttempted);
+});
+
+test('default recorder results do not gain opt-in audit status', async () => {
+  const f=fixture();
+  const observed=await f.recorder.observe(window);
+  assert.equal(Object.hasOwn(observed,'auditLocked'),false);
+  const action=await f.recorder.pressKey({state:observed.state,key:'Escape'});
+  assert.equal(Object.hasOwn(action,'auditLocked'),false);
+});
