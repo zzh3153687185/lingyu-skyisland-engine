@@ -1,0 +1,48 @@
+name: Guardian A-B isolated Debug packages
+
+on:
+  pull_request:
+    branches: [codex/guardian-highview-sample]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: original
+            source: 69135b89c952376e56509aa13eb68a7b8177ec36
+          - label: highview
+            source: 1b1f2410c3bc9b6ced8edff0377351d181426573
+    steps:
+      - name: Checkout packaging tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: tools
+      - name: Checkout exact gameplay source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.source }}
+          path: source
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build QA-only Debug candidate
+        shell: pwsh
+        run: >-
+          ./tools/scripts/package-guardian-ab-debug.ps1
+          -SourceRoot "${{ github.workspace }}/source"
+          -ExpectedCommit "${{ matrix.source }}"
+          -Version "guardian-ab-${{ matrix.label }}-20261112"
+      - name: Upload QA artifact without player saves
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardian-ab-${{ matrix.label }}-20261112-win-x64
+          path: source/artifacts/dawn/guardian-ab-${{ matrix.label }}-20261112-win-x64/
+          if-no-files-found: error
+          retention-days: 7
