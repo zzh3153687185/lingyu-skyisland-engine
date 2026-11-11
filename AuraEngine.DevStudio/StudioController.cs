@@ -9,6 +9,7 @@ internal sealed class StudioController(string repositoryRoot)
 {
     private sealed record SourcePlan(string Kind, string Directory, string? GitRef, string? Commit);
     private Process? _game;
+    private BuildProvenance? _launchedBuild;
     private readonly StudioLocalSources _localSources = new(Path.Combine(repositoryRoot, ".dev-studio"));
     private readonly object _outputLock = new();
     private readonly Dictionary<string, long> _fileLengths = new();
@@ -19,6 +20,8 @@ internal sealed class StudioController(string repositoryRoot)
     public StudioVersion? ActiveVersion { get; private set; }
     public string Commit { get; private set; } = "";
     public string BuildDescription { get; private set; } = "";
+    public BuildInputStatus LastBuildInputStatus { get; private set; } = BuildInputStatus.Unknown;
+    public DateTimeOffset LastBuildInputCheckedAt { get; private set; }
     public int? ExitCode { get; private set; }
     public int? ProcessId => _game?.Id;
     public bool IsRunning => _game is not null && !_game.HasExited;
@@ -106,6 +109,29 @@ internal sealed class StudioController(string repositoryRoot)
         await BuildSourceAsync(source);
     }
 
+    // Compare with the stamp captured for the active session, not a later build's stamp.
+    public async Task<BuildInputStatus> CheckLaunchedInputsAsync()
+    {
+        var source = SourceDirectory;
+        if (source is null || _launchedBuild is null)
+        {
+            LastBuildInputCheckedAt = DateTimeOffset.Now;
+            return LastBuildInputStatus = BuildInputStatus.Unknown;
+        }
+        try
+        {
+            var fingerprint = await Task.Run(() => BuildProvenance.Fingerprint(source));
+            LastBuildInputCheckedAt = DateTimeOffset.Now;
+            return LastBuildInputStatus = BuildProvenance.CompareInputs(_launchedBuild, fingerprint);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Report(StudioText.Get("BuildInputsCheckFailed") + " " + error.Message);
+            LastBuildInputCheckedAt = DateTimeOffset.Now;
+            return LastBuildInputStatus = BuildInputStatus.Unknown;
+        }
+    }
+
     private async Task BuildSourceAsync(string source)
     {
         var fingerprintBefore = BuildProvenance.Fingerprint(source);
@@ -145,7 +171,11 @@ internal sealed class StudioController(string repositoryRoot)
         if (File.Exists(stampPath)) provenance = JsonSerializer.Deserialize<BuildProvenance>(await File.ReadAllTextAsync(stampPath), StudioManifest.JsonOptions);
         Commit = provenance?.Commit ?? "unknown-build";
         BuildDescription = provenance is null ? StudioText.Get("UnknownBuild") : provenance.Commit[..Math.Min(12, provenance.Commit.Length)] + (provenance.DirtySource ? StudioText.Get("DirtyBuild") : "");
-        if (provenance is null || provenance.SourceFingerprint != BuildProvenance.Fingerprint(source))
+        var currentFingerprint = provenance is null
+            ? null : await Task.Run(() => BuildProvenance.Fingerprint(source));
+        var checkedAt = DateTimeOffset.Now;
+        var inputStatus = BuildProvenance.CompareInputs(provenance, currentFingerprint);
+        if (inputStatus != BuildInputStatus.Matching)
             Report(StudioText.Get("StaleBuildWarning"));
         var session = StudioPaths.Child(DataRoot, "sessions", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N"));
         var runtime = StudioPaths.Child(session, "runtime");
@@ -193,6 +223,9 @@ internal sealed class StudioController(string repositoryRoot)
         ActiveVersion = version;
         SessionDirectory = session;
         SourceDirectory = source;
+        _launchedBuild = provenance;
+        LastBuildInputStatus = inputStatus;
+        LastBuildInputCheckedAt = checkedAt;
         ExitCode = null;
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();

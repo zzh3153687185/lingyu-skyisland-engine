@@ -128,4 +128,13 @@
 手持实例：{2}
 飞行选用实例：{3}
 飞行选择规则：{4}。这不是独立装备开关；无实例ID不等于未携带铜翼。</value></data>
+  <data name="BuildInputsNotChecked" xml:space="preserve"><value>构建输入：尚未检查当前会话</value></data>
+  <data name="BuildInputsChecking" xml:space="preserve"><value>构建输入：正在检查…</value></data>
+  <data name="BuildInputsMatch" xml:space="preserve"><value>构建输入：所检查文件与启动产物记录一致</value></data>
+  <data name="BuildInputsChanged" xml:space="preserve"><value>构建输入：所检查文件已变化，运行的可能是旧产物</value></data>
+  <data name="BuildInputsUnknown" xml:space="preserve"><value>构建输入：身份不明或检查失败</value></data>
+  <data name="BuildInputsCheckedAt" xml:space="preserve"><value>上次检查 {0}；之后编辑不会自动更新此状态。</value></data>
+  <data name="CheckBuildInputs" xml:space="preserve"><value>重新检查构建输入</value></data>
+  <data name="BuildInputsCheckFailed" xml:space="preserve"><value>检查构建输入失败：</value></data>
+  <data name="BuildInputsScope" xml:space="preserve"><value>只比较启动产物记录与源码目录中特定类型文件的指纹；跳过构建输出、Git、运行资料和链接。不能证明二进制未被改动，也不能代替重新构建或验证。详情见工作台说明。</value></data>
 </root>
