@@ -36,8 +36,35 @@ public sealed class StudioGitCheckoutTests
     [TestCleanup]
     public void Cleanup()
     {
-        // Only this test's unique temporary directory is removed.
-        if (Directory.Exists(_root)) Directory.Delete(_root, true);
+        // Only a uniquely named test root can be cleaned. Never traverse links.
+        var parent = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "StudioGitCheckoutTests"));
+        var root = Path.GetFullPath(_root);
+        if (!string.Equals(Path.GetDirectoryName(root), parent,
+                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal) ||
+            !Guid.TryParseExact(Path.GetFileName(root), "N", out _))
+            throw new InvalidOperationException("Refusing to clean a directory outside the test fixture.");
+        if (!Directory.Exists(root)) return;
+        if ((File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidOperationException("Refusing to clean a linked test root.");
+        DeleteOwnedDirectory(root);
+    }
+
+    private static void DeleteOwnedDirectory(string directory)
+    {
+        foreach (var entry in Directory.EnumerateFileSystemEntries(directory))
+        {
+            var attributes = File.GetAttributes(entry);
+            var isDirectory = (attributes & FileAttributes.Directory) != 0;
+            if ((attributes & FileAttributes.ReparsePoint) != 0)
+            {
+                if (isDirectory) Directory.Delete(entry); else File.Delete(entry);
+                continue;
+            }
+            if (isDirectory) { DeleteOwnedDirectory(entry); continue; }
+            if ((attributes & FileAttributes.ReadOnly) != 0) File.SetAttributes(entry, attributes & ~FileAttributes.ReadOnly);
+            File.Delete(entry);
+        }
+        Directory.Delete(directory);
     }
 
     private static async Task<string> Git(string directory, string[] args)
