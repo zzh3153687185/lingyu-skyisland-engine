@@ -1,0 +1,137 @@
+using System.Diagnostics;
+using AuraEngine.DevStudio.Core;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace AuraEngine.Test;
+
+[TestClass, TestCategory("CI")]
+public sealed class StudioGitCheckoutTests
+{
+    private string _root = null!;
+    private string _repository = null!;
+    private string _checkout = null!;
+    private string _first = null!;
+    private string _second = null!;
+
+    [TestInitialize]
+    public async Task Setup()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "StudioGitCheckoutTests", Guid.NewGuid().ToString("N"));
+        _repository = Path.Combine(_root, "repository");
+        _checkout = Path.Combine(_root, "checkout with space");
+        Directory.CreateDirectory(_repository);
+        await Git(_repository, ["init", "--quiet"]);
+        await Git(_repository, ["config", "user.name", "Studio Test"]);
+        await Git(_repository, ["config", "user.email", "studio-test@example.invalid"]);
+        File.WriteAllText(Path.Combine(_repository, "tracked.txt"), "first");
+        await Git(_repository, ["add", "tracked.txt"]);
+        await Git(_repository, ["commit", "--quiet", "-m", "first"]);
+        _first = (await Git(_repository, ["rev-parse", "HEAD"])).Trim();
+        File.WriteAllText(Path.Combine(_repository, "tracked.txt"), "second");
+        await Git(_repository, ["commit", "--quiet", "-am", "second"]);
+        _second = (await Git(_repository, ["rev-parse", "HEAD"])).Trim();
+        await Git(_repository, ["worktree", "add", "--quiet", "--detach", _checkout, _first]);
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        // Only this test's unique temporary directory is removed.
+        if (Directory.Exists(_root)) Directory.Delete(_root, true);
+    }
+
+    private static async Task<string> Git(string directory, string[] args)
+    {
+        using var process = new Process { StartInfo = new ProcessStartInfo("git") {
+            WorkingDirectory = directory, UseShellExecute = false, RedirectStandardOutput = true,
+            RedirectStandardError = true, CreateNoWindow = true } };
+        foreach (var arg in args) process.StartInfo.ArgumentList.Add(arg);
+        process.Start();
+        var stdout = process.StandardOutput.ReadToEndAsync();
+        var stderr = process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync();
+        var output = await stdout;
+        if (process.ExitCode != 0) throw new InvalidOperationException(await stderr);
+        return output;
+    }
+
+    private Task Validate(string checkout, string? commit = null) =>
+        StudioGitCheckout.ValidateAsync(_repository, checkout, commit ?? _first, Git);
+
+    [TestMethod]
+    public async Task RegisteredCleanWorktreeAtExpectedHeadIsAccepted()
+    {
+        await Validate(_checkout);
+        Assert.AreEqual(_first, (await Git(_checkout, ["rev-parse", "HEAD"])).Trim());
+    }
+
+    [TestMethod]
+    public async Task DirectoryLinkToRegisteredWorktreeResolvesToSameIdentityWhenSupported()
+    {
+        var link = Path.Combine(_root, "checkout-link");
+        try { Directory.CreateSymbolicLink(link, _checkout); }
+        catch (Exception error) when (error is UnauthorizedAccessException or IOException or PlatformNotSupportedException)
+        {
+            Assert.Inconclusive("This host cannot create a directory symbolic link: " + error.Message);
+            return;
+        }
+        await Validate(link);
+    }
+
+    [TestMethod]
+    public async Task ChangedHeadIsRejectedWithoutResettingIt()
+    {
+        await Git(_checkout, ["checkout", "--quiet", "--detach", _second]);
+        await Assert.ThrowsExceptionAsync<InvalidDataException>(() => Validate(_checkout));
+        Assert.AreEqual(_second, (await Git(_checkout, ["rev-parse", "HEAD"])).Trim());
+    }
+
+    [TestMethod]
+    public async Task TrackedAndUntrackedChangesAreRejectedWithoutRemovingEither()
+    {
+        var tracked = Path.Combine(_checkout, "tracked.txt");
+        File.WriteAllText(tracked, "local edit");
+        await Assert.ThrowsExceptionAsync<InvalidDataException>(() => Validate(_checkout));
+        Assert.AreEqual("local edit", File.ReadAllText(tracked));
+        await Git(_checkout, ["restore", "tracked.txt"]);
+        var extra = Path.Combine(_checkout, "new-source.cs");
+        File.WriteAllText(extra, "local source");
+        await Assert.ThrowsExceptionAsync<InvalidDataException>(() => Validate(_checkout));
+        Assert.AreEqual("local source", File.ReadAllText(extra));
+    }
+
+    [TestMethod]
+    public async Task OtherRepoNonRepoAndNestedDirectoryAreRejected()
+    {
+        var other = Path.Combine(_root, "other");
+        Directory.CreateDirectory(other);
+        await Git(other, ["init", "--quiet"]);
+        await Assert.ThrowsExceptionAsync<InvalidDataException>(() => Validate(other));
+        var nonRepo = Path.Combine(_root, "plain");
+        Directory.CreateDirectory(nonRepo);
+        await Assert.ThrowsExceptionAsync<InvalidDataException>(() => Validate(nonRepo));
+        var nested = Path.Combine(_checkout, "nested");
+        Directory.CreateDirectory(nested);
+        await Assert.ThrowsExceptionAsync<InvalidDataException>(() => Validate(nested));
+    }
+
+    [TestMethod]
+    public async Task HiddenIndexFlagsAreRejectedWithoutChangingThem()
+    {
+        await Git(_checkout, ["update-index", "--assume-unchanged", "tracked.txt"]);
+        File.WriteAllText(Path.Combine(_checkout, "tracked.txt"), "hidden edit");
+        await Assert.ThrowsExceptionAsync<InvalidDataException>(() => Validate(_checkout));
+        Assert.AreEqual("hidden edit", File.ReadAllText(Path.Combine(_checkout, "tracked.txt")));
+        Assert.IsTrue((await Git(_checkout, ["ls-files", "-v"])).StartsWith("h ", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public async Task SameRepoGitdirPointerWithoutRegistrationIsRejected()
+    {
+        var fake = Path.Combine(_root, "fake");
+        Directory.CreateDirectory(fake);
+        var common = (await Git(_repository, ["rev-parse", "--path-format=absolute", "--git-common-dir"])).Trim();
+        File.WriteAllText(Path.Combine(fake, ".git"), "gitdir: " + common);
+        await Assert.ThrowsExceptionAsync<InvalidDataException>(() => Validate(fake, _second));
+    }
+}
