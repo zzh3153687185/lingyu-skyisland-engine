@@ -1,5 +1,4 @@
 using AuraEngine.DevStudio.Core;
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Windows;
@@ -31,7 +30,7 @@ internal sealed class MainWindow : Window
     private readonly TextBlock _scene = new();
     private readonly List<Button> _idleButtons = [];
     private readonly List<Button> _liveButtons = [];
-    private readonly ConcurrentQueue<string> _lines = new();
+    private readonly BoundedUiLog _lines = new();
     private readonly Dictionary<string, string> _pending = new();
     private readonly HashSet<string> _seenErrors = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -235,7 +234,11 @@ internal sealed class MainWindow : Window
             _versions.IsEnabled = !_busy && !running; _snapshots.IsEnabled = !_busy && !running;
             _nodes.IsEnabled = !_busy;
             _status.Text = _busy ? T("Working") : _operationFailed ? T("OperationFailed") : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
-            while (_lines.TryDequeue(out var line)) _log.AppendText(line + Environment.NewLine);
+            var batch = _lines.Drain(64);
+            var display = new List<string>(batch.Lines.Count + 1);
+            if (batch.DroppedCount > 0) display.Add(string.Format(T("UiLogDropped"), batch.DroppedCount));
+            display.AddRange(batch.Lines);
+            if (display.Count > 0) _log.AppendText(string.Join(Environment.NewLine, display) + Environment.NewLine);
             if (_log.Text.Length > 200_000) _log.Text = _log.Text[^150_000..];
             _log.ScrollToEnd();
             var session = _controller.SessionDirectory;
