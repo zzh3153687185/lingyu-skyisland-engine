@@ -14,7 +14,7 @@
     {
       "id": "dawn",
       "title": "晨岛 前期展示 Demo",
-      "sourceDirectory": "../AuraEngineDawn",
+      "sourceDirectory": ".",
       "gitRef": "origin/codex/demo-dawn-island",
       "arguments": ["--content-mode", "dawn"],
       "nodes": [

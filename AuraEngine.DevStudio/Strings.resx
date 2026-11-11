@@ -5,10 +5,23 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="WindowTitle" xml:space="preserve"><value>灵域天空岛 · 开发工作台</value></data>
+  <data name="UiLogDropped" xml:space="preserve"><value>待显示队列已丢弃 {0} 条较早输出；显示历史和文件日志也有各自限制。</value></data>
   <data name="Brand" xml:space="preserve"><value>AURAENGINE  /  DEVELOPMENT STUDIO</value></data>
   <data name="Heading" xml:space="preserve"><value>开发工作台</value></data>
   <data name="Subtitle" xml:space="preserve"><value>选择版本与测试点，运行真实游戏，查看数据与问题</value></data>
   <data name="Version" xml:space="preserve"><value>运行版本</value></data>
+  <data name="ChooseLocalSource" xml:space="preserve"><value>为此版本选择本机源码目录</value></data>
+  <data name="ClearLocalSource" xml:space="preserve"><value>清除此版本的本机目录</value></data>
+  <data name="ChooseLocalSourceDialog" xml:space="preserve"><value>选择包含引擎项目和 Git 工作区的源码目录</value></data>
+  <data name="SourceDetachedHead" xml:space="preserve"><value>未附着分支（detached HEAD）</value></data>
+  <data name="ConfirmLocalSourceTitle" xml:space="preserve"><value>确认本机源码</value></data>
+  <data name="ConfirmLocalSource" xml:space="preserve"><value>所选工作台版本：{0}&#10;源码目录：{1}&#10;当前分支：{2}&#10;当前提交：{3}&#10;&#10;尚未验证该源码与所选版本、节点或内容兼容，请自行核对。构建会执行源码仓库中的脚本，请仅选择可信源码。&#10;&#10;确认使用此目录吗？</value></data>
+  <data name="SourceChecking" xml:space="preserve"><value>正在确认当前版本的源码来源…</value></data>
+  <data name="SourcePreviewFailed" xml:space="preserve"><value>无法确认源码来源，构建或启动会再次检查：</value></data>
+  <data name="SourceLocal" xml:space="preserve"><value>本机指定目录（仅本机）</value></data>
+  <data name="SourceManifest" xml:space="preserve"><value>版本清单目录</value></data>
+  <data name="SourceGit" xml:space="preserve"><value>Git 隔离检出目录（不存在时将创建）</value></data>
+  <data name="ResolvedSource" xml:space="preserve"><value>本次实际源码目录：</value></data>
   <data name="Node" xml:space="preserve"><value>启动节点 / 运行中跳转目标</value></data>
   <data name="Snapshot" xml:space="preserve"><value>测试资料副本</value></data>
   <data name="BuildBefore" xml:space="preserve"><value>启动 / 重启前增量构建</value></data>

@@ -53,6 +53,32 @@ public sealed class DawnLaunchProtocolTests
     }
 
     [TestMethod]
+    public void IntegratedDawnDefaultsToThisRepositoryButAllowsExplicitLocalOverride()
+    {
+        var repository = RepositoryRoot();
+        var manifest = StudioManifest.Read(Path.Combine(repository, "development", "versions.json"));
+        var dawn = manifest.Versions.Single(v => v.Id == "dawn");
+        Assert.AreEqual(".", dawn.SourceDirectory);
+        Assert.AreEqual("origin/codex/demo-dawn-island", dawn.GitRef);
+
+        var store = new StudioLocalSources(Path.Combine(_root, "source-settings"));
+        var defaultChoice = store.Choose(repository, dawn);
+        Assert.AreEqual("manifest", defaultChoice.Kind);
+        Assert.AreEqual(Path.GetFullPath(repository), defaultChoice.Directory);
+
+        var local = Path.Combine(_root, "alternate-source");
+        Directory.CreateDirectory(Path.Combine(local, "AuraEngine.DesktopGL"));
+        File.WriteAllText(Path.Combine(local, "AuraEngine.DesktopGL", "AuraEngine.DesktopGL.csproj"), "test");
+        Directory.CreateDirectory(Path.Combine(local, ".git"));
+        store.Set(dawn.Id, local);
+        var overrideChoice = store.Choose(repository, dawn);
+        Assert.AreEqual("local", overrideChoice.Kind);
+        Assert.AreEqual(local, overrideChoice.Directory);
+        store.Clear(dawn.Id);
+        Assert.AreEqual(Path.GetFullPath(repository), store.Choose(repository, dawn).Directory);
+    }
+
+    [TestMethod]
     [DataRow("dawn.new_game")]
     [DataRow("dawn.first_ingot")]
     [DataRow("dawn.automation")]
