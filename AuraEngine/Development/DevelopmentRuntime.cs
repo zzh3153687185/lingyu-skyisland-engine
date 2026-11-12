@@ -292,13 +292,13 @@ public sealed class DevelopmentRuntime : IDisposable
                             WriteResponse(command.Id, "complete", null);
                             break;
                         case "preview-cloud":
-                            if (_options.VersionId != "dawn" || _status != "running" || _navigation is not null || GameStates.IsSceneChangePending ||
-                                DawnModule.Current is not { Initialized: true } dawn ||
-                                GameStates.CurrentScene?.Data is not IWorldSceneData scene ||
-                                !ReferenceEquals(dawn.SceneData, scene) || scene.World.Disposed)
-                                throw new InvalidOperationException("Cloud preview requires an active Dawn development world without navigation.");
+                            var dawn = DawnModule.Current;
+                            var scene = GameStates.CurrentScene?.Data as IWorldSceneData;
+                            CloudPreviewFile.EnsureReady(_options.Enabled, _options.VersionId, _status, _navigation is not null,
+                                GameStates.IsSceneChangePending, dawn is { Initialized: true } && scene is not null &&
+                                ReferenceEquals(dawn.SceneData, scene) && !scene.World.Disposed);
                             var preview = CloudPreviewFile.ReadStaged(_sessionDirectory!, command.Id, command.Payload?.CloudSha256 ?? "");
-                            dawn.PreviewCloud(preview);
+                            dawn!.PreviewCloud(preview);
                             _log?.Write("information", "cloud-preview.applied", command.Id + " " + command.Payload!.CloudSha256);
                             WriteResponse(command.Id, "complete", null);
                             break;

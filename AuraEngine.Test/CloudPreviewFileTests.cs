@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Text.Json;
 using AuraEngine.Development;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -116,5 +117,31 @@ public sealed class CloudPreviewFileTests
             Assert.AreEqual(0, Directory.GetFiles(other).Length);
         }
         finally { Directory.Delete(link); }
+    }
+
+    [TestMethod]
+    public void PreviewRequiresMetadataForTheSameRunningProcess()
+    {
+        using var valid = JsonDocument.Parse("{\"processId\":123}");
+        using var missing = JsonDocument.Parse("{}");
+        using var wrong = JsonDocument.Parse("{\"processId\":124}");
+        using var invalid = JsonDocument.Parse("{\"processId\":\"123\"}");
+        CloudPreviewFile.ValidateProcess(valid.RootElement, 123);
+        Assert.ThrowsException<InvalidDataException>(() => CloudPreviewFile.ValidateProcess(missing.RootElement, 123));
+        Assert.ThrowsException<InvalidDataException>(() => CloudPreviewFile.ValidateProcess(wrong.RootElement, 123));
+        Assert.ThrowsException<InvalidDataException>(() => CloudPreviewFile.ValidateProcess(invalid.RootElement, 123));
+        Assert.ThrowsException<InvalidDataException>(() => CloudPreviewFile.ValidateProcess(valid.RootElement, null));
+    }
+
+    [TestMethod]
+    public void PreviewRejectsOrdinaryModeInactiveWorldAndSceneTransitions()
+    {
+        CloudPreviewFile.EnsureReady(true, "dawn", "running", false, false, true);
+        Assert.ThrowsException<InvalidOperationException>(() => CloudPreviewFile.EnsureReady(false, "dawn", "running", false, false, true));
+        Assert.ThrowsException<InvalidOperationException>(() => CloudPreviewFile.EnsureReady(true, "engine", "running", false, false, true));
+        Assert.ThrowsException<InvalidOperationException>(() => CloudPreviewFile.EnsureReady(true, "dawn", "stopping", false, false, true));
+        Assert.ThrowsException<InvalidOperationException>(() => CloudPreviewFile.EnsureReady(true, "dawn", "running", true, false, true));
+        Assert.ThrowsException<InvalidOperationException>(() => CloudPreviewFile.EnsureReady(true, "dawn", "running", false, true, true));
+        Assert.ThrowsException<InvalidOperationException>(() => CloudPreviewFile.EnsureReady(true, "dawn", "running", false, false, false));
     }
 }

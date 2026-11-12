@@ -275,15 +275,17 @@ internal sealed class StudioController(string repositoryRoot)
         if (!IsRunning || SessionDirectory is null) throw new InvalidOperationException(StudioText.Get("NotRunning"));
         var metadata = ReadSharedJson(Path.Combine(SessionDirectory, "session.json"))
             ?? throw new InvalidOperationException(StudioText.Get("ProtocolNotReady"));
-        if (metadata.GetProperty("processId").GetInt32() != ProcessId)
-            throw new InvalidOperationException("会话进程不匹配，未发送命令。");
+        // Older versions of the existing protocol did not promise this field.
+        // Do not change navigate/inspect/exit compatibility for the new preview.
+        if (cloudSha256 is not null) CloudPreviewFile.ValidateProcess(metadata, ProcessId);
+        object payload = cloudSha256 is null ? new { nodeId = node } : new { nodeId = node, cloudSha256 };
         var command = new
         {
             sessionId = metadata.GetProperty("sessionId").GetString(),
             token = metadata.GetProperty("token").GetString(),
             id,
             type,
-            payload = new { nodeId = node, cloudSha256 }
+            payload
         };
         var directory = Path.Combine(SessionDirectory, "commands");
         Directory.CreateDirectory(directory);

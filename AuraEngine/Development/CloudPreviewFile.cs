@@ -2,6 +2,7 @@ using System;
 using System.Buffers.Binary;
 using System.IO;
 using System.Security.Cryptography;
+using System.Text.Json;
 
 namespace AuraEngine.Development;
 
@@ -13,6 +14,20 @@ internal static class CloudPreviewFile
     internal const int MaxDimension = 4096;
     internal const int MaxPixels = 4 * 1024 * 1024;
     private static readonly byte[] Signature = [137,80,78,71,13,10,26,10];
+
+    internal static void ValidateProcess(JsonElement metadata, int? expectedProcessId)
+    {
+        if (expectedProcessId is null || metadata.ValueKind != JsonValueKind.Object ||
+            !metadata.TryGetProperty("processId", out var value) || value.ValueKind != JsonValueKind.Number ||
+            !value.TryGetInt32(out var actual) || actual != expectedProcessId)
+            throw new InvalidDataException("Cloud preview session process does not match.");
+    }
+
+    internal static void EnsureReady(bool enabled, string version, string status, bool navigation, bool sceneChange, bool activeDawnWorld)
+    {
+        if (!enabled || version != "dawn" || status != "running" || navigation || sceneChange || !activeDawnWorld)
+            throw new InvalidOperationException("Cloud preview requires an active Dawn development world without navigation.");
+    }
 
     internal static string Stage(string sourceRoot, string session, string id)
     {
