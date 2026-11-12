@@ -353,7 +353,8 @@ internal sealed class MainWindow : Window
                 if (_pending[id] == status) continue;
                 _pending[id] = status;
                 _lines.Enqueue(T("CommandResult") + " " + id + " " + status);
-                if (status is "complete" or "error") _pending.Remove(id);
+                if (status == "outcome-unknown") _lines.Enqueue(T("CloudPreviewOutcomeUnknown"));
+                if (status is "complete" or "error" or "outcome-unknown") _pending.Remove(id);
                 if (status == "error") AddError(new(T("CommandRejected"), item.ToString(), null, 0));
             }
         }

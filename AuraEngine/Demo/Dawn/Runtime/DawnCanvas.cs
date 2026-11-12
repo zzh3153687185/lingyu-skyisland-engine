@@ -81,7 +81,8 @@ internal sealed class DawnCanvas
         }
         catch { next?.Dispose(); throw; }
         _textures.TryGetValue(CloudPreviewFile.Asset, out var previous);
-        _textures[CloudPreviewFile.Asset] = next!;
+        try { _textures[CloudPreviewFile.Asset] = next!; }
+        catch { next?.Dispose(); throw; }
         try { previous?.Dispose(); }
         catch (Exception error) { DevelopmentRuntime.ReportException(error, "cloud-preview.dispose"); }
     }

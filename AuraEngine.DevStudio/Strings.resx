@@ -138,4 +138,5 @@
   <data name="BuildInputsCheckFailed" xml:space="preserve"><value>检查构建输入失败：</value></data>
   <data name="BuildInputsScope" xml:space="preserve"><value>只比较启动产物记录与源码目录中特定类型文件的指纹；跳过构建输出、Git、运行资料和链接。不能证明二进制未被改动，也不能代替重新构建或验证。详情见工作台说明。</value></data>
   <data name="PreviewCloud" xml:space="preserve"><value>预览云海贴图（晨岛开发会话）</value></data>
+  <data name="CloudPreviewOutcomeUnknown" xml:space="preserve"><value>云海预览结果不确定：画面可能已经改变，请先检查游戏画面和日志，不要自动重试。</value></data>
 </root>

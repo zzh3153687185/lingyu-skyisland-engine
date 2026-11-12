@@ -6,6 +6,9 @@ using System.Text.Json;
 
 namespace AuraEngine.Development;
 
+internal sealed class CloudPreviewOutcomeUnknownException(Exception inner)
+    : Exception("Cloud preview may have changed; inspect the running scene before trying again.", inner) { }
+
 // Shared by the game and Studio. Only this fixed asset and an opaque 32-hex ID are accepted.
 internal static class CloudPreviewFile
 {
@@ -27,6 +30,14 @@ internal static class CloudPreviewFile
     {
         if (!enabled || version != "dawn" || status != "running" || navigation || sceneChange || !activeDawnWorld)
             throw new InvalidOperationException("Cloud preview requires an active Dawn development world without navigation.");
+    }
+
+    // Once the GPU operation starts, even an error/failed receipt can follow a visible change.
+    // Do not claim a rollback and do not retry automatically.
+    internal static void ApplyAndAcknowledge(Action apply, Action acknowledge)
+    {
+        try { apply(); acknowledge(); }
+        catch (Exception error) { throw new CloudPreviewOutcomeUnknownException(error); }
     }
 
     internal static string Stage(string sourceRoot, string session, string id)

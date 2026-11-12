@@ -298,9 +298,11 @@ public sealed class DevelopmentRuntime : IDisposable
                                 GameStates.IsSceneChangePending, dawn is { Initialized: true } && scene is not null &&
                                 ReferenceEquals(dawn.SceneData, scene) && !scene.World.Disposed);
                             var preview = CloudPreviewFile.ReadStaged(_sessionDirectory!, command.Id, command.Payload?.CloudSha256 ?? "");
-                            dawn!.PreviewCloud(preview);
-                            _log?.Write("information", "cloud-preview.applied", command.Id + " " + command.Payload!.CloudSha256);
-                            WriteResponse(command.Id, "complete", null);
+                            CloudPreviewFile.ApplyAndAcknowledge(() => dawn!.PreviewCloud(preview), () =>
+                            {
+                                _log?.Write("information", "cloud-preview.applied", command.Id + " " + command.Payload!.CloudSha256);
+                                WriteResponse(command.Id, "complete", null);
+                            });
                             break;
                         case "exit":
                             _status = "stopping";
@@ -315,7 +317,7 @@ public sealed class DevelopmentRuntime : IDisposable
                 catch (Exception exception)
                 {
                     ReportException(exception, "command");
-                    try { DevelopmentOptions.ValidateIdentifier(id); WriteResponse(id, "error", exception.Message); }
+                    try { DevelopmentOptions.ValidateIdentifier(id); WriteResponse(id, exception is CloudPreviewOutcomeUnknownException ? "outcome-unknown" : "error", exception.Message); }
                     catch (ArgumentException) { }
                 }
                 finally { File.Delete(path); }

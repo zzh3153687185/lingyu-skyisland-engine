@@ -144,4 +144,16 @@ public sealed class CloudPreviewFileTests
         Assert.ThrowsException<InvalidOperationException>(() => CloudPreviewFile.EnsureReady(true, "dawn", "running", false, true, true));
         Assert.ThrowsException<InvalidOperationException>(() => CloudPreviewFile.EnsureReady(true, "dawn", "running", false, false, false));
     }
+
+    [TestMethod]
+    public void ReceiptFailureAfterApplyIsUnknownAndDoesNotRetry()
+    {
+        var applications = 0;
+        var acknowledgements = 0;
+        var error = Assert.ThrowsException<CloudPreviewOutcomeUnknownException>(() => CloudPreviewFile.ApplyAndAcknowledge(
+            () => applications++, () => { acknowledgements++; throw new IOException("receipt failed"); }));
+        Assert.IsInstanceOfType<IOException>(error.InnerException);
+        Assert.AreEqual(1, applications);
+        Assert.AreEqual(1, acknowledgements);
+    }
 }
