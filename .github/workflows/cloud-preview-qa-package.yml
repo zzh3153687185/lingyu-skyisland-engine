@@ -51,6 +51,12 @@ jobs:
           }
           $gameInfo = Get-Content -LiteralPath (Join-Path $game 'package-info.json') -Raw | ConvertFrom-Json
           if ($gameInfo.buildConfiguration -cne 'Debug' -or $gameInfo.qaOnly -ne $true -or $gameInfo.shaderCount -ne 31) { throw 'Debug game identity invalid.' }
+          @'
+          DEBUG QA ONLY: Cloud preview candidate. Source commit is recorded in package-info.json.
+          Use the matching Studio candidate with an isolated checkout and a fresh development session.
+          The game package has no ordinary-player launcher and must never use ordinary Profiles.
+          Runtime GUI, GPU texture replacement, failure rollback and user review remain separate tests.
+          '@ | Set-Content -LiteralPath (Join-Path $game 'README.md') -Encoding utf8
           $profiles = Join-Path $game 'Profiles'
           if (Test-Path -LiteralPath $profiles) {
             $allowed = [IO.Path]::GetFullPath((Join-Path $profiles 'ConfigurationTables')) + [IO.Path]::DirectorySeparatorChar
