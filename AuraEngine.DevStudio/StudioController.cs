@@ -1,4 +1,5 @@
 using AuraEngine.DevStudio.Core;
+using AuraEngine.Development;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
@@ -251,19 +252,40 @@ internal sealed class StudioController(string repositoryRoot)
         Report(line);
     }
 
-    public async Task<string> SendCommandAsync(string type, string? node = null)
+    public Task<string> SendCommandAsync(string type, string? node = null)
+        => SendCommandCoreAsync(type, node, Guid.NewGuid().ToString("N"), null);
+
+    public async Task<string> PreviewCloudAsync()
+    {
+        if (!IsRunning || ActiveVersion?.Id != "dawn" || ActiveVersion.DevelopmentProtocol != true ||
+            SessionDirectory is null || SourceDirectory is null)
+            throw new InvalidOperationException("云海预览需要正在运行的晨岛开发会话。");
+        var session = SessionDirectory;
+        var source = SourceDirectory;
+        var processId = ProcessId;
+        var id = Guid.NewGuid().ToString("N");
+        var hash = await Task.Run(() => CloudPreviewFile.Stage(source, session, id));
+        if (!IsRunning || ProcessId != processId || SessionDirectory != session || SourceDirectory != source)
+            throw new InvalidOperationException("会话已改变，未发送云海预览。");
+        return await SendCommandCoreAsync("preview-cloud", null, id, hash);
+    }
+
+    private async Task<string> SendCommandCoreAsync(string type, string? node, string id, string? cloudSha256)
     {
         if (!IsRunning || SessionDirectory is null) throw new InvalidOperationException(StudioText.Get("NotRunning"));
         var metadata = ReadSharedJson(Path.Combine(SessionDirectory, "session.json"))
             ?? throw new InvalidOperationException(StudioText.Get("ProtocolNotReady"));
-        var id = Guid.NewGuid().ToString("N");
+        // Older versions of the existing protocol did not promise this field.
+        // Do not change navigate/inspect/exit compatibility for the new preview.
+        if (cloudSha256 is not null) CloudPreviewFile.ValidateProcess(metadata, ProcessId);
+        object payload = cloudSha256 is null ? new { nodeId = node } : new { nodeId = node, cloudSha256 };
         var command = new
         {
             sessionId = metadata.GetProperty("sessionId").GetString(),
             token = metadata.GetProperty("token").GetString(),
             id,
             type,
-            payload = new { nodeId = node }
+            payload
         };
         var directory = Path.Combine(SessionDirectory, "commands");
         Directory.CreateDirectory(directory);

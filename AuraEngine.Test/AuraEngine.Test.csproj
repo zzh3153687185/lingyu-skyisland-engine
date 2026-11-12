@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\AuraEngine\Development\CloudPreviewFile.cs" Link="CloudPreviewFile.cs" />
     <None Include="..\AuraEngine.ConfigurationTable\Profiles\ConfigurationTables\table_item.csv"
           Link="Fixtures\ConfigurationTables\table_item.csv"
           CopyToOutputDirectory="PreserveNewest" />

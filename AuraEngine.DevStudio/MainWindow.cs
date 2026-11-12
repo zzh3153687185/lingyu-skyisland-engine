@@ -124,6 +124,11 @@ internal sealed class MainWindow : Window
         sidebar.Children.Add(Button("Launch", Launch, _idleButtons, primary: true));
         sidebar.Children.Add(Button("BuildOnly", async () => await _controller.BuildAsync(SelectedVersion()), _idleButtons));
         sidebar.Children.Add(Button("Restart", Restart, _liveButtons));
+        sidebar.Children.Add(Button("PreviewCloud", async () =>
+        {
+            var id = await _controller.PreviewCloudAsync();
+            _pending[id] = "";
+        }, _liveButtons));
         sidebar.Children.Add(Button("Jump", async () => await TrackCommand("navigate", SelectedNode().Id), _liveButtons));
         sidebar.Children.Add(Button("Stop", async () => await _controller.StopAsync(), _liveButtons));
         sidebar.Children.Add(Button("ForceStop", async () =>
@@ -348,7 +353,8 @@ internal sealed class MainWindow : Window
                 if (_pending[id] == status) continue;
                 _pending[id] = status;
                 _lines.Enqueue(T("CommandResult") + " " + id + " " + status);
-                if (status is "complete" or "error") _pending.Remove(id);
+                if (status == "outcome-unknown") _lines.Enqueue(T("CloudPreviewOutcomeUnknown"));
+                if (status is "complete" or "error" or "outcome-unknown") _pending.Remove(id);
                 if (status == "error") AddError(new(T("CommandRejected"), item.ToString(), null, 0));
             }
         }

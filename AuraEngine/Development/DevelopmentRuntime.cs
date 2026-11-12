@@ -5,6 +5,7 @@ using AuraEngine.Profile;
 using AuraEngine.Sandbox;
 using AuraEngine.Scenes;
 using AuraEngine.Scenes.Worlds;
+using AuraEngine.Demo.Dawn.Runtime;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -30,7 +31,7 @@ public sealed class DevelopmentRuntime : IDisposable
         public DateTimeOffset StartedUtc { get; } = DateTimeOffset.UtcNow;
     }
     private sealed record Command(string SessionId, string Token, string Id, string Type, CommandPayload? Payload);
-    private sealed record CommandPayload(string? NodeId);
+    private sealed record CommandPayload(string? NodeId, string? CloudSha256);
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, PropertyNameCaseInsensitive = true, MaxDepth = 32 };
     private static readonly Dictionary<string, Node> Nodes = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, Action> ContentModes = new(StringComparer.Ordinal);
@@ -290,6 +291,19 @@ public sealed class DevelopmentRuntime : IDisposable
                             PublishState();
                             WriteResponse(command.Id, "complete", null);
                             break;
+                        case "preview-cloud":
+                            var dawn = DawnModule.Current;
+                            var scene = GameStates.CurrentScene?.Data as IWorldSceneData;
+                            CloudPreviewFile.EnsureReady(_options.Enabled, _options.VersionId, _status, _navigation is not null,
+                                GameStates.IsSceneChangePending, dawn is { Initialized: true } && scene is not null &&
+                                ReferenceEquals(dawn.SceneData, scene) && !scene.World.Disposed);
+                            var preview = CloudPreviewFile.ReadStaged(_sessionDirectory!, command.Id, command.Payload?.CloudSha256 ?? "");
+                            CloudPreviewFile.ApplyAndAcknowledge(() => dawn!.PreviewCloud(preview), () =>
+                            {
+                                _log?.Write("information", "cloud-preview.applied", command.Id + " " + command.Payload!.CloudSha256);
+                                WriteResponse(command.Id, "complete", null);
+                            });
+                            break;
                         case "exit":
                             _status = "stopping";
                             PrepareExit();
@@ -303,7 +317,7 @@ public sealed class DevelopmentRuntime : IDisposable
                 catch (Exception exception)
                 {
                     ReportException(exception, "command");
-                    try { DevelopmentOptions.ValidateIdentifier(id); WriteResponse(id, "error", exception.Message); }
+                    try { DevelopmentOptions.ValidateIdentifier(id); WriteResponse(id, exception is CloudPreviewOutcomeUnknownException ? "outcome-unknown" : "error", exception.Message); }
                     catch (ArgumentException) { }
                 }
                 finally { File.Delete(path); }
