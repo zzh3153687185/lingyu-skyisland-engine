@@ -69,6 +69,8 @@ public sealed class CloudPreviewFileTests
         var staged = Path.Combine(_session, "cloud-preview", Id + ".png");
         File.WriteAllBytes(staged, Header(20, 20));
         Assert.ThrowsException<InvalidDataException>(() => CloudPreviewFile.ReadStaged(_session, Id, hash));
+        File.WriteAllBytes(staged, [137, 80, 78]);
+        Assert.ThrowsException<InvalidDataException>(() => CloudPreviewFile.ReadStaged(_session, Id, hash));
         Assert.IsTrue(File.Exists(staged));
     }
 
