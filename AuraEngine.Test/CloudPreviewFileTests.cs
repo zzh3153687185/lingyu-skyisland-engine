@@ -1,0 +1,81 @@
+using System.Buffers.Binary;
+using AuraEngine.Development;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace AuraEngine.Test;
+
+[TestClass, TestCategory("CI")]
+public sealed class CloudPreviewFileTests
+{
+    private string _root = null!;
+    private string _source = null!;
+    private string _session = null!;
+    private const string Id = "0123456789abcdef0123456789abcdef";
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "DawnCloudPreviewTests", Guid.NewGuid().ToString("N"));
+        _source = Path.Combine(_root, "source");
+        _session = Path.Combine(_root, "session");
+        Directory.CreateDirectory(Path.Combine(_source, "AuraEngine", "Content", "Demo", "Dawn", "Art"));
+        Directory.CreateDirectory(_session);
+        File.WriteAllBytes(SourceFile, Header(1672, 941));
+    }
+    private string SourceFile => Path.Combine(_source, "AuraEngine", "Content", "Demo", "Dawn", "Art", "cloudsea-overhead-v2.png");
+    private static byte[] Header(uint width, uint height)
+    {
+        byte[] bytes = new byte[33];
+        new byte[] { 137,80,78,71,13,10,26,10 }.CopyTo(bytes, 0);
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(8), 13);
+        "IHDR"u8.CopyTo(bytes.AsSpan(12));
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(16), width);
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(20), height);
+        return bytes; // Only a header fixture, intentionally not a decodable PNG.
+    }
+    [TestCleanup]
+    public void Cleanup()
+    {
+        var parent = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "DawnCloudPreviewTests"));
+        var root = Path.GetFullPath(_root);
+        if (!string.Equals(Path.GetDirectoryName(root), parent, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal) ||
+            !Guid.TryParseExact(Path.GetFileName(root), "N", out _) ||
+            (File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidOperationException("Unsafe test cleanup root.");
+        if (Directory.Exists(root)) Directory.Delete(root, true);
+    }
+
+    [TestMethod]
+    public void StageAndReadAreBoundToFixedAssetIdAndDigest()
+    {
+        var hash = CloudPreviewFile.Stage(_source, _session, Id);
+        CollectionAssert.AreEqual(File.ReadAllBytes(SourceFile), CloudPreviewFile.ReadStaged(_session, Id, hash));
+        var staged = Path.Combine(_session, "cloud-preview", Id + ".png");
+        File.WriteAllBytes(staged, Header(20, 20));
+        Assert.ThrowsException<InvalidDataException>(() => CloudPreviewFile.ReadStaged(_session, Id, hash));
+        Assert.IsTrue(File.Exists(staged));
+    }
+
+    [TestMethod]
+    public void InvalidHeadersAndIdsNeverStageAnything()
+    {
+        Assert.ThrowsException<InvalidDataException>(() => CloudPreviewFile.Stage(_source, _session, "../escape"));
+        File.WriteAllBytes(SourceFile, Header(4096, 4096));
+        Assert.ThrowsException<InvalidDataException>(() => CloudPreviewFile.Stage(_source, _session, Id));
+        File.WriteAllBytes(SourceFile, [1, 2, 3]);
+        Assert.ThrowsException<InvalidDataException>(() => CloudPreviewFile.Stage(_source, _session, Id));
+        Assert.IsFalse(Directory.Exists(Path.Combine(_session, "cloud-preview")));
+    }
+
+    [TestMethod]
+    public void ExistingStagingFilesAreNeverOverwrittenOrRemoved()
+    {
+        var dir = Path.Combine(_session, "cloud-preview");
+        Directory.CreateDirectory(dir);
+        var tmp = Path.Combine(dir, Id + ".tmp");
+        File.WriteAllText(tmp, "leave me");
+        Assert.ThrowsException<IOException>(() => CloudPreviewFile.Stage(_source, _session, Id));
+        Assert.AreEqual("leave me", File.ReadAllText(tmp));
+        Assert.IsFalse(File.Exists(Path.Combine(dir, Id + ".png")));
+    }
+}

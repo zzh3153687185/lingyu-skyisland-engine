@@ -124,6 +124,7 @@ namespace AuraEngine.Framework
         }
 
         private static IScene? _sceneChangeTarget;
+        internal static bool IsSceneChangePending => _sceneChangeTarget is not null;
         public static void ChangeScene(IScene target)
         {
             BeforeSceneChanged?.Invoke();

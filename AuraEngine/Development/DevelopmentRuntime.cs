@@ -5,6 +5,7 @@ using AuraEngine.Profile;
 using AuraEngine.Sandbox;
 using AuraEngine.Scenes;
 using AuraEngine.Scenes.Worlds;
+using AuraEngine.Demo.Dawn.Runtime;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -30,7 +31,7 @@ public sealed class DevelopmentRuntime : IDisposable
         public DateTimeOffset StartedUtc { get; } = DateTimeOffset.UtcNow;
     }
     private sealed record Command(string SessionId, string Token, string Id, string Type, CommandPayload? Payload);
-    private sealed record CommandPayload(string? NodeId);
+    private sealed record CommandPayload(string? NodeId, string? CloudSha256);
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, PropertyNameCaseInsensitive = true, MaxDepth = 32 };
     private static readonly Dictionary<string, Node> Nodes = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, Action> ContentModes = new(StringComparer.Ordinal);
@@ -288,6 +289,17 @@ public sealed class DevelopmentRuntime : IDisposable
                             break;
                         case "inspect":
                             PublishState();
+                            WriteResponse(command.Id, "complete", null);
+                            break;
+                        case "preview-cloud":
+                            if (_options.VersionId != "dawn" || _status != "running" || _navigation is not null || GameStates.IsSceneChangePending ||
+                                DawnModule.Current is not { Initialized: true } dawn ||
+                                GameStates.CurrentScene?.Data is not IWorldSceneData scene ||
+                                !ReferenceEquals(dawn.SceneData, scene) || scene.World.Disposed)
+                                throw new InvalidOperationException("Cloud preview requires an active Dawn development world without navigation.");
+                            var preview = CloudPreviewFile.ReadStaged(_sessionDirectory!, command.Id, command.Payload?.CloudSha256 ?? "");
+                            dawn.PreviewCloud(preview);
+                            _log?.Write("information", "cloud-preview.applied", command.Id + " " + command.Payload!.CloudSha256);
                             WriteResponse(command.Id, "complete", null);
                             break;
                         case "exit":
