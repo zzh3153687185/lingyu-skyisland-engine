@@ -43,7 +43,22 @@ public sealed class CloudPreviewFileTests
             !Guid.TryParseExact(Path.GetFileName(root), "N", out _) ||
             (File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
             throw new InvalidOperationException("Unsafe test cleanup root.");
-        if (Directory.Exists(root)) Directory.Delete(root, true);
+        if (Directory.Exists(root)) DeleteOwnedDirectory(root);
+    }
+    private static void DeleteOwnedDirectory(string directory)
+    {
+        foreach (var entry in Directory.EnumerateFileSystemEntries(directory))
+        {
+            var attributes = File.GetAttributes(entry);
+            var isDirectory = (attributes & FileAttributes.Directory) != 0;
+            if ((attributes & FileAttributes.ReparsePoint) != 0)
+            {
+                if (isDirectory) Directory.Delete(entry); else File.Delete(entry);
+            }
+            else if (isDirectory) DeleteOwnedDirectory(entry);
+            else File.Delete(entry);
+        }
+        Directory.Delete(directory);
     }
 
     [TestMethod]
