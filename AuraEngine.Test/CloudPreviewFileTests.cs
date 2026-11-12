@@ -78,4 +78,43 @@ public sealed class CloudPreviewFileTests
         Assert.AreEqual("leave me", File.ReadAllText(tmp));
         Assert.IsFalse(File.Exists(Path.Combine(dir, Id + ".png")));
     }
+
+    [TestMethod]
+    public void ExistingStagedTargetIsNotOverwritten()
+    {
+        var dir = Path.Combine(_session, "cloud-preview");
+        Directory.CreateDirectory(dir);
+        var target = Path.Combine(dir, Id + ".png");
+        File.WriteAllText(target, "existing evidence");
+        Assert.ThrowsException<IOException>(() => CloudPreviewFile.Stage(_source, _session, Id));
+        Assert.AreEqual("existing evidence", File.ReadAllText(target));
+        Assert.IsFalse(File.Exists(Path.Combine(dir, Id + ".tmp")));
+    }
+
+    [TestMethod]
+    public void StagingCountLimitRejectsFurtherWrites()
+    {
+        var dir = Path.Combine(_session, "cloud-preview");
+        Directory.CreateDirectory(dir);
+        for (var i = 0; i < 32; i++) File.WriteAllText(Path.Combine(dir, i.ToString()), "evidence");
+        Assert.ThrowsException<IOException>(() => CloudPreviewFile.Stage(_source, _session, Id));
+        Assert.AreEqual(32, Directory.GetFiles(dir).Length);
+    }
+
+    [TestMethod]
+    public void LinkedStagingDirectoryIsRejectedWhenSupported()
+    {
+        var link = Path.Combine(_session, "cloud-preview");
+        var other = Path.Combine(_root, "other");
+        Directory.CreateDirectory(other);
+        try { Directory.CreateSymbolicLink(link, other); }
+        catch (Exception error) when (error is UnauthorizedAccessException or IOException or PlatformNotSupportedException)
+        { Assert.Inconclusive("Cannot create link on this host: " + error.Message); return; }
+        try
+        {
+            Assert.ThrowsException<IOException>(() => CloudPreviewFile.Stage(_source, _session, Id));
+            Assert.AreEqual(0, Directory.GetFiles(other).Length);
+        }
+        finally { Directory.Delete(link); }
+    }
 }
