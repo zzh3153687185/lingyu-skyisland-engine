@@ -64,8 +64,11 @@ jobs:
           }
           if (Get-ChildItem -LiteralPath $studio -Force -Recurse -Directory | Where-Object { $_.Name -eq 'Profiles' }) { throw 'Studio package contains Profiles.' }
           $studioRows = @(Get-Content -LiteralPath (Join-Path $studio 'files.sha256.json') -Raw | ConvertFrom-Json)
-          if ($studioRows.Count -eq 0) { throw 'Studio manifest is empty.' }
+          $studioFiles = @(Get-ChildItem -LiteralPath $studio -Recurse -File -Force | Where-Object { $_.FullName -ne (Join-Path $studio 'files.sha256.json') })
+          if ($studioRows.Count -eq 0 -or $studioRows.Count -ne $studioFiles.Count) { throw 'Studio manifest count does not match.' }
+          $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
           foreach ($row in $studioRows) {
+            if (-not $seen.Add($row.path)) { throw 'Duplicate Studio manifest path.' }
             $path = [IO.Path]::GetFullPath((Join-Path $studio $row.path))
             if (-not $path.StartsWith($studio + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw 'Studio manifest path escaped.' }
             $item = Get-Item -LiteralPath $path
