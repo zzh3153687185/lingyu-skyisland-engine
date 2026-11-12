@@ -16,4 +16,6 @@ Start-DevStudio.cmd "C:\dev\lingyu-skyisland-engine"
 
 拉取更新和构建属于开发操作，正式主线的合并仍须人工审阅与 QA。完整操作说明位于目标仓 `docs/development/DEV_STUDIO.md`。
 
+如果构建日志指向不存在或不可访问的 NuGet 包目录，请参照目标仓说明中的“依赖缓存路径失效时”检查并选择进程级缓存；独立包自带运行时不等于游戏构建已具备依赖。
+
 `package-info.json` 记录来源提交、是否包含未提交源改动和打包时间；`files.sha256.json` 记录文件大小及 SHA256（不包含清单自身）。这些记录证明包的来源与完整性，不代表功能验收已通过。运行结果、已知问题与未测项应另附 QA 记录。
