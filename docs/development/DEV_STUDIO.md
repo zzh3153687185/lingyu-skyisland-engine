@@ -28,6 +28,30 @@
 
 已执行的测试与边界见 [2026-10-20 GUI QA](QA_STUDIO_20261020.md)；底层文件格式见 [运行协议](RUNTIME_PROTOCOL.md)。
 
+## 依赖缓存路径失效时
+
+构建或依赖还原失败时，先看工作台的“构建与运行日志”和 `.dev-studio/logs/` 中对应命令的记录；若工作台本身尚未打开，则检查启动窗口输出。缺少路径、网络不可达和权限不足可能是不同原因，不要仅凭失败就判断缓存损坏。
+
+在将要启动工作台的 PowerShell 窗口中，运行以下命令，查看 NuGet 实际使用的全局包目录和当前进程是否覆盖了它：
+
+```powershell
+dotnet nuget locals global-packages --list
+$env:NUGET_PACKAGES
+```
+
+`NUGET_PACKAGES` 未设置时第二行可能没有输出；列表反映此进程的 NuGet 目录，工程若另行指定还原路径，仍需以实际构建日志为准。如果日志指向的缓存目录不存在或无法访问，可检查该目录及其上级路径；Windows 上若目录是链接或联接，也要检查其目标是否存在。先保留现有目录和链接，确认实际原因，不要为了排查而删除、移动或清空它们。
+
+确认需要使用另一个可写目录时，可以在**同一个 PowerShell 窗口**中选择一个空间充足、可信的位置，再从引擎仓根目录启动工作台：
+
+```powershell
+$cachePath = 'D:\DevCache\NuGetPackages' # 示例；改为本机可用目录
+New-Item -ItemType Directory -Path $cachePath -Force | Out-Null
+$env:NUGET_PACKAGES = $cachePath
+.\scripts\start-studio.ps1
+```
+
+这个设置只影响当前 PowerShell 进程和它启动的工作台及子进程，不修改系统或用户的全局环境变量；从其他窗口或直接双击入口启动时不会自动继承，需在其启动环境单独配置。独立工具包同样需要从设好变量的进程启动，并传入目标引擎仓。新缓存首次使用可能需要联网恢复依赖；该方法不能替代检查网络、权限、磁盘空间或 SDK 版本。调整后重试构建，核对日志与实际启动结果；仍然失败时保留完整日志及目录状态供排查。更多目录与覆盖规则见 [Microsoft 的 NuGet 缓存说明](https://learn.microsoft.com/zh-cn/nuget/consume-packages/managing-the-global-packages-and-cache-folders)。
+
 ## 核对当前数据
 
 运行数据页候选新增会话、数据时间、模式、操作和手持信息五行摘要，下面仍可查看完整JSON。进程已经退出时显示“末次数据”；身份不符、读取失败、时间未知或未来时间不显示实时指标。普通记录不证明Release或关闭观察模式，未提供字段不当作“否”。当前内容尚未输出实时手持与装备，不能从背包有武器推断已经手持。
