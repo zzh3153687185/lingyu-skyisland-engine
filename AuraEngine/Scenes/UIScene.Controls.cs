@@ -261,6 +261,9 @@ namespace AuraEngine.Scenes
             public void OpenSelectWorld()
             {
                 if (this.SceneData.IsSelectWorldOpen || this.SceneData.IsSettingsOpen) return;
+                // Continue's message belongs to the main menu.  The world list has
+                // its own notice and must not draw over an earlier main-menu notice.
+                this._worldEntryNotice.Text = "";
                 this.SceneData.IsSelectWorldOpen = true;
 
                 // Create and add world select panel
@@ -713,6 +716,12 @@ namespace AuraEngine.Scenes
                     // This preserves navigation state when returning from panels
                     ResetButtonHighlights();
                 }
+
+                // The main-menu notice must not appear above any open panel or
+                // reappear as stale feedback when the player returns to the menu.
+                bool panelShowing = this.SceneData.IsAnyPanelOpen;
+                this._worldEntryNotice.Visible = !panelShowing;
+                if (panelShowing) this._worldEntryNotice.Text = "";
 
                 this._title.Depth = 0.1f;
                 if (args.SceneTime >= 50f)
