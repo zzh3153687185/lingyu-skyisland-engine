@@ -1,0 +1,93 @@
+name: Cloud preview isolated QA packages
+
+on:
+  push:
+    branches: [codex/qa-cloud-preview-package]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2d81979e9bbf51eca07bfcb86323dafa65a9afb0
+          path: source
+      # The Debug packaging helper lives only on this separate QA tooling ref.
+      - uses: actions/checkout@v4
+        with:
+          ref: 0b16d537921bd97573fc7f492c49ec6d8215d619
+          path: qa-tooling
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish exact Studio and Debug game candidates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $expected = '2d81979e9bbf51eca07bfcb86323dafa65a9afb0'
+          $source = (Resolve-Path -LiteralPath source).Path
+          Push-Location $source
+          try {
+            if ((git rev-parse HEAD).Trim() -cne $expected -or (git status --porcelain | Out-String).Trim()) { throw 'Source identity is not the requested clean commit.' }
+            ./scripts/package-studio.ps1 -Version studio-cloud-preview-2d81979
+            & "$env:GITHUB_WORKSPACE/qa-tooling/scripts/package-guardian-ab-debug.ps1" -SourceRoot $source -ExpectedCommit $expected -Version dawn-cloud-preview-2d81979
+          } finally { Pop-Location }
+      - name: Check both packages and write game file manifest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $expected = '2d81979e9bbf51eca07bfcb86323dafa65a9afb0'
+          $studio = [IO.Path]::GetFullPath('source/artifacts/studio/studio-cloud-preview-2d81979-win-x64')
+          $game = [IO.Path]::GetFullPath('source/artifacts/dawn/dawn-cloud-preview-2d81979-win-x64')
+          foreach ($root in @($studio, $game)) {
+            $info = Get-Content -LiteralPath (Join-Path $root 'package-info.json') -Raw | ConvertFrom-Json
+            if ($info.commit -cne $expected -or $info.dirtySource -ne $false -or $info.selfContained -ne $true) { throw "Incorrect identity: $root" }
+            if (Get-ChildItem -LiteralPath $root -Force -Recurse | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint }) { throw 'Links are not permitted in QA packages.' }
+            if (Get-ChildItem -LiteralPath $root -Force -Recurse -Directory | Where-Object { $_.Name -in @('.git','.dev-studio','Logs') }) { throw 'Unexpected private/runtime directory.' }
+          }
+          $gameInfo = Get-Content -LiteralPath (Join-Path $game 'package-info.json') -Raw | ConvertFrom-Json
+          if ($gameInfo.buildConfiguration -cne 'Debug' -or $gameInfo.qaOnly -ne $true -or $gameInfo.shaderCount -ne 31) { throw 'Debug game identity invalid.' }
+          @'
+          DEBUG QA ONLY: Cloud preview candidate. Source commit is recorded in package-info.json.
+          Use the matching Studio candidate with an isolated checkout and a fresh development session.
+          The game package has no ordinary-player launcher and must never use ordinary Profiles.
+          Runtime GUI, GPU texture replacement, failure rollback and user review remain separate tests.
+          '@ | Set-Content -LiteralPath (Join-Path $game 'README.md') -Encoding utf8
+          $profiles = Join-Path $game 'Profiles'
+          if (Test-Path -LiteralPath $profiles) {
+            $allowed = [IO.Path]::GetFullPath((Join-Path $profiles 'ConfigurationTables')) + [IO.Path]::DirectorySeparatorChar
+            if (Get-ChildItem -LiteralPath $profiles -Force -Recurse -File | Where-Object { -not $_.FullName.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase) }) { throw 'Unexpected player profile.' }
+          }
+          if (Get-ChildItem -LiteralPath $studio -Force -Recurse -Directory | Where-Object { $_.Name -eq 'Profiles' }) { throw 'Studio package contains Profiles.' }
+          $studioRows = @(Get-Content -LiteralPath (Join-Path $studio 'files.sha256.json') -Raw | ConvertFrom-Json)
+          $studioFiles = @(Get-ChildItem -LiteralPath $studio -Recurse -File -Force | Where-Object { $_.FullName -ne (Join-Path $studio 'files.sha256.json') })
+          if ($studioRows.Count -eq 0 -or $studioRows.Count -ne $studioFiles.Count) { throw 'Studio manifest count does not match.' }
+          $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+          foreach ($row in $studioRows) {
+            if (-not $seen.Add($row.path)) { throw 'Duplicate Studio manifest path.' }
+            $path = [IO.Path]::GetFullPath((Join-Path $studio $row.path))
+            if (-not $path.StartsWith($studio + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw 'Studio manifest path escaped.' }
+            $item = Get-Item -LiteralPath $path
+            if ($item.Length -ne $row.bytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $row.sha256) { throw 'Studio manifest mismatch.' }
+          }
+          $files = @(Get-ChildItem -LiteralPath $game -Recurse -File -Force | Sort-Object FullName)
+          if ($files.Count -eq 0) { throw 'Game output is empty.' }
+          $rows = @($files | ForEach-Object { [pscustomobject]@{ path = [IO.Path]::GetRelativePath($game,$_.FullName).Replace('\','/'); bytes = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash } })
+          $rows | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $game 'files.sha256.json') -Encoding utf8
+          Write-Host "Verified $($studioRows.Count) Studio and recorded $($rows.Count) Debug game files. No GUI or gameplay tested."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-cloud-preview-2d81979-win-x64
+          path: source/artifacts/studio/studio-cloud-preview-2d81979-win-x64/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dawn-cloud-preview-2d81979-win-x64
+          path: source/artifacts/dawn/dawn-cloud-preview-2d81979-win-x64/
+          if-no-files-found: error
+          retention-days: 7
