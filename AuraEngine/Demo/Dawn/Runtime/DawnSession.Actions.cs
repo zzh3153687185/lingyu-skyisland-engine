@@ -31,17 +31,7 @@ public sealed partial class DawnSession
         }
         if(_save.Grave is { } grave&&Distance(grave.X,grave.Y,Position)<2)
         {
-            foreach(var item in grave.Items.OrderBy(x=>x.Key).ToList())
-            {
-                long moved=0;
-                for(long i=0;i<item.Value;i++)
-                {
-                    if(!_sim.Inventory.TryExchange(new Dictionary<string,long>(),new Dictionary<string,long>{{item.Key,1}}).Success)break;
-                    moved++;
-                }
-                grave.Items[item.Key]-=moved;if(grave.Items[item.Key]==0)grave.Items.Remove(item.Key);
-            }
-            if(grave.Items.Count==0)_save.Grave=null;
+            DawnGraveRecovery.Recover(_save,_sim.Inventory);
             Toast(DawnText.Get("GraveRecovered"));Save();return;
         }
         var guardian=_save.EnemyStates.Values.FirstOrDefault(e=>e.TypeId=="dawn.enemy.guardian");
