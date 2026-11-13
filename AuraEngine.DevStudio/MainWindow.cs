@@ -93,6 +93,8 @@ internal sealed class MainWindow : Window
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var header = new Grid { Margin = new Thickness(0, 0, 0, 20) };
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         header.ColumnDefinitions.Add(new ColumnDefinition());
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var title = new StackPanel();
@@ -101,7 +103,9 @@ internal sealed class MainWindow : Window
         title.Children.Add(new TextBlock { Text = T("Subtitle"), Foreground = Brush("#93A4BD"), FontSize = 12 });
         header.Children.Add(title);
         _status.FontSize = 14; _status.Foreground = Brush("#E3BF78"); _status.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetColumn(_status, 1); header.Children.Add(_status); root.Children.Add(header);
+        Grid.SetColumn(_status, 1); header.Children.Add(_status);
+        Grid.SetRow(_sessionLogWarning, 1); Grid.SetColumnSpan(_sessionLogWarning, 2);
+        header.Children.Add(_sessionLogWarning); root.Children.Add(header);
 
         var body = new Grid();
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(310) });
@@ -116,7 +120,6 @@ internal sealed class MainWindow : Window
         _freshness.Foreground = Brush("#E3BF78");
         _freshness.Margin = new Thickness(0, 0, 0, 4);
         sidebar.Children.Add(_freshness);
-        sidebar.Children.Add(_sessionLogWarning);
         sidebar.Children.Add(Button("CheckBuildInputs", RefreshBuildInputsAsync, _liveButtons));
         sidebar.Children.Add(Button("ChooseLocalSource", ChooseLocalSourceAsync, _idleButtons));
         sidebar.Children.Add(Button("ClearLocalSource", ClearLocalSourceAsync, _idleButtons));

@@ -108,4 +108,47 @@ public sealed class StudioSessionOutputRecorderTests
         var recorder = new SessionOutputRecorder(Path.GetTempPath(), _ => { }, (_, _) => { });
         Assert.ThrowsException<ArgumentException>(() => recorder.Record("bad\0name", "line"));
     }
+
+    [TestMethod]
+    public void FailureStatusReadDoesNotWaitForBlockedDiskWrite()
+    {
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var readCompleted = new ManualResetEventSlim();
+        var warnings = new List<Exception>();
+        var displayed = new List<string>();
+        var recorder = new SessionOutputRecorder(Path.GetTempPath(), displayed.Add,
+            (_, error) => warnings.Add(error), (_, _) =>
+            {
+                entered.Set();
+                if (!release.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException("Test did not release the sink.");
+                throw new IOException("controlled failed sink");
+            });
+        SessionOutputRecorder.Failure? observed = null;
+        var writer = new Thread(() => recorder.Record("stdout.log", "line")) { IsBackground = true };
+        Thread? reader = null;
+        var readBeforeRelease = false;
+        var writerEnded = false;
+        var readerEnded = false;
+        try
+        {
+            writer.Start();
+            Assert.IsTrue(entered.Wait(TimeSpan.FromSeconds(5)));
+            reader = new Thread(() => { observed = recorder.FirstFailure; readCompleted.Set(); }) { IsBackground = true };
+            reader.Start();
+            readBeforeRelease = readCompleted.Wait(TimeSpan.FromSeconds(2));
+        }
+        finally
+        {
+            release.Set();
+            writerEnded = writer.Join(TimeSpan.FromSeconds(5));
+            readerEnded = reader is null || reader.Join(TimeSpan.FromSeconds(5));
+        }
+        Assert.IsTrue(writerEnded && readerEnded);
+        Assert.IsTrue(readBeforeRelease);
+        Assert.IsTrue(observed is null);
+        Assert.AreEqual(Path.Combine(Path.GetTempPath(), "stdout.log"), recorder.FirstFailure?.Path);
+        Assert.AreEqual(1, warnings.Count);
+        CollectionAssert.AreEqual(new[] { "line" }, displayed);
+    }
 }
