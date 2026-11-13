@@ -25,6 +25,7 @@ internal sealed class MainWindow : Window
     private readonly TextBlock _status = new();
     private readonly TextBlock _identity = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _freshness = new() { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
+    private readonly TextBlock _sessionLogWarning = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brush("#FFB59F"), Margin = new Thickness(0, 0, 0, 8), Visibility = Visibility.Collapsed };
     private readonly TextBlock _session = new();
     private readonly TextBlock _fps = new();
     private readonly TextBlock _memory = new();
@@ -92,6 +93,8 @@ internal sealed class MainWindow : Window
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var header = new Grid { Margin = new Thickness(0, 0, 0, 20) };
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         header.ColumnDefinitions.Add(new ColumnDefinition());
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var title = new StackPanel();
@@ -100,7 +103,9 @@ internal sealed class MainWindow : Window
         title.Children.Add(new TextBlock { Text = T("Subtitle"), Foreground = Brush("#93A4BD"), FontSize = 12 });
         header.Children.Add(title);
         _status.FontSize = 14; _status.Foreground = Brush("#E3BF78"); _status.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetColumn(_status, 1); header.Children.Add(_status); root.Children.Add(header);
+        Grid.SetColumn(_status, 1); header.Children.Add(_status);
+        Grid.SetRow(_sessionLogWarning, 1); Grid.SetColumnSpan(_sessionLogWarning, 2);
+        header.Children.Add(_sessionLogWarning); root.Children.Add(header);
 
         var body = new Grid();
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(310) });
@@ -315,6 +320,14 @@ internal sealed class MainWindow : Window
             foreach (var button in _liveButtons) button.IsEnabled = !_busy && running;
             _versions.IsEnabled = !_busy && !running; _snapshots.IsEnabled = !_busy && !running;
             _nodes.IsEnabled = !_busy;
+            var logFailures = _controller.SessionLogFailures;
+            var details = new[] { logFailures?.StandardOutput, logFailures?.StandardError }
+                .Where(failure => failure is not null).Select(failure => failure!.Path + " — " + failure.Message).ToArray();
+            var failedStreams = new[] { logFailures?.StandardOutput is null ? null : "运行日志（stdout）", logFailures?.StandardError is null ? null : "错误日志（stderr）" }
+                .Where(stream => stream is not null);
+            _sessionLogWarning.Visibility = details.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            _sessionLogWarning.Text = details.Length == 0 ? "" : string.Format(T("SessionLogWarningSummary"), string.Join(" / ", failedStreams));
+            _sessionLogWarning.ToolTip = details.Length == 0 ? null : string.Join("\n", details);
             _status.Text = _busy ? T("Working") : _operationFailed ? T("OperationFailed") : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
             var batch = _lines.Drain(64);
             var display = new List<string>(batch.Lines.Count + 1);
