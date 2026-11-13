@@ -23,7 +23,7 @@ internal sealed class StudioController(string repositoryRoot)
     public BuildInputStatus LastBuildInputStatus { get; private set; } = BuildInputStatus.Unknown;
     public DateTimeOffset LastBuildInputCheckedAt { get; private set; }
     public int? ExitCode { get; private set; }
-    public SessionOutputRecorder.Failure? SessionLogFailure => _sessionOutput?.FirstFailure;
+    public SessionOutputRecorder.Failures? SessionLogFailures => _sessionOutput?.FailureState;
     public int? ProcessId => _game?.Id;
     public bool IsRunning => _game is not null && !_game.HasExited;
     public event Action<string>? Output;

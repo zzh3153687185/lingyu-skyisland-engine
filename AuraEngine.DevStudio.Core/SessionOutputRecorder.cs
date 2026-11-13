@@ -7,6 +7,7 @@ public sealed class SessionOutputRecorder(string directory, Action<string> displ
     Action<string, string>? append = null)
 {
     public sealed record Failure(string Path, string Message);
+    public sealed record Failures(Failure? StandardOutput, Failure? StandardError);
     private sealed class SinkState
     {
         public long Bytes;
@@ -14,20 +15,26 @@ public sealed class SessionOutputRecorder(string directory, Action<string> displ
     }
 
     private readonly object _gate = new();
-    private readonly Dictionary<string, SinkState> _sinks = new(StringComparer.Ordinal);
-    private Failure? _firstFailure;
+    private readonly SinkState _stdout = new();
+    private readonly SinkState _stderr = new();
+    private Failures _failures = new(null, null);
     private const int MaxLineChars = 16384;
     private const long MaxFileBytes = 4 * 1024 * 1024;
 
     // Unlike the bounded display queue, this stays visible even if later output floods it.
-    public Failure? FirstFailure => Volatile.Read(ref _firstFailure);
+    public Failures FailureState => Volatile.Read(ref _failures);
 
     public void Record(string file, string text)
     {
         var line = text.Length > MaxLineChars ? text[..MaxLineChars] + "…" : text;
+        var sink = file switch
+        {
+            "stdout.log" => _stdout,
+            "stderr.log" => _stderr,
+            _ => throw new ArgumentException("Unknown session output stream.", nameof(file))
+        };
         lock (_gate)
         {
-            if (!_sinks.TryGetValue(file, out var sink)) _sinks[file] = sink = new SinkState();
             if (!sink.Failed && sink.Bytes < MaxFileBytes)
             {
                 var path = Path.Combine(directory, file);
@@ -40,7 +47,11 @@ public sealed class SessionOutputRecorder(string directory, Action<string> displ
                 {
                     // One failed file is disabled for this session; keep consuming both pipes.
                     sink.Failed = true;
-                    if (_firstFailure is null) Volatile.Write(ref _firstFailure, new(path, error.Message));
+                    var failure = new Failure(path, error.Message);
+                    var snapshot = _failures;
+                    Volatile.Write(ref _failures, file == "stdout.log"
+                        ? snapshot with { StandardOutput = failure }
+                        : snapshot with { StandardError = failure });
                     warn(path, error);
                 }
             }

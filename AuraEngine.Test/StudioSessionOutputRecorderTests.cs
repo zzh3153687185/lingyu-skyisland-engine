@@ -29,7 +29,8 @@ public sealed class StudioSessionOutputRecorderTests
             CollectionAssert.AreEqual(new[] { "first", "second", "other stream" }, displayed);
             Assert.AreEqual(1, warnings.Count);
             Assert.AreEqual(blocked, warnings[0].Path);
-            Assert.AreEqual(blocked, recorder.FirstFailure?.Path);
+            Assert.AreEqual(blocked, recorder.FailureState.StandardOutput?.Path);
+            Assert.IsTrue(recorder.FailureState.StandardError is null);
             Assert.IsTrue(warnings[0].Error is IOException or UnauthorizedAccessException);
             Assert.IsFalse(File.Exists(blocked), "The failed sink must not silently resume after the error.");
             StringAssert.Contains(File.ReadAllText(Path.Combine(root, "stderr.log")), "other stream");
@@ -105,8 +106,9 @@ public sealed class StudioSessionOutputRecorderTests
     [TestMethod]
     public void ProgrammingErrorsAreNotSuppressed()
     {
-        var recorder = new SessionOutputRecorder(Path.GetTempPath(), _ => { }, (_, _) => { });
-        Assert.ThrowsException<ArgumentException>(() => recorder.Record("bad\0name", "line"));
+        var recorder = new SessionOutputRecorder(Path.GetTempPath(), _ => { }, (_, _) => { },
+            (_, _) => throw new InvalidOperationException("unexpected sink failure"));
+        Assert.ThrowsException<InvalidOperationException>(() => recorder.Record("stdout.log", "line"));
     }
 
     [TestMethod]
@@ -124,7 +126,7 @@ public sealed class StudioSessionOutputRecorderTests
                 if (!release.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException("Test did not release the sink.");
                 throw new IOException("controlled failed sink");
             });
-        SessionOutputRecorder.Failure? observed = null;
+        SessionOutputRecorder.Failures? observed = null;
         var writer = new Thread(() => recorder.Record("stdout.log", "line")) { IsBackground = true };
         Thread? reader = null;
         var readBeforeRelease = false;
@@ -134,7 +136,7 @@ public sealed class StudioSessionOutputRecorderTests
         {
             writer.Start();
             Assert.IsTrue(entered.Wait(TimeSpan.FromSeconds(5)));
-            reader = new Thread(() => { observed = recorder.FirstFailure; readCompleted.Set(); }) { IsBackground = true };
+            reader = new Thread(() => { observed = recorder.FailureState; readCompleted.Set(); }) { IsBackground = true };
             reader.Start();
             readBeforeRelease = readCompleted.Wait(TimeSpan.FromSeconds(2));
         }
@@ -146,9 +148,35 @@ public sealed class StudioSessionOutputRecorderTests
         }
         Assert.IsTrue(writerEnded && readerEnded);
         Assert.IsTrue(readBeforeRelease);
-        Assert.IsTrue(observed is null);
-        Assert.AreEqual(Path.Combine(Path.GetTempPath(), "stdout.log"), recorder.FirstFailure?.Path);
+        Assert.IsTrue(observed is not null && observed.StandardOutput is null && observed.StandardError is null);
+        Assert.AreEqual(Path.Combine(Path.GetTempPath(), "stdout.log"), recorder.FailureState.StandardOutput?.Path);
         Assert.AreEqual(1, warnings.Count);
         CollectionAssert.AreEqual(new[] { "line" }, displayed);
+    }
+
+    [TestMethod]
+    public void BothConcurrentFailuresRemainVisibleAfterDisplayOverflow()
+    {
+        var ui = new BoundedUiLog(capacity: 4, maxLineLength: 64);
+        var warnings = new List<string>();
+        var root = Path.GetTempPath();
+        var recorder = new SessionOutputRecorder(root, ui.Enqueue, (path, _) => warnings.Add(path), (path, _) =>
+        {
+            if (path.EndsWith("stdout.log", StringComparison.Ordinal)) throw new IOException("stdout failed");
+            throw new UnauthorizedAccessException("stderr denied");
+        });
+        var a = new Thread(() => recorder.Record("stdout.log", "out")) { IsBackground = true };
+        var b = new Thread(() => recorder.Record("stderr.log", "err")) { IsBackground = true };
+        a.Start(); b.Start();
+        Assert.IsTrue(a.Join(TimeSpan.FromSeconds(5)) && b.Join(TimeSpan.FromSeconds(5)));
+        for (var i = 0; i < 1000; i++) recorder.Record(i % 2 == 0 ? "stdout.log" : "stderr.log", "later");
+
+        var state = recorder.FailureState;
+        Assert.AreEqual(Path.Combine(root, "stdout.log"), state.StandardOutput?.Path);
+        Assert.AreEqual("stdout failed", state.StandardOutput?.Message);
+        Assert.AreEqual(Path.Combine(root, "stderr.log"), state.StandardError?.Path);
+        Assert.AreEqual("stderr denied", state.StandardError?.Message);
+        Assert.AreEqual(2, warnings.Count);
+        Assert.IsTrue(ui.Drain(4).DroppedCount > 0);
     }
 }

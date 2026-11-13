@@ -320,10 +320,12 @@ internal sealed class MainWindow : Window
             foreach (var button in _liveButtons) button.IsEnabled = !_busy && running;
             _versions.IsEnabled = !_busy && !running; _snapshots.IsEnabled = !_busy && !running;
             _nodes.IsEnabled = !_busy;
-            var logFailure = _controller.SessionLogFailure;
-            _sessionLogWarning.Visibility = logFailure is null ? Visibility.Collapsed : Visibility.Visible;
-            _sessionLogWarning.Text = logFailure is null ? "" : T("SessionLogWriteFailed");
-            _sessionLogWarning.ToolTip = logFailure is null ? null : logFailure.Path + "\n" + logFailure.Message;
+            var logFailures = _controller.SessionLogFailures;
+            var details = new[] { logFailures?.StandardOutput, logFailures?.StandardError }
+                .Where(failure => failure is not null).Select(failure => failure!.Path + " — " + failure.Message).ToArray();
+            _sessionLogWarning.Visibility = details.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            _sessionLogWarning.Text = details.Length == 0 ? "" : T("SessionLogWriteFailed") + "\n" + string.Join("\n", details);
+            _sessionLogWarning.ToolTip = details.Length == 0 ? null : string.Join("\n", details);
             _status.Text = _busy ? T("Working") : _operationFailed ? T("OperationFailed") : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
             var batch = _lines.Drain(64);
             var display = new List<string>(batch.Lines.Count + 1);
