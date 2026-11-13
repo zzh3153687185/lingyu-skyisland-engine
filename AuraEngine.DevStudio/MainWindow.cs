@@ -323,8 +323,10 @@ internal sealed class MainWindow : Window
             var logFailures = _controller.SessionLogFailures;
             var details = new[] { logFailures?.StandardOutput, logFailures?.StandardError }
                 .Where(failure => failure is not null).Select(failure => failure!.Path + " — " + failure.Message).ToArray();
+            var failedStreams = new[] { logFailures?.StandardOutput is null ? null : "运行日志（stdout）", logFailures?.StandardError is null ? null : "错误日志（stderr）" }
+                .Where(stream => stream is not null);
             _sessionLogWarning.Visibility = details.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-            _sessionLogWarning.Text = details.Length == 0 ? "" : T("SessionLogWriteFailed") + "\n" + string.Join("\n", details);
+            _sessionLogWarning.Text = details.Length == 0 ? "" : string.Format(T("SessionLogWarningSummary"), string.Join(" / ", failedStreams));
             _sessionLogWarning.ToolTip = details.Length == 0 ? null : string.Join("\n", details);
             _status.Text = _busy ? T("Working") : _operationFailed ? T("OperationFailed") : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
             var batch = _lines.Drain(64);

@@ -65,7 +65,8 @@
   <data name="SnapshotVersionWarning" xml:space="preserve"><value>副本来自不同代码版本；请检查兼容性。原提交：</value></data>
   <data name="LaunchFailed" xml:space="preserve"><value>游戏进程未能启动。</value></data>
   <data name="SessionStarted" xml:space="preserve"><value>已启动隔离会话 · PID</value></data>
-  <data name="SessionLogWriteFailed" xml:space="preserve"><value>警告：该会话日志文件写入失败，后续输出不会保存到此文件；界面将继续接收输出。</value></data>
+  <data name="SessionLogWriteFailed" xml:space="preserve"><value>警告：日志写入已返回错误，后续输出不会保存到该文件。写入卡住不在此保护范围。</value></data>
+  <data name="SessionLogWarningSummary" xml:space="preserve"><value>日志写入已报错：{0}。悬停查看详情；写入卡住不在此保护范围。</value></data>
   <data name="NotRunning" xml:space="preserve"><value>游戏尚未运行。</value></data>
   <data name="ProtocolNotReady" xml:space="preserve"><value>诊断通道尚未准备好，或当前版本不支持。</value></data>
   <data name="CommandSent" xml:space="preserve"><value>已发送命令</value></data>
