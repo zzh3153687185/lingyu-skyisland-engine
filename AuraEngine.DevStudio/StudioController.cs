@@ -11,9 +11,8 @@ internal sealed class StudioController(string repositoryRoot)
     private sealed record SourcePlan(string Kind, string Directory, string? GitRef, string? Commit);
     private Process? _game;
     private BuildProvenance? _launchedBuild;
+    private SessionOutputRecorder? _sessionOutput;
     private readonly StudioLocalSources _localSources = new(Path.Combine(repositoryRoot, ".dev-studio"));
-    private readonly object _outputLock = new();
-    private readonly Dictionary<string, long> _fileLengths = new();
     public string RepositoryRoot { get; } = repositoryRoot;
     public string DataRoot { get; } = Path.Combine(repositoryRoot, ".dev-studio");
     public string? SessionDirectory { get; private set; }
@@ -24,6 +23,7 @@ internal sealed class StudioController(string repositoryRoot)
     public BuildInputStatus LastBuildInputStatus { get; private set; } = BuildInputStatus.Unknown;
     public DateTimeOffset LastBuildInputCheckedAt { get; private set; }
     public int? ExitCode { get; private set; }
+    public SessionOutputRecorder.Failure? SessionLogFailure => _sessionOutput?.FirstFailure;
     public int? ProcessId => _game?.Id;
     public bool IsRunning => _game is not null && !_game.HasExited;
     public event Action<string>? Output;
@@ -218,12 +218,15 @@ internal sealed class StudioController(string repositoryRoot)
             foreach (var argument in new[] { "--development", "--dev-session", session, "--dev-version", version.Id, "--dev-node", node.Id })
                 start.ArgumentList.Add(argument);
         }
+        var recorder = new SessionOutputRecorder(session, Report,
+            (path, error) => Report(StudioText.Get("SessionLogWriteFailed") + " " + path + " — " + error.Message));
         var process = new Process { StartInfo = start, EnableRaisingEvents = true };
-        process.OutputDataReceived += (_, e) => { if (e.Data is not null) RecordOutput(session, "stdout.log", e.Data); };
-        process.ErrorDataReceived += (_, e) => { if (e.Data is not null) RecordOutput(session, "stderr.log", e.Data); };
+        process.OutputDataReceived += (_, e) => { if (e.Data is not null) recorder.Record("stdout.log", e.Data); };
+        process.ErrorDataReceived += (_, e) => { if (e.Data is not null) recorder.Record("stderr.log", e.Data); };
         if (!process.Start()) throw new IOException(StudioText.Get("LaunchFailed"));
         _game?.Dispose();
         _game = process;
+        _sessionOutput = recorder;
         ActiveVersion = version;
         SessionDirectory = session;
         SourceDirectory = source;
@@ -234,22 +237,6 @@ internal sealed class StudioController(string repositoryRoot)
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
         Report(StudioText.Get("SessionStarted") + " " + process.Id + " | " + session);
-    }
-
-    private void RecordOutput(string session, string file, string text)
-    {
-        var line = text.Length > 16384 ? text[..16384] + "…" : text;
-        lock (_outputLock)
-        {
-            var path = Path.Combine(session, file);
-            var size = _fileLengths.GetValueOrDefault(path);
-            if (size < 4 * 1024 * 1024)
-            {
-                File.AppendAllText(path, line + Environment.NewLine, Encoding.UTF8);
-                _fileLengths[path] = size + Encoding.UTF8.GetByteCount(line) + 2;
-            }
-        }
-        Report(line);
     }
 
     public Task<string> SendCommandAsync(string type, string? node = null)

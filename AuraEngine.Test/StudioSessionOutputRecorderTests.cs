@@ -1,0 +1,111 @@
+using System.Diagnostics;
+using AuraEngine.DevStudio.Core;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace AuraEngine.Test;
+
+[TestClass, TestCategory("CI")]
+public sealed class StudioSessionOutputRecorderTests
+{
+    [TestMethod]
+    public void RealFileFailureWarnsOnceAndDisplayContinues()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "studio-output-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var blocked = Path.Combine(root, "stdout.log");
+        var moved = Path.Combine(root, "unblocked");
+        var displayed = new List<string>();
+        var warnings = new List<(string Path, Exception Error)>();
+        try
+        {
+            // A directory at the file path causes a real, portable filesystem error.
+            Directory.CreateDirectory(blocked);
+            var recorder = new SessionOutputRecorder(root, displayed.Add, (path, error) => warnings.Add((path, error)));
+            recorder.Record("stdout.log", "first");
+            Directory.Move(blocked, moved);
+            recorder.Record("stdout.log", "second");
+            recorder.Record("stderr.log", "other stream");
+
+            CollectionAssert.AreEqual(new[] { "first", "second", "other stream" }, displayed);
+            Assert.AreEqual(1, warnings.Count);
+            Assert.AreEqual(blocked, warnings[0].Path);
+            Assert.AreEqual(blocked, recorder.FirstFailure?.Path);
+            Assert.IsTrue(warnings[0].Error is IOException or UnauthorizedAccessException);
+            Assert.IsFalse(File.Exists(blocked), "The failed sink must not silently resume after the error.");
+            StringAssert.Contains(File.ReadAllText(Path.Combine(root, "stderr.log")), "other stream");
+        }
+        finally
+        {
+            if (File.Exists(Path.Combine(root, "stderr.log"))) File.Delete(Path.Combine(root, "stderr.log"));
+            if (Directory.Exists(blocked)) Directory.Delete(blocked);
+            if (Directory.Exists(moved)) Directory.Delete(moved);
+            Directory.Delete(root);
+        }
+    }
+
+    [TestMethod]
+    public async Task RealChildOutputContinuesAfterFileFailure()
+    {
+        if (!OperatingSystem.IsWindows()) Assert.Inconclusive("This child-process integration test uses Windows cmd.");
+        var root = Path.Combine(Path.GetTempPath(), "studio-child-" + Guid.NewGuid().ToString("N"));
+        var files = Path.Combine(root, "input");
+        var blocked = Path.Combine(root, "stdout.log");
+        var moved = Path.Combine(root, "unblocked");
+        Directory.CreateDirectory(files);
+        Directory.CreateDirectory(blocked);
+        File.WriteAllText(Path.Combine(files, "first.txt"), "");
+        File.WriteAllText(Path.Combine(files, "second.txt"), "");
+        var displayed = new List<string>();
+        var warnings = new List<Exception>();
+        var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        try
+        {
+            var recorder = new SessionOutputRecorder(root, displayed.Add, (_, error) =>
+            {
+                warnings.Add(error);
+                Directory.Move(blocked, moved);
+            });
+            using var child = new Process { StartInfo = new ProcessStartInfo("cmd.exe")
+            {
+                UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true
+            } };
+            foreach (var arg in new[] { "/d", "/c", "dir", "/b", files }) child.StartInfo.ArgumentList.Add(arg);
+            child.OutputDataReceived += (_, e) =>
+            {
+                if (e.Data is null) ended.TrySetResult();
+                else recorder.Record("stdout.log", e.Data);
+            };
+            child.Start();
+            child.BeginOutputReadLine();
+            try
+            {
+                await child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
+                await ended.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            }
+            finally
+            {
+                if (!child.HasExited) child.Kill(entireProcessTree: true);
+            }
+            Assert.AreEqual(0, child.ExitCode);
+            CollectionAssert.AreEquivalent(new[] { "first.txt", "second.txt" }, displayed);
+            Assert.AreEqual(1, warnings.Count);
+            Assert.IsFalse(File.Exists(blocked));
+        }
+        finally
+        {
+            File.Delete(Path.Combine(files, "first.txt"));
+            File.Delete(Path.Combine(files, "second.txt"));
+            Directory.Delete(files);
+            if (Directory.Exists(blocked)) Directory.Delete(blocked);
+            if (Directory.Exists(moved)) Directory.Delete(moved);
+            Directory.Delete(root);
+        }
+    }
+
+    [TestMethod]
+    public void ProgrammingErrorsAreNotSuppressed()
+    {
+        var recorder = new SessionOutputRecorder(Path.GetTempPath(), _ => { }, (_, _) => { });
+        Assert.ThrowsException<ArgumentException>(() => recorder.Record("bad\0name", "line"));
+    }
+}

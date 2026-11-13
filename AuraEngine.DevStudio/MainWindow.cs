@@ -25,6 +25,7 @@ internal sealed class MainWindow : Window
     private readonly TextBlock _status = new();
     private readonly TextBlock _identity = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _freshness = new() { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
+    private readonly TextBlock _sessionLogWarning = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brush("#FFB59F"), Margin = new Thickness(0, 0, 0, 8), Visibility = Visibility.Collapsed };
     private readonly TextBlock _session = new();
     private readonly TextBlock _fps = new();
     private readonly TextBlock _memory = new();
@@ -115,6 +116,7 @@ internal sealed class MainWindow : Window
         _freshness.Foreground = Brush("#E3BF78");
         _freshness.Margin = new Thickness(0, 0, 0, 4);
         sidebar.Children.Add(_freshness);
+        sidebar.Children.Add(_sessionLogWarning);
         sidebar.Children.Add(Button("CheckBuildInputs", RefreshBuildInputsAsync, _liveButtons));
         sidebar.Children.Add(Button("ChooseLocalSource", ChooseLocalSourceAsync, _idleButtons));
         sidebar.Children.Add(Button("ClearLocalSource", ClearLocalSourceAsync, _idleButtons));
@@ -315,6 +317,10 @@ internal sealed class MainWindow : Window
             foreach (var button in _liveButtons) button.IsEnabled = !_busy && running;
             _versions.IsEnabled = !_busy && !running; _snapshots.IsEnabled = !_busy && !running;
             _nodes.IsEnabled = !_busy;
+            var logFailure = _controller.SessionLogFailure;
+            _sessionLogWarning.Visibility = logFailure is null ? Visibility.Collapsed : Visibility.Visible;
+            _sessionLogWarning.Text = logFailure is null ? "" : T("SessionLogWriteFailed");
+            _sessionLogWarning.ToolTip = logFailure is null ? null : logFailure.Path + "\n" + logFailure.Message;
             _status.Text = _busy ? T("Working") : _operationFailed ? T("OperationFailed") : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
             var batch = _lines.Drain(64);
             var display = new List<string>(batch.Lines.Count + 1);
