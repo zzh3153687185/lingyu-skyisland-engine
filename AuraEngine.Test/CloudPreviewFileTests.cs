@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Text.Json;
 using AuraEngine.Development;
+using AuraEngine.DevStudio.Core;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace AuraEngine.Test;
@@ -83,6 +84,27 @@ public sealed class CloudPreviewFileTests
         File.WriteAllBytes(SourceFile, [1, 2, 3]);
         Assert.ThrowsException<InvalidDataException>(() => CloudPreviewFile.Stage(_source, _session, Id));
         Assert.IsFalse(Directory.Exists(Path.Combine(_session, "cloud-preview")));
+    }
+
+    [TestMethod]
+    public void PreparationFailureGivesActionableMessageAndKeepsCause()
+    {
+        File.WriteAllBytes(SourceFile, [1, 2, 3]);
+        var error = Assert.ThrowsException<CloudPreviewPreparationException>(
+            () => CloudPreviewPreparation.Stage(_source, _session, Id));
+        Assert.IsInstanceOfType<InvalidDataException>(error.InnerException);
+        StringAssert.Contains(error.Message, "本次未发送预览");
+        StringAssert.Contains(error.Message, "PNG");
+        Assert.IsFalse(Directory.Exists(Path.Combine(_session, "cloud-preview")));
+    }
+
+    [TestMethod]
+    public void PreparationPreservesUnderlyingMissingFileError()
+    {
+        File.Delete(SourceFile);
+        var error = Assert.ThrowsException<CloudPreviewPreparationException>(
+            () => CloudPreviewPreparation.Stage(_source, _session, Id));
+        Assert.IsInstanceOfType<FileNotFoundException>(error.InnerException);
     }
 
     [TestMethod]
