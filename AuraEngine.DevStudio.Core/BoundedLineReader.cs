@@ -2,7 +2,7 @@ using System.Text;
 
 namespace AuraEngine.DevStudio.Core;
 
-/// <summary>Reads bounded lines while continuing to drain an oversized line. Not yet wired into process output.</summary>
+/// <summary>Reads bounded lines while continuing to drain an oversized line.</summary>
 public static class BoundedLineReader
 {
     public static async Task DrainAsync(TextReader reader, int maxLineChars, Action<string, bool> onLine,
