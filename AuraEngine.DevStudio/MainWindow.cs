@@ -509,7 +509,8 @@ internal sealed class MainWindow : Window
         catch (Exception error)
         {
             _operationFailed = true;
-            _lines.Enqueue(error.ToString()); AddError(new(T("OperationFailed"), error.ToString(), null, 0));
+            var title = error is CloudPreviewPreparationException ? "云海预览未发送 · 检查图片与目录" : T("OperationFailed");
+            _lines.Enqueue(error.ToString()); AddError(new(title, error.ToString(), null, 0));
             _status.Text = T("OperationFailed");
         }
         finally { _busy = false; Refresh(); }

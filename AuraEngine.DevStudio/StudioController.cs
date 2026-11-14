@@ -254,7 +254,7 @@ internal sealed class StudioController(string repositoryRoot)
         var source = SourceDirectory;
         var processId = ProcessId;
         var id = Guid.NewGuid().ToString("N");
-        var hash = await Task.Run(() => CloudPreviewFile.Stage(source, session, id));
+        var hash = await Task.Run(() => CloudPreviewPreparation.Stage(source, session, id));
         if (!IsRunning || ProcessId != processId || SessionDirectory != session || SourceDirectory != source)
             throw new InvalidOperationException("会话已改变，未发送云海预览。");
         return await SendCommandCoreAsync("preview-cloud", null, id, hash);
