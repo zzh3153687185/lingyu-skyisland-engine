@@ -26,6 +26,7 @@ internal sealed class MainWindow : Window
     private readonly TextBlock _identity = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _freshness = new() { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
     private readonly TextBlock _sessionLogWarning = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brush("#FFB59F"), Margin = new Thickness(0, 0, 0, 8), Visibility = Visibility.Collapsed };
+    private readonly TextBlock _commandLogWarning = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brush("#FFB59F"), Margin = new Thickness(0, 0, 0, 8), Visibility = Visibility.Collapsed };
     private readonly TextBlock _session = new();
     private readonly TextBlock _fps = new();
     private readonly TextBlock _memory = new();
@@ -95,6 +96,7 @@ internal sealed class MainWindow : Window
         var header = new Grid { Margin = new Thickness(0, 0, 0, 20) };
         header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         header.ColumnDefinitions.Add(new ColumnDefinition());
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var title = new StackPanel();
@@ -105,7 +107,9 @@ internal sealed class MainWindow : Window
         _status.FontSize = 14; _status.Foreground = Brush("#E3BF78"); _status.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(_status, 1); header.Children.Add(_status);
         Grid.SetRow(_sessionLogWarning, 1); Grid.SetColumnSpan(_sessionLogWarning, 2);
-        header.Children.Add(_sessionLogWarning); root.Children.Add(header);
+        header.Children.Add(_sessionLogWarning);
+        Grid.SetRow(_commandLogWarning, 2); Grid.SetColumnSpan(_commandLogWarning, 2);
+        header.Children.Add(_commandLogWarning); root.Children.Add(header);
 
         var body = new Grid();
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(310) });
@@ -328,6 +332,10 @@ internal sealed class MainWindow : Window
             _sessionLogWarning.Visibility = details.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             _sessionLogWarning.Text = details.Length == 0 ? "" : string.Format(T("SessionLogWarningSummary"), string.Join(" / ", failedStreams));
             _sessionLogWarning.ToolTip = details.Length == 0 ? null : string.Join("\n", details);
+            var commandIssue = _controller.LastCommandLogIssue;
+            _commandLogWarning.Visibility = commandIssue is null ? Visibility.Collapsed : Visibility.Visible;
+            _commandLogWarning.Text = commandIssue is null ? "" : T("CommandLogIncomplete");
+            _commandLogWarning.ToolTip = commandIssue is null ? null : commandIssue.Path + "\n" + commandIssue.Message;
             _status.Text = _busy ? T("Working") : _operationFailed ? T("OperationFailed") : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
             var batch = _lines.Drain(64);
             var display = new List<string>(batch.Lines.Count + 1);
