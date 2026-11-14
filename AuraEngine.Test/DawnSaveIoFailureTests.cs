@@ -15,22 +15,52 @@ public sealed class DawnSaveIoFailureTests
     // Delete only fixed paths under a freshly generated test directory; never touch real profiles.
     private sealed class IsolatedSave : IDisposable
     {
-        public string DirectoryPath { get; } = Path.Combine(Path.GetTempPath(), "DawnSaveIoTest-" + Guid.NewGuid().ToString("N"));
+        private const string Prefix = "DawnSaveIoTest-";
+        private readonly string _id = Guid.NewGuid().ToString("N");
+        public string DirectoryPath { get; }
         public string MainPath => Path.Combine(DirectoryPath, "journey.json");
-        public IsolatedSave() => Directory.CreateDirectory(DirectoryPath);
+        public IsolatedSave()
+        {
+            DirectoryPath = Path.Combine(Path.GetTempPath(), Prefix + _id);
+            Directory.CreateDirectory(DirectoryPath);
+        }
+
+        private static void RejectReparsePoint(string path)
+        {
+            FileAttributes attributes;
+            try { attributes = File.GetAttributes(path); }
+            catch (FileNotFoundException) { return; }
+            catch (DirectoryNotFoundException) { return; }
+            if ((attributes & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidOperationException("Refusing to clean through a reparse point: " + path);
+        }
+
+        private string ValidateTargets()
+        {
+            var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath()));
+            var directory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(DirectoryPath));
+            var expectedName = Prefix + _id;
+            if (!Guid.TryParseExact(_id, "N", out _) ||
+                !string.Equals(Path.GetDirectoryName(directory), root, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(Path.GetFileName(directory), expectedName, StringComparison.Ordinal))
+                throw new InvalidOperationException("Refusing to clean a non-test directory.");
+            var temporary = MainPath + ".tmp";
+            // Check every fixed target before deleting anything; never follow linked test paths.
+            foreach (var path in new[] { root, directory, temporary, MainPath + ".bak", MainPath })
+                RejectReparsePoint(path);
+            return temporary;
+        }
+
+        public void RemoveTemporaryDirectory() => Directory.Delete(ValidateTargets());
 
         public void Dispose()
         {
-            var root = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            var directory = Path.GetFullPath(DirectoryPath);
-            if (!directory.StartsWith(root + "DawnSaveIoTest-", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Refusing to clean a non-test directory.");
-            var temporary = MainPath + ".tmp";
+            var temporary = ValidateTargets();
             if (Directory.Exists(temporary)) Directory.Delete(temporary);
             if (File.Exists(temporary)) File.Delete(temporary);
             if (File.Exists(MainPath + ".bak")) File.Delete(MainPath + ".bak");
             if (File.Exists(MainPath)) File.Delete(MainPath);
-            Directory.Delete(directory);
+            Directory.Delete(DirectoryPath);
         }
     }
 
@@ -80,7 +110,7 @@ public sealed class DawnSaveIoFailureTests
         Assert.IsNotNull(failure, "A directory at the temporary file path must not be accepted as a successful save.");
         Assert.IsTrue(Directory.Exists(store.TempPath), "The conflicting directory must not be removed by Save.");
         AssertPreviousSavesRemain(store, catalog, state.SaveId, mainHash, backupHash);
-        Directory.Delete(store.TempPath);
+        temp.RemoveTemporaryDirectory();
         AssertRetrySucceeds(store, catalog, state, mainHash);
     }
 
