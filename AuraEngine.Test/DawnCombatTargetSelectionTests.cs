@@ -12,6 +12,25 @@ public sealed class DawnCombatTargetSelectionTests
         =>new(){Id=id,TypeId="dawn.enemy.mossling",X=x,Y=y,HP=hp,Defeated=defeated};
 
     [TestMethod]
+    [DataRow(false,false,false,"TargetCombatTooFar")]
+    [DataRow(true,false,false,"TargetCombatTooFarInterrupted")]
+    [DataRow(false,true,false,"TargetCombatTooFarInterrupted")]
+    [DataRow(false,false,true,"TargetCombatTooFarInterrupted")]
+    [DataRow(true,true,false,"TargetCombatTooFarInterrupted")]
+    [DataRow(true,false,true,"TargetCombatTooFarInterrupted")]
+    [DataRow(false,true,true,"TargetCombatTooFarInterrupted")]
+    [DataRow(true,true,true,"TargetCombatTooFarInterrupted")]
+    public void OutOfRangeFeedbackReflectsIntentThatTheExistingPathCancels(bool combat,bool moving,bool gathering,string expectedKey)
+    {
+        string key=DawnSession.TargetTooFarFeedbackKey(combat,moving,gathering);
+        Assert.AreEqual(expectedKey,key);
+        string text=DawnText.Get(key);
+        StringAssert.Contains(text,"目标超过 8 格");
+        if(combat||moving||gathering)StringAssert.Contains(text,"原有自动行动已中止");
+        else Assert.IsFalse(text.Contains("原有自动行动已中止",StringComparison.Ordinal));
+    }
+
+    [TestMethod]
     [DataRow(8.0,false,30.0,true)]
     [DataRow(8.0001,false,30.0,false)]
     [DataRow(2.0,true,30.0,false)]

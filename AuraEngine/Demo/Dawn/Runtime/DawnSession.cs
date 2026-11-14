@@ -302,15 +302,14 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         var node=_autoGatherNode is not null?_save.ResourceNodes.GetValueOrDefault(_autoGatherNode):_save.ResourceNodes.Values.Where(n=>n.Remaining>0&&Distance(n.X,n.Y,mouse)<1.0&&Distance(n.X,n.Y,Position)<=2).OrderBy(n=>Distance(n.X,n.Y,mouse)).FirstOrDefault();
         if(node is null||node.Remaining<=0||Distance(node.X,node.Y,Position)>2){_autoGatherNode=null;_gatherNode=null;_gatherProgress=0;return;}
         bool tool=_sim.Inventory.Count("dawn.crude_tool")>0;
-        if(node.ItemId=="dawn.copper_ore"&&!tool){Toast(DawnText.Get("NeedTool"));return;}
+        if(DawnGatherAction.MissingTool(node,tool,ref _autoGatherNode)){Toast(DawnText.Get("NeedTool"));return;}
         if(_gatherNode!=node.Id){_gatherNode=node.Id;_gatherProgress=0;}
         _gatherProgress+=dt;
         double duration=tool&&node.ItemId is "dawn.wood" or "dawn.stone"?.65:1;
         if(_gatherProgress<duration)return;
-        int amount=(int)Math.Min(node.YieldPerGather,node.Remaining);
-        var result=_sim.Inventory.TryExchange(new Dictionary<string,long>(),new Dictionary<string,long>{{node.ItemId,amount}});
+        var (result,amount)=DawnGatherAction.Attempt(_sim,node,ref _autoGatherNode);
         if(!result.Success){Result(result);_gatherProgress=0;return;}
-        node.Remaining-=amount;_sim.RecordGather(node.ItemId,amount);_gatherProgress=0;
+        _gatherProgress=0;
         _audio.Play(DawnAudioCue.Harvest);Toast(DawnText.Format("Gathered",_catalog.Items[node.ItemId].Name,amount));
     }
     private static double Distance(double x,double y,vec2 point)=>Math.Sqrt((point.X-x)*(point.X-x)+(point.Y-y)*(point.Y-y));
