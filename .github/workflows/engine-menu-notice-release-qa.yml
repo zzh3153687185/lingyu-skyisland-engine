@@ -1,0 +1,57 @@
+name: Engine menu notice isolated Release QA
+
+on:
+  push:
+    branches: [codex/qa-menu-notice-release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      # Package the exact reviewed source, not this QA workflow commit.
+      - uses: actions/checkout@v4
+        with:
+          ref: 5fa296adfbdcd2186eb6a41d9d5b35e44d34bdf1
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build isolated Release candidate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $expected = '5fa296adfbdcd2186eb6a41d9d5b35e44d34bdf1'
+          if ((git rev-parse HEAD).Trim() -cne $expected) { throw 'Unexpected source commit.' }
+          if ((git status --porcelain | Out-String).Trim()) { throw 'Source checkout is not clean.' }
+          ./scripts/package-dawn.ps1 -Version dawn-menu-notice-5fa296a
+      - name: Verify identity and exclude player data
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = [IO.Path]::GetFullPath('artifacts/dawn/dawn-menu-notice-5fa296a-win-x64')
+          $info = Get-Content -LiteralPath (Join-Path $root 'package-info.json') -Raw | ConvertFrom-Json
+          if ($info.commit -cne '5fa296adfbdcd2186eb6a41d9d5b35e44d34bdf1' -or $info.dirtySource -ne $false -or $info.selfContained -ne $true) { throw 'Package identity is incorrect.' }
+          $privateDirs = @(Get-ChildItem -LiteralPath $root -Force -Recurse -Directory | Where-Object { $_.Name -in @('.git', '.dev-studio', 'Logs') })
+          if ($privateDirs.Count) { throw 'Package includes a private or runtime data directory.' }
+          $profile = Join-Path $root 'Profiles'
+          if (Test-Path -LiteralPath $profile) {
+            $tables = [IO.Path]::GetFullPath((Join-Path $profile 'ConfigurationTables')) + [IO.Path]::DirectorySeparatorChar
+            $unexpected = @(Get-ChildItem -LiteralPath $profile -Force -Recurse -File | Where-Object { -not $_.FullName.StartsWith($tables, [StringComparison]::OrdinalIgnoreCase) })
+            if ($unexpected.Count) { throw 'Unexpected files in Profiles; player data forbidden.' }
+          }
+          $files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force | Sort-Object FullName)
+          if ($files.Count -eq 0) { throw 'Empty package.' }
+          $rows = @($files | ForEach-Object {
+            @{ path = [IO.Path]::GetRelativePath($root, $_.FullName).Replace('\', '/'); bytes = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
+          })
+          $rows | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $root 'files.sha256.json') -Encoding utf8
+          Write-Host "Recorded $($rows.Count) file hashes; GUI and gameplay have not been tested."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dawn-menu-notice-5fa296a-win-x64
+          path: artifacts/dawn/dawn-menu-notice-5fa296a-win-x64/
+          if-no-files-found: error
+          retention-days: 7
