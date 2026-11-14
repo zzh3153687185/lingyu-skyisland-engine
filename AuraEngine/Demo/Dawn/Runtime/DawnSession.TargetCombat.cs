@@ -33,17 +33,22 @@ public sealed partial class DawnSession
 
     private bool BeginTargetCombat(DawnEnemyState target)
     {
+        // Capture the existing intentions before the unchanged cancellation path.
+        string tooFarHint=TargetTooFarFeedbackKey(_combatTargetId is not null,HasMouseMove,_autoGatherNode is not null);
         CancelTargetCombat();
         CancelMouseMove();
         _autoGatherNode=null;_gatherNode=null;_gatherProgress=0;
         if(Distance(target.X,target.Y,Position)>8)
         {
-            Toast(DawnText.Get("TargetCombatTooFar"));
+            Toast(DawnText.Get(tooFarHint));
             return true;
         }
         _combatTargetId=target.Id;
         return true;
     }
+
+    internal static string TargetTooFarFeedbackKey(bool hadCombatTarget,bool hadMouseMove,bool hadAutoGather)
+        =>hadCombatTarget||hadMouseMove||hadAutoGather?"TargetCombatTooFarInterrupted":"TargetCombatTooFar";
 
     // Existing friend test assembly can exercise this query without a session, GL or public API.
     internal static DawnEnemyState? FindNearestCombatTarget(IEnumerable<DawnEnemyState> enemies,vec2 position,Func<DawnEnemyState,bool> canTarget)
