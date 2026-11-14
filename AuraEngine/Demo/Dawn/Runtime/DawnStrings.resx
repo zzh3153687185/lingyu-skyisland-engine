@@ -207,6 +207,7 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="WindowSizeHelp" xml:space="preserve"><value>调整当前窗口尺寸，保持暂停。大窗口可能超出较小显示器的可见范围。</value></data>
   <data name="WindowSizeFailed" xml:space="preserve"><value>窗口尺寸调整失败，已恢复原尺寸；详细原因见日志。</value></data>
   <data name="TargetCombatTooFar" xml:space="preserve"><value>目标超过 8 格，请靠近后重新点击。</value></data>
+  <data name="TargetCombatTooFarInterrupted" xml:space="preserve"><value>目标超过 8 格，原有自动行动已中止；请靠近后重新点击。</value></data>
   <data name="TargetCombatLost" xml:space="preserve"><value>目标已离开当前岛屿或超过 8 格，锁定结束。</value></data>
   <data name="TargetCombatBlocked" xml:space="preserve"><value>无法安全接近目标，锁定结束；请调整位置。</value></data>
   <data name="TargetEnemyGuardian" xml:space="preserve"><value>遗迹守卫</value></data>
