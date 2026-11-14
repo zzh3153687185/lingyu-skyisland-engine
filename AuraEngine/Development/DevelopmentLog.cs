@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 
 namespace AuraEngine.Development;
 
@@ -15,7 +16,8 @@ internal sealed class DevelopmentLog : IDisposable
     private readonly string _sessionId;
     private readonly TextWriter _originalOutput;
     private readonly TextWriter _originalError;
-    private StreamWriter _writer;
+    private StreamWriter? _writer;
+    private object? _fileStorageFailure;
     private bool _disposed;
 
     public DevelopmentLog(string directory, string sessionId)
@@ -32,6 +34,8 @@ internal sealed class DevelopmentLog : IDisposable
     private StreamWriter OpenWriter() => new(new FileStream(_path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete), new UTF8Encoding(false)) { AutoFlush = true };
 
     public object? LastError { get; private set; }
+    // Kept separately so a later application error cannot hide the loss of file logging.
+    public object? FileStorageFailure => Volatile.Read(ref _fileStorageFailure);
 
     public void Write(string level, string category, string message, Exception? exception = null)
     {
@@ -66,11 +70,15 @@ internal sealed class DevelopmentLog : IDisposable
                 exceptionType = exception?.GetType().FullName,
                 source = source is null ? null : new { file = source.GetFileName(), line = source.GetFileLineNumber(), method = source.GetMethod()?.ToString() }
             };
+            if (_writer is null) return;
             try
             {
                 if (_writer.BaseStream.Length >= RotationBytes)
                 {
-                    _writer.Dispose();
+                    // Do not retain a disposed stream if rotation or reopening fails.
+                    var previousWriter = _writer;
+                    _writer = null;
+                    previousWriter.Dispose();
                     for (int index = 3; index >= 1; index--)
                     {
                         string next = _path + "." + index;
@@ -84,25 +92,50 @@ internal sealed class DevelopmentLog : IDisposable
             }
             catch (Exception writeError) when (writeError is IOException or UnauthorizedAccessException)
             {
-                _originalError.WriteLine(writeError.ToString());
-                _originalError.WriteLine(exception?.ToString() ?? message);
+                DisableFileStorage(writeError, exception?.ToString() ?? message);
             }
         }
+    }
+
+    // Called under _gate. Never route this warning through the captured console.
+    private void DisableFileStorage(Exception failure, string context)
+    {
+        var failedWriter = _writer;
+        _writer = null;
+        try { failedWriter?.Dispose(); }
+        catch (Exception disposeError) when (disposeError is IOException or UnauthorizedAccessException) { }
+        Volatile.Write(ref _fileStorageFailure, new { timestampUtc = DateTimeOffset.UtcNow, path = _path, error = failure.Message });
+        try
+        {
+            _originalError.WriteLine("Development log file is unavailable; further file logging is disabled for this session.");
+            _originalError.WriteLine(failure.ToString());
+            _originalError.WriteLine(context);
+        }
+        catch (Exception reportError) when (reportError is IOException or UnauthorizedAccessException or ObjectDisposedException) { }
     }
 
     public void Dispose()
     {
         // Flush before taking the log lock: a background console writer may hold its line lock.
-        Console.Out.Flush();
-        Console.Error.Flush();
+        // The parent may have closed a redirected console pipe. This must not
+        // prevent restoration of the original writers during shutdown.
+        TryFlush(Console.Out);
+        TryFlush(Console.Error);
         lock (_gate)
         {
             if (_disposed) return;
             Console.SetOut(_originalOutput);
             Console.SetError(_originalError);
-            _writer.Dispose();
-            _disposed = true;
+            try { _writer?.Dispose(); }
+            catch (Exception failure) when (failure is IOException or UnauthorizedAccessException) { DisableFileStorage(failure, "Closing development log."); }
+            finally { _writer = null; _disposed = true; }
         }
+    }
+
+    private static void TryFlush(TextWriter writer)
+    {
+        try { writer.Flush(); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ObjectDisposedException) { }
     }
 
     private sealed class CaptureWriter(TextWriter target, DevelopmentLog log, string level, string category) : TextWriter

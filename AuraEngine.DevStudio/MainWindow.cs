@@ -26,6 +26,7 @@ internal sealed class MainWindow : Window
     private readonly TextBlock _identity = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _freshness = new() { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
     private readonly TextBlock _sessionLogWarning = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brush("#FFB59F"), Margin = new Thickness(0, 0, 0, 8), Visibility = Visibility.Collapsed };
+    private readonly TextBlock _gameLogWarning = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brush("#FFB59F"), Margin = new Thickness(0, 0, 0, 8), Visibility = Visibility.Collapsed };
     private readonly TextBlock _session = new();
     private readonly TextBlock _fps = new();
     private readonly TextBlock _memory = new();
@@ -33,6 +34,7 @@ internal sealed class MainWindow : Window
     private readonly List<Button> _idleButtons = [];
     private readonly List<Button> _liveButtons = [];
     private readonly BoundedUiLog _lines = new();
+    private readonly GameLogFailureMemory _gameLogMemory = new();
     private readonly Dictionary<string, string> _pending = new();
     private readonly HashSet<string> _seenErrors = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -95,6 +97,7 @@ internal sealed class MainWindow : Window
         var header = new Grid { Margin = new Thickness(0, 0, 0, 20) };
         header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         header.ColumnDefinitions.Add(new ColumnDefinition());
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var title = new StackPanel();
@@ -105,7 +108,9 @@ internal sealed class MainWindow : Window
         _status.FontSize = 14; _status.Foreground = Brush("#E3BF78"); _status.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(_status, 1); header.Children.Add(_status);
         Grid.SetRow(_sessionLogWarning, 1); Grid.SetColumnSpan(_sessionLogWarning, 2);
-        header.Children.Add(_sessionLogWarning); root.Children.Add(header);
+        header.Children.Add(_sessionLogWarning);
+        Grid.SetRow(_gameLogWarning, 2); Grid.SetColumnSpan(_gameLogWarning, 2);
+        header.Children.Add(_gameLogWarning); root.Children.Add(header);
 
         var body = new Grid();
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(310) });
@@ -312,8 +317,15 @@ internal sealed class MainWindow : Window
 
     private void Refresh()
     {
+        // A failed or missing read must never retain the previous session's warning as current.
+        _gameLogWarning.Visibility = Visibility.Collapsed;
+        _gameLogWarning.Text = "";
+        _gameLogWarning.ToolTip = null;
         try
         {
+            var previousContext = new RuntimeControllerContext(_controller.SessionDirectory, _controller.ProcessId, false,
+                _controller.ExitCode, _controller.ActiveVersion?.DevelopmentProtocol, _controller.ActiveVersion?.Id);
+            ShowGameLogWarning(_gameLogMemory.BeforeRead(previousContext));
             _controller.UpdateExitCode();
             var running = _controller.IsRunning;
             foreach (var button in _idleButtons) button.IsEnabled = !_busy && !running;
@@ -337,7 +349,7 @@ internal sealed class MainWindow : Window
             if (_log.Text.Length > 200_000) _log.Text = _log.Text[^150_000..];
             _log.ScrollToEnd();
             var session = _controller.SessionDirectory;
-            if (session is null) { _data.Text = T("DataHint"); ApplyRuntimeSummary(null); return; }
+            if (session is null) { _gameLogMemory.Clear(); _data.Text = T("DataHint"); ApplyRuntimeSummary(null); return; }
             _session.Text = session; _session.ToolTip = session;
             if (_observedSession != session)
             {
@@ -345,7 +357,15 @@ internal sealed class MainWindow : Window
                 _pending.Clear(); _seenErrors.Clear(); _errors.Items.Clear(); _errorDetail.Clear();
                 ApplyRuntimeSummary(null);
             }
-            var state = StudioController.ReadSharedJson(Path.Combine(session, "state.json"));
+            JsonElement? state = null, metadata = null;
+            try { state = StudioController.ReadSharedJson(Path.Combine(session, "state.json")); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { AddError(new(T("RefreshError"), error.ToString(), null, 0)); }
+            try { metadata = StudioController.ReadSharedJson(Path.Combine(session, "session.json")); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { AddError(new(T("RefreshError"), error.ToString(), null, 0)); }
+            var context = new RuntimeControllerContext(session, _controller.ProcessId, running,
+                _controller.ExitCode, _controller.ActiveVersion?.DevelopmentProtocol, _controller.ActiveVersion?.Id);
+            var gameLogFailure = _gameLogMemory.Observe(state, metadata, context, DateTimeOffset.UtcNow);
+            ShowGameLogWarning(gameLogFailure);
             if (state is JsonElement value)
             {
                 var formatted = JsonSerializer.Serialize(value, StudioManifest.JsonOptions);
@@ -372,6 +392,18 @@ internal sealed class MainWindow : Window
             }
         }
         catch (Exception error) { _lastState = ""; ApplyRuntimeSummary(null); AddError(new(T("RefreshError"), error.ToString(), null, 0)); }
+    }
+
+    private void ShowGameLogWarning(GameLogFailure? failure)
+    {
+        _gameLogWarning.Visibility = failure is null ? Visibility.Collapsed : Visibility.Visible;
+        _gameLogWarning.Text = failure is null ? "" : T(failure.Freshness switch
+        {
+            GameLogFailureFreshness.Live => "GameLogFailureCurrent",
+            GameLogFailureFreshness.LastSnapshot => "GameLogFailureSnapshot",
+            _ => "GameLogFailureUnavailable"
+        });
+        _gameLogWarning.ToolTip = failure is null ? null : failure.Path + "\n" + failure.Error;
     }
 
     private void ApplyRuntimeSummary(JsonElement? state)
