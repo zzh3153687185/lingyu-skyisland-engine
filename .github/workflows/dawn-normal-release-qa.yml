@@ -1,0 +1,63 @@
+name: Dawn exact Release normal QA package
+
+on:
+  push:
+    branches: [codex/qa-release-078cbde]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 078cbde1eb8567cd3c2a57d833d1a414a14db86e
+          path: source
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Package exact clean source as Release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $expected = '078cbde1eb8567cd3c2a57d833d1a414a14db86e'
+          Push-Location source
+          try {
+            if ((git rev-parse HEAD).Trim() -cne $expected -or (git status --porcelain | Out-String).Trim()) { throw 'Unexpected or dirty source.' }
+            ./scripts/package-dawn.ps1 -Version dawn-normal-078cbde
+          } finally { Pop-Location }
+      - name: Reject player data and record file identities
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = [IO.Path]::GetFullPath('source/artifacts/dawn/dawn-normal-078cbde-win-x64')
+          $expected = '078cbde1eb8567cd3c2a57d833d1a414a14db86e'
+          $info = Get-Content -LiteralPath (Join-Path $root 'package-info.json') -Raw | ConvertFrom-Json
+          if ($info.commit -cne $expected -or $info.dirtySource -ne $false -or $info.selfContained -ne $true -or $info.runtime -cne 'win-x64' -or $info.shaderCount -ne 31 -or $info.version -cne 'dawn-normal-078cbde') { throw 'Package identity invalid.' }
+          if (Get-ChildItem -LiteralPath $root -Force -Recurse | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint }) { throw 'Links not permitted.' }
+          if (Get-ChildItem -LiteralPath $root -Force -Recurse -Directory | Where-Object { $_.Name -in @('.git','.dev-studio','Logs') }) { throw 'Unexpected runtime or private directory.' }
+          $profiles = Join-Path $root 'Profiles'
+          if (Test-Path -LiteralPath $profiles) {
+            $tables = [IO.Path]::GetFullPath((Join-Path $profiles 'ConfigurationTables'))
+            $prefix = $tables + [IO.Path]::DirectorySeparatorChar
+            if (Get-ChildItem -LiteralPath $profiles -Force -Recurse -File | Where-Object { -not $_.FullName.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase) }) { throw 'Unexpected player profile.' }
+            if (Get-ChildItem -LiteralPath $profiles -Force -Recurse -Directory | Where-Object { $_.FullName -ne $tables -and -not $_.FullName.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase) }) { throw 'Unexpected profile directory.' }
+          }
+          if (Get-ChildItem -LiteralPath $root -Force -Recurse -Directory | Where-Object { $_.Name -eq 'Profiles' -and $_.FullName -ne $profiles }) { throw 'Unexpected nested Profiles.' }
+          if (Get-ChildItem -LiteralPath $root -Force -Recurse -File | Where-Object { $_.Name -in @('journey.json','global_profile.json','global_settings.json','session.json','launch.json') }) { throw 'Unexpected player or session data.' }
+          if (-not (Test-Path -LiteralPath (Join-Path $root 'Start-Dawn.cmd')) -or -not (Test-Path -LiteralPath (Join-Path $root 'AuraEngine.DesktopGL.exe'))) { throw 'Missing launcher or executable.' }
+          if (Test-Path -LiteralPath (Join-Path $root 'files.sha256.json')) { throw 'Unexpected pre-existing manifest.' }
+          $files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force | Sort-Object FullName)
+          if ($files.Count -eq 0) { throw 'Empty package.' }
+          $rows = @($files | ForEach-Object { [pscustomobject]@{ path = [IO.Path]::GetRelativePath($root,$_.FullName).Replace('\','/'); bytes = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash } })
+          ConvertTo-Json -InputObject $rows -Depth 4 | Set-Content -LiteralPath (Join-Path $root 'files.sha256.json') -Encoding utf8
+          Write-Host "Recorded $($rows.Count) Release files. This is not a runtime or exhibition acceptance."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dawn-normal-078cbde-win-x64
+          path: source/artifacts/dawn/dawn-normal-078cbde-win-x64/
+          if-no-files-found: error
+          retention-days: 7
