@@ -12,6 +12,8 @@ internal sealed class StudioController(string repositoryRoot)
     private Process? _game;
     private BuildProvenance? _launchedBuild;
     private SessionOutputRecorder? _sessionOutput;
+    public sealed record CommandLogIssue(string Path, string Message);
+    private CommandLogIssue? _lastCommandLogIssue;
     private readonly StudioLocalSources _localSources = new(Path.Combine(repositoryRoot, ".dev-studio"));
     public string RepositoryRoot { get; } = repositoryRoot;
     public string DataRoot { get; } = Path.Combine(repositoryRoot, ".dev-studio");
@@ -24,6 +26,7 @@ internal sealed class StudioController(string repositoryRoot)
     public DateTimeOffset LastBuildInputCheckedAt { get; private set; }
     public int? ExitCode { get; private set; }
     public SessionOutputRecorder.Failures? SessionLogFailures => _sessionOutput?.FailureState;
+    public CommandLogIssue? LastCommandLogIssue => Volatile.Read(ref _lastCommandLogIssue);
     public int? ProcessId => _game?.Id;
     public bool IsRunning => _game is not null && !_game.HasExited;
     public event Action<string>? Output;
@@ -327,7 +330,11 @@ internal sealed class StudioController(string repositoryRoot)
     public static JsonElement? ReadSharedJson(string path)
         => SharedDiagnosticJson.Read(path);
 
-    private async Task<string> RunCommandAsync(string file, string directory, string[] arguments, bool report = true)
+    // The worker includes initial log creation and synchronous file appends; none may run on the UI thread.
+    private Task<string> RunCommandAsync(string file, string directory, string[] arguments, bool report = true)
+        => Task.Run(() => RunCommandWorkerAsync(file, directory, arguments, report));
+
+    private async Task<string> RunCommandWorkerAsync(string file, string directory, string[] arguments, bool report)
     {
         var start = new ProcessStartInfo(file)
         {
@@ -344,31 +351,33 @@ internal sealed class StudioController(string repositoryRoot)
         string? commandLog = null;
         if (report)
         {
-            var logDirectory = StudioPaths.Child(DataRoot, "logs");
-            Directory.CreateDirectory(logDirectory);
-            commandLog = Path.Combine(logDirectory, "command-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N") + ".log");
-            File.WriteAllText(commandLog, file + " " + string.Join(" ", arguments) + Environment.NewLine, Encoding.UTF8);
+            try
+            {
+                var logDirectory = StudioPaths.Child(DataRoot, "logs");
+                Directory.CreateDirectory(logDirectory);
+                commandLog = Path.Combine(logDirectory, "command-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N") + ".log");
+                File.WriteAllText(commandLog, file + " " + string.Join(" ", arguments) + Environment.NewLine, Encoding.UTF8);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                throw new IOException(StudioText.Get("CommandLogInitFailed") + " " + error.Message, error);
+            }
             Report(commandLog);
         }
         using var process = new Process { StartInfo = start };
         process.Start();
-        var result = new StringBuilder();
-        async Task Drain(StreamReader reader)
+        var output = new StudioCommandOutput(commandLog, line => { if (report) Report(line); }, (path, message) =>
         {
-            while (await reader.ReadLineAsync() is { } line)
-            {
-                lock (result)
-                {
-                    if (result.Length < 1024 * 1024) result.AppendLine(line);
-                    if (commandLog is not null && new FileInfo(commandLog).Length < 8 * 1024 * 1024)
-                        File.AppendAllText(commandLog, line + Environment.NewLine, Encoding.UTF8);
-                }
-                if (report) Report(line);
-            }
-        }
-        await Task.WhenAll(Drain(process.StandardOutput), Drain(process.StandardError), process.WaitForExitAsync());
-        if (process.ExitCode != 0) throw new InvalidOperationException(StudioText.Get("CommandFailed") + " " + process.ExitCode + Environment.NewLine + result);
-        return result.ToString();
+            Volatile.Write(ref _lastCommandLogIssue, new(path, message));
+            Report(StudioText.Get("CommandLogIncomplete") + " " + path + " — " + message);
+        });
+        int exitCode = await output.ReadToCompletionAsync(process).ConfigureAwait(false);
+        var result = output.Result;
+        var failure = output.DescribeNonzeroExit(exitCode, StudioText.Get("CommandFailed"),
+            StudioText.Get("CommandOutputTruncatedLog"), StudioText.Get("CommandOutputTruncatedNoLog"));
+        if (failure is not null) throw new InvalidOperationException(failure);
+        if (!report && output.ResultTruncated) throw new InvalidDataException("命令查询输出被截断，无法确认结果。");
+        return result;
     }
 
     private static string FindCompiler(string source, string file)

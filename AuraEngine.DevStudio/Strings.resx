@@ -67,6 +67,10 @@
   <data name="SessionStarted" xml:space="preserve"><value>已启动隔离会话 · PID</value></data>
   <data name="SessionLogWriteFailed" xml:space="preserve"><value>警告：日志写入已返回错误，后续输出不会保存到该文件。写入卡住不在此保护范围。</value></data>
   <data name="SessionLogWarningSummary" xml:space="preserve"><value>日志写入已报错：{0}。悬停查看详情；写入卡住不在此保护范围。</value></data>
+  <data name="CommandLogIncomplete" xml:space="preserve"><value>曾有命令日志未完整保存，悬停查看详情；命令结果另行显示。</value></data>
+  <data name="CommandLogInitFailed" xml:space="preserve"><value>无法初始化命令日志，命令尚未启动：</value></data>
+  <data name="CommandOutputTruncatedLog" xml:space="preserve"><value>命令输出缓存已截断，请查看完整命令日志：</value></data>
+  <data name="CommandOutputTruncatedNoLog" xml:space="preserve"><value>命令输出已截断，且命令日志不可用或不完整。</value></data>
   <data name="NotRunning" xml:space="preserve"><value>游戏尚未运行。</value></data>
   <data name="ProtocolNotReady" xml:space="preserve"><value>诊断通道尚未准备好，或当前版本不支持。</value></data>
   <data name="CommandSent" xml:space="preserve"><value>已发送命令</value></data>
