@@ -2,7 +2,7 @@ name: Combined Studio and Dawn isolated QA packages
 
 on:
   push:
-    branches: [codex/qa-combined-2b5b6ff]
+    branches: [codex/qa-cloud-feedback-078cbde]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 2b5b6ffa96899a7cf8a5564a677a5e47887938ce
+          ref: 078cbde1eb8567cd3c2a57d833d1a414a14db86e
           path: source
       # The Debug packaging helper lives only on this separate QA tooling ref.
       - uses: actions/checkout@v4
@@ -28,21 +28,21 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $expected = '2b5b6ffa96899a7cf8a5564a677a5e47887938ce'
+          $expected = '078cbde1eb8567cd3c2a57d833d1a414a14db86e'
           $source = (Resolve-Path -LiteralPath source).Path
           Push-Location $source
           try {
             if ((git rev-parse HEAD).Trim() -cne $expected -or (git status --porcelain | Out-String).Trim()) { throw 'Source identity is not the requested clean commit.' }
-            ./scripts/package-studio.ps1 -Version studio-combined-2b5b6ff
-            & "$env:GITHUB_WORKSPACE/qa-tooling/scripts/package-guardian-ab-debug.ps1" -SourceRoot $source -ExpectedCommit $expected -Version dawn-combined-2b5b6ff
+            ./scripts/package-studio.ps1 -Version studio-combined-078cbde
+            & "$env:GITHUB_WORKSPACE/qa-tooling/scripts/package-guardian-ab-debug.ps1" -SourceRoot $source -ExpectedCommit $expected -Version dawn-combined-078cbde
           } finally { Pop-Location }
       - name: Check both packages and write game file manifest
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $expected = '2b5b6ffa96899a7cf8a5564a677a5e47887938ce'
-          $studio = [IO.Path]::GetFullPath('source/artifacts/studio/studio-combined-2b5b6ff-win-x64')
-          $game = [IO.Path]::GetFullPath('source/artifacts/dawn/dawn-combined-2b5b6ff-win-x64')
+          $expected = '078cbde1eb8567cd3c2a57d833d1a414a14db86e'
+          $studio = [IO.Path]::GetFullPath('source/artifacts/studio/studio-combined-078cbde-win-x64')
+          $game = [IO.Path]::GetFullPath('source/artifacts/dawn/dawn-combined-078cbde-win-x64')
           foreach ($root in @($studio, $game)) {
             $info = Get-Content -LiteralPath (Join-Path $root 'package-info.json') -Raw | ConvertFrom-Json
             if ($info.commit -cne $expected -or $info.dirtySource -ne $false -or $info.selfContained -ne $true) { throw "Incorrect identity: $root" }
@@ -50,13 +50,13 @@ jobs:
             if (Get-ChildItem -LiteralPath $root -Force -Recurse -Directory | Where-Object { $_.Name -in @('.git','.dev-studio','Logs') }) { throw 'Unexpected private/runtime directory.' }
           }
           $studioInfo = Get-Content -LiteralPath (Join-Path $studio 'package-info.json') -Raw | ConvertFrom-Json
-          if ($studioInfo.version -cne 'studio-combined-2b5b6ff' -or $studioInfo.runtime -cne 'win-x64') { throw 'Studio package version/runtime invalid.' }
+          if ($studioInfo.version -cne 'studio-combined-078cbde' -or $studioInfo.runtime -cne 'win-x64') { throw 'Studio package version/runtime invalid.' }
           if (Test-Path -LiteralPath (Join-Path $game 'studio-build.json')) { throw 'Unexpected Studio build provenance stamp in Debug package; do not fake it.' }
           $gameInfo = Get-Content -LiteralPath (Join-Path $game 'package-info.json') -Raw | ConvertFrom-Json
-          if ($gameInfo.version -cne 'dawn-combined-2b5b6ff' -or $gameInfo.expectedCommit -cne $expected -or $gameInfo.runtime -cne 'win-x64' -or $gameInfo.buildConfiguration -cne 'Debug' -or $gameInfo.qaOnly -ne $true -or $gameInfo.shaderCount -ne 31) { throw 'Debug game identity invalid.' }
+          if ($gameInfo.version -cne 'dawn-combined-078cbde' -or $gameInfo.expectedCommit -cne $expected -or $gameInfo.runtime -cne 'win-x64' -or $gameInfo.buildConfiguration -cne 'Debug' -or $gameInfo.qaOnly -ne $true -or $gameInfo.shaderCount -ne 31) { throw 'Debug game identity invalid.' }
           @'
-          DEBUG QA ONLY: Studio and Dawn combined candidate 2b5b6ffa96899a7cf8a5564a677a5e47887938ce. Source commit is recorded in package-info.json.
-          Use only the matching 2b5b6ff Studio candidate with an isolated checkout of the same exact commit and a fresh development session; do not mix older QA packages.
+          DEBUG QA ONLY: Studio and Dawn combined candidate 078cbde1eb8567cd3c2a57d833d1a414a14db86e. Source commit is recorded in package-info.json.
+          Use only the matching 078cbde Studio candidate with an isolated checkout of the same exact commit and a fresh development session; do not mix older QA packages.
           The game package has no ordinary-player launcher and must never use ordinary Profiles.
           This is a Debug development fixture, not an ordinary Release player or exhibition acceptance. Runtime GUI, GPU, gameplay, failure rollback and human review remain separate tests.
           '@ | Set-Content -LiteralPath (Join-Path $game 'README.md') -Encoding utf8
@@ -92,13 +92,13 @@ jobs:
           Write-Host "Verified $($studioRows.Count) Studio and recorded $($rows.Count) Debug game files. No GUI or gameplay tested."
       - uses: actions/upload-artifact@v4
         with:
-          name: studio-combined-2b5b6ff-win-x64
-          path: source/artifacts/studio/studio-combined-2b5b6ff-win-x64/
+          name: studio-combined-078cbde-win-x64
+          path: source/artifacts/studio/studio-combined-078cbde-win-x64/
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: dawn-combined-2b5b6ff-win-x64
-          path: source/artifacts/dawn/dawn-combined-2b5b6ff-win-x64/
+          name: dawn-combined-078cbde-win-x64
+          path: source/artifacts/dawn/dawn-combined-078cbde-win-x64/
           if-no-files-found: error
           retention-days: 7
