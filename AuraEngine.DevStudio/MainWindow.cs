@@ -64,6 +64,8 @@ internal sealed class MainWindow : Window
         Content = BuildLayout();
         _versions.SelectionChanged += async (_, _) => await SelectVersionAsync();
         _errors.SelectionChanged += (_, _) => _errorDetail.Text = (_errors.SelectedItem as ErrorEntry)?.Detail ?? "";
+        _errorDetail.TextWrapping = TextWrapping.Wrap;
+        _errorDetail.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         _buildBefore.Content = T("BuildBefore");
         Closing += async (_, e) =>
         {
