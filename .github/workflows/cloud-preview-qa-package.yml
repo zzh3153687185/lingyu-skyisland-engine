@@ -64,10 +64,15 @@ jobs:
           if (Test-Path -LiteralPath $profiles) {
             $allowed = [IO.Path]::GetFullPath((Join-Path $profiles 'ConfigurationTables')) + [IO.Path]::DirectorySeparatorChar
             if (Get-ChildItem -LiteralPath $profiles -Force -Recurse -File | Where-Object { -not $_.FullName.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase) }) { throw 'Unexpected player profile.' }
+            $tableRoot = $allowed.TrimEnd([IO.Path]::DirectorySeparatorChar)
+            if (Get-ChildItem -LiteralPath $profiles -Force -Recurse -Directory | Where-Object { $_.FullName -ne $tableRoot -and -not $_.FullName.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase) }) { throw 'Unexpected profile directory.' }
           }
           $nestedProfiles = @(Get-ChildItem -LiteralPath $game -Force -Recurse -Directory | Where-Object { $_.Name -eq 'Profiles' -and $_.FullName -ne $profiles })
           if ($nestedProfiles.Count -gt 0) { throw 'Unexpected nested Profiles directory.' }
           if (Get-ChildItem -LiteralPath $studio -Force -Recurse -Directory | Where-Object { $_.Name -eq 'Profiles' }) { throw 'Studio package contains Profiles.' }
+          foreach ($root in @($studio, $game)) {
+            if (Get-ChildItem -LiteralPath $root -Force -Recurse -File | Where-Object { $_.Name -in @('journey.json', 'global_profile.json', 'global_settings.json', 'session.json', 'launch.json') }) { throw 'Unexpected player or developer-session data.' }
+          }
           $studioRows = @(Get-Content -LiteralPath (Join-Path $studio 'files.sha256.json') -Raw | ConvertFrom-Json)
           $studioFiles = @(Get-ChildItem -LiteralPath $studio -Recurse -File -Force | Where-Object { $_.FullName -ne (Join-Path $studio 'files.sha256.json') })
           if ($studioRows.Count -eq 0 -or $studioRows.Count -ne $studioFiles.Count) { throw 'Studio manifest count does not match.' }
