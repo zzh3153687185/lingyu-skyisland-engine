@@ -130,7 +130,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         }
         else {_audio.Play(cue);Save();}
     }
-    private void SetOverlay(string value){CancelTargetCombat();CancelMouseMove();_autoGatherNode=null;_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
+    private void SetOverlay(string value){CancelTargetCombat();CancelMouseMove();_autoGatherNode=null;if(value is not "collector_confirm" and not "pause")_collectorDismantleQuote=null;_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
     private void PauseSession()
     {
         if(_overlay=="pause")return;

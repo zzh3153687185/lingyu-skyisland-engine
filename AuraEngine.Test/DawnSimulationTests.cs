@@ -281,6 +281,96 @@ public sealed class DawnSimulationTests
     }
 
     [TestMethod, TestCategory("CI")]
+    public void StoredCollectorRequiresFreshConfirmationAndKeepsExistingMultiTowerClearRule()
+    {
+        var s = Create(); UnlockForProduction(s);
+        Place(s, "dawn.device.spirit_collector", "first", 0, 0, "dawn.spring");
+        Place(s, "dawn.device.spirit_collector", "second", 5, 0, "dawn.spring");
+        s.Advance(2);
+        double energy = s.State.EnergyPools["surface"].Stored;
+        Assert.IsTrue(energy > 0);
+        string before = Json(s);
+        var quote = s.QuoteCollectorDismantle("first");
+        Assert.IsNotNull(quote);
+        Assert.AreEqual(energy, quote.StoredEnergy);
+        var refusal = s.TryDismantleDevice("first");
+        Assert.AreEqual("dismantle_confirmation_required", refusal.Code);
+        Assert.AreEqual(before, Json(s), "Preview, refusal and cancellation must not mutate the world.");
+        string originalEquipment = s.State.Devices["first"].EquipmentInstanceId;
+        Assert.IsTrue(s.TryDismantleDevice("first", quote).Success);
+        Assert.IsTrue(s.State.Devices.ContainsKey("second"));
+        Assert.AreEqual(0.0, s.State.EnergyPools["surface"].Stored);
+        Assert.IsTrue(s.Inventory.Capture().Slots.Any(item => item?.InstanceId == originalEquipment));
+        string after = Json(s);
+        Assert.IsFalse(s.TryDismantleDevice("first", quote).Success);
+        Assert.AreEqual(after, Json(s), "Repeated confirmation must not return a second item.");
+    }
+
+    [TestMethod, TestCategory("CI")]
+    [DataRow("energy")]
+    [DataRow("inventory")]
+    [DataRow("device")]
+    public void CollectorConfirmationRejectsChangedContextWithoutMutation(string changed)
+    {
+        var s = Create(); UnlockForProduction(s);
+        Place(s, "dawn.device.spirit_collector", "tower", 0, 0, "dawn.spring");
+        s.Advance(2);
+        var quote = s.QuoteCollectorDismantle("tower");
+        Assert.IsNotNull(quote);
+        if (changed == "energy") s.Advance(.1);
+        else if (changed == "inventory") Give(s, "dawn.wood", 1);
+        else s.State.Devices["tower"].Durability -= 1;
+        string before = Json(s);
+        var refused = s.TryDismantleDevice("tower", quote);
+        Assert.AreEqual("dismantle_changed", refused.Code);
+        Assert.AreEqual(before, Json(s));
+        Assert.IsNotNull(s.QuoteCollectorDismantle("tower"), "The player can request a new confirmation.");
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void CollectorConfirmationCannotCrossSimulationsAndFullInventoryDoesNotClearEnergy()
+    {
+        var s = Create(1); UnlockForProduction(s);
+        Place(s, "dawn.device.spirit_collector", "tower", 0, 0, "dawn.spring");
+        s.Advance(2);
+        Give(s, "dawn.wood", 64);
+        var quote = s.QuoteCollectorDismantle("tower");
+        Assert.IsNotNull(quote);
+        string before = Json(s);
+        Assert.AreEqual("inventory_full", s.TryDismantleDevice("tower", quote).Code);
+        Assert.AreEqual(before, Json(s));
+        var other = Create(); UnlockForProduction(other);
+        Place(other, "dawn.device.spirit_collector", "tower", 0, 0, "dawn.spring");
+        other.Advance(2);
+        string otherBefore = Json(other);
+        Assert.AreEqual("dismantle_changed", other.TryDismantleDevice("tower", quote).Code);
+        Assert.AreEqual(otherBefore, Json(other));
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void EmptyCollectorStillRequiresConfirmationButOrdinaryDeviceDoesNot()
+    {
+        var s = Create(); UnlockForProduction(s);
+        Place(s, "dawn.device.spirit_collector", "tower", 0, 0);
+        Place(s, "dawn.device.furnace", "furnace", 5, 0);
+        Assert.AreEqual("dismantle_confirmation_required", s.TryDismantleDevice("tower").Code);
+        var quote = s.QuoteCollectorDismantle("tower");
+        Assert.IsNotNull(quote);
+        Assert.AreEqual(0.0, quote.StoredEnergy);
+        Assert.IsTrue(s.TryDismantleDevice("tower", quote).Success);
+        Assert.IsNull(s.QuoteCollectorDismantle("furnace"));
+        Assert.IsTrue(s.TryDismantleDevice("furnace").Success);
+        var charged = Create(); UnlockForProduction(charged);
+        Place(charged, "dawn.device.spirit_collector", "tower", 0, 0);
+        var emptyQuote = charged.QuoteCollectorDismantle("tower");
+        Assert.IsNotNull(emptyQuote);
+        charged.Advance(.1);
+        string before = Json(charged);
+        Assert.AreEqual("dismantle_changed", charged.TryDismantleDevice("tower", emptyQuote).Code);
+        Assert.AreEqual(before, Json(charged));
+    }
+
+    [TestMethod, TestCategory("CI")]
     public void PackedTuningAndDismantleRetainIdentityAndWear()
     {
         var s = Create();

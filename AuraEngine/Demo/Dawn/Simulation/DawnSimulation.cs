@@ -167,9 +167,42 @@ public sealed partial class DawnSimulation
         return DawnActionResult.Ok();
     }
 
-    public DawnActionResult TryDismantleDevice(string deviceId)
+    /// <summary>A one-session preview, not an authorization across restored worlds.</summary>
+    public sealed class CollectorDismantleQuote
+    {
+        internal CollectorDismantleQuote(DawnSimulation owner, DawnDeviceState device, string snapshot, double storedEnergy)
+        { Owner = owner; Device = device; DeviceId = device.Id; Snapshot = snapshot; StoredEnergy = storedEnergy; }
+        internal DawnSimulation Owner { get; }
+        internal DawnDeviceState Device { get; }
+        internal string Snapshot { get; }
+        public string DeviceId { get; }
+        public double StoredEnergy { get; }
+    }
+
+    private string DismantleSnapshot(DawnDeviceState device) => JsonSerializer.Serialize(new
+    {
+        Device = device,
+        Inventory = this.Inventory.Capture(),
+        Pool = this.State.EnergyPools.GetValueOrDefault(device.AreaId),
+        Links = this.State.Links.Values.Where(l => l.SourceId == device.Id || l.TargetId == device.Id)
+            .OrderBy(l => l.Id, StringComparer.Ordinal).ToArray()
+    });
+
+    public CollectorDismantleQuote? QuoteCollectorDismantle(string deviceId)
+    {
+        if (!this.State.Devices.TryGetValue(deviceId, out var device) || device.TypeId != "dawn.device.spirit_collector") return null;
+        double stored = this.State.EnergyPools.GetValueOrDefault(device.AreaId)?.Stored ?? 0;
+        return new(this, device, this.DismantleSnapshot(device), stored);
+    }
+
+    public DawnActionResult TryDismantleDevice(string deviceId, CollectorDismantleQuote? confirmation = null)
     {
         if (!this.State.Devices.TryGetValue(deviceId, out var device)) return DawnActionResult.Fail("invalid_device", "装置不存在。");
+        if (confirmation is not null && (!ReferenceEquals(confirmation.Owner, this) || !ReferenceEquals(confirmation.Device, device)
+            || confirmation.Snapshot != this.DismantleSnapshot(device)))
+            return DawnActionResult.Fail("dismantle_changed", "装置或相关物品和存能已变化，请重新确认。");
+        if (device.TypeId == "dawn.device.spirit_collector" && confirmation is null)
+            return DawnActionResult.Fail("dismantle_confirmation_required", "拆除集灵塔会清空当前场景的设备存能，请先确认。");
         var linked = this.State.Links.Values.Where(l => l.SourceId == deviceId || l.TargetId == deviceId).ToList();
         var refund = Amounts(this._catalog.Devices[device.TypeId].ItemId, 1);
         foreach (var input in device.Inputs.Values.Concat(device.ChestStock.Values).Append(device.Output))
