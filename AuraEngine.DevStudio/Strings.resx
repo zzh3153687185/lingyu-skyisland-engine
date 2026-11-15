@@ -53,6 +53,7 @@
   <data name="NoProtocol" xml:space="preserve"><value>此历史版本仅支持普通启动。可查看输出日志与退出码；运行数据和节点跳转未接入。</value></data>
   <data name="Error" xml:space="preserve"><value>开发工作台</value></data>
   <data name="OperationFailed" xml:space="preserve"><value>操作失败 · 查看日志与错误页</value></data>
+  <data name="CloudPreviewNotSent" xml:space="preserve"><value>云海预览未发送 · 查看错误页</value></data>
   <data name="RefreshError" xml:space="preserve"><value>数据读取问题</value></data>
   <data name="CloseWithGame" xml:space="preserve"><value>游戏仍在运行。是否先保存并退出游戏，再关闭工作台？</value></data>
   <data name="ForceStopConfirm" xml:space="preserve"><value>强制停止会跳过正常保存，可能丢失当前测试状态。确定终止本次工作台启动的游戏进程？</value></data>

@@ -40,7 +40,7 @@ internal sealed class MainWindow : Window
     private readonly HashSet<string> _seenErrors = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private bool _busy;
-    private bool _operationFailed;
+    private readonly OperationFailureStatus _operationFailure = new();
     private bool _closingAfterStop;
     private long _sourcePreviewGeneration;
     private string? _observedSession;
@@ -350,7 +350,7 @@ internal sealed class MainWindow : Window
             _commandLogWarning.Visibility = commandIssue is null ? Visibility.Collapsed : Visibility.Visible;
             _commandLogWarning.Text = commandIssue is null ? "" : T("CommandLogIncomplete");
             _commandLogWarning.ToolTip = commandIssue is null ? null : commandIssue.Path + "\n" + commandIssue.Message;
-            _status.Text = _busy ? T("Working") : _operationFailed ? T("OperationFailed") : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
+            _status.Text = _busy ? T("Working") : _operationFailure.HasFailure ? T(_operationFailure.ResourceKey!) : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
             var batch = _lines.Drain(64);
             var display = new List<string>(batch.Lines.Count + 1);
             if (batch.DroppedCount > 0) display.Add(string.Format(T("UiLogDropped"), batch.DroppedCount));
@@ -463,7 +463,7 @@ internal sealed class MainWindow : Window
         _fps.Text = summary.CanShowLiveMetrics && summary.Fps is double fps ? fps.ToString("F1") : "—";
         _memory.Text = summary.CanShowLiveMetrics && summary.ManagedMemoryBytes is double memory ? (memory / 1048576).ToString("F0") + " MB" : "—";
         _scene.Text = summary.CanShowLiveMetrics ? summary.Scene ?? "—" : "—";
-        if (summary.CanShowLiveMetrics && !_busy && !_operationFailed && (summary.RuntimeStatus is "loading" or "running" or "stopping" or "starting"))
+        if (summary.CanShowLiveMetrics && !_busy && !_operationFailure.HasFailure && (summary.RuntimeStatus is "loading" or "running" or "stopping" or "starting"))
             _status.Text = RuntimeStatus(summary.RuntimeStatus);
     }
 
@@ -505,15 +505,15 @@ internal sealed class MainWindow : Window
     private async Task Guard(Func<Task> action)
     {
         if (_busy) return;
-        _operationFailed = false;
+        _operationFailure.Clear();
         _busy = true; Refresh();
         try { await action(); }
         catch (Exception error)
         {
-            _operationFailed = true;
+            _operationFailure.Record(error);
             var title = error is CloudPreviewPreparationException ? "云海预览未发送 · 检查图片与目录" : T("OperationFailed");
             _lines.Enqueue(error.ToString()); AddError(new(title, error.ToString(), null, 0));
-            _status.Text = T("OperationFailed");
+            _status.Text = T(_operationFailure.ResourceKey!);
         }
         finally { _busy = false; Refresh(); }
     }
