@@ -14,7 +14,6 @@ public sealed class StudioOperationFailureStatusTests
         status.Record(new CloudPreviewPreparationException(new IOException("image unavailable")));
         Assert.IsTrue(status.HasFailure);
         Assert.AreEqual("CloudPreviewNotSent", status.ResourceKey);
-        Assert.AreEqual("CloudPreviewNotSent", status.ResourceKey); // Refresh does not consume the state.
         status.Clear();
         Assert.IsFalse(status.HasFailure);
         Assert.IsNull(status.ResourceKey);
@@ -24,6 +23,7 @@ public sealed class StudioOperationFailureStatusTests
     public void TimeoutOrOtherFailureDoesNotClaimPreviewWasNotSent()
     {
         var status = new OperationFailureStatus();
+        status.Record(new CloudPreviewPreparationException(new IOException("prior failure")));
         status.Record(new TimeoutException("command outcome unknown"));
         Assert.AreEqual("OperationFailed", status.ResourceKey);
         status.Record(new IOException("other operation"));
