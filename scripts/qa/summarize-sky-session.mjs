@@ -57,6 +57,19 @@ export function summarize(records) {
     return source && source.sequence < r.sequence && source.observationUsable === true &&
       (source.outcome === 'observed' || source.outcome === 'refreshed') ? 'resolved' : 'unresolved';
   };
+  // Matching recorded fields are only consistent evidence, not session identity.
+  // Preserve legacy link counts while reporting window evidence separately.
+  const windowEvidence = r => {
+    if (linkState(r) !== 'resolved') return 'unknown';
+    const source = bySequence.get(r.observationSequence);
+    const a = source.window, b = r.window;
+    const validId = v => Number.isSafeInteger(v);
+    const validName = v => typeof v === 'string' && v.length > 0;
+    const idsKnown = validId(a?.id) && validId(b?.id);
+    const namesKnown = validName(a?.appBasename) && validName(b?.appBasename);
+    if ((idsKnown && a.id !== b.id) || (namesKnown && a.appBasename !== b.appBasename)) return 'conflicting';
+    return idsKnown && namesKnown ? 'matching-fields' : 'unknown';
+  };
   // A later usable capture in the same ordered log supersedes an older source.
   // Missing, mixed or unlogged records can still make the session ambiguous.
   let latestCapture = 0;
@@ -81,6 +94,8 @@ export function summarize(records) {
     },
     sourceObservationLink: Object.fromEntries(['resolved', 'unresolved', 'unavailable']
       .map(state => [state, actions.filter(r => linkState(r) === state).length])),
+    sourceWindowConsistency: Object.fromEntries(['matching-fields', 'conflicting', 'unknown']
+      .map(state => [state, actions.filter(r => windowEvidence(r) === state).length])),
     supersededSourceWarnings,
     durations,
   };

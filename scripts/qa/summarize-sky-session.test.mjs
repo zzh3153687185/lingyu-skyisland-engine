@@ -117,6 +117,43 @@ test('identifies source links only when a usable earlier observation is present'
     {schemaVersion:2,sequence:5,kind:'click',outcome:'unknown'},
   ];
   assert.deepEqual(summarize(records).sourceObservationLink, {resolved:1,unresolved:2,unavailable:1});
+  assert.deepEqual(summarize(records).sourceWindowConsistency, {'matching-fields':0,conflicting:0,unknown:4});
+});
+
+test('reports known window contradictions without treating incomplete evidence as a match', () => {
+  const source = {schemaVersion:2,sequence:1,kind:'observe',outcome:'observed',observationUsable:true,
+    window:{id:42,appBasename:'game.exe'}};
+  const cases = [
+    [{id:42,appBasename:'game.exe'}, 'matching-fields'],
+    [{id:43,appBasename:'game.exe'}, 'conflicting'],
+    [{id:42,appBasename:'studio.exe'}, 'conflicting'],
+    [{id:43}, 'conflicting'],
+    [{appBasename:'studio.exe'}, 'conflicting'],
+    [{id:42}, 'unknown'],
+    [{appBasename:'game.exe'}, 'unknown'],
+    [{id:'42',appBasename:'game.exe'}, 'unknown'],
+    [{id:42,appBasename:''}, 'unknown'],
+    [null, 'unknown'],
+  ];
+  for (const [window, expected] of cases) {
+    const action = {schemaVersion:2,sequence:2,kind:'click',outcome:'unknown',observationSequence:1,window};
+    const summary = summarize([source, action]);
+    assert.deepEqual(summary.sourceObservationLink, {resolved:1,unresolved:0,unavailable:0});
+    assert.equal(summary.sourceWindowConsistency[expected], 1, JSON.stringify(window));
+    assert.equal(Object.values(summary.sourceWindowConsistency).reduce((a,b)=>a+b,0), 1);
+    assert.equal(JSON.stringify(summary).includes('game.exe'), false);
+  }
+});
+
+test('unresolved or absent observations cannot establish matching window fields', () => {
+  const window = {id:42,appBasename:'game.exe'};
+  const records = [
+    {schemaVersion:2,sequence:1,kind:'observe',outcome:'observed',observationUsable:false,window},
+    {schemaVersion:2,sequence:2,kind:'click',outcome:'unknown',observationSequence:1,window},
+    {schemaVersion:2,sequence:3,kind:'click',outcome:'unknown',observationSequence:99,window},
+    {schemaVersion:2,sequence:4,kind:'click',outcome:'unknown',window},
+  ];
+  assert.deepEqual(summarize(records).sourceWindowConsistency, {'matching-fields':0,conflicting:0,unknown:3});
 });
 
 test('warns when a recorded newer observation supersedes an input source', () => {

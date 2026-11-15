@@ -16,6 +16,8 @@
 
 `sourceObservationLink` 对输入记录分别计数：本文件中找到更早且标记可用的来源为 `resolved`；有序号但找不到或不符合上述条件为 `unresolved`；缺少有效序号为 `unavailable`。这只能发现部分缺失与不一致，不能证明记录确属同一会话，也不能证明游戏操作成功。
 
+`sourceWindowConsistency` 为每条输入另计窗口字段证据，保持上述旧计数的兼容语义：只有可解析来源和输入双方均具有有效整数窗口 ID 及非空程序名，且两个字段分别相同时，计为 `matching-fields`；任一双方都有的有效字段明确不同时计为 `conflicting`；其余情况（含来源未解析、字段缺失或格式无效）计为 `unknown`。即使 `matching-fields`，ID 可能重用、程序名也不是完整路径，不能证明同一会话或实际窗口；`conflicting` 只报告日志内的矛盾，不断言游戏是否接收输入。汇总不输出窗口 ID 或程序名。
+
 `supersededSourceWarnings` 另统计可解析的来源在该输入前已被更晚的可用观察或刷新取代的情况。它只是对有记录的矛盾发出警示；缺失记录、未记录的失效或混合会话仍可能掩盖问题，零警示不证明来源有效或操作成功。
 
 运行 `node --test scripts/qa/summarize-sky-session.test.mjs` 可验证统计，无需 GUI、游戏、构建或新依赖。不要将不同运行的记录拼成一个文件；工具无法证明 session 身份、窗口状态、日志未丢失或来源真实性，试验记录与人工核实仍由执行者负责。
