@@ -4,10 +4,16 @@
 
 ## 来源与文件
 
-- 候选图：[cloudsea-overhead-flat-candidate.png](art-candidates/20261116/cloudsea-overhead-flat-candidate.png)，在本轮会话中 AI 生成，来自本机 `D:\pythonProject\LingyuRecovery-20261109\Art-Research\cloudsea-overhead-flat-candidate-20261116.png`；生成工具的准确参数、种子和完整提示词未记录，无法保证逐像素复现。
+- 候选图：[cloudsea-overhead-flat-candidate.png](art-candidates/20261116/cloudsea-overhead-flat-candidate.png)，在本轮会话中使用内置图像生成工具分两次生成，来自本机 `D:\pythonProject\LingyuRecovery-20261109\Art-Research\cloudsea-overhead-flat-candidate-20261116.png`；工具未提供种子，不能保证逐像素复现。
 - SHA-256：`03c176f74d3c4528dd454c1b5987bd7a12b8cd95e42a7df7b7f367fa8ebbda2a`；尺寸 1774 × 887，宽高比 2:1。
 - 当前运行素材：`AuraEngine/Content/Demo/Dawn/Art/cloudsea-overhead-v2.png`，SHA-256 `5c42f9ee80be0183e26b83f759465b6bde42cb7b5da8a4351d79ce4cbfd32382`；尺寸 1672 × 941，宽高比约 1.777:1。本次未替换或修改。
 - 对比依据之一为仓内 [既有场景截图](evidence/20261029/perspective/after-cloudsea-rim.png)。这是一张既有开发画面，不证明候选已接入，也不证明普通玩家路线通过。
+
+生成时第一步使用本机 `Guardian-AB-Sessions-20261113/original/qa-original.jpg` 仅作截图参考，要求俯视薄层云、灰蓝色系、无地平线；第二步以第一步图像为输入，要求尽可能保持该纹理和色调。第二步的文字指令为：
+
+> Preserve the supplied pixel-art overhead cloud texture as closely as possible. Keep the flat down-facing cloud-sheet geometry, muted palette, landscape aspect, and visual balance. No text, no horizon, no scene objects. Produce a standalone candidate background texture.
+
+输入截图、第一步输出及工具内部参数未作为本候选提交，需保留现有本机资料；此记录用于追踪生成意图，而非保证可复现。
 
 ## 静态观察
 
