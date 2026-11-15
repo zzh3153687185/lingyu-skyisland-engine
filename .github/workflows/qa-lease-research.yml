@@ -1,0 +1,34 @@
+name: QA lease research (fake processes)
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/qa/research/lease-identity/**'
+      - '.github/workflows/qa-lease-research.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fake-process-research:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Check synthetic fixtures and test-owned processes
+        shell: pwsh
+        run: |
+          Write-Output "checked_revision=$(git rev-parse HEAD)"
+          if ($env:GITHUB_EVENT_NAME -eq 'pull_request') {
+            $qaResearchEvent = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+            Write-Output "pull_request_head=$($qaResearchEvent.pull_request.head.sha)"
+          }
+          Push-Location scripts/qa/research/lease-identity
+          try {
+            python -B -m unittest discover -v
+            if ($LASTEXITCODE -ne 0) { throw 'Isolated QA research failed.' }
+          } finally { Pop-Location }
