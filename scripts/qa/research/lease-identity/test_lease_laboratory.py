@@ -99,8 +99,8 @@ def wait_held_exit(process, timeout=12):
     return process.exit_code()
 
 
-def acquire_owned_handles(root, ready):
-    observer = HeldProcess(ready['observerPid'])
+def acquire_owned_handles(root, ready, observer=None):
+    observer = observer if observer is not None else HeldProcess(ready['observerPid'])
     worker = None
     try:
         info = wait_for(root / 'worker-info.json')
@@ -119,18 +119,20 @@ def acquire_owned_handles(root, ready):
 
 
 @contextmanager
-def controlled_lab(root, fault=''):
+def controlled_lab(root, fault='', before_worker=None):
     """Own and await fake processes before the temporary directory is removed."""
     owner = launch_owner(root, fault=fault)
     observer = worker = None
     try:
         ready = wait_for(root / 'ready.json')
-        observer, worker = acquire_owned_handles(root, ready)
+        if before_worker is not None:
+            observer = before_worker(root, ready)
+        observer, worker = acquire_owned_handles(root, ready, observer)
         yield owner, observer, worker
     finally:
         original = sys.exc_info()[1]
         failures = []
-        for marker in ('allow-bind', 'allow-trigger', 'allow-publish', 'fake-natural', 'observer-ack'):
+        for marker in ('allow-bind', 'allow-trigger', 'allow-publish', 'allow-worker', 'fake-natural', 'observer-ack'):
             try:
                 (root / marker).touch(exist_ok=True)
             except Exception as error:
@@ -491,6 +493,35 @@ class LeaseLaboratoryTests(unittest.TestCase):
                 if owner.poll() is None:
                     owner.terminate()  # Only this test-owned fake owner.
                     owner.wait(timeout=5)
+
+    def test_observer_can_die_after_last_check_before_fake_worker_launch(self):
+        with fake_temp_directory() as directory:
+            root = Path(directory)
+            observer_probe = None
+            def lose_observer_after_check(root, ready):
+                nonlocal observer_probe
+                observer_probe = HeldProcess(ready['observerPid'])
+                wait_for(root / 'waiting-after-observer-check.json')
+                (root / 'test-observer-exit-before-registration').touch(exist_ok=False)
+                self.assertEqual(wait_held_exit(observer_probe, timeout=4), 17)
+                self.assertFalse((root / 'worker-info.json').exists())
+                (root / 'allow-worker').touch(exist_ok=False)
+                return observer_probe
+            try:
+                with controlled_lab(root, fault='observer-loss-after-check',
+                                    before_worker=lose_observer_after_check) as (owner, observer, worker):
+                    self.assertEqual(wait_held_exit(observer), 17)
+                    self.assertTrue(worker.is_running())
+                    self.assertFalse((root / 'fake-stop').exists())
+                    self.assertFalse((root / 'result.json').exists())
+                    # No observer result exists: cleanup outcome is unknown until
+                    # the test explicitly releases its own fake worker.
+                    (root / 'fake-natural').touch(exist_ok=False)
+                    self.assertEqual(wait_held_exit(worker), 0)
+                    self.assertEqual(owner.wait(timeout=5), 0)
+            finally:
+                if observer_probe is not None:
+                    observer_probe.close()
 
     def test_observer_loss_after_binding_leaves_cleanup_unconfirmed(self):
         with fake_temp_directory() as directory:

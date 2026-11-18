@@ -116,6 +116,15 @@ def owner(root, fault):
         observer.wait(timeout=3)  # Test-only barrier to reproduce a dead observer.
     if observer.poll() is not None:
         return 3
+    if fault == 'observer-loss-after-check':
+        # Fault-only rendezvous: expose the gap between the poll and launch.
+        # No production process or real session is supported by this lab.
+        publish(root / 'waiting-after-observer-check.json', {'waiting': True})
+        launch_deadline = time.monotonic() + 5
+        while not (root / 'allow-worker').exists() and time.monotonic() < launch_deadline:
+            time.sleep(0.04)
+        if not (root / 'allow-worker').exists():
+            return 4
     if fault == 'no-registration':
         deadline = time.monotonic() + 9
         while time.monotonic() < deadline:
@@ -172,6 +181,8 @@ def observer(root, exit_early=False):
         if exit_early:
             return 7  # Test-only fault: observer dies after initial readiness.
         while not (root / 'registration.json').exists() and time.monotonic() < deadline:
+            if (root / 'test-observer-exit-before-registration').is_file():
+                return 17  # Fake observer fault, before a worker is registered.
             if not parent.is_running():
                 return finish(root, {'result': 'unknown-before-registration'})
             time.sleep(0.04)
