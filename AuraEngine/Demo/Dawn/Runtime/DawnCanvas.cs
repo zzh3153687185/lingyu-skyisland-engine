@@ -31,7 +31,7 @@ internal sealed class DawnCanvas
     public void Begin()
     {
         var size = GameStates.Global.Window.Size;
-        Scale = MathF.Min(size.X/1280f, size.Y/720f);
+        Scale = DawnHudLayout.UniformScale(size.X, size.Y);
         Offset = (size - new vec2(1280,720)*Scale)*.5f;
         _buttons.Clear();
     }

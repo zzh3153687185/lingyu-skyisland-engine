@@ -64,7 +64,7 @@ public sealed partial class DawnSession
     private void DrawActionFeedback()
     {
         DrawQaPauseBadge();
-        if(_toastTime<=0)return;
+        if(_toastTime<=0||_overlay is not ("portal_transition" or "ending"))return;
         _canvas.Box(195,647,890,40,new col(15,29,33,248),.002f);
         _canvas.Text(_toast,210,659,.9f,DawnCanvas.Amber,.001f);
     }
@@ -89,34 +89,7 @@ public sealed partial class DawnSession
         DrawPlacementPreview(placement);
         DrawCombatAndTravel();
         DrawTargetCombat(combat.Enemy,combat.Candidate);
-        _canvas.Box(18,18,330,90,new col(12,28,32,235));
-        _canvas.Text(DawnText.Get("Title"),32,28,1.4f,DawnCanvas.Jade);
-        _canvas.Text(DawnText.Format("Health",Math.Ceiling(_save.PlayerHP)),32,59);
-        _canvas.Box(32,86,280,6,new col(55,51,48));_canvas.Box(32,86,(float)_save.PlayerHP*2.8f,6,new col(192,104,88));
-        var pool=_sim.State.EnergyPools.GetValueOrDefault(DawnMap.Area(Position.X));
-        _canvas.Box(18,120,330,76,new col(12,28,32,235));
-        _canvas.Text(DawnText.Format("Energy",pool?.Stored??0,pool?.SupplyPerSecond??0,pool?.DemandPerSecond??0),32,132,.9f);
-        _canvas.Text(DawnText.Format("Battery",_sim.State.BatteryEnergy),32,162,.9f,DawnCanvas.Jade);
-        var quest=_catalog.Quests.Values.FirstOrDefault(q=>!_sim.State.CompletedQuests.Contains(q.Id));
-        _canvas.Box(900,18,362,142,new col(12,28,32,235));
-        _canvas.Text(quest?.Name??DawnText.Get("ChapterComplete"),918,32,1.1f,DawnCanvas.Amber);
-        if(quest is not null)_canvas.Text(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),918,65,.9f);
-        _canvas.Box(0,685,1280,35,new col(12,28,32,235));
-        _canvas.Text(DawnText.Get("ControlsFooter"),20,697,.9f,DawnCanvas.Muted);
-        DrawQuickbar();
-        if(_overlay.Length==0)
-        {
-            _canvas.HitArea(18,18,330,178,()=>{});
-            _canvas.HitArea(900,18,362,142,()=>{});
-            _canvas.HitArea(0,685,1280,35,()=>{if(!_flying)SetOverlay("controls");});
-            string[] keys={"ToolbarInventory","ToolbarCraft","ToolbarBookShort","ToolbarMap","ToolbarLinks","ToolbarPause"};
-            string[] panels={"inventory","craft","book","map","links","pause"};
-            for(int i=0;i<keys.Length;i++){string panel=panels[i];UiButton(DawnText.Get(keys[i]),368+i*87,18,82,()=>{if(panel=="pause")PauseSession();else SetOverlay(panel=="book"&&!_save.BookAcquired?"controls":panel);},!_flying||panel=="pause");}
-            UiButton(DawnText.Get("ToolbarInteract"),1020,639,242,Interact,!_flying&&_placingType is null&&!_linkingMode);
-            UiButton(DawnText.Get("ToolbarBerry"),18,639,148,()=>Eat("dawn.berry"),!_flying);
-            UiButton(DawnText.Get("ToolbarMedicine"),176,639,148,()=>Eat("dawn.healing_paste"),!_flying);
-        }
-        if(_save.RunKind=="developer")_canvas.Text(DawnText.Format("DeveloperBadge",_save.CheckpointId),368,68,.9f,DawnCanvas.Amber);
+        DrawPlayHud();
         if(_overlay.Length==0&&(_placingType is not null||_linkingMode))
         {
             string hint=DawnText.Get(_placingType is not null?"PlacementHint":"LinkDragHint");
@@ -187,7 +160,10 @@ public sealed partial class DawnSession
             case "ending":
                 DrawChapterEnding();break;
             case "map":DrawMap();break;
-            default:_canvas.Text(DawnText.Get("AllControls"),220,170,1.1f);break;
+            default:
+                _canvas.Text(DawnText.Get("AllControls"),220,170,1.1f);
+                if(_overlay=="controls")_canvas.Text(DawnText.Get("ControlsFooter"),220,470,1,DawnCanvas.Muted);
+                break;
         }
         DrawActionFeedback();
     }
@@ -306,20 +282,136 @@ public sealed partial class DawnSession
         _canvas.Text(DawnText.Format("Page",page+1,pages),x+130,y+11,1,DawnCanvas.Muted,.01f);
         UiButton(DawnText.Get("NextPage"),x+width-112,y,112,()=>change(page+1),page<pages-1);
     }
-    private void DrawQuickbar()
+    private void DrawPlayHud()
+    {
+        rect dock=DawnHudLayout.PlayDock;
+        bool pointers=DawnHudLayout.PlayHudTakesPointer(_overlay);
+        _canvas.Box(dock.X,dock.Y,dock.Width,dock.Height,new col(8,22,26,236),.12f);
+        _canvas.Box(dock.X,dock.Y,dock.Width,2,DawnCanvas.Jade,.11f);
+        if(pointers)_canvas.HitArea(dock.X,dock.Y,dock.Width,dock.Height,()=>{});
+        _canvas.Text(DawnText.Get("Title"),DawnHudLayout.PlayTitle.X,DawnHudLayout.PlayTitle.Y,1.4f,DawnCanvas.Jade);
+        if(_save.RunKind=="developer")
+            _canvas.Text(FitUiText(DawnText.Format("DeveloperBadge",_save.CheckpointId),DawnHudLayout.PlayDeveloperBadge.Width),DawnHudLayout.PlayDeveloperBadge.X,DawnHudLayout.PlayDeveloperBadge.Y,1,DawnCanvas.Amber);
+        DrawVitals();
+        DrawQuickSlots(pointers);
+        DrawHeldAction(DawnHudLayout.PlayBerry,"dawn.berry",DawnText.Get("ToolbarBerry"),()=>Eat("dawn.berry"),pointers);
+        DrawHeldAction(DawnHudLayout.PlayMedicine,"dawn.healing_paste",DawnText.Get("ToolbarMedicine"),()=>Eat("dawn.healing_paste"),pointers);
+        DrawQuestPrompt();
+        if(pointers)DrawShelf();
+    }
+    private static col HealthColor(DawnHealthTone tone) => tone switch
+    {
+        DawnHealthTone.Critical=>new col(214,78,66),
+        DawnHealthTone.Caution=>DawnCanvas.Amber,
+        _=>DawnCanvas.Jade
+    };
+    private void DrawVitals()
+    {
+        rect vitals=DawnHudLayout.PlayVitals;
+        double hp=_save.PlayerHP;
+        DawnHealthTone tone=DawnHudLayout.HealthTone(hp);
+        col color=HealthColor(tone);
+        string label=DawnText.Format("Health",Math.Ceiling(hp));
+        if(tone==DawnHealthTone.Critical)label+="  "+DawnText.Get("HudCritical");
+        _canvas.Text(FitUiText(label,vitals.Width),vitals.X,vitals.Y,1,tone==DawnHealthTone.Steady?DawnCanvas.Ink:color,.04f);
+        rect track=DawnHudLayout.HealthTrack;
+        _canvas.Box(track.X,track.Y,track.Width,track.Height,new col(32,24,22),.08f);
+        float fill=DawnHudLayout.HealthFillWidth(hp);
+        if(fill>0)_canvas.Box(track.X,track.Y,fill,track.Height,color,.07f);
+        if(tone==DawnHealthTone.Critical)
+        {
+            float pulse=.55f+.45f*MathF.Abs(MathF.Sin((float)_save.GameSeconds*5f));
+            HudFrame(new rect(track.X-2,track.Y-2,track.Width+4,track.Height+4),color*pulse);
+        }
+        var pool=_sim.State.EnergyPools.GetValueOrDefault(DawnMap.Area(Position.X));
+        col battery=DawnHudLayout.ResourcePresent(_sim.State.BatteryEnergy)?DawnCanvas.Muted:DawnCanvas.Amber;
+        _canvas.Text(FitUiText(DawnText.Format("Battery",_sim.State.BatteryEnergy),vitals.Width),vitals.X,vitals.Y+30,1,battery,.04f);
+        _canvas.Text(FitUiText(DawnText.Format("Energy",pool?.Stored??0,pool?.SupplyPerSecond??0,pool?.DemandPerSecond??0),vitals.Width),vitals.X,vitals.Y+46,1,DawnCanvas.Muted,.04f);
+    }
+    private void DrawQuickSlots(bool pointers)
     {
         var slots=_sim.Inventory.Capture().Slots;
-        for(int i=0;i<8;i++)
+        for(int i=0;i<DawnHudLayout.QuickSlotCount;i++)
         {
-            int index=i;float x=350+i*76,y=639;
-            _canvas.Box(x,y,70,45,index==_handSlot?new Color(47,83,75):new Color(18,37,41,235));
-            _canvas.Text((i+1).ToString(),x+5,y+3,.65f,DawnCanvas.Amber);
-            if(_overlay.Length==0)_canvas.HitArea(x,y,70,45,()=>{_handSlot=index;Save();});
-            var item=slots[i];if(item is null)continue;
-            _canvas.ItemIcon(item.ItemId,x+24,y+1,22,18,depth:.05f);
-            string name=FitUiText(_catalog.Items[item.ItemId].Name,64);
-            _canvas.Text(name,x+3,y+20,1);_canvas.Text(item.Amount.ToString(),x+48,y+3,.65f,DawnCanvas.Muted);
+            int index=i;
+            rect area=DawnHudLayout.QuickSlot(index);
+            var item=slots[i];
+            bool selected=index==_handSlot,empty=item is null;
+            _canvas.Box(area.X,area.Y,area.Width,area.Height,selected?new col(36,78,72,245):empty?new col(10,22,26,160):new col(16,36,40,235),.09f);
+            if(item is not null)
+            {
+                _canvas.ItemIcon(item.ItemId,area.X+16,area.Y+6,28,26,null,.05f);
+                _canvas.Text(FitUiText(_catalog.Items[item.ItemId].Name,area.Width-6),area.X+3,area.Y+40,1,DawnCanvas.Ink,.03f);
+                _canvas.Text(item.Amount.ToString(),area.X+area.Width-22,area.Y+3,.75f,selected?DawnCanvas.Amber:DawnCanvas.Ink,.02f);
+            }
+            else HudCorners(area,DawnCanvas.Muted);
+            if(selected)HudFrame(area,DawnCanvas.Jade);
+            _canvas.Text((i+1).ToString(),area.X+4,area.Y+3,.75f,DawnCanvas.Amber,.02f);
+            if(pointers)_canvas.HitArea(area.X,area.Y,area.Width,area.Height,()=>{_handSlot=index;Save();});
         }
+    }
+    private void DrawHeldAction(rect area,string itemId,string label,Action action,bool pointers)
+    {
+        long count=_sim.Inventory.Count(itemId);
+        bool enabled=DawnHudLayout.ConsumableAvailable(_flying,count);
+        _canvas.Box(area.X,area.Y,area.Width,area.Height,enabled?new col(18,40,44,240):new col(12,22,26,180),.09f);
+        _canvas.ItemIcon(itemId,area.X+8,area.Y+4,26,24,enabled?col.White:col.White*.45f,.05f);
+        _canvas.Text(count.ToString(),area.X+area.Width-20,area.Y+3,.75f,enabled?DawnCanvas.Amber:DawnCanvas.Muted,.02f);
+        _canvas.Text(FitUiText(label,area.Width-6),area.X+3,area.Y+38,1,enabled?DawnCanvas.Ink:DawnCanvas.Muted,.03f);
+        if(!enabled)HudCorners(area,DawnCanvas.Muted);
+        if(pointers)_canvas.HitArea(area.X,area.Y,area.Width,area.Height,enabled?action:()=>{});
+    }
+    private void DrawQuestPrompt()
+    {
+        rect area=DawnHudLayout.PlayQuest;
+        _canvas.Box(area.X,area.Y,area.Width,area.Height,new col(12,30,34,210),.1f);
+        if(DawnHudLayout.PlayHudTakesPointer(_overlay))_canvas.HitArea(area.X,area.Y,area.Width,area.Height,()=>{});
+        if(_toastTime>0)
+        {
+            UiTextBlock(_toast,area.X+8,area.Y+6,area.Width-16,1,DawnCanvas.Amber,2,.04f);
+            return;
+        }
+        var quest=_catalog.Quests.Values.FirstOrDefault(q=>!_sim.State.CompletedQuests.Contains(q.Id));
+        _canvas.Text(FitUiText(quest?.Name??DawnText.Get("ChapterComplete"),area.Width-16),area.X+8,area.Y+4,1,DawnCanvas.Amber,.04f);
+        if(quest is not null)UiTextBlock(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),area.X+8,area.Y+24,area.Width-16,1,DawnCanvas.Muted,2,.04f);
+    }
+    private void DrawShelf()
+    {
+        rect interact=DawnHudLayout.ShelfButton(0);
+        UiButton(DawnText.Get("HudInteract"),interact.X,interact.Y,interact.Width,Interact,!_flying&&_placingType is null&&!_linkingMode);
+        rect inventory=DawnHudLayout.ShelfButton(1);
+        UiButton(DawnText.Get("ToolbarInventory"),inventory.X,inventory.Y,inventory.Width,()=>SetOverlay("inventory"),!_flying);
+        rect craft=DawnHudLayout.ShelfButton(2);
+        UiButton(DawnText.Get("ToolbarCraft"),craft.X,craft.Y,craft.Width,()=>SetOverlay("craft"),!_flying);
+        rect pause=DawnHudLayout.ShelfButton(3);
+        UiButton(DawnText.Get("ToolbarPause"),pause.X,pause.Y,pause.Width,PauseSession);
+        rect book=DawnHudLayout.ShelfButton(4);
+        UiButton(DawnText.Get("ToolbarBookShort"),book.X,book.Y,book.Width,()=>SetOverlay(_save.BookAcquired?"book":"controls"),!_flying);
+        rect map=DawnHudLayout.ShelfButton(5);
+        UiButton(DawnText.Get("ToolbarMap"),map.X,map.Y,map.Width,()=>SetOverlay("map"),!_flying);
+        rect links=DawnHudLayout.ShelfButton(6);
+        UiButton(DawnText.Get("ToolbarLinks"),links.X,links.Y,links.Width,()=>SetOverlay("links"),!_flying);
+        rect controls=DawnHudLayout.ShelfButton(7);
+        UiButton(DawnText.Get("HudControls"),controls.X,controls.Y,controls.Width,()=>SetOverlay("controls"),!_flying);
+    }
+    private void HudFrame(rect area,col color,float depth=.03f)
+    {
+        _canvas.Box(area.X,area.Y,area.Width,2,color,depth);
+        _canvas.Box(area.X,area.Bottom-2,area.Width,2,color,depth);
+        _canvas.Box(area.X,area.Y,2,area.Height,color,depth);
+        _canvas.Box(area.Right-2,area.Y,2,area.Height,color,depth);
+    }
+    private void HudCorners(rect area,col color)
+    {
+        const float t=10,w=2;
+        _canvas.Box(area.X,area.Y,t,w,color,.03f);
+        _canvas.Box(area.X,area.Y,w,t,color,.03f);
+        _canvas.Box(area.Right-t,area.Y,t,w,color,.03f);
+        _canvas.Box(area.Right-w,area.Y,w,t,color,.03f);
+        _canvas.Box(area.X,area.Bottom-w,t,w,color,.03f);
+        _canvas.Box(area.X,area.Bottom-t,w,t,color,.03f);
+        _canvas.Box(area.Right-t,area.Bottom-w,t,w,color,.03f);
+        _canvas.Box(area.Right-w,area.Bottom-t,w,t,color,.03f);
     }
     private void DrawStorage()
     {
