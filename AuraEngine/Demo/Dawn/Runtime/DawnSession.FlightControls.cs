@@ -30,21 +30,23 @@ public sealed partial class DawnSession
         UiButton(DawnText.Get("FlightRequestReturn"),775,470,150,()=>SetOverlay("flight_abort"));
         _canvas.Text(DawnText.Get("FlightLaneLabel"),365,524,1,DawnCanvas.Ink,.04f);
         string LaneLabel(string key,double target)=>_flightMouseLaneTarget==target?DawnText.Format("FlightSelectedControl",DawnText.Get(key)):DawnText.Get(key);
-        UiButton(LaneLabel("FlightLaneLeft",-3),455,512,150,()=>_flightMouseLaneTarget=-3);
-        UiButton(LaneLabel("FlightLaneCenter",0),615,512,150,()=>_flightMouseLaneTarget=0);
-        UiButton(LaneLabel("FlightLaneRight",3),775,512,150,()=>_flightMouseLaneTarget=3);
+        UiButton(LaneLabel("FlightLaneLeft",-3),455,512,150,()=>_flightMouseLaneTarget=-3,selected:_flightMouseLaneTarget==-3);
+        UiButton(LaneLabel("FlightLaneCenter",0),615,512,150,()=>_flightMouseLaneTarget=0,selected:_flightMouseLaneTarget==0);
+        UiButton(LaneLabel("FlightLaneRight",3),775,512,150,()=>_flightMouseLaneTarget=3,selected:_flightMouseLaneTarget==3);
         _canvas.Text(DawnText.Get("FlightSpeedLabel"),365,574,1,DawnCanvas.Ink,.04f);
         string SpeedLabel(string key,double speed)=>_flightMouseSpeed==speed?DawnText.Format("FlightSelectedControl",DawnText.Get(key)):DawnText.Get(key);
-        UiButton(SpeedLabel("FlightSpeedSlow",.85),455,562,150,()=>_flightMouseSpeed=.85);
-        UiButton(SpeedLabel("FlightSpeedCruise",1),615,562,150,()=>_flightMouseSpeed=1);
-        UiButton(SpeedLabel("FlightSpeedFast",1.15),775,562,150,()=>_flightMouseSpeed=1.15);
+        UiButton(SpeedLabel("FlightSpeedSlow",.85),455,562,150,()=>_flightMouseSpeed=.85,selected:_flightMouseSpeed==.85);
+        UiButton(SpeedLabel("FlightSpeedCruise",1),615,562,150,()=>_flightMouseSpeed=1,selected:_flightMouseSpeed==1);
+        UiButton(SpeedLabel("FlightSpeedFast",1.15),775,562,150,()=>_flightMouseSpeed=1.15,selected:_flightMouseSpeed==1.15);
         _canvas.Text(DawnText.Format("FlightControlState",_flightLane,_flightMouseSpeed),365,606,1,DawnCanvas.Muted,.04f);
     }
     private void DrawWindowSizeControls()
     {
         var manager=GameStates.Global.ServiceProvider.GetService(typeof(GraphicsDeviceManager)) as GraphicsDeviceManager;
-        UiButton(DawnText.Format("WindowSizeChoice",1280,720),620,410,160,()=>SetDawnWindowSize(1280,720),manager is not null);
-        UiButton(DawnText.Format("WindowSizeChoice",1920,1080),800,410,160,()=>SetDawnWindowSize(1920,1080),manager is not null);
+        Microsoft.Xna.Framework.Graphics.PresentationParameters window=GameStates.Global.Device.PresentationParameters;
+        bool Current(int width,int height)=>window.BackBufferWidth==width&&window.BackBufferHeight==height;
+        UiButton(DawnText.Format("WindowSizeChoice",1280,720),620,410,160,()=>SetDawnWindowSize(1280,720),manager is not null,Current(1280,720));
+        UiButton(DawnText.Format("WindowSizeChoice",1920,1080),800,410,160,()=>SetDawnWindowSize(1920,1080),manager is not null,Current(1920,1080));
         UiTextBlock(DawnText.Get("WindowSizeHelp"),620,458,340,1,DawnCanvas.Muted,3);
     }
     private void SetDawnWindowSize(int width,int height)

@@ -118,14 +118,14 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         audio=new{_audio.IsInitialized,_audio.IsAvailable,_audio.IsPaused,_audio.Muted,_audio.FailureReason}
         };
     }
-    private void Toast(string text){_toast=text;_toastTime=4;}
+    private void Toast(string text,DawnToastTone tone=DawnToastTone.Notice){_toast=text;_toastTime=4;_toastTone=tone;}
     private void Result(DawnActionResult result,DawnAudioCue cue=DawnAudioCue.Interact)
     {
         if(!result.Success)
         {
             string key="Error_"+result.Code;string explanation=DawnText.Get(key);
             if(explanation==key)explanation=DawnText.Get("Error_unknown");
-            Toast(DawnText.Format("ActionFailed",explanation));_audio.Play(DawnAudioCue.Error);
+            Toast(DawnText.Format("ActionFailed",explanation),DawnToastTone.Failure);_audio.Play(DawnAudioCue.Error);
             DevelopmentRuntime.Log("dawn.action.failed",result.Code+": "+result.Message);
         }
         else {_audio.Play(cue);Save();}

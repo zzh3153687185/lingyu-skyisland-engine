@@ -109,10 +109,12 @@
   <data name="SummaryProcessRunning" xml:space="preserve"><value>进程仍在运行</value></data>
   <data name="SummaryProcessExited" xml:space="preserve"><value>进程已退出，代码 {0}</value></data>
   <data name="SummaryProcessNotRunning" xml:space="preserve"><value>没有运行中的进程</value></data>
-  <data name="SummarySession" xml:space="preserve"><value>会话：{0} · {1} · 诊断ID {2} · PID {3}（数据 {6}） · {4}；诊断状态：{5}</value></data>
+  <data name="SummarySessionLabel" xml:space="preserve"><value>会话</value></data>
+  <data name="SummarySession" xml:space="preserve"><value>{0} · {1} · 诊断ID {2} · PID {3}（数据 {6}） · {4}；诊断状态：{5}</value></data>
   <data name="SummaryNormalRun" xml:space="preserve"><value>普通旅程（normal）</value></data>
   <data name="SummaryDeveloperRun" xml:space="preserve"><value>开发测试（developer）</value></data>
-  <data name="SummaryFreshness" xml:space="preserve"><value>数据：{0} · 发布于 {1}　{2}{3}</value></data>
+  <data name="SummaryFreshnessLabel" xml:space="preserve"><value>数据</value></data>
+  <data name="SummaryFreshness" xml:space="preserve"><value>{0} · 发布于 {1}　{2}{3}</value></data>
   <data name="SummaryAge" xml:space="preserve"><value>{0} 秒前发布</value></data>
   <data name="SummaryClockAhead" xml:space="preserve"><value>时钟异常：发布时间在未来</value></data>
   <data name="SummaryLastSnapshot" xml:space="preserve"><value>【末次数据，不代表当前仍在游玩】</value></data>
@@ -124,15 +126,19 @@
   <data name="SummaryData_UnsupportedSchema" xml:space="preserve"><value>未提供受支持的数据版本，未采用其中指标</value></data>
   <data name="SummaryData_IdentityUnverified" xml:space="preserve"><value>未能按真实进程核对身份，未采用其中指标</value></data>
   <data name="SummaryData_IdentityMismatch" xml:space="preserve"><value>数据与当前进程或版本不符，未采用其中指标</value></data>
-  <data name="SummaryMode" xml:space="preserve"><value>模式：{0}；构建 {3}；夹具 {4}；存档ID {5}；观察启用 {1} / 暂停 {2}</value></data>
-  <data name="SummaryOperation" xml:space="preserve"><value>操作：{0}；面板 {1}；有焦点 {2} / 世界计时 {3} / 等待松键 {4}</value></data>
-  <data name="SummaryLastOperation" xml:space="preserve"><value>末次操作：{0}；面板 {1}；有焦点 {2} / 世界计时 {3} / 等待松键 {4}</value></data>
+  <data name="SummaryModeLabel" xml:space="preserve"><value>模式</value></data>
+  <data name="SummaryMode" xml:space="preserve"><value>{0}；构建 {3}；夹具 {4}；存档ID {5}；观察启用 {1} / 暂停 {2}</value></data>
+  <data name="SummaryOperationLabel" xml:space="preserve"><value>操作</value></data>
+  <data name="SummaryLastOperationLabel" xml:space="preserve"><value>末次操作</value></data>
+  <data name="SummaryOperation" xml:space="preserve"><value>{0}；面板 {1}；有焦点 {2} / 世界计时 {3} / 等待松键 {4}</value></data>
   <data name="SummaryEquipmentMissing" xml:space="preserve"><value>手持与装备：本版本未提供实时字段；背包中有物品不代表已手持或已装备。</value></data>
   <data name="SummaryEmptySlot" xml:space="preserve"><value>空槽</value></data>
   <data name="SummaryNoInstanceId" xml:space="preserve"><value>无实例ID</value></data>
   <data name="SummaryFirstInventoryGlider" xml:space="preserve"><value>按库存顺序首个</value></data>
-  <data name="SummaryEquipment" xml:space="preserve"><value>手持：快捷槽 {0} · {1} · 实例 {2}；飞行铜翼实例 {3}（{4}）</value></data>
-  <data name="SummaryLastEquipment" xml:space="preserve"><value>末次手持：快捷槽 {0} · {1} · 实例 {2}；末次飞行铜翼实例 {3}（{4}）</value></data>
+  <data name="SummaryEquipmentLabel" xml:space="preserve"><value>手持</value></data>
+  <data name="SummaryLastEquipmentLabel" xml:space="preserve"><value>末次手持</value></data>
+  <data name="SummaryEquipment" xml:space="preserve"><value>快捷槽 {0} · {1} · 实例 {2}；飞行铜翼实例 {3}（{4}）</value></data>
+  <data name="SummaryLastEquipment" xml:space="preserve"><value>快捷槽 {0} · {1} · 实例 {2}；末次飞行铜翼实例 {3}（{4}）</value></data>
   <data name="SummaryEquipmentDetail" xml:space="preserve"><value>报告槽位（0基）：{0}
 手持物品：{1}
 手持实例：{2}
@@ -149,4 +155,13 @@
   <data name="BuildInputsScope" xml:space="preserve"><value>只比较启动产物记录与源码目录中特定类型文件的指纹；跳过构建输出、Git、运行资料和链接。不能证明二进制未被改动，也不能代替重新构建或验证。详情见工作台说明。</value></data>
   <data name="PreviewCloud" xml:space="preserve"><value>预览云海贴图（晨岛开发会话）</value></data>
   <data name="CloudPreviewOutcomeUnknown" xml:space="preserve"><value>云海预览结果不确定：画面可能已经改变，请先检查游戏画面和日志，不要自动重试。</value></data>
+  <data name="SectionLaunch" xml:space="preserve"><value>启动配置</value></data>
+  <data name="SectionSource" xml:space="preserve"><value>源码与构建输入</value></data>
+  <data name="SectionCapture" xml:space="preserve"><value>保存测试资料</value></data>
+  <data name="SectionSession" xml:space="preserve"><value>运行中会话</value></data>
+  <data name="SessionActionsIdle" xml:space="preserve"><value>启动游戏后可用</value></data>
+  <data name="ErrorsEmpty" xml:space="preserve"><value>当前会话没有错误记录。&#10;操作失败、被游戏拒绝的命令，以及游戏报告的错误与堆栈会列在这里。</value></data>
+  <data name="LogStreamStdout" xml:space="preserve"><value>运行日志（stdout）</value></data>
+  <data name="LogStreamStderr" xml:space="preserve"><value>错误日志（stderr）</value></data>
+  <data name="CloudPreviewNotSentDetail" xml:space="preserve"><value>云海预览未发送 · 检查图片与目录</value></data>
 </root>

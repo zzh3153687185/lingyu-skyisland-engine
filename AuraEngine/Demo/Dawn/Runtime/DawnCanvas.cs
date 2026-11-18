@@ -28,6 +28,7 @@ internal sealed class DawnCanvas
     public float Scale { get; private set; } = 1;
     public vec2 Offset { get; private set; }
     public static readonly col Ink = new(224,231,213), Muted = new(151,172,160), Jade = new(94,190,170), Amber = new(233,181,91);
+    public static readonly col PanelFill = new(12,28,32,235), PanelEdge = new(46,78,76), Danger = new(226,96,78), Disabled = new(104,120,115);
     public void Begin()
     {
         var size = GameStates.Global.Window.Size;
@@ -91,6 +92,24 @@ internal sealed class DawnCanvas
         if(_pixel is null) { _pixel=new(GameStates.Global.Device,1,1); _pixel.SetData(new[]{col.White}); }
         GameStates.Global.SpriteBatch.Draw(_pixel,new rect(Offset+new vec2(x,y)*Scale,new vec2(w,h)*Scale),null,color,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
     }
+    /// <summary>Frame drawn inside the same device rectangle as <see cref="Box"/>, at least one device pixel thick at any window scale.</summary>
+    public void Outline(float x,float y,float w,float h,col color,float depth=.10f,float thickness=1)
+    {
+        var area=new rect(Offset+new vec2(x,y)*Scale,new vec2(w,h)*Scale).ToRectangle();
+        int t=Math.Max(1,(int)MathF.Round(thickness*Scale));
+        if(area.Width<=t*2||area.Height<=t*2)return;
+        void Edge(int left,int top,int width,int height)
+            =>GameStates.Global.SpriteBatch.Draw(_pixel,new Microsoft.Xna.Framework.Rectangle(left,top,width,height),null,color,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
+        if(_pixel is null) { _pixel=new(GameStates.Global.Device,1,1); _pixel.SetData(new[]{col.White}); }
+        Edge(area.X,area.Y,area.Width,t);Edge(area.X,area.Bottom-t,area.Width,t);
+        Edge(area.X,area.Y+t,t,area.Height-t*2);Edge(area.Right-t,area.Y+t,t,area.Height-t*2);
+    }
+    public void Panel(float x,float y,float w,float h,col? fill=null,float depth=.10f)
+    {
+        Box(x,y,w,h,fill??PanelFill,depth);Outline(x,y,w,h,PanelEdge,depth);
+    }
+    public bool IsPointerInside(float x,float y,float w,float h)
+        => new rect(x,y,w,h).Contains((MouseSystem.RawPosition-Offset)/Scale);
     public void Text(string text,float x,float y,float size=1,col? color=null,float depth=.05f)
     {
         vec2 position=Offset+new vec2(x,y)*Scale;
@@ -108,6 +127,25 @@ internal sealed class DawnCanvas
         Box(x,y,w,2,enabled?Jade:new col(65,77,75),.07f);
         bool icon=iconItemId is not null&&ItemIcon(iconItemId,x+8,y+5,28,28,enabled?col.White:col.White*.45f,.04f);
         Text(text,x+(icon?46:12),y+10,1,enabled?Ink:Muted,.04f);
+        if(enabled) _buttons.Add((area,action));
+    }
+    /// <summary>
+    /// In-session button with explicit hover, pressed, selected and disabled states.
+    /// The title menu keeps <see cref="Button"/> so its look does not change.
+    /// </summary>
+    public void ActionButton(string text,float x,float y,float w,Action action,bool enabled=true,string? iconItemId=null,bool selected=false)
+    {
+        rect area=new(x,y,w,38);
+        bool hover=enabled&&IsPointerInside(x,y,w,38),pressed=hover&&MouseSystem.IsLeftDown();
+        col fill=!enabled?new col(22,32,34):pressed?new col(22,46,44):hover?new col(47,91,84):selected?new col(40,78,72):new col(30,58,55);
+        Box(x,y,w,38,fill,.08f);
+        if(enabled)Box(x,y,w,2,selected?Amber:Jade,.07f);
+        if(hover)Outline(x,y,w,38,Jade,.07f);
+        else if(selected)Outline(x,y,w,38,enabled?Amber:Disabled,.07f);
+        else if(!enabled)Outline(x,y,w,38,new col(40,52,54),.07f);
+        float push=pressed?1:0;
+        bool icon=iconItemId is not null&&ItemIcon(iconItemId,x+8,y+5+push,28,28,enabled?col.White:col.White*.45f,.04f);
+        Text(text,x+(icon?46:12),y+10+push,1,enabled?Ink:Disabled,.04f);
         if(enabled) _buttons.Add((area,action));
     }
     public void Picture(string path,float x,float y,float w,float h,col? tint=null,float depth=.06f,rect? source=null)
