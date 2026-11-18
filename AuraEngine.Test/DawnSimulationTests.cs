@@ -328,6 +328,46 @@ public sealed class DawnSimulationTests
     }
 
     [TestMethod, TestCategory("CI")]
+    [DataRow("add")]
+    [DataRow("remove")]
+    [DataRow("buffer")]
+    public void CollectorConfirmationRejectsChangedAttachedLinkWithoutMutation(string change)
+    {
+        var s = Create(); UnlockForProduction(s);
+        Place(s, "dawn.device.spirit_collector", "tower", 0, 0);
+        s.Advance(2);
+        // Collector links are injected to exercise defensive handling of loaded
+        // state; this does not imply they can be created through gameplay.
+        var link = new DawnLinkState { Id = "edge", SourceId = "tower", TargetId = "other", ItemId = "dawn.wood",
+            Buffer = new DawnBufferState { ItemId = "dawn.wood", Lots = new() { new DawnMaterialLot { Amount = 1 } } } };
+        if (change != "add") s.State.Links.Add(link.Id, link);
+        var quote = s.QuoteCollectorDismantle("tower");
+        Assert.IsNotNull(quote);
+        if (change == "add") s.State.Links.Add(link.Id, link);
+        else if (change == "remove") s.State.Links.Remove(link.Id);
+        else s.State.Links["edge"].Buffer.Lots[0].Amount++;
+        string before = Json(s);
+        Assert.AreEqual("dismantle_changed", s.TryDismantleDevice("tower", quote).Code);
+        Assert.AreEqual(before, Json(s), "A stale confirmation must not mutate inventory, device, energy or links.");
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void CollectorConfirmationRejectsIdenticalReplacementWithSameId()
+    {
+        var s = Create(); UnlockForProduction(s);
+        Place(s, "dawn.device.spirit_collector", "tower", 0, 0);
+        s.Advance(2);
+        var quote = s.QuoteCollectorDismantle("tower");
+        Assert.IsNotNull(quote);
+        string deviceJson = JsonSerializer.Serialize(s.State.Devices["tower"]);
+        s.State.Devices["tower"] = JsonSerializer.Deserialize<DawnDeviceState>(deviceJson)!;
+        Assert.AreEqual(deviceJson, JsonSerializer.Serialize(s.State.Devices["tower"]));
+        string before = Json(s);
+        Assert.AreEqual("dismantle_changed", s.TryDismantleDevice("tower", quote).Code);
+        Assert.AreEqual(before, Json(s));
+    }
+
+    [TestMethod, TestCategory("CI")]
     public void CollectorConfirmationCannotCrossSimulationsAndFullInventoryDoesNotClearEnergy()
     {
         var s = Create(1); UnlockForProduction(s);
