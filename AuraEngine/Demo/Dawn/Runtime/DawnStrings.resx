@@ -74,6 +74,7 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="EndingStats" xml:space="preserve"><value>旅程 {0} 分钟　经验 {1}　真实自动化铜板 {2}</value></data>
   <data name="KeepExploring" xml:space="preserve"><value>继续游览玄黄渡口</value></data>
   <data name="ReturnHome" xml:space="preserve"><value>Demo 回顾：返回晨岛整理</value></data>
+  <data name="StackAmount" xml:space="preserve"><value>×{0}</value></data>
   <data name="Keys" xml:space="preserve"><value>关键物： </value></data>
   <data name="Place" xml:space="preserve"><value>放置</value></data>
   <data name="EatBerry" xml:space="preserve"><value>食用浆果（Q）</value></data>

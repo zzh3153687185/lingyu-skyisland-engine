@@ -9,8 +9,11 @@ using System.Text;
 
 namespace AuraEngine.Demo.Dawn.Runtime;
 
+internal enum DawnToastTone { Notice, Success, Failure }
+
 public sealed partial class DawnSession
 {
+    private DawnToastTone _toastTone;
     private int _productionPage, _linksPage, _craftingPage, _inventoryPage, _bookPage, _deviceRecipePage, _deviceInputPage;
     private long _storageTransfer = 1;
     private string? _deviceUiId;
@@ -28,17 +31,17 @@ public sealed partial class DawnSession
         while(length>0&&UiTextWidth(text[..length]+ellipsis,size)>width)length--;
         return text[..length]+ellipsis;
     }
-    private void UiButton(string text,float x,float y,float width,Action action,bool enabled=true)
+    private void UiButton(string text,float x,float y,float width,Action action,bool enabled=true,bool selected=false)
     {
         // Disabled controls still own their rectangle; clicks must not reach the world.
         _canvas.HitArea(x,y,width,38,()=>{});
-        _canvas.Button(FitUiText(text,width-24),x,y,width,action,enabled);
+        _canvas.ActionButton(FitUiText(text,width-24),x,y,width,action,enabled,selected:selected);
     }
-    private void UiItemButton(string itemId,string text,float x,float y,float width,Action action,bool enabled=true)
+    private void UiItemButton(string itemId,string text,float x,float y,float width,Action action,bool enabled=true,bool selected=false)
     {
         bool icon=_canvas.HasItemIcon(itemId);
         _canvas.HitArea(x,y,width,38,()=>{});
-        _canvas.Button(FitUiText(text,width-(icon?60:24)),x,y,width,action,enabled,icon?itemId:null);
+        _canvas.ActionButton(FitUiText(text,width-(icon?60:24)),x,y,width,action,enabled,icon?itemId:null,selected);
     }
     private void UiTextBlock(string text,float x,float y,float width,float size=1,col? color=null,int maxLines=3,float depth=.01f)
     {
@@ -59,14 +62,18 @@ public sealed partial class DawnSession
     private void ReportUiAction(DawnActionResult result, string? success = null,DawnAudioCue cue=DawnAudioCue.Interact)
     {
         Result(result,cue);
-        if(result.Success)Toast(success??DawnText.Get("ActionCompleted"));
+        if(result.Success)Toast(success??DawnText.Get("ActionCompleted"),DawnToastTone.Success);
     }
     private void DrawActionFeedback()
     {
         DrawQaPauseBadge();
         if(_toastTime<=0)return;
+        // The accent tells a completed action from a refused one before the sentence is read.
+        col accent=_toastTone switch{DawnToastTone.Success=>DawnCanvas.Jade,DawnToastTone.Failure=>DawnCanvas.Danger,_=>DawnCanvas.Amber};
         _canvas.Box(195,647,890,40,new col(15,29,33,248),.002f);
-        _canvas.Text(_toast,210,659,.9f,DawnCanvas.Amber,.001f);
+        _canvas.Outline(195,647,890,40,DawnCanvas.PanelEdge,.002f);
+        _canvas.Box(195,647,4,40,accent,.002f);
+        _canvas.Text(FitUiText(_toast,860,.9f),212,659,.9f,_toastTone==DawnToastTone.Success?DawnCanvas.Ink:DawnCanvas.Amber,.001f);
     }
     private vec2 Project(double x,double y)
     {
@@ -89,20 +96,27 @@ public sealed partial class DawnSession
         DrawPlacementPreview(placement);
         DrawCombatAndTravel();
         DrawTargetCombat(combat.Enemy,combat.Candidate);
-        _canvas.Box(18,18,330,90,new col(12,28,32,235));
+        _canvas.Panel(18,18,330,90);
         _canvas.Text(DawnText.Get("Title"),32,28,1.4f,DawnCanvas.Jade);
-        _canvas.Text(DawnText.Format("Health",Math.Ceiling(_save.PlayerHP)),32,59);
-        _canvas.Box(32,86,280,6,new col(55,51,48));_canvas.Box(32,86,(float)_save.PlayerHP*2.8f,6,new col(192,104,88));
+        bool lowHealth=_save.PlayerHP<=30;
+        _canvas.Text(DawnText.Format("Health",Math.Ceiling(_save.PlayerHP)),32,59,1,lowHealth?DawnCanvas.Danger:DawnCanvas.Ink);
+        _canvas.Box(32,84,280,8,new col(8,18,21));
+        _canvas.Box(32,84,(float)Math.Clamp(_save.PlayerHP,0,100)*2.8f,8,lowHealth?DawnCanvas.Danger:new col(192,104,88));
+        _canvas.Outline(32,84,280,8,new col(70,62,58));
         var pool=_sim.State.EnergyPools.GetValueOrDefault(DawnMap.Area(Position.X));
-        _canvas.Box(18,120,330,76,new col(12,28,32,235));
+        _canvas.Panel(18,120,330,76);
         _canvas.Text(DawnText.Format("Energy",pool?.Stored??0,pool?.SupplyPerSecond??0,pool?.DemandPerSecond??0),32,132,.9f);
         _canvas.Text(DawnText.Format("Battery",_sim.State.BatteryEnergy),32,162,.9f,DawnCanvas.Jade);
         var quest=_catalog.Quests.Values.FirstOrDefault(q=>!_sim.State.CompletedQuests.Contains(q.Id));
-        _canvas.Box(900,18,362,142,new col(12,28,32,235));
+        _canvas.Panel(900,18,362,142);
+        _canvas.Box(900,18,3,142,DawnCanvas.Amber);
         _canvas.Text(quest?.Name??DawnText.Get("ChapterComplete"),918,32,1.1f,DawnCanvas.Amber);
         if(quest is not null)_canvas.Text(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),918,65,.9f);
-        _canvas.Box(0,685,1280,35,new col(12,28,32,235));
-        _canvas.Text(DawnText.Get("ControlsFooter"),20,697,.9f,DawnCanvas.Muted);
+        // The footer opens the controls page, so it answers the pointer like the other controls.
+        bool footerHover=_overlay.Length==0&&!_flying&&_canvas.IsPointerInside(0,685,1280,35);
+        _canvas.Box(0,685,1280,35,footerHover?new col(20,44,46,245):DawnCanvas.PanelFill);
+        _canvas.Box(0,685,1280,1,DawnCanvas.PanelEdge);
+        _canvas.Text(DawnText.Get("ControlsFooter"),20,697,.9f,footerHover?DawnCanvas.Ink:DawnCanvas.Muted);
         DrawQuickbar();
         if(_overlay.Length==0)
         {
@@ -136,8 +150,11 @@ public sealed partial class DawnSession
         }
         if(_overlay.Length==0){DrawActionFeedback();return;}
         _canvas.HitArea(0,0,1280,720,()=>{});
-        _canvas.Box(0,0,1280,720,new col(4,13,18,185),.025f);
+        _canvas.Box(0,0,1280,720,new col(4,13,18,205),.025f);
         _canvas.Box(190,76,900,565,new col(17,34,39,250),.022f);
+        _canvas.Box(190,76,900,66,new col(12,26,30,250),.021f);
+        _canvas.Box(190,141,900,1,DawnCanvas.PanelEdge,.021f);
+        _canvas.Outline(190,76,900,565,DawnCanvas.PanelEdge,.021f);
         _canvas.Box(190,76,900,3,DawnCanvas.Jade,.020f);
         _canvas.Text(DawnText.Get("Panel_"+_overlay),216,98,1.5f,DawnCanvas.Jade,.015f);
         if(_overlay is not "dialogue" and not "dead")UiButton(DawnText.Get("Close"),940,94,120,()=>{if(_overlay=="pause")ResumeSession();else SetOverlay("");});
@@ -198,16 +215,19 @@ public sealed partial class DawnSession
         for(int i=0;i<12&&_inventoryPage*12+i<inventory.Slots.Count;i++)
         {
             int row=i/4,column=i%4;float x=220+column*210,y=154+row*122;
-            var stack=inventory.Slots[_inventoryPage*12+i];_canvas.Box(x,y,200,112,new Color(29,51,52),.018f);
-            if(stack is null)continue;
+            var stack=inventory.Slots[_inventoryPage*12+i];
+            // Empty slots recede so the occupied ones read first.
+            if(stack is null){_canvas.Box(x,y,200,112,new Color(21,40,44),.018f);continue;}
+            _canvas.Box(x,y,200,112,new Color(29,51,52),.018f);_canvas.Outline(x,y,200,112,DawnCanvas.PanelEdge,.018f);
             bool icon=_canvas.ItemIcon(stack.ItemId,x+8,y+8,40,40);
             UiTextBlock(_catalog.Items[stack.ItemId].Name,x+(icon?56:8),y+7,icon?136:184,1,maxLines:2,depth:.012f);
-            _canvas.Text(stack.Amount.ToString(),x+8,y+50,1,DawnCanvas.Amber,.012f);
+            _canvas.Text(DawnText.Format("StackAmount",stack.Amount),x+8,y+50,1,DawnCanvas.Amber,.012f);
             var device=_catalog.Devices.Values.FirstOrDefault(d=>d.ItemId==stack.ItemId);
             if(device is not null)UiButton(DawnText.Get("Place"),x+6,y+70,188,()=>{_placingType=device.Id;SetOverlay("");});
             else if(_catalog.Items[stack.ItemId].Category=="weapon"||stack.ItemId=="dawn.glider")
             {string instance=stack.InstanceId!;UiButton(DawnText.Get("Equip"),x+6,y+70,188,()=>Equip(instance));}
         }
+        _canvas.Box(220,520,840,1,DawnCanvas.PanelEdge,.018f);
         DrawPages(_inventoryPage,pages,530,p=>_inventoryPage=p);
         float keyTextX=220;
         foreach(string key in inventory.KeyItems.Keys)
@@ -262,7 +282,7 @@ public sealed partial class DawnSession
             string rid=recipe.Id;float y=224+row++*86;
             bool unlocked=recipe.RequiredTechnology is null||_sim.State.UnlockedTech.Contains(recipe.RequiredTechnology);
             UiItemButton(recipe.Output,DawnText.Format(device.RecipeId==rid?"SelectedRecipeLabel":"SelectRecipeLabel",recipe.Name),220,y,390,
-                ()=>{var result=_sim.TrySetRecipe(id,rid);ReportUiAction(result,DawnText.Format("RecipeSelected",recipe.Name));if(result.Success)_deviceInputPage=0;},unlocked);
+                ()=>{var result=_sim.TrySetRecipe(id,rid);ReportUiAction(result,DawnText.Format("RecipeSelected",recipe.Name));if(result.Success)_deviceInputPage=0;},unlocked,device.RecipeId==rid);
             UiTextBlock(unlocked?DawnText.Format("RecipeOutputSummary",_catalog.Items[recipe.Output].Name,recipe.OutputAmount,recipe.BaseSeconds,recipe.EnergyPerSecond)
                 :DawnText.Format("RequiresTechnology",_catalog.Technologies[recipe.RequiredTechnology!].Name),220,y+42,390,1,unlocked?DawnCanvas.Muted:DawnCanvas.Amber,2);
         }
@@ -303,7 +323,8 @@ public sealed partial class DawnSession
     private void DrawCompactPages(int page,int pages,float x,float y,float width,Action<int> change)
     {
         UiButton(DawnText.Get("PreviousPage"),x,y,112,()=>change(page-1),page>0);
-        _canvas.Text(DawnText.Format("Page",page+1,pages),x+130,y+11,1,DawnCanvas.Muted,.01f);
+        string indicator=DawnText.Format("Page",page+1,pages);
+        _canvas.Text(indicator,x+(width-UiTextWidth(indicator))*.5f,y+11,1,DawnCanvas.Muted,.01f);
         UiButton(DawnText.Get("NextPage"),x+width-112,y,112,()=>change(page+1),page<pages-1);
     }
     private void DrawQuickbar()
@@ -312,13 +333,18 @@ public sealed partial class DawnSession
         for(int i=0;i<8;i++)
         {
             int index=i;float x=350+i*76,y=639;
-            _canvas.Box(x,y,70,45,index==_handSlot?new Color(47,83,75):new Color(18,37,41,235));
-            _canvas.Text((i+1).ToString(),x+5,y+3,.65f,DawnCanvas.Amber);
+            bool selected=index==_handSlot,hover=_overlay.Length==0&&_canvas.IsPointerInside(x,y,70,45);
+            _canvas.Box(x,y,70,45,selected?new Color(40,78,72):hover?new Color(30,58,55):new Color(18,37,41,235));
+            // The held slot keeps a heavier frame and an amber number; colour alone was too faint to find at a glance.
+            if(selected)_canvas.Outline(x,y,70,45,DawnCanvas.Jade,thickness:2);
+            else _canvas.Outline(x,y,70,45,hover?DawnCanvas.Jade:DawnCanvas.PanelEdge);
+            _canvas.Text((i+1).ToString(),x+6,y+4,.65f,selected?DawnCanvas.Amber:DawnCanvas.Muted);
             if(_overlay.Length==0)_canvas.HitArea(x,y,70,45,()=>{_handSlot=index;Save();});
             var item=slots[i];if(item is null)continue;
-            _canvas.ItemIcon(item.ItemId,x+24,y+1,22,18,depth:.05f);
-            string name=FitUiText(_catalog.Items[item.ItemId].Name,64);
-            _canvas.Text(name,x+3,y+20,1);_canvas.Text(item.Amount.ToString(),x+48,y+3,.65f,DawnCanvas.Muted);
+            _canvas.ItemIcon(item.ItemId,x+23,y+3,24,19,depth:.05f);
+            string name=FitUiText(_catalog.Items[item.ItemId].Name,66),amount=item.Amount.ToString();
+            _canvas.Text(name,x+35-UiTextWidth(name)*.5f,y+24,1);
+            _canvas.Text(amount,x+64-UiTextWidth(amount,.65f),y+4,.65f,DawnCanvas.Ink);
         }
     }
     private void DrawStorage()
@@ -332,7 +358,7 @@ public sealed partial class DawnSession
         {
             long quantity=choice;float x=choice==1?550:choice==10?690:830;
             string label=QuantityLabel(choice);
-            UiButton(_storageTransfer==choice?DawnText.Format("SelectedQuantity",label):label,x,185,125,()=>_storageTransfer=quantity);
+            UiButton(_storageTransfer==choice?DawnText.Format("SelectedQuantity",label):label,x,185,125,()=>_storageTransfer=quantity,selected:_storageTransfer==choice);
         }
         long used=ChestUsedSlots(chest);int inventoryUsed=_sim.Inventory.Capture().Slots.Count(s=>s is not null);
         _canvas.Text(FitUiText(DawnText.Format("StorageCapacity",used,inventoryUsed,chest.ChestOutputFilter is { } filter?_catalog.Items[filter].Name:DawnText.Get("NoFilter")),840),220,238,1,DawnCanvas.Jade);
@@ -413,7 +439,8 @@ public sealed partial class DawnSession
     private void DrawPages(int page,int pages,float y,Action<int> change)
     {
         UiButton(DawnText.Get("PreviousPage"),220,y,180,()=>change(page-1),page>0);
-        _canvas.Text(DawnText.Format("Page",page+1,pages),435,y+12,.9f);
+        string indicator=DawnText.Format("Page",page+1,pages);
+        _canvas.Text(indicator,500-UiTextWidth(indicator,.9f)*.5f,y+12,.9f);
         UiButton(DawnText.Get("NextPage"),600,y,180,()=>change(page+1),page<pages-1);
     }
     private string DeviceLocation(string id)
@@ -446,7 +473,7 @@ public sealed partial class DawnSession
         int limit=_catalog.Items[itemId].StackLimit;
         long tail=stock%limit==0?0:limit-stock%limit;
         long space=Math.Max(0,(24-ChestUsedSlots(chest))*limit+tail);
-        if(space==0){Toast(DawnText.Get("StorageChestFull"));_audio.Play(DawnAudioCue.Error);return;}
+        if(space==0){Toast(DawnText.Get("StorageChestFull"),DawnToastTone.Failure);_audio.Play(DawnAudioCue.Error);return;}
         long requested=Math.Min(_storageTransfer,owned),amount=Math.Min(space,requested);
         var result=_sim.TryFeedDevice(chest.Id,itemId,amount);
         ReportUiAction(result,DawnText.Format(amount<requested?"StorageDepositedPartial":"StorageDeposited",_catalog.Items[itemId].Name,result.Amount));
