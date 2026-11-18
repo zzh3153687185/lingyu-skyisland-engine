@@ -91,6 +91,12 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="SetContinuous" xml:space="preserve"><value>持续生产</value></data>
   <data name="Repair" xml:space="preserve"><value>维护（消耗铜锭1）</value></data>
   <data name="Dismantle" xml:space="preserve"><value>拆回背包</value></data>
+  <data name="Panel_collector_confirm"><value>拆除集灵塔确认</value></data>
+  <data name="CollectorDismantleHelp" xml:space="preserve"><value>拆除会将这座塔收回背包，并清空当前场景设备的全部公共存能。即使场景中还有其他塔，存能也会清空。确定继续吗？</value></data>
+  <data name="CollectorDismantleConfirm"><value>确认拆除并清空存能</value></data>
+  <data name="CollectorDismantleCancel"><value>取消并返回装置</value></data>
+  <data name="Error_dismantle_confirmation_required"><value>拆除集灵塔会清空当前场景的设备存能，请先确认。</value></data>
+  <data name="Error_dismantle_changed"><value>装置、关联通路、背包或存能已变化，请重新确认。</value></data>
   <data name="Danger" xml:space="preserve"><value>蓄力！</value></data>
   <data name="MapHelp" xml:space="preserve"><value>晨岛各区步行相连；风脊岛需要飞行，玄黄渡口需要古符。</value></data>
   <data name="MapCaveEntrance" xml:space="preserve"><value>晨洞入口</value></data>

@@ -14,6 +14,23 @@ public sealed partial class DawnSession
     private int _productionPage, _linksPage, _craftingPage, _inventoryPage, _bookPage, _deviceRecipePage, _deviceInputPage;
     private long _storageTransfer = 1;
     private string? _deviceUiId;
+    private DawnSimulation.CollectorDismantleQuote? _collectorDismantleQuote;
+
+    private void RequestDismantle(string id)
+    {
+        var quote=_sim.QuoteCollectorDismantle(id);
+        if(quote is not null){_collectorDismantleQuote=quote;SetOverlay("collector_confirm");return;}
+        var result=_sim.TryDismantleDevice(id);ReportUiAction(result);if(result.Success)SetOverlay("");
+    }
+
+    private void ConfirmCollectorDismantle()
+    {
+        var quote=_collectorDismantleQuote;
+        _collectorDismantleQuote=null;
+        if(quote is null){SetOverlay("");return;}
+        var result=_sim.TryDismantleDevice(quote.DeviceId,quote);
+        SetOverlay("");ReportUiAction(result);
+    }
 
     private static float UiTextWidth(string text,float size=1)
     {
@@ -147,6 +164,14 @@ public sealed partial class DawnSession
             case "craft":DrawCrafting();break;
             case "book":DrawBook();break;
             case "device":DrawDevice();break;
+            case "collector_confirm":
+                if(_collectorDismantleQuote is { } quote)
+                {
+                    UiTextBlock(DawnText.Format("CollectorDismantleHelp",quote.StoredEnergy),220,180,820,1.1f,DawnCanvas.Amber,4);
+                    UiButton(DawnText.Get("CollectorDismantleConfirm"),220,390,340,ConfirmCollectorDismantle);
+                    UiButton(DawnText.Get("CollectorDismantleCancel"),620,390,340,()=>SetOverlay("device"));
+                }
+                break;
             case "storage":DrawStorage();break;
             case "tuning":DrawTuning();break;
             case "production":DrawProduction();break;
@@ -292,7 +317,7 @@ public sealed partial class DawnSession
         UiButton(DawnText.Format("SetLimitedCount",_limitedCount),490,498,240,()=>ReportUiAction(_sim.TrySetProductionMode(id,false,_limitedCount)),production);
         UiButton(DawnText.Get("SetContinuous"),760,498,240,()=>ReportUiAction(_sim.TrySetProductionMode(id,true)),production);
         UiButton(DawnText.Get("Repair"),220,544,195,()=>ReportUiAction(_sim.TryRepairDevice(id)));
-        UiButton(DawnText.Get("Dismantle"),425,544,195,()=>{var result=_sim.TryDismantleDevice(id);ReportUiAction(result);if(result.Success)SetOverlay("");});
+        UiButton(DawnText.Get("Dismantle"),425,544,195,()=>RequestDismantle(id));
         UiButton(DawnText.Get("BeginLinking"),630,544,195,()=>{_linkingMode=true;_linkSource=null;SetOverlay("");});
         UiButton(DawnText.Get("OpenTuning"),835,544,210,()=>{_tuningPage=0;_tuningTarget=null;SetOverlay("tuning");},device.TypeId=="dawn.device.assembler");
         UiButton(DawnText.Get("Minus"),220,590,54,()=>_limitedCount=Math.Max(0,_limitedCount-1),production);
