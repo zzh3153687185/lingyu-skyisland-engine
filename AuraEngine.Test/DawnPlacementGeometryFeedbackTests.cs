@@ -7,12 +7,18 @@ namespace AuraEngine.Test;
 public sealed class DawnPlacementGeometryFeedbackTests
 {
     [TestMethod]
-    [DataRow(2,2,5.0f,1.0f)]
-    [DataRow(3,3,5.5f,1.5f)]
-    public void ExactlyFourFromBuildingCentrePassesButTheNextRepresentableFloatDoesNot(int width,int height,float playerX,float playerY)
+    [DataRow(2,2,7.0f,1.0f)]
+    [DataRow(3,3,7.5f,1.5f)]
+    public void ExactlySixFromBuildingCentrePassesButTheNextRepresentableFloatDoesNot(int width,int height,float playerX,float playerY)
     {
         Assert.IsNull(DawnSession.PlacementGeometryRejection(0,0,width,height,new Vector2(playerX,playerY),false));
         Assert.AreEqual("placement_center_distance",DawnSession.PlacementGeometryRejection(0,0,width,height,new Vector2(MathF.BitIncrement(playerX),playerY),false));
+    }
+
+    [TestMethod]
+    public void BetweenFourAndSixFromBuildingCentreIsWithinReach()
+    {
+        Assert.IsNull(DawnSession.PlacementGeometryRejection(0,0,2,2,new Vector2(5.5f,1),false));
     }
 
     [TestMethod]

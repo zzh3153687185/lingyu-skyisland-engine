@@ -29,10 +29,10 @@ public sealed partial class DawnSession
     }
 
     // Only selects the first explanation. Keep the original arithmetic, cell centres
-    // and strict player-margin comparisons: none of these rejection conditions is new.
+    // and strict player-margin comparisons; only the centre-distance limit is updated.
     internal static string? PlacementGeometryRejection(int x,int y,int width,int height,vec2 position,bool sealOpen)
     {
-        if(!(Distance(x+width*.5,y+height*.5,position)<=4))return "placement_center_distance";
+        if(!(Distance(x+width*.5,y+height*.5,position)<=6))return "placement_center_distance";
         for(int py=y;py<y+height;py++)for(int px=x;px<x+width;px++)
             if(!DawnMap.Walkable(px+.5,py+.5,sealOpen))return "placement_ground_incomplete";
         if(position.X>x-.3&&position.X<x+width+.3&&position.Y>y-.3&&position.Y<y+height+.3)
