@@ -45,4 +45,14 @@ public sealed class DawnHudLayoutTests
         Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(500,625,64,Normal));
         Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(500,300,64,Normal));
     }
+
+    [TestMethod]
+    public void ProductionPanelAndRelocatedQuestKeepWorldLabelsClear()
+    {
+        var sidePanel = Normal with { Toolbar = false, ProductionPanel = true };
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(790,350,70,sidePanel));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(100,240,64,sidePanel));
+        Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(500,240,64,sidePanel));
+        Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(100,240,64,Normal));
+    }
 }
