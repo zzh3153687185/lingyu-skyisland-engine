@@ -164,7 +164,7 @@ public sealed partial class DawnSession
         UiButton(DawnText.Get("DeviceApplyBatch"), 980, 389, 124, () => ShowDeviceAction(_sim.TrySetProductionMode(device.Id, false, _limitedCount)));
         UiButton(DawnText.Get("SetContinuous"), 1114, 389, 130, () => ShowDeviceAction(_sim.TrySetProductionMode(device.Id, true)));
 
-        UiButton(DawnText.Get("Repair"), 834, 445, 120, () => ShowDeviceAction(_sim.TryRepairDevice(device.Id)), device.Durability < device.MaxDurability);
+        UiButton(DawnText.Get("DeviceRepairShort"), 834, 445, 120, () => ShowDeviceAction(_sim.TryRepairDevice(device.Id)), device.Durability < device.MaxDurability);
         UiButton(DawnText.Get("BeginLinking"), 962, 445, 144, () =>
         {
             _linkingMode = true;
@@ -249,6 +249,7 @@ public sealed partial class DawnSession
         UiTextBlock(DawnText.Format("DeviceDurability", device.Durability, device.MaxDurability), 834, 129, 410, 1, DawnCanvas.Ink, 2);
         UiTextBlock(DevicePowerSummary(device), 834, 180, 410, 1, DawnCanvas.Muted, 4);
         UiTextBlock(DawnText.Format("DeviceActual", device.Last60SecondsOutput, device.Last60SecondsEnergy), 834, 274, 410, 1, DawnCanvas.Ink, 3);
+        UiTextBlock(DawnText.Get("RepairCostHint"), 834, 345, 410, 1, DawnCanvas.Muted, 2);
     }
 
     private void TakePanelOutput(DawnDeviceState device)
