@@ -251,12 +251,21 @@ public sealed partial class DawnSession
         bool enabled = _locatorDestination is not null;
         var pointer = (MouseSystem.RawPosition - _canvas.Offset) / _canvas.Scale;
         var centre = ProjectDeviceBounds(device).GetCentre();
-        string arrow = centre.X >= area.Right ? "▸" : centre.Y < 0 ? "▴" : centre.Y > 720 ? "▾" : "◂";
+        var facing = centre.Y < 0 ? new vec2(0, -1) : centre.Y > 720 ? new vec2(0, 1) :
+            new vec2(centre.X >= area.Right ? 1 : -1, 0);
         _canvas.Box(area.X, area.Y, area.Width, area.Height, DawnCanvas.Jade);
         _canvas.Box(area.X + 2, area.Y + 2, area.Width - 2, area.Height - 4,
             enabled && area.Contains(pointer) ? new col(47, 91, 84) : new col(19, 35, 42));
         _canvas.Text(FittedLocatorName(area.Width - 30), area.X + 6, area.Y + 5);
-        _canvas.Text(arrow, area.Right - 18, area.Y + 5, 1, enabled ? DawnCanvas.Jade : DawnCanvas.Muted * .65f);
+        var arrowCentre = new vec2(area.Right - 12, area.GetCentre().Y);
+        var cross = new vec2(-facing.Y, facing.X);
+        var arrowColour = enabled ? DawnCanvas.Jade : DawnCanvas.Muted * .65f;
+        for (int i = 0; i < 5; i++)
+        {
+            var row = arrowCentre + facing * (i - 2);
+            var offset = cross * (4 - i);
+            _canvas.Stroke(row - offset, row + offset + cross, 1, arrowColour);
+        }
         _canvas.HitArea(area.X, area.Y, area.Width, area.Height, () => {});
     }
 }
