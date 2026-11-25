@@ -91,11 +91,14 @@ public sealed partial class DawnSession
         }
 
         var panel = DawnHudLayout.DevicePanel;
-        var type = _catalog.Devices[device.TypeId];
         var recipe = device.RecipeId is string recipeId ? _catalog.Recipes.GetValueOrDefault(recipeId) : null;
         _canvas.Box(panel.X, panel.Y, panel.Width, panel.Height, new col(18, 34, 38, 253));
         _canvas.Box(panel.X, panel.Y, panel.Width, 2, DawnCanvas.Jade);
-        _canvas.Text(FitUiText(type.Name, 276, 1.35f), 834, 29, 1.35f);
+        const float titleSize = 1.35f;
+        string suffix = _locatorSuffix ?? "";
+        string title = FitUiText(_locatorName ?? _catalog.Devices[device.TypeId].Name, 300 - UiTextWidth(suffix, titleSize), titleSize);
+        _canvas.Text(title, 834, 29, titleSize);
+        _canvas.Text(suffix, 838 + UiTextWidth(title, titleSize), 29, titleSize, DawnCanvas.Jade);
         UiButton(DawnText.Get("Close"), 1148, 26, 96, () => SetOverlay(""));
 
         DrawDeviceTab(DevicePage.Overview, "DeviceOverview", 834, 126);

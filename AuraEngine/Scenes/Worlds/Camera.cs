@@ -1,4 +1,4 @@
-﻿using AuraEngine.Framework;
+using AuraEngine.Framework;
 using AuraEngine.Framework.Input;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Utilities;
@@ -19,7 +19,7 @@ public partial class WorldScene
         public override void Initialize(ISceneData data)
         {
             base.Initialize(data);
-            this.Centre = this.SceneData.PlayerController.Entity.Data.Location;
+            this.FollowedCentre = this.SceneData.PlayerController.Entity.Data.Location;
         }
 
         private CameraState _state;
@@ -28,7 +28,9 @@ public partial class WorldScene
             this._state = state;
         }
 
-        public vec2 Centre { get; private set; } = vec2.Zero;
+        public vec2 Centre => this.PresentationCentre ?? this.FollowedCentre;
+        internal vec2 FollowedCentre { get; private set; } = vec2.Zero;
+        internal vec2? PresentationCentre { get; set; }
         public float Rotation { get; private set; } = 0.0f;
         public float Scale { get; private set; } = 64.0f;
 
@@ -50,7 +52,7 @@ public partial class WorldScene
         private void FollowPlayer(IFrameEventArgs args)
         {
             var player = this.SceneData.PlayerController;
-            this.Centre = vec2.Lerp(this.Centre, player.Entity.Data.Location, 0.1f * args.TimeElapsed);
+            this.FollowedCentre = vec2.Lerp(this.FollowedCentre, player.Entity.Data.Location, 0.1f * args.TimeElapsed);
 
             if (this.SceneData.PlayerController.MouseHandler.MouseState != WorldMouseState.OnUI)
             {

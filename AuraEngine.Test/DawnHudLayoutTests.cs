@@ -11,6 +11,16 @@ public sealed class DawnHudLayoutTests
         FlightProgress:false,FlightControls:false,QaIndicator:false,QaPaused:false);
 
     [TestMethod]
+    public void DeviceVisibilitySubtractsOnlyTheVisiblePanelOverlap()
+    {
+        Assert.AreEqual(1f, DawnSession.DeviceVisibleFraction(new(500, 200, 120, 100)));
+        Assert.AreEqual(.3f, DawnSession.DeviceVisibleFraction(new(780, 200, 120, 100)), .0001f);
+        Assert.AreEqual(.125f, DawnSession.DeviceVisibleFraction(new(1157, 200, 120, 100)), .0001f);
+        Assert.AreEqual(0f, DawnSession.DeviceVisibleFraction(new(1300, 200, 120, 100)));
+        Assert.AreEqual(.5f, DawnSession.DeviceVisibleFraction(new(-60, 200, 120, 100)));
+    }
+
+    [TestMethod]
     public void CombatCardOnlyReservesItsAreaWhenActuallyVisible()
     {
         Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(450,110,64,Normal));

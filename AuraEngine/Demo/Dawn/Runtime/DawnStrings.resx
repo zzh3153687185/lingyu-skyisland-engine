@@ -287,4 +287,5 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="DeviceMissingInputItem"><value>{0} ×{1}</value></data>
   <data name="DeviceMissingInputSummary"><value>本批还缺 {0}</value></data>
   <data name="DeviceViewMissingInput"><value>查看缺料</value></data>
+  <data name="DeviceLocatorRemoved"><value>{0} 已拆除</value></data>
 </root>

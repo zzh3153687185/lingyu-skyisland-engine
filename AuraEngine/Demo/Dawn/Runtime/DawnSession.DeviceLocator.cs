@@ -1,0 +1,262 @@
+using AuraEngine.Demo.Dawn.Simulation;
+using AuraEngine.Framework.Input;
+using Microsoft.Xna.Framework.Input;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+
+namespace AuraEngine.Demo.Dawn.Runtime;
+
+public sealed partial class DawnSession
+{
+    private enum DeviceVisibility { Hidden, Partial, Visible }
+    private string? _locatorId, _locatorName, _locatorSuffix;
+    private DeviceVisibility _deviceVisibility, _pendingVisibility;
+    private double _visibilitySince, _markerSince, _removedSince = -1;
+    private float? _anchorY;
+    private float _anchorFromY, _anchorTargetY;
+    private double _anchorMoveSince;
+    private rect? _locatorAnchor;
+    private bool _locatorPressed, _returningCamera;
+    private vec2? _locatorDestination;
+    private vec2 _cameraStart, _cameraTarget;
+    private double _cameraSince;
+
+    private bool DeviceRemoved => _overlay == "device" && _removedSince >= 0;
+    private static double LocatorTime => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+
+    private void ResetLocator()
+    {
+        _locatorId = _locatorName = _locatorSuffix = null;
+        _locatorAnchor = null;
+        _locatorDestination = null;
+        _locatorPressed = false;
+        _anchorY = null;
+        _removedSince = -1;
+        ReturnLocatorCamera();
+    }
+
+    private void ReturnLocatorCamera()
+    {
+        if (SceneData.Camera.PresentationCentre is not vec2 current || _returningCamera) return;
+        _cameraStart = current;
+        _cameraSince = LocatorTime;
+        _returningCamera = true;
+    }
+
+    private void UpdateLocator()
+    {
+        double now = LocatorTime;
+        if (_locatorId is not null && _overlay == "device" && !_sim.State.Devices.ContainsKey(_locatorId))
+        {
+            if (_removedSince < 0)
+            {
+                _removedSince = now;
+                _locatorAnchor = null;
+                _locatorDestination = null;
+                _locatorPressed = false;
+                _canvas.ClearInput();
+                ReturnLocatorCamera();
+            }
+            else if (now - _removedSince >= 1) SetOverlay("");
+        }
+        if (SceneData.Camera.PresentationCentre is not null)
+        {
+            float t = (float)Math.Clamp((now - _cameraSince) / .25, 0, 1);
+            float eased = 1 - (1 - t) * (1 - t);
+            SceneData.Camera.PresentationCentre = _returningCamera && t >= 1 ? null :
+                vec2.Lerp(_cameraStart, _returningCamera ? SceneData.Camera.FollowedCentre : _cameraTarget, eased);
+        }
+
+        if (_overlay != "device") return;
+        vec2 pointer = (MouseSystem.RawPosition - _canvas.Offset) / _canvas.Scale;
+        bool onAnchor = _locatorAnchor is rect anchor && anchor.Contains(pointer);
+        if (MouseSystem.IsLeftClick()) _locatorPressed = onAnchor && _locatorDestination is not null;
+        if (MouseSystem.IsLeftReleasing())
+        {
+            if (_locatorPressed && onAnchor && _locatorDestination is vec2 target)
+            {
+                _cameraStart = SceneData.Camera.Centre;
+                _cameraTarget = target;
+                _cameraSince = now;
+                _returningCamera = false;
+                SceneData.Camera.PresentationCentre = _cameraStart;
+            }
+            _locatorPressed = false;
+        }
+        var keys = Keyboard.GetState();
+        if ((!onAnchor && MouseSystem.IsRightClick()) ||
+            keys.IsKeyDown(Keys.W) || keys.IsKeyDown(Keys.A) || keys.IsKeyDown(Keys.S) || keys.IsKeyDown(Keys.D))
+            ReturnLocatorCamera();
+    }
+
+    private rect ProjectDeviceBounds(DawnDeviceState device)
+    {
+        rect world = _worldArt.DeviceBounds(device);
+        vec2 start = Project(world.Left, world.Top);
+        vec2 end = Project(world.Right, world.Bottom);
+        return new rect(MathF.Min(start.X, end.X), MathF.Min(start.Y, end.Y),
+            MathF.Abs(end.X - start.X), MathF.Abs(end.Y - start.Y));
+    }
+
+    internal static float DeviceVisibleFraction(rect bounds)
+    {
+        static float Overlap(rect a, rect b) =>
+            MathF.Max(0, MathF.Min(a.Right, b.Right) - MathF.Max(a.Left, b.Left)) *
+            MathF.Max(0, MathF.Min(a.Bottom, b.Bottom) - MathF.Max(a.Top, b.Top));
+        if (bounds.Width <= 0 || bounds.Height <= 0) return 0;
+        return Math.Clamp((Overlap(bounds, new rect(0, 0, 1280, 720)) - Overlap(bounds, DawnHudLayout.DevicePanel)) /
+            (bounds.Width * bounds.Height), 0, 1);
+    }
+
+    private static DeviceVisibility ClassifyVisibility(float fraction, float hidden, float visible) =>
+        fraction >= visible ? DeviceVisibility.Visible : fraction < hidden ? DeviceVisibility.Hidden : DeviceVisibility.Partial;
+
+    private void DrawDeviceLocator(DawnDeviceState device, DawnHudVisibility hud, List<rect> labels)
+    {
+        var bounds = ProjectDeviceBounds(device);
+        float fraction = DeviceVisibleFraction(bounds);
+        double now = LocatorTime;
+        if (_locatorId != device.Id)
+        {
+            _locatorId = device.Id;
+            _locatorName = _catalog.Devices[device.TypeId].Name;
+            int ordinal = 1 + _sim.State.Devices.Values.Count(other => other.TypeId == device.TypeId &&
+                StringComparer.Ordinal.Compare(other.EquipmentInstanceId, device.EquipmentInstanceId) < 0);
+            _locatorSuffix = "·" + ordinal;
+            _deviceVisibility = _pendingVisibility = ClassifyVisibility(fraction, .15f, .60f);
+            _markerSince = now;
+            _anchorY = null;
+        }
+        else
+        {
+            float hidden = _deviceVisibility == DeviceVisibility.Hidden ? .20f : .10f;
+            float visible = _deviceVisibility == DeviceVisibility.Visible ? .55f : .65f;
+            var next = ClassifyVisibility(fraction, hidden, visible);
+            if (next != _pendingVisibility)
+            {
+                _pendingVisibility = next;
+                _visibilitySince = now;
+            }
+            if (next != _deviceVisibility && now - _visibilitySince >= .20)
+            {
+                _deviceVisibility = next;
+                _markerSince = now;
+                _anchorY = null;
+                _locatorPressed = false;
+            }
+        }
+
+        _locatorAnchor = null;
+        _locatorDestination = null;
+        if (_deviceVisibility != DeviceVisibility.Hidden && fraction > 0)
+            DrawDeviceBrackets(bounds, (float)Math.Clamp((now - _markerSince) / .10, 0, 1));
+        if (_deviceVisibility == DeviceVisibility.Visible)
+        {
+            DrawLocatedWorldLabel(bounds, hud, labels);
+            return;
+        }
+
+        var centre = bounds.GetCentre();
+        float targetY = Math.Clamp(centre.Y, 62, 613);
+        if (_anchorY is null)
+        {
+            _anchorY = _anchorFromY = _anchorTargetY = targetY;
+            _anchorMoveSince = now;
+        }
+        if (MathF.Abs(targetY - _anchorTargetY) > 4)
+        {
+            _anchorFromY = _anchorY.Value;
+            _anchorTargetY = targetY;
+            _anchorMoveSince = now;
+        }
+        _anchorY = _anchorFromY + (_anchorTargetY - _anchorFromY) * (float)Math.Clamp((now - _anchorMoveSince) / .12, 0, 1);
+        float width = Math.Clamp(UiTextWidth(_locatorName + _locatorSuffix) + 30, 76, 140);
+        _locatorAnchor = new rect(DawnHudLayout.DevicePanel.Left - width, _anchorY.Value - 13, width, 26);
+
+        var current = SceneData.Camera.Centre;
+        var destination = current + new vec2(centre.X - 582, centre.Y - Math.Clamp(centre.Y, 120, 520)) *
+            (_canvas.Scale / SceneData.Camera.Scale);
+        if (!CanCentreLocator(destination))
+        {
+            vec2 low = SceneData.Camera.FollowedCentre, high = destination;
+            for (int i = 0; i < 12; i++)
+            {
+                var mid = vec2.Lerp(low, high, .5f);
+                if (CanCentreLocator(mid)) low = mid; else high = mid;
+            }
+            destination = low;
+        }
+        vec2 delta = (destination - current) * (SceneData.Camera.Scale / _canvas.Scale);
+        if (DeviceVisibleFraction(new rect(bounds.X - delta.X, bounds.Y - delta.Y, bounds.Width, bounds.Height)) >= .65f)
+            _locatorDestination = destination;
+    }
+
+    private bool CanCentreLocator(vec2 point) =>
+        DawnMap.Area(point.X) == DawnMap.Area(Position.X) && DawnMap.IsGround(point.X, point.Y);
+
+    private void DrawDeviceBrackets(rect bounds, float opacity)
+    {
+        float left = bounds.Left - 6, right = bounds.Right + 6, top = bounds.Top - 6, bottom = bounds.Bottom + 6;
+        foreach (float x in new[] { left, right - 2 })
+        foreach (float y in new[] { top, bottom - 2 })
+        {
+            float xStart = x == left ? x : x - 10, yStart = y == top ? y : y - 10;
+            _canvas.Box(xStart - 1, y - 1, 14, 4, new col(10, 20, 24) * opacity);
+            _canvas.Box(x - 1, yStart - 1, 4, 14, new col(10, 20, 24) * opacity);
+            _canvas.Box(xStart, y, 12, 2, DawnCanvas.Jade * opacity);
+            _canvas.Box(x, yStart, 2, 12, DawnCanvas.Jade * opacity);
+        }
+        var centre = new vec2(bounds.GetCentre().X, bounds.Bottom - 4);
+        for (int i = 0; i < 28; i++)
+        {
+            vec2 Point(int step)
+            {
+                float angle = MathF.Tau * step / 28;
+                return centre + new vec2(MathF.Cos(angle) * (bounds.Width + 16) * .5f, MathF.Sin(angle) * 9);
+            }
+            _canvas.Stroke(Point(i), Point(i + 1), 2, DawnCanvas.Jade * (opacity * .7f));
+        }
+    }
+
+    private string FittedLocatorName(float width, float size = 1) =>
+        FitUiText(_locatorName ?? "", width - UiTextWidth(_locatorSuffix ?? "", size), size) + _locatorSuffix;
+
+    private void DrawLocatedWorldLabel(rect bounds, DawnHudVisibility hud, List<rect> labels)
+    {
+        float width = Math.Clamp(UiTextWidth(_locatorName + _locatorSuffix) + 16, 24, 300);
+        float x = Math.Clamp(bounds.GetCentre().X - width * .5f, 0, DawnHudLayout.DevicePanel.Left - width);
+        float top = bounds.Top - 36;
+        foreach (float y in new[] { top, top - 22, bounds.Bottom + 14 })
+        {
+            rect area = new(x, y, width, 22);
+            if (!DawnHudLayout.DeviceLabelAvoidsHud(x + 4, y + 2, width - 8, hud, 28) ||
+                labels.Any(label => label.Left < area.Right && label.Right > area.Left &&
+                    label.Top < area.Bottom && label.Bottom > area.Top)) continue;
+            _canvas.Box(x, y, width, 22, DawnCanvas.Jade);
+            _canvas.Box(x + 1, y + 1, width - 2, 20, new col(19, 35, 42, 245));
+            _canvas.Text(FittedLocatorName(width - 16), x + 8, y + 3);
+            float pointerX = Math.Clamp(bounds.GetCentre().X, x + 4, x + width - 4);
+            bool below = y > bounds.Bottom;
+            for (int i = 0; i < 4; i++)
+                _canvas.Box(pointerX - (4 - i), below ? y - i - 1 : y + 22 + i, (4 - i) * 2, 1, DawnCanvas.Jade);
+            return;
+        }
+    }
+
+    private void DrawLocatorAnchor(DawnDeviceState device)
+    {
+        if (_locatorAnchor is not rect area) return;
+        bool enabled = _locatorDestination is not null;
+        var pointer = (MouseSystem.RawPosition - _canvas.Offset) / _canvas.Scale;
+        var centre = ProjectDeviceBounds(device).GetCentre();
+        string arrow = centre.X >= area.Right ? "▸" : centre.Y < 0 ? "▴" : centre.Y > 720 ? "▾" : "◂";
+        _canvas.Box(area.X, area.Y, area.Width, area.Height, DawnCanvas.Jade);
+        _canvas.Box(area.X + 2, area.Y + 2, area.Width - 2, area.Height - 4,
+            enabled && area.Contains(pointer) ? new col(47, 91, 84) : new col(19, 35, 42));
+        _canvas.Text(FittedLocatorName(area.Width - 30), area.X + 6, area.Y + 5);
+        _canvas.Text(arrow, area.Right - 18, area.Y + 5, 1, enabled ? DawnCanvas.Jade : DawnCanvas.Muted * .65f);
+        _canvas.HitArea(area.X, area.Y, area.Width, area.Height, () => {});
+    }
+}

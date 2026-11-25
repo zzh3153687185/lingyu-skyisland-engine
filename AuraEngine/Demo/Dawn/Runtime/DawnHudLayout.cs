@@ -19,9 +19,9 @@ internal static class DawnHudLayout
     internal static readonly rect QaActive = new(368,177,514,28);
     internal static readonly rect QaPaused = new(368,177,514,66);
 
-    internal static bool DeviceLabelAvoidsHud(float textX,float textY,float textWidth,DawnHudVisibility visible)
+    internal static bool DeviceLabelAvoidsHud(float textX,float textY,float textWidth,DawnHudVisibility visible,float height=20)
     {
-        float left=textX-4,top=textY-2,right=textX+textWidth+4,bottom=textY+18;
+        float left=textX-4,top=textY-2,right=textX+textWidth+4,bottom=top+height;
         if(left<0||top<0||right>1280||bottom>639)return false;
         bool Intersects(rect area) => left<area.Right&&right>area.Left&&top<area.Bottom&&bottom>area.Top;
         if(Intersects(new rect(18,18,330,178)))return false;
