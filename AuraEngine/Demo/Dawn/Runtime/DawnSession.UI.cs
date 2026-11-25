@@ -105,7 +105,7 @@ public sealed partial class DawnSession
             placement is not null,
             _flying,_flying&&_overlay.Length==0,_qaAutoPause&&_overlay.Length==0,_qaPaused,productionPanel);
         var labelObstacles = productionDevice is null ? null : new List<rect>();
-        DrawWorldMarkers(hud, productionDevice?.Id, labelObstacles);
+        DrawWorldMarkers(hud, productionDevice, labelObstacles);
         if (productionDevice is not null) DrawDeviceLocator(productionDevice, hud, labelObstacles!);
         DrawPlacementPreview(placement);
         DrawCombatAndTravel();
@@ -528,12 +528,13 @@ public sealed partial class DawnSession
         _canvas.Box(250+(Position.X+35)*3.6f,300+Position.Y*5,10,10,DawnCanvas.Amber,.005f);
         _canvas.Text(DawnText.Get("MapHelp"),220,565,1,DawnCanvas.Muted,.01f);
     }
-    private void DrawWorldMarkers(DawnHudVisibility hud, string? locatedId, List<rect>? labelObstacles)
+    private void DrawWorldMarkers(DawnHudVisibility hud, DawnDeviceState? locatedDevice, List<rect>? labelObstacles)
     {
+        rect? locatedBounds = locatedDevice is null ? null : ProjectDeviceBounds(locatedDevice);
         foreach(var device in _sim.State.Devices.Values)
         {
             var type=_catalog.Devices[device.TypeId];
-            if (device.Id == locatedId) continue;
+            if (device.Id == locatedDevice?.Id) continue;
             labelObstacles?.Add(ProjectDeviceBounds(device));
             // Device art extends up to one world unit above its footprint. Anchor
             // the caption above that area, and measure the actual localized text.
@@ -547,11 +548,12 @@ public sealed partial class DawnSession
             }
             float iconWidth=icon is null?0:20;
             float labelWidth=UiTextWidth(label,.75f)+iconWidth,labelX=p.X-labelWidth*.5f,labelY=p.Y-20;
-            if(!DawnHudLayout.DeviceLabelAvoidsHud(labelX,labelY,labelWidth,hud))
-                // The art is bottom-anchored at Y+Height. Try below it rather
-                // than covering a fixed HUD panel or the device artwork.
-                labelY=Project(device.X+type.Width*.5,device.Y+type.Height).Y+4;
-            if(DawnHudLayout.DeviceLabelAvoidsHud(labelX,labelY,labelWidth,hud))
+            bool CanDrawLabel(float y) => DawnHudLayout.DeviceLabelAvoidsHud(labelX,y,labelWidth,hud) &&
+                (locatedBounds is not rect selected || !selected.Intersects(new rect(labelX-4,y-2,labelWidth+8,20)));
+            if(!CanDrawLabel(labelY))
+                labelY=locatedBounds is not null ? ProjectDeviceBounds(device).Bottom+4 :
+                    Project(device.X+type.Width*.5,device.Y+type.Height).Y+4;
+            if(CanDrawLabel(labelY))
             {
                 labelObstacles?.Add(new rect(labelX-4,labelY-2,labelWidth+8,20));
                 _canvas.Box(labelX-4,labelY-2,labelWidth+8,20,new col(15,29,33,224),.045f);
