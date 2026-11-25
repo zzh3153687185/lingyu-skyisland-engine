@@ -81,7 +81,7 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="LearnTech" xml:space="preserve"><value>{0}　学习消耗 {1} 点</value></data>
   <data name="LearnedTech" xml:space="preserve"><value>{0}　已学会</value></data>
   <data name="DeviceStatus" xml:space="preserve"><value>{0}　实时 · {1}　耐久 {2:F0}/{3:F0}</value></data>
-  <data name="DeviceActual" xml:space="preserve"><value>近60秒实际产量 {0}　实际耗能 {1:F1}</value></data>
+  <data name="DeviceActual" xml:space="preserve"><value>近60秒产量 {0}　累计耗灵 {1:F1}</value></data>
   <data name="Feed" xml:space="preserve"><value>投料 {0}（现有 {1}）</value></data>
   <data name="ChestFilter" xml:space="preserve"><value>箱子输出：{0}</value></data>
   <data name="DeviceProgress" xml:space="preserve"><value>工作量 {0:F1} 秒　输出 {1}　模式 {2}</value></data>
@@ -261,4 +261,30 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="WindowTitle" xml:space="preserve"><value>灵域天空岛 · 晨岛</value></data>
   <data name="AudioMute" xml:space="preserve"><value>静音本次旅程</value></data>
   <data name="AudioUnmute" xml:space="preserve"><value>恢复本次旅程声音</value></data>
+  <data name="DeviceOverview" xml:space="preserve"><value>概况</value></data>
+  <data name="DeviceRecipes" xml:space="preserve"><value>配方</value></data>
+  <data name="DeviceDetails" xml:space="preserve"><value>详情</value></data>
+  <data name="DeviceInput" xml:space="preserve"><value>输入</value></data>
+  <data name="DeviceOutput" xml:space="preserve"><value>输出</value></data>
+  <data name="DeviceRecipeLocked" xml:space="preserve"><value>配方未解锁</value></data>
+  <data name="DeviceWaitingForPower" xml:space="preserve"><value>等待供灵</value></data>
+  <data name="DeviceOutsideCoverage" xml:space="preserve"><value>未被集灵塔覆盖</value></data>
+  <data name="DeviceOutputMismatch" xml:space="preserve"><value>输出槽还留有其他产物，请先取出。</value></data>
+  <data name="DeviceOutputSpace" xml:space="preserve"><value>输出槽剩余空间不足以容纳下一批。</value></data>
+  <data name="DeviceNeedsInputs" xml:space="preserve"><value>查看输入槽并补齐配方所需材料。</value></data>
+  <data name="DevicePausedHint" xml:space="preserve"><value>指定批次已结束，可设置新批次或持续生产。</value></data>
+  <data name="DeviceOutputStock" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="DeviceOutputEmpty" xml:space="preserve"><value>暂无产物</value></data>
+  <data name="DeviceUnset" xml:space="preserve"><value>未设配方</value></data>
+  <data name="DeviceInputKinds" xml:space="preserve"><value>{0} 种材料</value></data>
+  <data name="DeviceApplyBatch" xml:space="preserve"><value>指定批数</value></data>
+  <data name="DeviceDurability" xml:space="preserve"><value>耐久 {0:0.#} / {1:0.#}</value></data>
+  <data name="DeviceOutputTaken" xml:space="preserve"><value>已取出产物 ×{0}</value></data>
+  <data name="DeviceMapStatus" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="DevicePowerWaitingHint"><value>已在集灵塔覆盖内，等待区域分配灵力。</value></data>
+  <data name="DeviceBatchProgress"><value>{0:0.0} / {1:0.0} 秒</value></data>
+  <data name="DeviceRepairShort"><value>维修</value></data>
+  <data name="DeviceMissingInputItem"><value>{0} ×{1}</value></data>
+  <data name="DeviceMissingInputSummary"><value>本批还缺 {0}</value></data>
+  <data name="DeviceViewMissingInput"><value>查看缺料</value></data>
 </root>

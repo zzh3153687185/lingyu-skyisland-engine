@@ -97,11 +97,13 @@ public sealed partial class DawnSession
         if(_overlay=="ending"){DrawChapterEnding();DrawActionFeedback();return;}
         var combat=ResolveTargetCombat();
         var placement=ResolvePlacementPreview();
+        var productionDevice=ProductionPanelDevice();
+        bool productionPanel=productionDevice is not null;
         var hud=new DawnHudVisibility(_overlay.Length==0,_save.RunKind=="developer",
             combat.Enemy is not null||combat.Candidate is not null,
             _overlay.Length==0&&(_placingType is not null||_linkingMode),
             placement is not null,
-            _flying,_flying&&_overlay.Length==0,_qaAutoPause&&_overlay.Length==0,_qaPaused);
+            _flying,_flying&&_overlay.Length==0,_qaAutoPause&&_overlay.Length==0,_qaPaused,productionPanel);
         DrawWorldMarkers(hud);
         DrawPlacementPreview(placement);
         DrawCombatAndTravel();
@@ -115,9 +117,11 @@ public sealed partial class DawnSession
         _canvas.Text(DawnText.Format("Energy",pool?.Stored??0,pool?.SupplyPerSecond??0,pool?.DemandPerSecond??0),32,132,.9f);
         _canvas.Text(DawnText.Format("Battery",_sim.State.BatteryEnergy),32,162,.9f,DawnCanvas.Jade);
         var quest=_catalog.Quests.Values.FirstOrDefault(q=>!_sim.State.CompletedQuests.Contains(q.Id));
-        _canvas.Box(900,18,362,142,new col(12,28,32,235));
-        _canvas.Text(quest?.Name??DawnText.Get("ChapterComplete"),918,32,1.1f,DawnCanvas.Amber);
-        if(quest is not null)_canvas.Text(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),918,65,.9f);
+        var questArea=productionPanel?DawnHudLayout.DevicePanelQuest:DawnHudLayout.Quest;
+        _canvas.Box(questArea.X,questArea.Y,questArea.Width,questArea.Height,new col(12,28,32,235));
+        _canvas.Text(FitUiText(quest?.Name??DawnText.Get("ChapterComplete"),questArea.Width-36,1.1f),questArea.X+18,questArea.Y+14,1.1f,DawnCanvas.Amber);
+        if(quest is not null)
+            UiTextBlock(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),questArea.X+18,questArea.Y+47,questArea.Width-36,1,DawnCanvas.Ink,4,.05f);
         _canvas.Box(0,685,1280,35,new col(12,28,32,235));
         _canvas.Text(DawnText.Get("ControlsFooter"),20,697,.9f,DawnCanvas.Muted);
         DrawQuickbar();
@@ -153,6 +157,12 @@ public sealed partial class DawnSession
         }
         if(_overlay.Length==0){DrawActionFeedback();return;}
         _canvas.HitArea(0,0,1280,720,()=>{});
+        if(productionDevice is not null)
+        {
+            DrawProductionPanel(productionDevice);
+            DrawActionFeedback();
+            return;
+        }
         _canvas.Box(0,0,1280,720,new col(4,13,18,185),.025f);
         _canvas.Box(190,76,900,565,new col(17,34,39,250),.022f);
         _canvas.Box(190,76,900,3,DawnCanvas.Jade,.020f);
@@ -454,14 +464,18 @@ public sealed partial class DawnSession
         if(device.RecipeId is null)return DawnText.Get("SelectRecipeFirst");
         double power=_catalog.Recipes[device.RecipeId].EnergyPerSecond;
         if(power<=0)return DawnText.Get("FuelNoPower");
+        return HasCollectorCoverage(device)?DawnText.Format("DevicePowerCovered",power,pool?.Stored??0,pool?.SupplyPerSecond??0,pool?.DemandPerSecond??0):DawnText.Format("DevicePowerUncovered",DawnSimulation.CollectorRadius);
+    }
+
+    private bool HasCollectorCoverage(DawnDeviceState device)
+    {
         var type=_catalog.Devices[device.TypeId];double x=device.X+type.Width*.5,y=device.Y+type.Height*.5;
-        bool covered=_sim.State.Devices.Values.Any(t=>
+        return _sim.State.Devices.Values.Any(t=>
         {
             if(t.TypeId!="dawn.device.spirit_collector"||t.AreaId!=device.AreaId||t.Durability<=0)return false;
             var tower=_catalog.Devices[t.TypeId];double dx=t.X+tower.Width*.5-x,dy=t.Y+tower.Height*.5-y;
             return dx*dx+dy*dy<=DawnSimulation.CollectorRadius*DawnSimulation.CollectorRadius;
         });
-        return covered?DawnText.Format("DevicePowerCovered",power,pool?.Stored??0,pool?.SupplyPerSecond??0,pool?.DemandPerSecond??0):DawnText.Format("DevicePowerUncovered",DawnSimulation.CollectorRadius);
     }
     private long ChestUsedSlots(DawnDeviceState chest)=>chest.ChestStock.Sum(p=>(p.Value.Amount+_catalog.Items[p.Key].StackLimit-1)/_catalog.Items[p.Key].StackLimit);
     private static string QuantityLabel(long quantity)=>quantity==long.MaxValue?DawnText.Get("QuantityAll"):quantity.ToString();
@@ -511,7 +525,15 @@ public sealed partial class DawnSession
             // Device art extends up to one world unit above its footprint. Anchor
             // the caption above that area, and measure the actual localized text.
             vec2 p=Project(device.X+type.Width*.5,device.Y-1);
-            float labelWidth=UiTextWidth(type.Name,.75f),labelX=p.X-labelWidth*.5f,labelY=p.Y-20;
+            string label=type.Name;
+            string? icon=device.Status is DawnDeviceStatus.Working?null:DeviceStatusIcon(device.Status);
+            if(icon is not null)
+            {
+                var recipe=device.RecipeId is string recipeId?_catalog.Recipes.GetValueOrDefault(recipeId):null;
+                label=DawnText.Format("DeviceMapStatus",type.Name,DeviceStatusLabel(device,recipe));
+            }
+            float iconWidth=icon is null?0:20;
+            float labelWidth=UiTextWidth(label,.75f)+iconWidth,labelX=p.X-labelWidth*.5f,labelY=p.Y-20;
             if(!DawnHudLayout.DeviceLabelAvoidsHud(labelX,labelY,labelWidth,hud))
                 // The art is bottom-anchored at Y+Height. Try below it rather
                 // than covering a fixed HUD panel or the device artwork.
@@ -519,7 +541,9 @@ public sealed partial class DawnSession
             if(DawnHudLayout.DeviceLabelAvoidsHud(labelX,labelY,labelWidth,hud))
             {
                 _canvas.Box(labelX-4,labelY-2,labelWidth+8,20,new col(15,29,33,224),.045f);
-                _canvas.Text(type.Name,labelX,labelY,.75f,DawnCanvas.Ink,.04f);
+                if(icon is not null)
+                    _canvas.Picture("Demo/Dawn/Art/DeviceStatus/dawn_status_"+icon+".png",labelX,labelY,16,16,depth:.04f);
+                _canvas.Text(label,labelX+iconWidth,labelY,.75f,DawnCanvas.Ink,.04f);
             }
             if(!_linkingMode)continue;
             var input=Project(device.X,device.Y+type.Height*.5);var output=Project(device.X+type.Width,device.Y+type.Height*.5);
