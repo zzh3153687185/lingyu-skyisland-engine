@@ -160,7 +160,7 @@ public sealed partial class DawnSession
         1 + devices.Count(other => other.TypeId == device.TypeId &&
             StringComparer.Ordinal.Compare(other.EquipmentInstanceId, device.EquipmentInstanceId) < 0);
 
-    private void DrawDeviceLocator(DawnDeviceState device, DawnHudVisibility hud, List<rect> labels)
+    private void DrawDeviceLocator(DawnDeviceState device, DawnHudVisibility hud, List<rect> labelObstacles)
     {
         var bounds = ProjectDeviceBounds(device);
         float fraction = DeviceVisibleFraction(bounds);
@@ -187,7 +187,7 @@ public sealed partial class DawnSession
             DrawDeviceBrackets(bounds, (float)Math.Clamp((now - _markerSince) / .10, 0, 1));
         if (_visibility.Current == DeviceVisibility.Visible)
         {
-            DrawLocatedWorldLabel(bounds, hud, labels);
+            DrawLocatedWorldLabel(bounds, hud, labelObstacles);
             return;
         }
 
@@ -256,7 +256,7 @@ public sealed partial class DawnSession
     private string FittedLocatorName(float width, float size = 1) =>
         FitUiText(_locatorName ?? "", width - UiTextWidth(_locatorSuffix ?? "", size), size) + _locatorSuffix;
 
-    private void DrawLocatedWorldLabel(rect bounds, DawnHudVisibility hud, List<rect> labels)
+    private void DrawLocatedWorldLabel(rect bounds, DawnHudVisibility hud, List<rect> labelObstacles)
     {
         float width = Math.Clamp(UiTextWidth(_locatorName + _locatorSuffix) + 16, 24, 300);
         float x = Math.Clamp(bounds.GetCentre().X - width * .5f, 0, DawnHudLayout.DevicePanel.Left - width);
@@ -265,8 +265,8 @@ public sealed partial class DawnSession
         {
             rect area = new(x, y, width, 22);
             if (!DawnHudLayout.DeviceLabelAvoidsHud(x + 4, y + 2, width - 8, hud, 28) ||
-                labels.Any(label => label.Left < area.Right && label.Right > area.Left &&
-                    label.Top < area.Bottom && label.Bottom > area.Top)) continue;
+                labelObstacles.Any(obstacle => obstacle.Left < area.Right && obstacle.Right > area.Left &&
+                    obstacle.Top < area.Bottom && obstacle.Bottom > area.Top)) continue;
             _canvas.Box(x, y, width, 22, DawnCanvas.Jade);
             _canvas.Box(x + 1, y + 1, width - 2, 20, new col(19, 35, 42, 245));
             _canvas.Text(FittedLocatorName(width - 16), x + 8, y + 3);
