@@ -284,4 +284,7 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="DevicePowerWaitingHint"><value>已在集灵塔覆盖内，等待区域分配灵力。</value></data>
   <data name="DeviceBatchProgress"><value>{0:0.0} / {1:0.0} 秒</value></data>
   <data name="DeviceRepairShort"><value>维修</value></data>
+  <data name="DeviceMissingInputItem"><value>{0} ×{1}</value></data>
+  <data name="DeviceMissingInputSummary"><value>本批还缺 {0}</value></data>
+  <data name="DeviceViewMissingInput"><value>查看缺料</value></data>
 </root>

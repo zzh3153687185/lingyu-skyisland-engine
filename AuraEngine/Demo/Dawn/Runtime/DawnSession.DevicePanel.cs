@@ -45,7 +45,7 @@ public sealed partial class DawnSession
         DawnDeviceStatus.OutputBlocked when recipe is not null &&
             device.Output.Amount > 0 && device.Output.ItemId != recipe.Output => DawnText.Get("DeviceOutputMismatch"),
         DawnDeviceStatus.OutputBlocked => DawnText.Get("DeviceOutputSpace"),
-        DawnDeviceStatus.MissingInputs => DawnText.Get("DeviceNeedsInputs"),
+        DawnDeviceStatus.MissingInputs => DescribeMissingInputs(device, recipe),
         DawnDeviceStatus.Paused => DawnText.Get("DevicePausedHint"),
         DawnDeviceStatus.Broken => DawnText.Get("RepairCostHint"),
         DawnDeviceStatus.NoRecipe when recipe?.RequiredTechnology is string tech &&
@@ -53,6 +53,23 @@ public sealed partial class DawnSession
         DawnDeviceStatus.NoRecipe => DawnText.Get("SelectRecipeFirst"),
         _ => recipe?.Name ?? DawnText.Get("SelectRecipeFirst")
     };
+
+    private string DescribeMissingInputs(DawnDeviceState device, DawnRecipeDefinition? recipe)
+    {
+        if (recipe is null) return DawnText.Get("DeviceNeedsInputs");
+
+        var missing = recipe.Inputs
+            .Select(input => (ItemId: input.Key, Amount: MissingInputAmount(device, input)))
+            .Where(input => input.Amount > 0)
+            .Select(input => DawnText.Format("DeviceMissingInputItem", _catalog.Items[input.ItemId].Name, input.Amount))
+            .ToArray();
+        return missing.Length == 0
+            ? DawnText.Get("DeviceNeedsInputs")
+            : DawnText.Format("DeviceMissingInputSummary", string.Join(DawnText.Get("MaterialSeparator"), missing));
+    }
+
+    private static long MissingInputAmount(DawnDeviceState device, KeyValuePair<string, long> input) =>
+        Math.Max(0, input.Value - (device.Inputs.GetValueOrDefault(input.Key)?.Amount ?? 0));
 
     private void ShowDeviceAction(DawnActionResult result, string? success = null)
     {
@@ -126,7 +143,7 @@ public sealed partial class DawnSession
                 UiButton(DawnText.Get("TakeOutput"), 846, 202, 174, () => TakePanelOutput(device));
                 break;
             case DawnDeviceStatus.MissingInputs:
-                UiButton(DawnText.Get("DeviceInput"), 846, 202, 174, () => _devicePage = DevicePage.Input);
+                UiButton(DawnText.Get("DeviceViewMissingInput"), 846, 202, 174, () => _devicePage = DevicePage.Input);
                 break;
             case DawnDeviceStatus.NoRecipe:
                 UiButton(DawnText.Get("DeviceRecipes"), 846, 202, 174, () => _devicePage = DevicePage.Recipe);
@@ -234,7 +251,7 @@ public sealed partial class DawnSession
         foreach (var input in recipe.Inputs.Skip(_deviceInputPage * perPage).Take(perPage))
         {
             long stored = device.Inputs.GetValueOrDefault(input.Key)?.Amount ?? 0;
-            long missing = Math.Max(0, input.Value - stored);
+            long missing = MissingInputAmount(device, input);
             UiTextBlock(DawnText.Format("DeviceInputStock", _catalog.Items[input.Key].Name, stored, input.Value,
                 _sim.Inventory.Count(input.Key)), 834, y, 410, 1, missing > 0 ? DawnCanvas.Amber : DawnCanvas.Muted, 2);
             UiButton(DawnText.Format("FeedMissing", missing), 834, y + 40, 190,
