@@ -10,15 +10,64 @@ namespace AuraEngine.Demo.Dawn.Runtime;
 
 public sealed partial class DawnSession
 {
-    private enum DeviceVisibility { Hidden, Partial, Visible }
+    internal enum DeviceVisibility { Hidden, Partial, Visible }
+
+    internal struct DeviceVisibilityLatch
+    {
+        private DeviceVisibility _pending;
+        private double _pendingSince;
+
+        public DeviceVisibility Current { get; private set; }
+
+        public void Reset(float fraction, double now)
+        {
+            Current = _pending = Classify(fraction, .15f, .60f);
+            _pendingSince = now;
+        }
+
+        public bool Update(float fraction, double now)
+        {
+            float hidden = Current == DeviceVisibility.Hidden ? .20f : .10f;
+            float visible = Current == DeviceVisibility.Visible ? .55f : .65f;
+            var next = Classify(fraction, hidden, visible);
+            if (next != _pending)
+            {
+                _pending = next;
+                _pendingSince = now;
+            }
+            if (next == Current || now - _pendingSince < .20) return false;
+            Current = next;
+            return true;
+        }
+
+        private static DeviceVisibility Classify(float fraction, float hidden, float visible) =>
+            fraction >= visible ? DeviceVisibility.Visible : fraction < hidden ? DeviceVisibility.Hidden : DeviceVisibility.Partial;
+    }
+
+    internal struct LocatorClick
+    {
+        private bool _pressed;
+
+        public bool Update(bool pressed, bool released, bool overEnabledAnchor)
+        {
+            if (pressed) _pressed = overEnabledAnchor;
+            if (!overEnabledAnchor) _pressed = false;
+            if (!released) return false;
+            bool activate = _pressed;
+            _pressed = false;
+            return activate;
+        }
+    }
+
     private string? _locatorId, _locatorName, _locatorSuffix;
-    private DeviceVisibility _deviceVisibility, _pendingVisibility;
-    private double _visibilitySince, _markerSince, _removedSince = -1;
+    private DeviceVisibilityLatch _visibility;
+    private double _markerSince, _removedSince = -1;
     private float? _anchorY;
     private float _anchorFromY, _anchorTargetY;
     private double _anchorMoveSince;
     private rect? _locatorAnchor;
-    private bool _locatorPressed, _returningCamera;
+    private LocatorClick _locatorClick;
+    private bool _returningCamera;
     private vec2? _locatorDestination;
     private vec2 _cameraStart, _cameraTarget;
     private double _cameraSince;
@@ -31,7 +80,7 @@ public sealed partial class DawnSession
         _locatorId = _locatorName = _locatorSuffix = null;
         _locatorAnchor = null;
         _locatorDestination = null;
-        _locatorPressed = false;
+        _locatorClick = default;
         _anchorY = null;
         _removedSince = -1;
         ReturnLocatorCamera();
@@ -55,7 +104,7 @@ public sealed partial class DawnSession
                 _removedSince = now;
                 _locatorAnchor = null;
                 _locatorDestination = null;
-                _locatorPressed = false;
+                _locatorClick = default;
                 _canvas.ClearInput();
                 ReturnLocatorCamera();
             }
@@ -72,18 +121,15 @@ public sealed partial class DawnSession
         if (_overlay != "device") return;
         vec2 pointer = (MouseSystem.RawPosition - _canvas.Offset) / _canvas.Scale;
         bool onAnchor = _locatorAnchor is rect anchor && anchor.Contains(pointer);
-        if (MouseSystem.IsLeftClick()) _locatorPressed = onAnchor && _locatorDestination is not null;
-        if (MouseSystem.IsLeftReleasing())
+        bool activate = _locatorClick.Update(MouseSystem.IsLeftClick(), MouseSystem.IsLeftReleasing(),
+            onAnchor && _locatorDestination is not null);
+        if (activate && _locatorDestination is vec2 target)
         {
-            if (_locatorPressed && onAnchor && _locatorDestination is vec2 target)
-            {
-                _cameraStart = SceneData.Camera.Centre;
-                _cameraTarget = target;
-                _cameraSince = now;
-                _returningCamera = false;
-                SceneData.Camera.PresentationCentre = _cameraStart;
-            }
-            _locatorPressed = false;
+            _cameraStart = SceneData.Camera.Centre;
+            _cameraTarget = target;
+            _cameraSince = now;
+            _returningCamera = false;
+            SceneData.Camera.PresentationCentre = _cameraStart;
         }
         var keys = Keyboard.GetState();
         if ((!onAnchor && MouseSystem.IsRightClick()) ||
@@ -110,8 +156,9 @@ public sealed partial class DawnSession
             (bounds.Width * bounds.Height), 0, 1);
     }
 
-    private static DeviceVisibility ClassifyVisibility(float fraction, float hidden, float visible) =>
-        fraction >= visible ? DeviceVisibility.Visible : fraction < hidden ? DeviceVisibility.Hidden : DeviceVisibility.Partial;
+    internal static int DeviceOrdinal(DawnDeviceState device, IEnumerable<DawnDeviceState> devices) =>
+        1 + devices.Count(other => other.TypeId == device.TypeId &&
+            StringComparer.Ordinal.Compare(other.EquipmentInstanceId, device.EquipmentInstanceId) < 0);
 
     private void DrawDeviceLocator(DawnDeviceState device, DawnHudVisibility hud, List<rect> labels)
     {
@@ -122,37 +169,23 @@ public sealed partial class DawnSession
         {
             _locatorId = device.Id;
             _locatorName = _catalog.Devices[device.TypeId].Name;
-            int ordinal = 1 + _sim.State.Devices.Values.Count(other => other.TypeId == device.TypeId &&
-                StringComparer.Ordinal.Compare(other.EquipmentInstanceId, device.EquipmentInstanceId) < 0);
-            _locatorSuffix = "·" + ordinal;
-            _deviceVisibility = _pendingVisibility = ClassifyVisibility(fraction, .15f, .60f);
+            _locatorSuffix = "·" + DeviceOrdinal(device, _sim.State.Devices.Values);
+            _visibility.Reset(fraction, now);
             _markerSince = now;
             _anchorY = null;
         }
-        else
+        else if (_visibility.Update(fraction, now))
         {
-            float hidden = _deviceVisibility == DeviceVisibility.Hidden ? .20f : .10f;
-            float visible = _deviceVisibility == DeviceVisibility.Visible ? .55f : .65f;
-            var next = ClassifyVisibility(fraction, hidden, visible);
-            if (next != _pendingVisibility)
-            {
-                _pendingVisibility = next;
-                _visibilitySince = now;
-            }
-            if (next != _deviceVisibility && now - _visibilitySince >= .20)
-            {
-                _deviceVisibility = next;
-                _markerSince = now;
-                _anchorY = null;
-                _locatorPressed = false;
-            }
+            _markerSince = now;
+            _anchorY = null;
+            if (_visibility.Current == DeviceVisibility.Visible) _locatorClick = default;
         }
 
         _locatorAnchor = null;
         _locatorDestination = null;
-        if (_deviceVisibility != DeviceVisibility.Hidden && fraction > 0)
+        if (_visibility.Current != DeviceVisibility.Hidden && fraction > 0)
             DrawDeviceBrackets(bounds, (float)Math.Clamp((now - _markerSince) / .10, 0, 1));
-        if (_deviceVisibility == DeviceVisibility.Visible)
+        if (_visibility.Current == DeviceVisibility.Visible)
         {
             DrawLocatedWorldLabel(bounds, hud, labels);
             return;
