@@ -23,6 +23,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     private DawnSaveStore _store = null!;
     private readonly DawnCanvas _canvas = new();
     private DawnGroundArt _groundArt = null!;
+    private DawnWorldArt _worldArt = null!;
     private string _overlay = "";
     private string _overlayBeforePause = "";
     private string _toast = "";
@@ -64,7 +65,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         SceneData.World.GlobalData.WorldRespawnPoint=new(-18,-12);
         if(_save.GameSeconds==0)SceneData.World.GlobalData.WorldStandardTimeTicks=7000;
         _facing=new((float)_save.FacingX,(float)_save.FacingY);
-        AddInstance(new DawnWorldArt(this){Surface=SceneData.SurfaceManager.World});
+        AddInstance(_worldArt=new DawnWorldArt(this){Surface=SceneData.SurfaceManager.World});
         AddInstance(_groundArt=new DawnGroundArt(){Surface=SceneData.SurfaceManager.World});
         DawnModule.Current=this;
         Destroy+=(_,_)=>{if(ReferenceEquals(DawnModule.Current,this))DawnModule.Current=null;_audio.Dispose();_canvas.Dispose();_skyCanvas.Dispose();};
@@ -130,7 +131,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         }
         else {_audio.Play(cue);Save();}
     }
-    private void SetOverlay(string value){CancelTargetCombat();CancelMouseMove();_autoGatherNode=null;if(value is not "collector_confirm" and not "pause")_collectorDismantleQuote=null;if(value=="device"&&_overlay!="device"){_devicePage=DevicePage.Overview;_deviceFeedback=null;}_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
+    private void SetOverlay(string value){CancelTargetCombat();CancelMouseMove();_autoGatherNode=null;if(value is not "collector_confirm" and not "pause")_collectorDismantleQuote=null;if(value=="device"&&_overlay!="device"){_devicePage=DevicePage.Overview;_deviceFeedback=null;}if(value!="device"&&_overlay=="device")ResetLocator();_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
     private void PauseSession()
     {
         if(_overlay=="pause")return;
@@ -169,6 +170,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         if(UpdatePortalPresentation(dt))return;
         if(WaitForQaInput())return;
         QaFrame qaBefore=_qaAutoPause?CaptureQaFrame():default;
+        UpdateLocator();
         bool consumed=_canvas.DispatchClick();
         if((_overlay=="inventory"&&GameStates.KeyInput.OnPress(Keys.I))||(_overlay=="craft"&&GameStates.KeyInput.OnPress(Keys.C))||(_overlay=="book"&&GameStates.KeyInput.OnPress(Keys.B))||(_overlay=="map"&&GameStates.KeyInput.OnPress(Keys.M)))
         {SetOverlay("");return;}

@@ -69,6 +69,17 @@ public sealed partial class DawnSession
             data.UIData.UISize=new(width,height);data.UIData.UVAnchor=new(.5f,1);
             data.UIData.ZOffset=-.1f;data.UIData.ZMode=ZMode.Vertical;
         }
+        public rect DeviceBounds(Simulation.DawnDeviceState device)
+        {
+            var type = session._catalog.Devices[device.TypeId];
+            string texture = "Demo/Dawn/Art/" + DawnArtProjection.DeviceAsset(device.TypeId) + ".png";
+            GetTexture(texture);
+            var opaque = _opaqueBounds[texture];
+            var size = DawnArtProjection.Fit(type.Width, type.Height + 1, opaque.Width, opaque.Height);
+            double x = _props.TryGetValue(device.Id, out var prop) ? prop.Data.Location.X : device.X + type.Width * .5;
+            return new rect((float)x - size.X * .5f, device.Y + type.Height - size.Y, size.X, size.Y);
+        }
+
         public override void Update(IFrameEventArgs args)
         {
             foreach(var prop in _props.Values)prop.Data.UIData.UITexture=null;

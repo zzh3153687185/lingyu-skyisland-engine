@@ -98,13 +98,15 @@ public sealed partial class DawnSession
         var combat=ResolveTargetCombat();
         var placement=ResolvePlacementPreview();
         var productionDevice=ProductionPanelDevice();
-        bool productionPanel=productionDevice is not null;
+        bool productionPanel=productionDevice is not null || DeviceRemoved;
         var hud=new DawnHudVisibility(_overlay.Length==0,_save.RunKind=="developer",
             combat.Enemy is not null||combat.Candidate is not null,
             _overlay.Length==0&&(_placingType is not null||_linkingMode),
             placement is not null,
             _flying,_flying&&_overlay.Length==0,_qaAutoPause&&_overlay.Length==0,_qaPaused,productionPanel);
-        DrawWorldMarkers(hud);
+        var labelObstacles = productionDevice is null ? null : new List<rect>();
+        DrawWorldMarkers(hud, productionDevice, labelObstacles);
+        if (productionDevice is not null) DrawDeviceLocator(productionDevice, hud, labelObstacles!);
         DrawPlacementPreview(placement);
         DrawCombatAndTravel();
         DrawTargetCombat(combat.Enemy,combat.Candidate);
@@ -159,8 +161,18 @@ public sealed partial class DawnSession
         _canvas.HitArea(0,0,1280,720,()=>{});
         if(productionDevice is not null)
         {
+            // Draw the sliding anchor behind the opaque panel, which masks the covered portion.
+            DrawLocatorAnchor();
             DrawProductionPanel(productionDevice);
             DrawActionFeedback();
+            return;
+        }
+        if (DeviceRemoved)
+        {
+            var side = DawnHudLayout.DevicePanel;
+            _canvas.Box(side.X, side.Y, side.Width, side.Height, new col(18, 34, 38, 253));
+            _canvas.Text(FitUiText(DawnText.Format("DeviceLocatorRemoved", _locatorName + _locatorSuffix), 300), 834, 30);
+            UiButton(DawnText.Get("Close"), 1148, 26, 96, () => SetOverlay(""));
             return;
         }
         _canvas.Box(0,0,1280,720,new col(4,13,18,185),.025f);
@@ -196,6 +208,8 @@ public sealed partial class DawnSession
                 UiButton(DawnText.Get("CaptureScreen"),620,355,340,()=>{ResumeSession();_captureRequested=true;});
                 DrawWindowSizeControls();
                 UiButton(DawnText.Get(_audio.Muted?"AudioUnmute":"AudioMute"),620,518,340,()=>_audio.Muted=!_audio.Muted);
+                UiButton(DawnText.Get(_reduceLocatorMotion ? "LocatorMotionEnable" : "LocatorMotionDisable"),
+                    620, 568, 340, () => _reduceLocatorMotion = !_reduceLocatorMotion);
                 UiButton(DawnText.Get("BackToTitle"),220,410,340,()=>{Save();SceneData.World.Dispose();DawnModule.Current=null;GameStates.ChangeScene(new DawnTitleScene());});break;
             case "flight":
             {
@@ -517,11 +531,14 @@ public sealed partial class DawnSession
         _canvas.Box(250+(Position.X+35)*3.6f,300+Position.Y*5,10,10,DawnCanvas.Amber,.005f);
         _canvas.Text(DawnText.Get("MapHelp"),220,565,1,DawnCanvas.Muted,.01f);
     }
-    private void DrawWorldMarkers(DawnHudVisibility hud)
+    private void DrawWorldMarkers(DawnHudVisibility hud, DawnDeviceState? locatedDevice, List<rect>? labelObstacles)
     {
+        rect? locatedBounds = locatedDevice is null ? null : ProjectDeviceBounds(locatedDevice);
         foreach(var device in _sim.State.Devices.Values)
         {
             var type=_catalog.Devices[device.TypeId];
+            if (device.Id == locatedDevice?.Id) continue;
+            labelObstacles?.Add(ProjectDeviceBounds(device));
             // Device art extends up to one world unit above its footprint. Anchor
             // the caption above that area, and measure the actual localized text.
             vec2 p=Project(device.X+type.Width*.5,device.Y-1);
@@ -534,12 +551,14 @@ public sealed partial class DawnSession
             }
             float iconWidth=icon is null?0:20;
             float labelWidth=UiTextWidth(label,.75f)+iconWidth,labelX=p.X-labelWidth*.5f,labelY=p.Y-20;
-            if(!DawnHudLayout.DeviceLabelAvoidsHud(labelX,labelY,labelWidth,hud))
-                // The art is bottom-anchored at Y+Height. Try below it rather
-                // than covering a fixed HUD panel or the device artwork.
-                labelY=Project(device.X+type.Width*.5,device.Y+type.Height).Y+4;
-            if(DawnHudLayout.DeviceLabelAvoidsHud(labelX,labelY,labelWidth,hud))
+            bool CanDrawLabel(float y) => DawnHudLayout.DeviceLabelAvoidsHud(labelX,y,labelWidth,hud) &&
+                (locatedBounds is not rect selected || !selected.Intersects(new rect(labelX-4,y-2,labelWidth+8,20)));
+            if(!CanDrawLabel(labelY))
+                labelY=locatedBounds is not null ? ProjectDeviceBounds(device).Bottom+4 :
+                    Project(device.X+type.Width*.5,device.Y+type.Height).Y+4;
+            if(CanDrawLabel(labelY))
             {
+                labelObstacles?.Add(new rect(labelX-4,labelY-2,labelWidth+8,20));
                 _canvas.Box(labelX-4,labelY-2,labelWidth+8,20,new col(15,29,33,224),.045f);
                 if(icon is not null)
                     _canvas.Picture("Demo/Dawn/Art/DeviceStatus/dawn_status_"+icon+".png",labelX,labelY,16,16,depth:.04f);
