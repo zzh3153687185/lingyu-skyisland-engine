@@ -60,6 +60,15 @@ namespace AuraEngine.Framework.Render
             }
         }
 
+        internal void ReleaseOwnedTargets()
+        {
+            var released = new HashSet<ISurface>(ReferenceEqualityComparer.Instance);
+            foreach (var surface in _surfaces.Values)
+                if (released.Add(surface) && surface is Surface owned) owned.ReleaseOwnedTargets();
+            foreach (var surface in _surfaceIds.Keys)
+                if (released.Add(surface) && surface is Surface owned) owned.ReleaseOwnedTargets();
+        }
+
         private readonly Dictionary<string, ISurface> _surfaces = [];
 
         public void Add(ISurface surface)

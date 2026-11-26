@@ -59,6 +59,11 @@ namespace AuraEngine.Framework.Objects
         }
         public virtual void Leave() {
             this.Data.ComponentManager.InstanceDestroy(_args);
+            if (this.Data.SurfaceManager is Render.SurfaceManager surfaces)
+            {
+                GameStates.Global.Device.SetRenderTarget(null);
+                surfaces.ReleaseOwnedTargets();
+            }
         }
     }
 }

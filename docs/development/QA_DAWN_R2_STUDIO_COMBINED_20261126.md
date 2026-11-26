@@ -23,3 +23,15 @@
 5. 启动清洁 Release 普通存档，进行正常玩家完整路线；开发节点观察结果独立记录。
 
 保留两个来源分支与正式主线的现有草稿和人工审查要求。
+
+## 实际控制器运行 QA 与退出缺陷
+
+测试驱动直接调用组合包实际 StudioController 的 LaunchAsync / SendCommandAsync / PreviewCloudAsync / StopAsync / Capture；不经过工作台图形按钮，不注入键盘及鼠标。独立 QA checkout 使用真实 MonoGame Debug 进程和私有测试 Profiles。
+
+- b951627：构建身份、8 个节点运行状态、云海 A→B→无效图拒绝→A、源哈希及构建指纹恢复一致。单节点生产档保存、快照恢复两次进程退出 0；SaveId `9a553acdfdb94c8b8c1c38ac1849c8f1`，位置 (10,-2)，4 设备保持。
+- b951627 的八节点连续切换后曾收到 exit complete、状态 exited，但进程未结束，两个 15 秒停止等待失败，只对本会话进程强停并记录 exit -1。未以此快照冒充正常保存。
+- QA-only cbf5cfb 的阶段日志确认 Game.Run、runtime.Complete、Game.Dispose、runtime.Dispose 均返回后仍卡住；9e4a335 只释放最后 Dawn 场景，仍卡住。
+- 独立代码审查发现 Scene.Leave 缺失场景自有 RenderTarget2D 的显式释放。MonoGame OpenGL 终结器可能在游戏线程结束后同步等待其处理释放请求。没有取得卡住现场堆栈，因此这是结合 A/B 验证的根因候选。
+- QA-only e9f5c52：在每次退出场景时释放自有渲染目标、最终 Dawn 场景在保存完成后释放。重复相同的 8 节点+云海回执链，退出 0，随后创建结尾快照，选择新游戏节点恢复实际 `dawn.ending`，SaveId `a6243c15abb54268be754c1601b9a7a4` 保持、位置 (150,0)、5 设备，恢复进程退出 0。
+- 当前产品候选保留上述资源所有权释放及最终 Dawn 场景释放，移除诊断日志。RenderProduction 共享目标池保持原管理；已登记和已实际绘制的 Surface 以对象身份去重。新增去重单元测试。仍需对当前产品提交重跑真实控制器、GUI 两档尺寸及普通新玩家全流程。
+- Windows 符号链接权限缺失导致两项门禁跳过。新装诊断工具未获系统自动审查批准，未获取托管堆栈。所有 QA 为隔离开发节点，不作为正常玩家完整路线的证据。
