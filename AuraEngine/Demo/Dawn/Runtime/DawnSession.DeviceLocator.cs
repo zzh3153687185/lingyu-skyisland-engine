@@ -193,6 +193,7 @@ public sealed partial class DawnSession
         var bounds = ProjectDeviceBounds(device);
         float fraction = DeviceVisibleFraction(bounds);
         double now = LocatorTime;
+        bool markerWasHidden = _visibility.Current == DeviceVisibility.Hidden;
         if (_locatorId != device.Id)
         {
             _locatorId = device.Id;
@@ -204,7 +205,7 @@ public sealed partial class DawnSession
         }
         else if (_visibility.Update(fraction, now))
         {
-            _markerSince = now;
+            if (markerWasHidden) _markerSince = now;
             if (_visibility.Current == DeviceVisibility.Visible)
             {
                 _anchorY = null;
