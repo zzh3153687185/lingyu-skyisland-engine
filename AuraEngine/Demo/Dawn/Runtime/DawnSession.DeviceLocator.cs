@@ -1,4 +1,5 @@
 using AuraEngine.Demo.Dawn.Simulation;
+using AuraEngine.Framework;
 using AuraEngine.Framework.Input;
 using Microsoft.Xna.Framework.Input;
 using System;
@@ -131,10 +132,14 @@ public sealed partial class DawnSession
             _returningCamera = false;
             SceneData.Camera.PresentationCentre = _cameraStart;
         }
-        var keys = Keyboard.GetState();
-        if ((!onAnchor && MouseSystem.IsRightClick()) ||
-            keys.IsKeyDown(Keys.W) || keys.IsKeyDown(Keys.A) || keys.IsKeyDown(Keys.S) || keys.IsKeyDown(Keys.D))
+        if ((!onAnchor && MouseSystem.IsRightClick()) || LocatorMoveRequested(GameStates.KeyInput))
             ReturnLocatorCamera();
+    }
+
+    internal static bool LocatorMoveRequested(KeyManager input)
+    {
+        bool PressedOrHeld(Keys key) => input.OnPress(key) || input.Hold(key);
+        return PressedOrHeld(Keys.W) || PressedOrHeld(Keys.A) || PressedOrHeld(Keys.S) || PressedOrHeld(Keys.D);
     }
 
     private rect ProjectDeviceBounds(DawnDeviceState device)
@@ -208,26 +213,34 @@ public sealed partial class DawnSession
         float width = Math.Clamp(UiTextWidth(_locatorName + _locatorSuffix) + 30, 76, 140);
         _locatorAnchor = new rect(DawnHudLayout.DevicePanel.Left - width, _anchorY.Value - 13, width, 26);
 
-        var current = SceneData.Camera.Centre;
-        var destination = current + new vec2(centre.X - 582, centre.Y - Math.Clamp(centre.Y, 120, 520)) *
-            (_canvas.Scale / SceneData.Camera.Scale);
-        if (!CanCentreLocator(destination))
+        _locatorDestination = FindLocatorDestination(bounds, SceneData.Camera.Centre,
+            SceneData.Camera.FollowedCentre, Position, SceneData.Camera.Scale / _canvas.Scale);
+    }
+
+    internal static vec2? FindLocatorDestination(rect bounds, vec2 current, vec2 followed, vec2 player, float pixelsPerTile)
+    {
+        string area = DawnMap.Area(player.X);
+        bool CanCentre(vec2 point) => DawnMap.Area(point.X) == area && DawnMap.IsGround(point.X, point.Y);
+
+        vec2 centre = bounds.GetCentre();
+        vec2 destination = current + new vec2(centre.X - 582, centre.Y - Math.Clamp(centre.Y, 120, 520)) / pixelsPerTile;
+        if (!CanCentre(destination))
         {
-            vec2 low = SceneData.Camera.FollowedCentre, high = destination;
+            // The follow camera can lag behind when crossing between islands.
+            vec2 low = CanCentre(followed) ? followed : player;
+            if (!CanCentre(low)) return null;
+            vec2 high = destination;
             for (int i = 0; i < 12; i++)
             {
-                var mid = vec2.Lerp(low, high, .5f);
-                if (CanCentreLocator(mid)) low = mid; else high = mid;
+                vec2 mid = vec2.Lerp(low, high, .5f);
+                if (CanCentre(mid)) low = mid; else high = mid;
             }
             destination = low;
         }
-        vec2 delta = (destination - current) * (SceneData.Camera.Scale / _canvas.Scale);
-        if (DeviceVisibleFraction(new rect(bounds.X - delta.X, bounds.Y - delta.Y, bounds.Width, bounds.Height)) >= .65f)
-            _locatorDestination = destination;
+        vec2 delta = (destination - current) * pixelsPerTile;
+        return DeviceVisibleFraction(new rect(bounds.X - delta.X, bounds.Y - delta.Y, bounds.Width, bounds.Height)) >= .65f
+            ? destination : null;
     }
-
-    private bool CanCentreLocator(vec2 point) =>
-        DawnMap.Area(point.X) == DawnMap.Area(Position.X) && DawnMap.IsGround(point.X, point.Y);
 
     private void DrawDeviceBrackets(rect bounds, float opacity)
     {

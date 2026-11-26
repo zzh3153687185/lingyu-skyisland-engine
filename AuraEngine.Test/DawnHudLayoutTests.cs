@@ -1,5 +1,8 @@
 using AuraEngine.Demo.Dawn.Runtime;
 using AuraEngine.Demo.Dawn.Simulation;
+using AuraEngine.Framework.Input;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Visibility = AuraEngine.Demo.Dawn.Runtime.DawnSession.DeviceVisibility;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -83,6 +86,50 @@ public sealed class DawnHudLayoutTests
         Assert.AreEqual(1, DawnSession.DeviceOrdinal(first, devices));
         Assert.AreEqual(2, DawnSession.DeviceOrdinal(second, devices));
         Assert.AreEqual(1, DawnSession.DeviceOrdinal(otherType, devices));
+    }
+
+    [TestMethod]
+    public void LocatorCanReframeFromAnIslandEdgeWhenEnoughOfTheDeviceWillBeVisible()
+    {
+        var destination = DawnSession.FindLocatorDestination(new(850, 200, 120, 100),
+            new(30, 0), new(30, 0), new(30, 0), 60);
+        Assert.IsTrue(destination.HasValue);
+        Assert.IsTrue(destination.Value.X > 34.9f && destination.Value.X < 35);
+        Assert.IsTrue(DawnMap.IsGround(destination.Value.X, destination.Value.Y));
+    }
+
+    [TestMethod]
+    public void LocatorDisablesAnAnchorThatStillCannotExposeTheDeviceAtTheIslandEdge()
+    {
+        Assert.IsNull(DawnSession.FindLocatorDestination(new(900, 200, 120, 100),
+            new(34, 0), new(34, 0), new(34, 0), 60));
+    }
+
+    [TestMethod]
+    public void LocatorUsesPlayerIslandWhenTheFollowCameraIsStillOverWater()
+    {
+        var destination = DawnSession.FindLocatorDestination(new(850, 200, 120, 100),
+            new(30, 0), new(40, 0), new(30, 0), 60);
+        Assert.IsTrue(destination.HasValue);
+        Assert.IsTrue(DawnMap.IsGround(destination.Value.X, destination.Value.Y));
+        Assert.AreEqual(DawnMap.Area(30), DawnMap.Area(destination.Value.X));
+    }
+
+    [TestMethod]
+    public void LocatorRecognisesMovementTapBetweenKeyboardSnapshots()
+    {
+        var input = new KeyManager(subscribeToGameLoop: false);
+        input.RecordKeyDown(Keys.W);
+        input.RecordKeyUp(Keys.W);
+        input.AdvanceFrame(default, true, new GameTime(System.TimeSpan.FromMilliseconds(16), System.TimeSpan.FromMilliseconds(16)));
+        Assert.IsFalse(input.Hold(Keys.W));
+        Assert.IsTrue(DawnSession.LocatorMoveRequested(input));
+
+        input.AdvanceFrame(default, true, new GameTime(System.TimeSpan.FromMilliseconds(32), System.TimeSpan.FromMilliseconds(16)));
+        Assert.IsFalse(DawnSession.LocatorMoveRequested(input));
+        input.AdvanceFrame(new KeyboardState(Keys.D), true, new GameTime(System.TimeSpan.FromMilliseconds(48), System.TimeSpan.FromMilliseconds(16)));
+        input.AdvanceFrame(new KeyboardState(Keys.D), true, new GameTime(System.TimeSpan.FromMilliseconds(64), System.TimeSpan.FromMilliseconds(16)));
+        Assert.IsTrue(DawnSession.LocatorMoveRequested(input));
     }
 
     [TestMethod]
