@@ -74,6 +74,15 @@ public partial class WorldScene
             base.EndDraw();
         }
 
+        internal override void ReleaseOwnedTargets()
+        {
+            ShadowMapTarget?.Dispose();
+            ShadowMapTarget = null;
+            LightMapTarget?.Dispose();
+            LightMapTarget = null;
+            base.ReleaseOwnedTargets();
+        }
+
         public vec3 LightColorMap(vec3 xyz)
         {
             //float3 colorMap(float3 v)

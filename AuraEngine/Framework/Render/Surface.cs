@@ -112,6 +112,14 @@ namespace AuraEngine.Framework.Render
             _drawBegan = false;
         }
 
+        // The output may refer to a shared post-processing pool. Only _first is owned here.
+        internal virtual void ReleaseOwnedTargets()
+        {
+            _first?.Dispose();
+            _first = null;
+            RenderTarget = null;
+        }
+
         public vec2 XY(float u, float v)
         {
             ValidateBound();

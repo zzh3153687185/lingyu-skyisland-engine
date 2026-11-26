@@ -1,4 +1,4 @@
-﻿using AuraEngine.Framework;
+using AuraEngine.Framework;
 using AuraEngine.Profile;
 using AuraEngine.Sandbox;
 using AuraEngine.Scenes.Worlds;
@@ -22,6 +22,14 @@ public sealed partial class UIScene
                 return;
             }
 
+            EngineMenuWorldGuard.TryOpen(
+                () => WorldSettings.LoadFromFile(path),
+                () => ContinueWorld(data, path),
+                data.Controls.ShowWorldEntryNotice);
+        }
+
+        private static void ContinueWorld(UISceneData data, string path)
+        {
             World? w = null!;
             Exception? worldInitException = null;
             Task g = Task.Run(() => {

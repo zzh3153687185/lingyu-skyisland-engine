@@ -103,6 +103,15 @@ public partial class WorldScene
             this._buf2 ??= this.GenerateTarget(this.Size.Width, this.Size.Height);
         }
 
+        internal override void ReleaseOwnedTargets()
+        {
+            _buf1?.Dispose();
+            _buf1 = null;
+            _buf2?.Dispose();
+            _buf2 = null;
+            base.ReleaseOwnedTargets();
+        }
+
         public override void BeginDraw(IFrameEventArgs args)
         {
             // this surface does not call sprite batch so it does not use base.BeginDraw

@@ -15,6 +15,11 @@ try
     using AuraEngineGame game = new();
     game.Run();
     runtime.Complete();
+    // The final Dawn scene still owns graphics and audio objects after the save has completed.
+    // Release them on the game thread before the MonoGame graphics context is destroyed.
+    if (AuraEngine.Demo.Dawn.Runtime.DawnModule.Current is { Initialized: true } dawn &&
+        ReferenceEquals(dawn.SceneData, AuraEngine.Framework.GameStates.CurrentScene.Data))
+        AuraEngine.Framework.GameStates.CurrentScene.Leave();
     return 0;
 }
 catch (Exception exception)

@@ -110,7 +110,7 @@ public sealed class DawnInventory : IDawnInventory
         foreach (var stack in snapshot.Slots)
         {
             if (stack is null) continue;
-            if (!catalog.Items.TryGetValue(stack.ItemId, out var item) || item.Critical || stack.Amount <= 0 || stack.Amount > item.StackLimit)
+            if (stack.ItemId is null || !catalog.Items.TryGetValue(stack.ItemId, out var item) || item.Critical || stack.Amount <= 0 || stack.Amount > item.StackLimit)
                 throw new InvalidDataException("Invalid inventory stack.");
             if (item.StackLimit == 1 && (string.IsNullOrWhiteSpace(stack.InstanceId) || !instanceIds.Add(stack.InstanceId)))
                 throw new InvalidDataException("Equipment/building instances require unique identities.");

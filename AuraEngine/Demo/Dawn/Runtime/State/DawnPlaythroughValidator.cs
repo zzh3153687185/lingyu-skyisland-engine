@@ -18,7 +18,7 @@ public static class DawnPlaythroughValidator
         Check(state.RunKind != "normal" || state.CheckpointId == "dawn.new_game", "A normal run cannot originate from a developer fixture.");
         Check(Guid.TryParseExact(state.SessionId, "N", out _) && Guid.TryParseExact(state.SaveId, "N", out _), "Invalid session/save identity.");
         Check(state.Simulation is not null && state.ResourceNodes is not null && state.EnemyStates is not null, "Missing complete world state.");
-        Check(catalog.Regions.ContainsKey(state.RegionId) && DawnMapAnchors.IsOnLand(state.RegionId, state.PlayerX, state.PlayerY), "Player position is outside the registered playable island.");
+        Check(state.RegionId is not null && catalog.Regions.ContainsKey(state.RegionId) && DawnMapAnchors.IsOnLand(state.RegionId, state.PlayerX, state.PlayerY), "Player position is outside the registered playable island.");
         Check(Finite(state.PlayerHP) && state.PlayerHP >= 0 && state.PlayerHP <= 100 && Finite(state.GameSeconds) && state.GameSeconds >= 0 && Finite(state.FacingX) && Finite(state.FacingY) && Finite(state.InvulnerabilitySeconds) && state.InvulnerabilitySeconds >= 0, "Invalid player/time state.");
         var inventory = new DawnInventory(catalog);
         _ = new DawnSimulation(catalog, inventory, state.Simulation);
@@ -64,7 +64,7 @@ public static class DawnPlaythroughValidator
         }
         if (state.Grave is { } grave)
         {
-            Check(catalog.Regions.ContainsKey(grave.RegionId) && DawnMapAnchors.IsOnLand(grave.RegionId, grave.X, grave.Y) && grave.Items is not null, "Invalid grave location.");
+            Check(grave.RegionId is not null && catalog.Regions.ContainsKey(grave.RegionId) && DawnMapAnchors.IsOnLand(grave.RegionId, grave.X, grave.Y) && grave.Items is not null, "Invalid grave location.");
             foreach (var item in grave.Items)
                 Check(catalog.Items.TryGetValue(item.Key, out var definition) && definition.Category == "material" && !definition.Critical && item.Value > 0, "A grave may only contain positive material amounts.");
         }
