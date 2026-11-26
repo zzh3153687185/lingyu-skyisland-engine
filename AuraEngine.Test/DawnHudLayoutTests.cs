@@ -133,6 +133,25 @@ public sealed class DawnHudLayoutTests
     }
 
     [TestMethod]
+    public void LocatorMotionClampsProgressAndAllowsInstantCompletion()
+    {
+        Assert.AreEqual(0f, DawnSession.LocatorMotionProgress(-.01, .12, false));
+        Assert.AreEqual(.5f, DawnSession.LocatorMotionProgress(.06, .12, false));
+        Assert.AreEqual(1f, DawnSession.LocatorMotionProgress(.13, .12, false));
+        Assert.AreEqual(1f, DawnSession.LocatorMotionProgress(0, .12, true));
+    }
+
+    [TestMethod]
+    public void SlidingAnchorOnlyOwnsTheExposedPartOfItsRectangle()
+    {
+        Assert.IsNull(DawnSession.AnchorHitBounds(new(816, 100, 100, 26)));
+        var partlyShown = DawnSession.AnchorHitBounds(new(780, 100, 100, 26));
+        Assert.IsTrue(partlyShown.HasValue);
+        Assert.AreEqual(36f, partlyShown.Value.Width);
+        Assert.AreEqual(816f, partlyShown.Value.Right);
+    }
+
+    [TestMethod]
     public void CombatCardOnlyReservesItsAreaWhenActuallyVisible()
     {
         Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(450,110,64,Normal));

@@ -92,7 +92,7 @@ public sealed partial class DawnSession
 
         var panel = DawnHudLayout.DevicePanel;
         var recipe = device.RecipeId is string recipeId ? _catalog.Recipes.GetValueOrDefault(recipeId) : null;
-        _canvas.Box(panel.X, panel.Y, panel.Width, panel.Height, new col(18, 34, 38, 253));
+        _canvas.Box(panel.X, panel.Y, panel.Width, panel.Height, new col(18, 34, 38));
         _canvas.Box(panel.X, panel.Y, panel.Width, 2, DawnCanvas.Jade);
         const float titleSize = 1.35f;
         string suffix = _locatorSuffix ?? "";

@@ -161,8 +161,9 @@ public sealed partial class DawnSession
         _canvas.HitArea(0,0,1280,720,()=>{});
         if(productionDevice is not null)
         {
+            // Draw the sliding anchor behind the opaque panel, which masks the covered portion.
+            DrawLocatorAnchor();
             DrawProductionPanel(productionDevice);
-            DrawLocatorAnchor(productionDevice);
             DrawActionFeedback();
             return;
         }
@@ -207,6 +208,8 @@ public sealed partial class DawnSession
                 UiButton(DawnText.Get("CaptureScreen"),620,355,340,()=>{ResumeSession();_captureRequested=true;});
                 DrawWindowSizeControls();
                 UiButton(DawnText.Get(_audio.Muted?"AudioUnmute":"AudioMute"),620,518,340,()=>_audio.Muted=!_audio.Muted);
+                UiButton(DawnText.Get(_reduceLocatorMotion ? "LocatorMotionEnable" : "LocatorMotionDisable"),
+                    620, 568, 340, () => _reduceLocatorMotion = !_reduceLocatorMotion);
                 UiButton(DawnText.Get("BackToTitle"),220,410,340,()=>{Save();SceneData.World.Dispose();DawnModule.Current=null;GameStates.ChangeScene(new DawnTitleScene());});break;
             case "flight":
             {
