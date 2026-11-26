@@ -1,4 +1,5 @@
 using AuraEngine.DevStudio.Core;
+using AuraEngine.Development;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
@@ -7,9 +8,13 @@ namespace AuraEngine.DevStudio;
 
 internal sealed class StudioController(string repositoryRoot)
 {
+    private sealed record SourcePlan(string Kind, string Directory, string? GitRef, string? Commit);
     private Process? _game;
-    private readonly object _outputLock = new();
-    private readonly Dictionary<string, long> _fileLengths = new();
+    private BuildProvenance? _launchedBuild;
+    private SessionOutputRecorder? _sessionOutput;
+    public sealed record CommandLogIssue(string Path, string Message);
+    private CommandLogIssue? _lastCommandLogIssue;
+    private readonly StudioLocalSources _localSources = new(Path.Combine(repositoryRoot, ".dev-studio"));
     public string RepositoryRoot { get; } = repositoryRoot;
     public string DataRoot { get; } = Path.Combine(repositoryRoot, ".dev-studio");
     public string? SessionDirectory { get; private set; }
@@ -17,28 +22,85 @@ internal sealed class StudioController(string repositoryRoot)
     public StudioVersion? ActiveVersion { get; private set; }
     public string Commit { get; private set; } = "";
     public string BuildDescription { get; private set; } = "";
+    public BuildInputStatus LastBuildInputStatus { get; private set; } = BuildInputStatus.Unknown;
+    public DateTimeOffset LastBuildInputCheckedAt { get; private set; }
     public int? ExitCode { get; private set; }
+    public SessionOutputRecorder.Failures? SessionLogFailures => _sessionOutput?.FailureState;
+    public CommandLogIssue? LastCommandLogIssue => Volatile.Read(ref _lastCommandLogIssue);
     public int? ProcessId => _game?.Id;
     public bool IsRunning => _game is not null && !_game.HasExited;
     public event Action<string>? Output;
+    public event Action<string>? SourceResolved;
 
     private void Report(string text) => Output?.Invoke(text);
 
-    public async Task<string> ResolveSourceAsync(StudioVersion version)
+    private async Task<string> ValidateGitWorktreeAsync(string directory)
     {
-        if (version.SourceDirectory is not null)
+        try
         {
-            var directory = Path.GetFullPath(Path.Combine(RepositoryRoot, version.SourceDirectory));
-            if (File.Exists(Path.Combine(directory, "AuraEngine.DesktopGL", "AuraEngine.DesktopGL.csproj")))
-                return directory;
+            var head = (await RunCommandAsync("git", directory, ["rev-parse", "--verify", "HEAD^{commit}"], false)).Trim();
+            if (head.Length != 40 || !head.All(char.IsAsciiHexDigit)) throw new InvalidDataException("Git HEAD 无效。");
+            return head;
         }
-        if (version.GitRef is null) throw new DirectoryNotFoundException(StudioText.Get("SourceMissing"));
-        var commit = (await RunCommandAsync("git", RepositoryRoot, ["rev-parse", "--verify", version.GitRef + "^{commit}"], false)).Trim();
+        catch (Exception error) when (error is InvalidOperationException or IOException or System.ComponentModel.Win32Exception)
+        {
+            throw new InvalidDataException($"指定的源码目录不是可读取的 Git 工作区，请重新选择或清除：{directory}", error);
+        }
+    }
+
+    public async Task<(string Directory, string Branch, string Commit)> InspectLocalSourceAsync(string directory)
+    {
+        var full = StudioLocalSources.ValidateExplicitDirectory(directory);
+        var commit = await ValidateGitWorktreeAsync(full);
+        var branch = (await RunCommandAsync("git", full, ["rev-parse", "--abbrev-ref", "HEAD"], false)).Trim();
+        return (full, branch == "HEAD" ? StudioText.Get("SourceDetachedHead") : branch, commit);
+    }
+
+    public async Task SetLocalSourceAsync(StudioVersion version, string directory)
+    {
+        var full = StudioLocalSources.ValidateExplicitDirectory(directory);
+        await ValidateGitWorktreeAsync(full);
+        _localSources.Set(version.Id, full);
+    }
+
+    public void ClearLocalSource(StudioVersion version) => _localSources.Clear(version.Id);
+
+    private async Task<SourcePlan> PlanSourceAsync(StudioVersion version)
+    {
+        var choice = _localSources.Choose(RepositoryRoot, version);
+        if (choice.Directory is string directory)
+        {
+            if (choice.Kind == "local") await ValidateGitWorktreeAsync(directory);
+            return new(choice.Kind, directory, null, null);
+        }
+        var reference = choice.GitRef ?? throw new DirectoryNotFoundException(StudioText.Get("SourceMissing"));
+        var commit = (await RunCommandAsync("git", RepositoryRoot, ["rev-parse", "--verify", reference + "^{commit}"], false)).Trim();
         if (commit.Length != 40 || !commit.All(char.IsAsciiHexDigit)) throw new InvalidDataException(StudioText.Get("InvalidCommit"));
         var checkout = StudioPaths.Child(DataRoot, "checkouts", version.Id + "-" + commit[..12]);
-        if (!Directory.Exists(checkout))
-            await RunCommandAsync("git", RepositoryRoot, ["worktree", "add", "--detach", checkout, commit]);
-        return checkout;
+        return new("git", checkout, reference, commit);
+    }
+
+    public async Task<string> DescribeSourceAsync(StudioVersion version)
+    {
+        var plan = await PlanSourceAsync(version);
+        var kind = StudioText.Get(plan.Kind switch { "local" => "SourceLocal", "manifest" => "SourceManifest", _ => "SourceGit" });
+        return kind + "\n" + plan.Directory + (plan.GitRef is null ? "" : "\n" + plan.GitRef + " @ " + plan.Commit![..12]);
+    }
+
+    public async Task<string> ResolveSourceAsync(StudioVersion version)
+    {
+        var plan = await PlanSourceAsync(version);
+        // This is the exact path subsequently passed to build and launch.
+        var kind = StudioText.Get(plan.Kind switch { "local" => "SourceLocal", "manifest" => "SourceManifest", _ => "SourceGit" });
+        var description = kind + "\n" + plan.Directory;
+        SourceResolved?.Invoke(description);
+        Report(StudioText.Get("ResolvedSource") + " " + description);
+        if (plan.Kind == "git" && !Directory.Exists(plan.Directory))
+            await RunCommandAsync("git", RepositoryRoot, ["worktree", "add", "--detach", plan.Directory, plan.Commit!]);
+        if (plan.Kind == "git")
+            await StudioGitCheckout.ValidateAsync(RepositoryRoot, plan.Directory, plan.Commit!,
+                StudioGitCommand.RunAsync);
+        return plan.Directory;
     }
 
     public async Task FetchAsync()
@@ -52,6 +114,29 @@ internal sealed class StudioController(string repositoryRoot)
         if (IsRunning) throw new InvalidOperationException(StudioText.Get("StopBeforeBuild"));
         var source = await ResolveSourceAsync(version);
         await BuildSourceAsync(source);
+    }
+
+    // Compare with the stamp captured for the active session, not a later build's stamp.
+    public async Task<BuildInputStatus> CheckLaunchedInputsAsync()
+    {
+        var source = SourceDirectory;
+        if (source is null || _launchedBuild is null)
+        {
+            LastBuildInputCheckedAt = DateTimeOffset.Now;
+            return LastBuildInputStatus = BuildInputStatus.Unknown;
+        }
+        try
+        {
+            var fingerprint = await Task.Run(() => BuildProvenance.Fingerprint(source));
+            LastBuildInputCheckedAt = DateTimeOffset.Now;
+            return LastBuildInputStatus = BuildProvenance.CompareInputs(_launchedBuild, fingerprint);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Report(StudioText.Get("BuildInputsCheckFailed") + " " + error.Message);
+            LastBuildInputCheckedAt = DateTimeOffset.Now;
+            return LastBuildInputStatus = BuildInputStatus.Unknown;
+        }
     }
 
     private async Task BuildSourceAsync(string source)
@@ -93,7 +178,11 @@ internal sealed class StudioController(string repositoryRoot)
         if (File.Exists(stampPath)) provenance = JsonSerializer.Deserialize<BuildProvenance>(await File.ReadAllTextAsync(stampPath), StudioManifest.JsonOptions);
         Commit = provenance?.Commit ?? "unknown-build";
         BuildDescription = provenance is null ? StudioText.Get("UnknownBuild") : provenance.Commit[..Math.Min(12, provenance.Commit.Length)] + (provenance.DirtySource ? StudioText.Get("DirtyBuild") : "");
-        if (provenance is null || provenance.SourceFingerprint != BuildProvenance.Fingerprint(source))
+        var currentFingerprint = provenance is null
+            ? null : await Task.Run(() => BuildProvenance.Fingerprint(source));
+        var checkedAt = DateTimeOffset.Now;
+        var inputStatus = BuildProvenance.CompareInputs(provenance, currentFingerprint);
+        if (inputStatus != BuildInputStatus.Matching)
             Report(StudioText.Get("StaleBuildWarning"));
         var session = StudioPaths.Child(DataRoot, "sessions", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N"));
         var runtime = StudioPaths.Child(session, "runtime");
@@ -132,50 +221,61 @@ internal sealed class StudioController(string repositoryRoot)
             foreach (var argument in new[] { "--development", "--dev-session", session, "--dev-version", version.Id, "--dev-node", node.Id })
                 start.ArgumentList.Add(argument);
         }
+        var recorder = new SessionOutputRecorder(session, Report,
+            (path, error) => Report(StudioText.Get("SessionLogWriteFailed") + " " + path + " — " + error.Message));
         var process = new Process { StartInfo = start, EnableRaisingEvents = true };
-        process.OutputDataReceived += (_, e) => { if (e.Data is not null) RecordOutput(session, "stdout.log", e.Data); };
-        process.ErrorDataReceived += (_, e) => { if (e.Data is not null) RecordOutput(session, "stderr.log", e.Data); };
+        process.OutputDataReceived += (_, e) => { if (e.Data is not null) recorder.Record("stdout.log", e.Data); };
+        process.ErrorDataReceived += (_, e) => { if (e.Data is not null) recorder.Record("stderr.log", e.Data); };
         if (!process.Start()) throw new IOException(StudioText.Get("LaunchFailed"));
         _game?.Dispose();
         _game = process;
+        _sessionOutput = recorder;
         ActiveVersion = version;
         SessionDirectory = session;
         SourceDirectory = source;
+        _launchedBuild = provenance;
+        LastBuildInputStatus = inputStatus;
+        LastBuildInputCheckedAt = checkedAt;
         ExitCode = null;
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
         Report(StudioText.Get("SessionStarted") + " " + process.Id + " | " + session);
     }
 
-    private void RecordOutput(string session, string file, string text)
+    public Task<string> SendCommandAsync(string type, string? node = null)
+        => SendCommandCoreAsync(type, node, Guid.NewGuid().ToString("N"), null);
+
+    public async Task<string> PreviewCloudAsync()
     {
-        var line = text.Length > 16384 ? text[..16384] + "…" : text;
-        lock (_outputLock)
-        {
-            var path = Path.Combine(session, file);
-            var size = _fileLengths.GetValueOrDefault(path);
-            if (size < 4 * 1024 * 1024)
-            {
-                File.AppendAllText(path, line + Environment.NewLine, Encoding.UTF8);
-                _fileLengths[path] = size + Encoding.UTF8.GetByteCount(line) + 2;
-            }
-        }
-        Report(line);
+        if (!IsRunning || ActiveVersion?.Id != "dawn" || ActiveVersion.DevelopmentProtocol != true ||
+            SessionDirectory is null || SourceDirectory is null)
+            throw new InvalidOperationException("云海预览需要正在运行的晨岛开发会话。");
+        var session = SessionDirectory;
+        var source = SourceDirectory;
+        var processId = ProcessId;
+        var id = Guid.NewGuid().ToString("N");
+        var hash = await Task.Run(() => CloudPreviewPreparation.Stage(source, session, id));
+        if (!IsRunning || ProcessId != processId || SessionDirectory != session || SourceDirectory != source)
+            throw new InvalidOperationException("会话已改变，未发送云海预览。");
+        return await SendCommandCoreAsync("preview-cloud", null, id, hash);
     }
 
-    public async Task<string> SendCommandAsync(string type, string? node = null)
+    private async Task<string> SendCommandCoreAsync(string type, string? node, string id, string? cloudSha256)
     {
         if (!IsRunning || SessionDirectory is null) throw new InvalidOperationException(StudioText.Get("NotRunning"));
         var metadata = ReadSharedJson(Path.Combine(SessionDirectory, "session.json"))
             ?? throw new InvalidOperationException(StudioText.Get("ProtocolNotReady"));
-        var id = Guid.NewGuid().ToString("N");
+        // Older versions of the existing protocol did not promise this field.
+        // Do not change navigate/inspect/exit compatibility for the new preview.
+        if (cloudSha256 is not null) CloudPreviewFile.ValidateProcess(metadata, ProcessId);
+        object payload = cloudSha256 is null ? new { nodeId = node } : new { nodeId = node, cloudSha256 };
         var command = new
         {
             sessionId = metadata.GetProperty("sessionId").GetString(),
             token = metadata.GetProperty("token").GetString(),
             id,
             type,
-            payload = new { nodeId = node }
+            payload
         };
         var directory = Path.Combine(SessionDirectory, "commands");
         Directory.CreateDirectory(directory);
@@ -230,7 +330,11 @@ internal sealed class StudioController(string repositoryRoot)
     public static JsonElement? ReadSharedJson(string path)
         => SharedDiagnosticJson.Read(path);
 
-    private async Task<string> RunCommandAsync(string file, string directory, string[] arguments, bool report = true)
+    // The worker includes initial log creation and synchronous file appends; none may run on the UI thread.
+    private Task<string> RunCommandAsync(string file, string directory, string[] arguments, bool report = true)
+        => Task.Run(() => RunCommandWorkerAsync(file, directory, arguments, report));
+
+    private async Task<string> RunCommandWorkerAsync(string file, string directory, string[] arguments, bool report)
     {
         var start = new ProcessStartInfo(file)
         {
@@ -247,31 +351,33 @@ internal sealed class StudioController(string repositoryRoot)
         string? commandLog = null;
         if (report)
         {
-            var logDirectory = StudioPaths.Child(DataRoot, "logs");
-            Directory.CreateDirectory(logDirectory);
-            commandLog = Path.Combine(logDirectory, "command-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N") + ".log");
-            File.WriteAllText(commandLog, file + " " + string.Join(" ", arguments) + Environment.NewLine, Encoding.UTF8);
+            try
+            {
+                var logDirectory = StudioPaths.Child(DataRoot, "logs");
+                Directory.CreateDirectory(logDirectory);
+                commandLog = Path.Combine(logDirectory, "command-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N") + ".log");
+                File.WriteAllText(commandLog, file + " " + string.Join(" ", arguments) + Environment.NewLine, Encoding.UTF8);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                throw new IOException(StudioText.Get("CommandLogInitFailed") + " " + error.Message, error);
+            }
             Report(commandLog);
         }
         using var process = new Process { StartInfo = start };
         process.Start();
-        var result = new StringBuilder();
-        async Task Drain(StreamReader reader)
+        var output = new StudioCommandOutput(commandLog, line => { if (report) Report(line); }, (path, message) =>
         {
-            while (await reader.ReadLineAsync() is { } line)
-            {
-                lock (result)
-                {
-                    if (result.Length < 1024 * 1024) result.AppendLine(line);
-                    if (commandLog is not null && new FileInfo(commandLog).Length < 8 * 1024 * 1024)
-                        File.AppendAllText(commandLog, line + Environment.NewLine, Encoding.UTF8);
-                }
-                if (report) Report(line);
-            }
-        }
-        await Task.WhenAll(Drain(process.StandardOutput), Drain(process.StandardError), process.WaitForExitAsync());
-        if (process.ExitCode != 0) throw new InvalidOperationException(StudioText.Get("CommandFailed") + " " + process.ExitCode + Environment.NewLine + result);
-        return result.ToString();
+            Volatile.Write(ref _lastCommandLogIssue, new(path, message));
+            Report(StudioText.Get("CommandLogIncomplete") + " " + path + " — " + message);
+        });
+        int exitCode = await output.ReadToCompletionAsync(process).ConfigureAwait(false);
+        var result = output.Result;
+        var failure = output.DescribeNonzeroExit(exitCode, StudioText.Get("CommandFailed"),
+            StudioText.Get("CommandOutputTruncatedLog"), StudioText.Get("CommandOutputTruncatedNoLog"));
+        if (failure is not null) throw new InvalidOperationException(failure);
+        if (!report && output.ResultTruncated) throw new InvalidDataException("命令查询输出被截断，无法确认结果。");
+        return result;
     }
 
     private static string FindCompiler(string source, string file)

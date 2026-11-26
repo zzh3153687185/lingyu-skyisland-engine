@@ -13,9 +13,9 @@
     },
     {
       "id": "dawn",
-      "title": "晨岛 前期展示 Demo",
-      "sourceDirectory": "../AuraEngineDawn",
-      "gitRef": "origin/codex/demo-dawn-island",
+      "title": "晨岛 前期展示 Demo · R2 工作台组合候选",
+      "sourceDirectory": ".",
+      "gitRef": "origin/codex/dawn-r2-studio-combined-1126",
       "arguments": ["--content-mode", "dawn"],
       "nodes": [
         { "id": "dawn.new_game", "title": "新游戏 · 洞窟醒来" },

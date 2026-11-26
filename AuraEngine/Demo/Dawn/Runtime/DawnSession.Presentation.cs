@@ -127,6 +127,7 @@ public sealed partial class DawnSession
     }
 
     private readonly DawnCanvas _skyCanvas=new();
+    internal void PreviewCloud(byte[] bytes) => _skyCanvas.PreviewCloud(bytes);
     public void DrawGround(IFrameEventArgs args)=>_groundArt.DrawGround(args);
     private rect? _cliffStripBounds;
     private rect CliffStripBounds()

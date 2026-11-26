@@ -17,11 +17,11 @@ public sealed partial class DawnSimulation
         DawnInventory.ValidateSnapshot(this._catalog, state.Inventory!);
         Check(state.XP >= 0 && state.TechPoints >= 0 && state.EventCounts!.All(e => !string.IsNullOrEmpty(e.Key) && e.Value >= 0), "Invalid progress counters.");
         foreach (string id in state.UnlockedTech!)
-            Check(this._catalog.Technologies.TryGetValue(id, out var technology) && technology.Prerequisites.All(state.UnlockedTech.Contains), "Unknown technology or missing prerequisite.");
+            Check(id is not null && this._catalog.Technologies.TryGetValue(id, out var technology) && technology.Prerequisites.All(state.UnlockedTech.Contains), "Unknown technology or missing prerequisite.");
         foreach (string id in state.CompletedQuests!)
-            Check(this._catalog.Quests.TryGetValue(id, out var quest) && (quest.Prerequisite is null || state.CompletedQuests.Contains(quest.Prerequisite)), "Unknown quest or missing prerequisite.");
+            Check(id is not null && this._catalog.Quests.TryGetValue(id, out var quest) && (quest.Prerequisite is null || state.CompletedQuests.Contains(quest.Prerequisite)), "Unknown quest or missing prerequisite.");
         foreach (string id in state.GrantedUniqueKeys!)
-            Check(this._catalog.Items.TryGetValue(id, out var item) && item.Critical, "Unknown unique key item.");
+            Check(id is not null && this._catalog.Items.TryGetValue(id, out var item) && item.Critical, "Unknown unique key item.");
         Check(FiniteNonnegative(state.BatteryEnergy) && state.BatteryEnergy <= BatteryCapacity && double.IsFinite(state.ChargingX) && double.IsFinite(state.ChargingY), "Invalid battery state.");
         var instanceIds = state.Inventory!.Slots.Where(s => s?.InstanceId is not null).Select(s => s!.InstanceId!).ToHashSet(StringComparer.Ordinal);
         void RegisterBufferInstances(DawnBufferState buffer)
@@ -39,6 +39,7 @@ public sealed partial class DawnSimulation
         {
             var device = entry.Value;
             Check(device is not null && !string.IsNullOrWhiteSpace(entry.Key) && entry.Key == device.Id && !string.IsNullOrWhiteSpace(device.AreaId), "Invalid device identity/area.");
+            Check(device!.TypeId is not null && device.RegionId is not null, "Unknown device type/region.");
             Check(this._catalog.Devices.TryGetValue(device!.TypeId, out var type) && this._catalog.Regions.ContainsKey(device.RegionId), "Unknown device type/region.");
             Check(!string.IsNullOrWhiteSpace(device.EquipmentInstanceId) && instanceIds.Add(device.EquipmentInstanceId), "Duplicate or missing equipment instance identity.");
             ValidateSequence(device.EquipmentInstanceId, state.Inventory.NextInstanceSequence);
@@ -92,12 +93,13 @@ public sealed partial class DawnSimulation
         {
             var link = entry.Value;
             Check(link is not null && !string.IsNullOrWhiteSpace(entry.Key) && entry.Key == link.Id && link.SourceId != link.TargetId, "Invalid link identity.");
+            Check(link!.SourceId is not null && link.TargetId is not null, "Link endpoint is missing.");
             Check(state.Devices!.TryGetValue(link!.SourceId, out var source) && state.Devices.TryGetValue(link.TargetId, out var target), "Link endpoint is missing.");
             // Resolve separately so definite assignment does not depend on Check's implementation.
             source = state.Devices[link.SourceId];
             var sink = state.Devices[link.TargetId];
             Check(source.AreaId == sink.AreaId && this._catalog.Devices[source.TypeId].OutputPorts > 0 && this._catalog.Devices[sink.TypeId].InputPorts > 0, "Invalid link direction or cross-area connection.");
-            Check(this._catalog.Items.TryGetValue(link.ItemId, out var item) && !item.Critical, "Unknown link item.");
+            Check(link.ItemId is not null && this._catalog.Items.TryGetValue(link.ItemId, out var item) && !item.Critical, "Unknown link item.");
             this.ValidateBuffer(link.Buffer, link.ItemId, 64);
             RegisterBufferInstances(link.Buffer);
         }
@@ -119,7 +121,7 @@ public sealed partial class DawnSimulation
             amount += lot.Amount;
         }
         if (amount > 0)
-            Check(this._catalog.Items.TryGetValue(buffer.ItemId, out var item) && !item.Critical && (expectedItem is null || buffer.ItemId == expectedItem), "Unknown or incompatible buffered item.");
+            Check(buffer.ItemId is not null && this._catalog.Items.TryGetValue(buffer.ItemId, out var item) && !item.Critical && (expectedItem is null || buffer.ItemId == expectedItem), "Unknown or incompatible buffered item.");
         else Check(string.IsNullOrEmpty(buffer.ItemId) || this._catalog.Items.ContainsKey(buffer.ItemId), "Unknown empty buffer item.");
     }
 

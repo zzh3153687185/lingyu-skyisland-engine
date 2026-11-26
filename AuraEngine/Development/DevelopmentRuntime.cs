@@ -5,6 +5,7 @@ using AuraEngine.Profile;
 using AuraEngine.Sandbox;
 using AuraEngine.Scenes;
 using AuraEngine.Scenes.Worlds;
+using AuraEngine.Demo.Dawn.Runtime;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -30,7 +31,7 @@ public sealed class DevelopmentRuntime : IDisposable
         public DateTimeOffset StartedUtc { get; } = DateTimeOffset.UtcNow;
     }
     private sealed record Command(string SessionId, string Token, string Id, string Type, CommandPayload? Payload);
-    private sealed record CommandPayload(string? NodeId);
+    private sealed record CommandPayload(string? NodeId, string? CloudSha256);
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, PropertyNameCaseInsensitive = true, MaxDepth = 32 };
     private static readonly Dictionary<string, Node> Nodes = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, Action> ContentModes = new(StringComparer.Ordinal);
@@ -290,6 +291,19 @@ public sealed class DevelopmentRuntime : IDisposable
                             PublishState();
                             WriteResponse(command.Id, "complete", null);
                             break;
+                        case "preview-cloud":
+                            var dawn = DawnModule.Current;
+                            var scene = GameStates.CurrentScene?.Data as IWorldSceneData;
+                            CloudPreviewFile.EnsureReady(_options.Enabled, _options.VersionId, _status, _navigation is not null,
+                                GameStates.IsSceneChangePending, dawn is { Initialized: true } && scene is not null &&
+                                ReferenceEquals(dawn.SceneData, scene) && !scene.World.Disposed);
+                            var preview = CloudPreviewFile.ReadStaged(_sessionDirectory!, command.Id, command.Payload?.CloudSha256 ?? "");
+                            CloudPreviewFile.ApplyAndAcknowledge(() => dawn!.PreviewCloud(preview), () =>
+                            {
+                                _log?.Write("information", "cloud-preview.applied", command.Id + " " + command.Payload!.CloudSha256);
+                                WriteResponse(command.Id, "complete", null);
+                            });
+                            break;
                         case "exit":
                             _status = "stopping";
                             PrepareExit();
@@ -303,7 +317,7 @@ public sealed class DevelopmentRuntime : IDisposable
                 catch (Exception exception)
                 {
                     ReportException(exception, "command");
-                    try { DevelopmentOptions.ValidateIdentifier(id); WriteResponse(id, "error", exception.Message); }
+                    try { DevelopmentOptions.ValidateIdentifier(id); WriteResponse(id, exception is CloudPreviewOutcomeUnknownException ? "outcome-unknown" : "error", exception.Message); }
                     catch (ArgumentException) { }
                 }
                 finally { File.Delete(path); }
@@ -398,13 +412,13 @@ public sealed class DevelopmentRuntime : IDisposable
                 ["uptimeSeconds"] = Math.Round(_clock.Elapsed.TotalSeconds, 2), ["updateCount"] = _frameCount,
                 ["nodes"] = Nodes.Keys.OrderBy(id => id).ToArray(), ["inspectors"] = snapshots,
                 ["navigation"] = _navigation is null ? _lastNavigation : new { id = _navigation.Id, nodeId = _navigation.NodeId, status = _navigation.Phase, startedUtc = _navigation.StartedUtc },
-                ["lastError"] = _log?.LastError
+                ["lastError"] = _log?.LastError, ["logFileFailure"] = _log?.FileStorageFailure
             };
         }
         PersistState();
     }
 
-    private void PersistState()
+    private void PersistState(bool loggerDisposed = false)
     {
         if (_sessionDirectory is null) return;
         lock (_stateGate)
@@ -422,7 +436,16 @@ public sealed class DevelopmentRuntime : IDisposable
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
             {
-                if (!_stateWriteFailed) ReportException(exception, "state.write");
+                if (!_stateWriteFailed)
+                {
+                    if (!loggerDisposed) ReportException(exception, "state.write");
+                    else
+                    {
+                        // The log has already been closed; use only the original stderr.
+                        try { Console.Error.WriteLine("Could not write final development state: " + exception.Message); }
+                        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ObjectDisposedException) { }
+                    }
+                }
                 _stateWriteFailed = true;
             }
         }
@@ -489,13 +512,16 @@ public sealed class DevelopmentRuntime : IDisposable
         if (_crashed) return;
         PrepareExit();
         _status = "exited";
-        lock (_stateGate)
+        DevelopmentLogShutdown.WriteExitAndPublish(_log, _options.VersionId, failure =>
         {
-            _latestState["status"] = _status;
-            _latestState["timestampUtc"] = DateTimeOffset.UtcNow;
-        }
-        PersistState();
-        _log?.Write("information", "session.exited", _options.VersionId);
+            lock (_stateGate)
+            {
+                _latestState["status"] = _status;
+                _latestState["timestampUtc"] = DateTimeOffset.UtcNow;
+                _latestState["logFileFailure"] = failure;
+            }
+            PersistState();
+        });
     }
 
     public void Fail(Exception exception)
@@ -508,6 +534,7 @@ public sealed class DevelopmentRuntime : IDisposable
             _latestState["status"] = _status;
             _latestState["timestampUtc"] = DateTimeOffset.UtcNow;
             _latestState["lastError"] = _log?.LastError;
+            _latestState["logFileFailure"] = _log?.FileStorageFailure;
         }
         PersistState();
     }
@@ -536,7 +563,15 @@ public sealed class DevelopmentRuntime : IDisposable
         AppDomain.CurrentDomain.UnhandledException -= OnUnhandledException;
         TaskScheduler.UnobservedTaskException -= OnUnobservedTaskException;
         AppDomain.CurrentDomain.ProcessExit -= OnProcessExit;
-        _log?.Dispose();
+        DevelopmentLogShutdown.DisposeAndPublishFailure(_log, failure =>
+        {
+            lock (_stateGate)
+            {
+                _latestState["logFileFailure"] = failure;
+                _latestState["timestampUtc"] = DateTimeOffset.UtcNow;
+            }
+            PersistState(loggerDisposed: true);
+        });
         _sessionLock?.Dispose();
         Environment.CurrentDirectory = _originalDirectory;
         _disposed = true;

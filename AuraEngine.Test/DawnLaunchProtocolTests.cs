@@ -53,6 +53,32 @@ public sealed class DawnLaunchProtocolTests
     }
 
     [TestMethod]
+    public void IntegratedDawnDefaultsToThisRepositoryButAllowsExplicitLocalOverride()
+    {
+        var repository = RepositoryRoot();
+        var manifest = StudioManifest.Read(Path.Combine(repository, "development", "versions.json"));
+        var dawn = manifest.Versions.Single(v => v.Id == "dawn");
+        Assert.AreEqual(".", dawn.SourceDirectory);
+        Assert.AreEqual("origin/codex/dawn-r2-studio-combined-1126", dawn.GitRef);
+
+        var store = new StudioLocalSources(Path.Combine(_root, "source-settings"));
+        var defaultChoice = store.Choose(repository, dawn);
+        Assert.AreEqual("manifest", defaultChoice.Kind);
+        Assert.AreEqual(Path.GetFullPath(repository), defaultChoice.Directory);
+
+        var local = Path.Combine(_root, "alternate-source");
+        Directory.CreateDirectory(Path.Combine(local, "AuraEngine.DesktopGL"));
+        File.WriteAllText(Path.Combine(local, "AuraEngine.DesktopGL", "AuraEngine.DesktopGL.csproj"), "test");
+        Directory.CreateDirectory(Path.Combine(local, ".git"));
+        store.Set(dawn.Id, local);
+        var overrideChoice = store.Choose(repository, dawn);
+        Assert.AreEqual("local", overrideChoice.Kind);
+        Assert.AreEqual(local, overrideChoice.Directory);
+        store.Clear(dawn.Id);
+        Assert.AreEqual(Path.GetFullPath(repository), store.Choose(repository, dawn).Directory);
+    }
+
+    [TestMethod]
     [DataRow("dawn.new_game")]
     [DataRow("dawn.first_ingot")]
     [DataRow("dawn.automation")]
@@ -199,9 +225,11 @@ public sealed class DawnLaunchProtocolTests
     }
 
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public void ExplicitContinueRecoveryPreservesCorruptMainAndTheGoodBackupInEachMode(bool developer)
+    [DataRow(false, false)]
+    [DataRow(false, true)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public void ExplicitContinueRecoveryPreservesCorruptMainAndTheGoodBackupInEachMode(bool developer, bool nullRegion)
     {
         var catalog = Catalog();
         string path = DawnLaunchState.SavePathFor(Profiles, developer);
@@ -209,17 +237,149 @@ public sealed class DawnLaunchProtocolTests
         var state = DawnLaunchState.CreateNew(catalog, developer);
         store.Save(state); state.PlayerHP = 79; store.Save(state);
         byte[] goodBackup = File.ReadAllBytes(store.BackupPath);
-        File.WriteAllText(path, "{broken current");
+        string broken = "{broken current";
+        if (nullRegion)
+        {
+            var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            node["RegionId"] = null;
+            broken = node.ToJsonString();
+        }
+        File.WriteAllText(path, broken);
         Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.Continue(Profiles, catalog, developer, backup: false));
-        Assert.AreEqual("{broken current", File.ReadAllText(path));
+        Assert.AreEqual(broken, File.ReadAllText(path));
         var recovered = DawnLaunchState.Continue(Profiles, catalog, developer, backup: true);
         Assert.AreEqual(100.0, recovered.PlayerHP);
         Assert.AreEqual(state.SaveId, recovered.SaveId);
         Assert.AreEqual(100.0, new DawnSaveStore(path, catalog).Load().PlayerHP);
         CollectionAssert.AreEqual(goodBackup, File.ReadAllBytes(store.BackupPath));
         string archive = Directory.GetFiles(Path.GetDirectoryName(path)!, "journey.json.corrupt-*").Single();
-        Assert.AreEqual("{broken current", File.ReadAllText(archive));
+        Assert.AreEqual(broken, File.ReadAllText(archive));
         Assert.IsFalse(File.Exists(store.TempPath));
+    }
+
+    [TestMethod]
+    [DataRow(false, "grave_region")]
+    [DataRow(true, "grave_region")]
+    [DataRow(false, "stack_item")]
+    [DataRow(true, "stack_item")]
+    [DataRow(false, "technology")]
+    [DataRow(true, "technology")]
+    [DataRow(false, "quest")]
+    [DataRow(true, "quest")]
+    [DataRow(false, "unique_key")]
+    [DataRow(true, "unique_key")]
+    public void NullNestedReferencesPermitExplicitRecoveryWithoutLosingBackup(bool developer, string defect)
+    {
+        var catalog = Catalog();
+        string path = DawnLaunchState.SavePathFor(Profiles, developer);
+        var store = new DawnSaveStore(path, catalog);
+        var state = DawnLaunchState.CreateNew(catalog, developer);
+        state.Grave = new DawnGraveState { RegionId = "dawn.cave", X = -18, Y = -12, Items = new() { ["dawn.wood"] = 1 } };
+        state.Simulation.Inventory.Slots[0] = new DawnItemStack { ItemId = "dawn.wood", Amount = 1 };
+        store.Save(state); state.PlayerHP = 79; store.Save(state);
+        byte[] backup = File.ReadAllBytes(store.BackupPath);
+        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        var simulation = node["Simulation"]!;
+        if (defect == "grave_region") node["Grave"]!["RegionId"] = null;
+        else if (defect == "stack_item") simulation["Inventory"]!["Slots"]![0]!["ItemId"] = null;
+        else
+        {
+            string field = defect == "technology" ? "UnlockedTech" : defect == "quest" ? "CompletedQuests" : "GrantedUniqueKeys";
+            ((System.Text.Json.Nodes.JsonArray)simulation[field]!).Add((System.Text.Json.Nodes.JsonNode?)null);
+        }
+        string broken = node.ToJsonString(); File.WriteAllText(path, broken);
+        Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.Continue(Profiles, catalog, developer, backup: false));
+        Assert.AreEqual(broken, File.ReadAllText(path));
+        var recovered = DawnLaunchState.Continue(Profiles, catalog, developer, backup: true);
+        Assert.AreEqual(100.0, recovered.PlayerHP);
+        Assert.AreEqual(state.SaveId, recovered.SaveId);
+        CollectionAssert.AreEqual(backup, File.ReadAllBytes(store.BackupPath));
+        string archive = Directory.GetFiles(Path.GetDirectoryName(path)!, "journey.json.corrupt-*").Single();
+        Assert.AreEqual(broken, File.ReadAllText(archive));
+        Assert.AreEqual(100.0, new DawnSaveStore(path, catalog).Load().PlayerHP);
+        Assert.IsFalse(File.Exists(store.TempPath));
+    }
+
+    [TestMethod]
+    [DataRow(false, "device_type")]
+    [DataRow(true, "device_type")]
+    [DataRow(false, "device_region")]
+    [DataRow(true, "device_region")]
+    [DataRow(false, "link_source")]
+    [DataRow(true, "link_source")]
+    [DataRow(false, "link_target")]
+    [DataRow(true, "link_target")]
+    [DataRow(false, "link_item")]
+    [DataRow(true, "link_item")]
+    [DataRow(false, "buffer_item")]
+    [DataRow(true, "buffer_item")]
+    public void NullDeviceLinkAndNonemptyBufferReferencesPermitExplicitRecovery(bool developer, string defect)
+    {
+        var catalog = Catalog();
+        // Seed a complete, validated device network as a fault-injection fixture in each profile mode.
+        var state = DawnCheckpoints.Create("dawn.flight_ready", catalog);
+        if (!developer)
+        {
+            state.RunKind = "normal";
+            state.IsFixture = false;
+            state.CheckpointId = "dawn.new_game";
+        }
+        var buffer = state.Simulation.Links["home.link.ore"].Buffer;
+        buffer.ItemId = "dawn.copper_ore";
+        buffer.Lots.Add(new DawnMaterialLot { Amount = 1 });
+        string path = DawnLaunchState.SavePathFor(Profiles, developer);
+        var store = new DawnSaveStore(path, catalog);
+        store.Save(state); state.PlayerHP = 79; store.Save(state);
+        byte[] backup = File.ReadAllBytes(store.BackupPath);
+        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        var simulation = node["Simulation"]!;
+        var device = simulation["Devices"]!["home.furnace"]!;
+        var link = simulation["Links"]!["home.link.ore"]!;
+        switch (defect)
+        {
+            case "device_type": device["TypeId"] = null; break;
+            case "device_region": device["RegionId"] = null; break;
+            case "link_source": link["SourceId"] = null; break;
+            case "link_target": link["TargetId"] = null; break;
+            case "link_item": link["ItemId"] = null; break;
+            case "buffer_item": link["Buffer"]!["ItemId"] = null; break;
+            default: throw new ArgumentOutOfRangeException(nameof(defect));
+        }
+        string broken = node.ToJsonString();
+        File.WriteAllText(path, broken);
+        byte[] brokenBytes = File.ReadAllBytes(path);
+        Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.Continue(Profiles, catalog, developer, backup: false));
+        CollectionAssert.AreEqual(brokenBytes, File.ReadAllBytes(path));
+        var recovered = DawnLaunchState.Continue(Profiles, catalog, developer, backup: true);
+        Assert.AreEqual(100.0, recovered.PlayerHP);
+        Assert.AreEqual(state.SaveId, recovered.SaveId);
+        CollectionAssert.AreEqual(backup, File.ReadAllBytes(store.BackupPath));
+        string archive = Directory.GetFiles(Path.GetDirectoryName(path)!, "journey.json.corrupt-*").Single();
+        CollectionAssert.AreEqual(brokenBytes, File.ReadAllBytes(archive));
+        Assert.AreEqual(100.0, new DawnSaveStore(path, catalog).Load().PlayerHP);
+        Assert.IsFalse(File.Exists(store.TempPath));
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void EmptyBufferMayStillHaveNullItemId(bool developer)
+    {
+        var catalog = Catalog();
+        var state = DawnCheckpoints.Create("dawn.flight_ready", catalog);
+        if (!developer)
+        {
+            state.RunKind = "normal";
+            state.IsFixture = false;
+            state.CheckpointId = "dawn.new_game";
+        }
+        var buffer = state.Simulation.Links["home.link.ore"].Buffer;
+        Assert.AreEqual(0L, buffer.Amount);
+        buffer.ItemId = null!;
+        var store = new DawnSaveStore(DawnLaunchState.SavePathFor(Profiles, developer), catalog);
+        store.Save(state);
+        var loaded = DawnLaunchState.Continue(Profiles, catalog, developer, backup: false);
+        Assert.IsNull(loaded.Simulation.Links["home.link.ore"].Buffer.ItemId);
     }
 
     [TestMethod]

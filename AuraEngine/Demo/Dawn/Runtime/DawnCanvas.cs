@@ -1,4 +1,5 @@
 using AuraEngine.Framework;
+using AuraEngine.Development;
 using AuraEngine.Framework.Input;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework.Graphics;
@@ -59,6 +60,31 @@ internal sealed class DawnCanvas
         for(int i=0;i<pixels.Length;i++)pixels[i]=col.FromNonPremultiplied(pixels[i].R,pixels[i].G,pixels[i].B,pixels[i].A);
         texture.SetData(pixels);
         _textures.Add(path,texture); return texture;
+    }
+    // Invoked on the game thread after the previous frame has been submitted.
+    // Decode completely before touching the live texture; failed previews keep it.
+    internal void PreviewCloud(byte[] bytes)
+    {
+        CloudPreviewFile.ValidatePng(bytes);
+        Texture2D? next = null;
+        try
+        {
+            using var stream = new MemoryStream(bytes, writable: false);
+            next = Texture2D.FromStream(GameStates.Global.Device, stream);
+            if (next.Width <= 0 || next.Height <= 0 || next.Width > CloudPreviewFile.MaxDimension ||
+                next.Height > CloudPreviewFile.MaxDimension || (long)next.Width * next.Height > CloudPreviewFile.MaxPixels)
+                throw new InvalidDataException("Decoded cloud image exceeds the limit.");
+            var pixels = new col[checked(next.Width * next.Height)];
+            next.GetData(pixels);
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = col.FromNonPremultiplied(pixels[i].R, pixels[i].G, pixels[i].B, pixels[i].A);
+            next.SetData(pixels);
+        }
+        catch { next?.Dispose(); throw; }
+        _textures.TryGetValue(CloudPreviewFile.Asset, out var previous);
+        try { _textures[CloudPreviewFile.Asset] = next!; }
+        catch { next?.Dispose(); throw; }
+        try { previous?.Dispose(); }
+        catch (Exception error) { DevelopmentRuntime.ReportException(error, "cloud-preview.dispose"); }
     }
     public void Box(float x,float y,float w,float h,col color,float depth=.10f)
     {

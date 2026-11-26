@@ -3,8 +3,17 @@ using System.Text;
 
 namespace AuraEngine.DevStudio.Core;
 
+public enum BuildInputStatus { Unknown, Matching, Changed }
+
 public sealed record BuildProvenance(string Commit, string SourceFingerprint, DateTimeOffset BuiltAtUtc, bool DirtySource)
 {
+    public static BuildInputStatus CompareInputs(BuildProvenance? build, string? currentFingerprint)
+    {
+        if (string.IsNullOrWhiteSpace(build?.SourceFingerprint) || string.IsNullOrWhiteSpace(currentFingerprint))
+            return BuildInputStatus.Unknown;
+        return StringComparer.Ordinal.Equals(build.SourceFingerprint, currentFingerprint)
+            ? BuildInputStatus.Matching : BuildInputStatus.Changed;
+    }
     private static readonly HashSet<string> IgnoredDirectories = new(StringComparer.OrdinalIgnoreCase)
     { ".git", ".dev-studio", ".dev-preview", "bin", "obj", "artifacts", ".vs" };
     private static readonly HashSet<string> InputExtensions = new(StringComparer.OrdinalIgnoreCase)

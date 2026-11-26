@@ -1,5 +1,4 @@
 using AuraEngine.DevStudio.Core;
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Windows;
@@ -24,20 +23,26 @@ internal sealed class MainWindow : Window
     private readonly TextBox _errorDetail = Viewer();
     private readonly ListBox _errors = new() { DisplayMemberPath = nameof(ErrorEntry.Title) };
     private readonly TextBlock _status = new();
-    private readonly TextBlock _identity = new();
+    private readonly TextBlock _identity = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _freshness = new() { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
+    private readonly TextBlock _sessionLogWarning = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brush("#FFB59F"), Margin = new Thickness(0, 0, 0, 8), Visibility = Visibility.Collapsed };
+    private readonly TextBlock _gameLogWarning = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brush("#FFB59F"), Margin = new Thickness(0, 0, 0, 8), Visibility = Visibility.Collapsed };
+    private readonly TextBlock _commandLogWarning = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brush("#FFB59F"), Margin = new Thickness(0, 0, 0, 8), Visibility = Visibility.Collapsed };
     private readonly TextBlock _session = new();
     private readonly TextBlock _fps = new();
     private readonly TextBlock _memory = new();
     private readonly TextBlock _scene = new();
     private readonly List<Button> _idleButtons = [];
     private readonly List<Button> _liveButtons = [];
-    private readonly ConcurrentQueue<string> _lines = new();
+    private readonly BoundedUiLog _lines = new();
+    private readonly GameLogFailureMemory _gameLogMemory = new();
     private readonly Dictionary<string, string> _pending = new();
     private readonly HashSet<string> _seenErrors = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private bool _busy;
-    private bool _operationFailed;
+    private readonly OperationFailureStatus _operationFailure = new();
     private bool _closingAfterStop;
+    private long _sourcePreviewGeneration;
     private string? _observedSession;
     private long _logPosition;
     private string _partialLine = "";
@@ -50,14 +55,17 @@ internal sealed class MainWindow : Window
     {
         _controller = new(repositoryRoot);
         _controller.Output += line => _lines.Enqueue(line);
+        _controller.SourceResolved += description => { ++_sourcePreviewGeneration; _identity.Text = description; };
         Title = T("WindowTitle");
         Width = 1280; Height = 850; MinWidth = 1040; MinHeight = 680;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Background = Brush("#0D1422"); Foreground = Brush("#E7EDF7");
         FontFamily = new FontFamily("Microsoft YaHei UI"); FontSize = 13;
         Content = BuildLayout();
-        _versions.SelectionChanged += (_, _) => SelectVersion();
+        _versions.SelectionChanged += async (_, _) => await SelectVersionAsync();
         _errors.SelectionChanged += (_, _) => _errorDetail.Text = (_errors.SelectedItem as ErrorEntry)?.Detail ?? "";
+        _errorDetail.TextWrapping = TextWrapping.Wrap;
+        _errorDetail.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         _buildBefore.Content = T("BuildBefore");
         Closing += async (_, e) =>
         {
@@ -90,6 +98,10 @@ internal sealed class MainWindow : Window
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var header = new Grid { Margin = new Thickness(0, 0, 0, 20) };
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         header.ColumnDefinitions.Add(new ColumnDefinition());
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var title = new StackPanel();
@@ -98,7 +110,13 @@ internal sealed class MainWindow : Window
         title.Children.Add(new TextBlock { Text = T("Subtitle"), Foreground = Brush("#93A4BD"), FontSize = 12 });
         header.Children.Add(title);
         _status.FontSize = 14; _status.Foreground = Brush("#E3BF78"); _status.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetColumn(_status, 1); header.Children.Add(_status); root.Children.Add(header);
+        Grid.SetColumn(_status, 1); header.Children.Add(_status);
+        Grid.SetRow(_sessionLogWarning, 1); Grid.SetColumnSpan(_sessionLogWarning, 2);
+        header.Children.Add(_sessionLogWarning);
+        Grid.SetRow(_gameLogWarning, 2); Grid.SetColumnSpan(_gameLogWarning, 2);
+        header.Children.Add(_gameLogWarning);
+        Grid.SetRow(_commandLogWarning, 3); Grid.SetColumnSpan(_commandLogWarning, 2);
+        header.Children.Add(_commandLogWarning); root.Children.Add(header);
 
         var body = new Grid();
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(310) });
@@ -109,12 +127,24 @@ internal sealed class MainWindow : Window
         sidebar.Children.Add(Label("Version")); sidebar.Children.Add(StyleCombo(_versions));
         _identity.TextWrapping = TextWrapping.Wrap; _identity.Foreground = Brush("#93A4BD"); _identity.FontSize = 11; _identity.Margin = new Thickness(0, 8, 0, 14);
         sidebar.Children.Add(_identity);
+        _freshness.Text = T("BuildInputsNotChecked");
+        _freshness.Foreground = Brush("#E3BF78");
+        _freshness.Margin = new Thickness(0, 0, 0, 4);
+        sidebar.Children.Add(_freshness);
+        sidebar.Children.Add(Button("CheckBuildInputs", RefreshBuildInputsAsync, _liveButtons));
+        sidebar.Children.Add(Button("ChooseLocalSource", ChooseLocalSourceAsync, _idleButtons));
+        sidebar.Children.Add(Button("ClearLocalSource", ClearLocalSourceAsync, _idleButtons));
         sidebar.Children.Add(Label("Node")); sidebar.Children.Add(StyleCombo(_nodes));
         sidebar.Children.Add(Label("Snapshot")); sidebar.Children.Add(StyleCombo(_snapshots));
         _buildBefore.Margin = new Thickness(0, 15, 0, 10); _buildBefore.Foreground = Foreground; sidebar.Children.Add(_buildBefore);
         sidebar.Children.Add(Button("Launch", Launch, _idleButtons, primary: true));
         sidebar.Children.Add(Button("BuildOnly", async () => await _controller.BuildAsync(SelectedVersion()), _idleButtons));
         sidebar.Children.Add(Button("Restart", Restart, _liveButtons));
+        sidebar.Children.Add(Button("PreviewCloud", async () =>
+        {
+            var id = await _controller.PreviewCloudAsync();
+            _pending[id] = "";
+        }, _liveButtons));
         sidebar.Children.Add(Button("Jump", async () => await TrackCommand("navigate", SelectedNode().Id), _liveButtons));
         sidebar.Children.Add(Button("Stop", async () => await _controller.StopAsync(), _liveButtons));
         sidebar.Children.Add(Button("ForceStop", async () =>
@@ -185,8 +215,10 @@ internal sealed class MainWindow : Window
         var version = SelectedVersion();
         var node = SelectedNode();
         var snapshot = (_snapshots.SelectedItem as SnapshotChoice)?.Name;
-        await _controller.LaunchAsync(version, node, _buildBefore.IsChecked == true, snapshot);
-        _identity.Text = version.Title + "\n" + _controller.BuildDescription + "\n" + _controller.SourceDirectory;
+        _freshness.Text = T("BuildInputsChecking");
+        try { await _controller.LaunchAsync(version, node, _buildBefore.IsChecked == true, snapshot); }
+        catch { _freshness.Text = T("BuildInputsNotChecked"); throw; }
+        ShowLaunchIdentity(version);
     }
 
     private async Task Restart()
@@ -197,8 +229,37 @@ internal sealed class MainWindow : Window
         // Capture the completed profile before rebuilding. Its name is unique; no prior state is overwritten.
         var temporaryName = "restart_" + DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff");
         _controller.Capture(temporaryName);
-        await _controller.LaunchAsync(SelectedVersion(), SelectedNode(), _buildBefore.IsChecked == true, temporaryName);
+        var version = SelectedVersion();
+        _freshness.Text = T("BuildInputsChecking");
+        try { await _controller.LaunchAsync(version, SelectedNode(), _buildBefore.IsChecked == true, temporaryName); }
+        catch { _freshness.Text = T("BuildInputsNotChecked"); throw; }
+        ShowLaunchIdentity(version);
         RefreshSnapshots();
+    }
+
+    private void ShowLaunchIdentity(StudioVersion version)
+    {
+        _identity.Text = version.Title + "\n" + _controller.BuildDescription + "\n" + _controller.SourceDirectory;
+        ShowBuildInputs(_controller.LastBuildInputStatus);
+    }
+
+    private async Task RefreshBuildInputsAsync()
+    {
+        _freshness.Text = T("BuildInputsChecking");
+        ShowBuildInputs(await _controller.CheckLaunchedInputsAsync());
+    }
+
+    private void ShowBuildInputs(BuildInputStatus status)
+    {
+        var key = status switch
+        {
+            BuildInputStatus.Matching => "BuildInputsMatch",
+            BuildInputStatus.Changed => "BuildInputsChanged",
+            _ => "BuildInputsUnknown"
+        };
+        _freshness.Foreground = Brush(status == BuildInputStatus.Matching ? "#8DDED2" : "#E3BF78");
+        _freshness.Text = T(key) + "\n" + string.Format(T("BuildInputsCheckedAt"), _controller.LastBuildInputCheckedAt.ToString("MM-dd HH:mm:ss"));
+        _freshness.ToolTip = T("BuildInputsScope");
     }
 
     private async Task TrackCommand(string type, string? node = null)
@@ -207,13 +268,49 @@ internal sealed class MainWindow : Window
         _pending[id] = "";
     }
 
-    private void SelectVersion()
+    private async Task ChooseLocalSourceAsync()
+    {
+        var version = SelectedVersion();
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = T("ChooseLocalSourceDialog"), Multiselect = false };
+        if (dialog.ShowDialog(this) != true) return;
+        var source = await _controller.InspectLocalSourceAsync(dialog.FolderName);
+        var confirmation = string.Format(T("ConfirmLocalSource"), version.Title, source.Directory, source.Branch, source.Commit);
+        if (MessageBox.Show(this, confirmation, T("ConfirmLocalSourceTitle"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        await _controller.SetLocalSourceAsync(version, source.Directory);
+        await RefreshSourcePreviewAsync(version);
+    }
+
+    private async Task ClearLocalSourceAsync()
+    {
+        var version = SelectedVersion();
+        _controller.ClearLocalSource(version);
+        await RefreshSourcePreviewAsync(version);
+    }
+
+    private async Task SelectVersionAsync()
     {
         if (_versions.SelectedItem is not StudioVersion version) return;
-        _nodes.ItemsSource = version.Nodes;
-        _nodes.SelectedIndex = 0;
-        _identity.Text = version.SourceDirectory ?? version.GitRef;
-        RefreshSnapshots();
+        _freshness.Text = T("BuildInputsNotChecked");
+        try
+        {
+            _nodes.ItemsSource = version.Nodes;
+            _nodes.SelectedIndex = 0;
+            RefreshSnapshots();
+            await RefreshSourcePreviewAsync(version);
+        }
+        catch (Exception error) { _identity.Text = T("SourcePreviewFailed") + "\n" + error.Message; }
+    }
+
+    private async Task RefreshSourcePreviewAsync(StudioVersion version)
+    {
+        var generation = ++_sourcePreviewGeneration;
+        _identity.Text = T("SourceChecking");
+        string description;
+        try { description = await _controller.DescribeSourceAsync(version); }
+        catch (Exception error) { description = T("SourcePreviewFailed") + "\n" + error.Message; }
+        // A slower previous selection must not replace the current selection or a running session.
+        if (generation == _sourcePreviewGeneration && ReferenceEquals(_versions.SelectedItem, version) && !_controller.IsRunning)
+            _identity.Text = description;
     }
 
     private void RefreshSnapshots()
@@ -226,20 +323,43 @@ internal sealed class MainWindow : Window
 
     private void Refresh()
     {
+        // A failed or missing read must never retain the previous session's warning as current.
+        _gameLogWarning.Visibility = Visibility.Collapsed;
+        _gameLogWarning.Text = "";
+        _gameLogWarning.ToolTip = null;
         try
         {
+            var previousContext = new RuntimeControllerContext(_controller.SessionDirectory, _controller.ProcessId, false,
+                _controller.ExitCode, _controller.ActiveVersion?.DevelopmentProtocol, _controller.ActiveVersion?.Id);
+            ShowGameLogWarning(_gameLogMemory.BeforeRead(previousContext));
             _controller.UpdateExitCode();
             var running = _controller.IsRunning;
             foreach (var button in _idleButtons) button.IsEnabled = !_busy && !running;
             foreach (var button in _liveButtons) button.IsEnabled = !_busy && running;
             _versions.IsEnabled = !_busy && !running; _snapshots.IsEnabled = !_busy && !running;
             _nodes.IsEnabled = !_busy;
-            _status.Text = _busy ? T("Working") : _operationFailed ? T("OperationFailed") : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
-            while (_lines.TryDequeue(out var line)) _log.AppendText(line + Environment.NewLine);
+            var logFailures = _controller.SessionLogFailures;
+            var details = new[] { logFailures?.StandardOutput, logFailures?.StandardError }
+                .Where(failure => failure is not null).Select(failure => failure!.Path + " — " + failure.Message).ToArray();
+            var failedStreams = new[] { logFailures?.StandardOutput is null ? null : "运行日志（stdout）", logFailures?.StandardError is null ? null : "错误日志（stderr）" }
+                .Where(stream => stream is not null);
+            _sessionLogWarning.Visibility = details.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            _sessionLogWarning.Text = details.Length == 0 ? "" : string.Format(T("SessionLogWarningSummary"), string.Join(" / ", failedStreams));
+            _sessionLogWarning.ToolTip = details.Length == 0 ? null : string.Join("\n", details);
+            var commandIssue = _controller.LastCommandLogIssue;
+            _commandLogWarning.Visibility = commandIssue is null ? Visibility.Collapsed : Visibility.Visible;
+            _commandLogWarning.Text = commandIssue is null ? "" : T("CommandLogIncomplete");
+            _commandLogWarning.ToolTip = commandIssue is null ? null : commandIssue.Path + "\n" + commandIssue.Message;
+            _status.Text = _busy ? T("Working") : _operationFailure.HasFailure ? T(_operationFailure.ResourceKey!) : running ? T("Running") : _controller.ExitCode is int exit ? T("Exited") + " " + exit : T("Idle");
+            var batch = _lines.Drain(64);
+            var display = new List<string>(batch.Lines.Count + 1);
+            if (batch.DroppedCount > 0) display.Add(string.Format(T("UiLogDropped"), batch.DroppedCount));
+            display.AddRange(batch.Lines);
+            if (display.Count > 0) _log.AppendText(string.Join(Environment.NewLine, display) + Environment.NewLine);
             if (_log.Text.Length > 200_000) _log.Text = _log.Text[^150_000..];
             _log.ScrollToEnd();
             var session = _controller.SessionDirectory;
-            if (session is null) { _data.Text = T("DataHint"); ApplyRuntimeSummary(null); return; }
+            if (session is null) { _gameLogMemory.Clear(); _data.Text = T("DataHint"); ApplyRuntimeSummary(null); return; }
             _session.Text = session; _session.ToolTip = session;
             if (_observedSession != session)
             {
@@ -247,7 +367,15 @@ internal sealed class MainWindow : Window
                 _pending.Clear(); _seenErrors.Clear(); _errors.Items.Clear(); _errorDetail.Clear();
                 ApplyRuntimeSummary(null);
             }
-            var state = StudioController.ReadSharedJson(Path.Combine(session, "state.json"));
+            JsonElement? state = null, metadata = null;
+            try { state = StudioController.ReadSharedJson(Path.Combine(session, "state.json")); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { AddError(new(T("RefreshError"), error.ToString(), null, 0)); }
+            try { metadata = StudioController.ReadSharedJson(Path.Combine(session, "session.json")); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { AddError(new(T("RefreshError"), error.ToString(), null, 0)); }
+            var context = new RuntimeControllerContext(session, _controller.ProcessId, running,
+                _controller.ExitCode, _controller.ActiveVersion?.DevelopmentProtocol, _controller.ActiveVersion?.Id);
+            var gameLogFailure = _gameLogMemory.Observe(state, metadata, context, DateTimeOffset.UtcNow);
+            ShowGameLogWarning(gameLogFailure);
             if (state is JsonElement value)
             {
                 var formatted = JsonSerializer.Serialize(value, StudioManifest.JsonOptions);
@@ -268,11 +396,24 @@ internal sealed class MainWindow : Window
                 if (_pending[id] == status) continue;
                 _pending[id] = status;
                 _lines.Enqueue(T("CommandResult") + " " + id + " " + status);
-                if (status is "complete" or "error") _pending.Remove(id);
+                if (status == "outcome-unknown") _lines.Enqueue(T("CloudPreviewOutcomeUnknown"));
+                if (status is "complete" or "error" or "outcome-unknown") _pending.Remove(id);
                 if (status == "error") AddError(new(T("CommandRejected"), item.ToString(), null, 0));
             }
         }
         catch (Exception error) { _lastState = ""; ApplyRuntimeSummary(null); AddError(new(T("RefreshError"), error.ToString(), null, 0)); }
+    }
+
+    private void ShowGameLogWarning(GameLogFailure? failure)
+    {
+        _gameLogWarning.Visibility = failure is null ? Visibility.Collapsed : Visibility.Visible;
+        _gameLogWarning.Text = failure is null ? "" : T(failure.Freshness switch
+        {
+            GameLogFailureFreshness.Live => "GameLogFailureCurrent",
+            GameLogFailureFreshness.LastSnapshot => "GameLogFailureSnapshot",
+            _ => "GameLogFailureUnavailable"
+        });
+        _gameLogWarning.ToolTip = failure is null ? null : failure.Path + "\n" + failure.Error;
     }
 
     private void ApplyRuntimeSummary(JsonElement? state)
@@ -322,7 +463,7 @@ internal sealed class MainWindow : Window
         _fps.Text = summary.CanShowLiveMetrics && summary.Fps is double fps ? fps.ToString("F1") : "—";
         _memory.Text = summary.CanShowLiveMetrics && summary.ManagedMemoryBytes is double memory ? (memory / 1048576).ToString("F0") + " MB" : "—";
         _scene.Text = summary.CanShowLiveMetrics ? summary.Scene ?? "—" : "—";
-        if (summary.CanShowLiveMetrics && !_busy && !_operationFailed && (summary.RuntimeStatus is "loading" or "running" or "stopping" or "starting"))
+        if (summary.CanShowLiveMetrics && !_busy && !_operationFailure.HasFailure && (summary.RuntimeStatus is "loading" or "running" or "stopping" or "starting"))
             _status.Text = RuntimeStatus(summary.RuntimeStatus);
     }
 
@@ -364,14 +505,15 @@ internal sealed class MainWindow : Window
     private async Task Guard(Func<Task> action)
     {
         if (_busy) return;
-        _operationFailed = false;
+        _operationFailure.Clear();
         _busy = true; Refresh();
         try { await action(); }
         catch (Exception error)
         {
-            _operationFailed = true;
-            _lines.Enqueue(error.ToString()); AddError(new(T("OperationFailed"), error.ToString(), null, 0));
-            _status.Text = T("OperationFailed");
+            _operationFailure.Record(error);
+            var title = error is CloudPreviewPreparationException ? "云海预览未发送 · 检查图片与目录" : T("OperationFailed");
+            _lines.Enqueue(error.ToString()); AddError(new(title, error.ToString(), null, 0));
+            _status.Text = T(_operationFailure.ResourceKey!);
         }
         finally { _busy = false; Refresh(); }
     }
