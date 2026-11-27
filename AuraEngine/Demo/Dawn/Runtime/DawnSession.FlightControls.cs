@@ -7,6 +7,7 @@ namespace AuraEngine.Demo.Dawn.Runtime;
 
 public sealed partial class DawnSession
 {
+    private readonly DawnFlightPreparation _flightPreparation=new();
     private double? _flightMouseLaneTarget;
     private double _flightMouseSpeed=1;
     private bool _flightControlsReturning;
@@ -18,6 +19,20 @@ public sealed partial class DawnSession
         _flightMouseSpeed=1;
         _flightControlsReturning=_flightReturning;
         _flightControlsOrigin=_flightOrigin;_flightControlsTarget=_flightTarget;
+    }
+    private void DrawFlightPreparation()
+    {
+        UiTextBlock(DawnText.Get("FlightPreparationHelp"),220,448,820,1,DawnCanvas.Muted,1);
+        void Choice(string key,DawnFlightLane lane,float x)
+        {
+            string label=DawnText.Get(key);
+            if(_flightPreparation.Choice==lane)label=DawnText.Format("FlightSelectedControl",label);
+            else if(_flightPreparation.Choice is null&&lane==DawnFlightLane.Center)label=DawnText.Get("FlightPreparationDefault");
+            UiButton(label,x,478,180,()=>_flightPreparation.Select(lane));
+        }
+        Choice("FlightLaneLeft",DawnFlightLane.Left,220);
+        Choice("FlightLaneCenter",DawnFlightLane.Center,410);
+        Choice("FlightLaneRight",DawnFlightLane.Right,600);
     }
     private void DrawFlightControls()
     {

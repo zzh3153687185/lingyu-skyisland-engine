@@ -200,6 +200,12 @@ public sealed partial class DawnSession
             case "links":DrawLinks();break;
             case "dialogue":
                 _canvas.Text(DawnText.Get(_dialogue[_dialogueIndex]),225,200,1.2f);
+                if(IsFirstRidgeArrivalPrompt())
+                {
+                    bool targetAvailable=RidgeArrivalGuardian() is not null;
+                    UiTextBlock(DawnText.Get(targetAvailable?"RidgeEngageHelp":"RidgeEngageUnavailable"),225,475,820,1,DawnCanvas.Muted,2);
+                    UiButton(DawnText.Get("RidgeEngageButton"),225,540,440,EngageRidgeArrivalGuardian,targetAvailable);
+                }
                 UiButton(DawnText.Get("NextDialogue"),710,540,320,AdvanceDialogue);break;
             case "pause":
                 _canvas.Text(DawnText.Get("PauseDescription"),220,180,1.1f);
@@ -219,7 +225,8 @@ public sealed partial class DawnSession
                 UiTextBlock(DawnText.Format("FlightHelp",_sim.State.BatteryEnergy,_sim.FlightEnergyCost,required),220,180,820,1.1f,maxLines:7);
                 UiTextBlock(DawnText.Get(requireReturnReserve?"FlightOutboundReserve":"FlightInboundReserve"),220,350,820,1,DawnCanvas.Jade,2);
                 if(!check.Success)UiTextBlock(DawnText.Get("Error_"+check.Code),220,405,820,1,DawnCanvas.Amber,2);
-                UiButton(DawnText.Get("Takeoff"),220,490,340,StartFlight,check.Success);break;
+                DrawFlightPreparation();
+                UiButton(DawnText.Get("Takeoff"),220,550,340,StartFlight,check.Success);break;
             }
             case "flight_abort":
             {

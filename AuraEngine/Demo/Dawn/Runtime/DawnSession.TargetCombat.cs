@@ -63,6 +63,32 @@ public sealed partial class DawnSession
             enemy=>ClearLine(position,new vec2((float)enemy.X,(float)enemy.Y)));
     }
 
+    internal static DawnEnemyState? FindRidgeArrivalGuardian(IEnumerable<DawnEnemyState> enemies,vec2 position,Func<DawnEnemyState,bool> canTarget)
+        =>DawnMap.Area(position.X)=="dawn.ridge"
+            ?FindNearestCombatTarget(enemies.Where(e=>e.TypeId=="dawn.enemy.guardian"),position,canTarget):null;
+
+    private bool IsFirstRidgeArrivalPrompt()=>_overlay=="dialogue"&&_firstRidgeArrivalPrompt&&
+        _dialogueIndex==_dialogue.Length-1&&_save.RidgeArrived&&!_flying&&
+        _save.PlayerHP>0&&DawnMap.Area(Position.X)=="dawn.ridge";
+
+    private DawnEnemyState? RidgeArrivalGuardian()
+    {
+        vec2 position=Position;
+        return FindRidgeArrivalGuardian(_save.EnemyStates.Values,position,
+            enemy=>ClearLine(position,new vec2((float)enemy.X,(float)enemy.Y)));
+    }
+
+    private void EngageRidgeArrivalGuardian()
+    {
+        if(!IsFirstRidgeArrivalPrompt())return;
+        AdvanceDialogue();
+        if(!CanUseMouseNavigation())return;
+        // Closing the dialogue clears old intents; query the actual living guardian again.
+        var target=RidgeArrivalGuardian();
+        if(target is null){Toast(DawnText.Get("TargetCombatNoNearby"));return;}
+        BeginTargetCombat(target);
+    }
+
     private void SelectNearestCombatTarget()
     {
         if(!CanUseMouseNavigation())return;

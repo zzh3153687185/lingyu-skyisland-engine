@@ -198,6 +198,11 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="ToolbarBookShort" xml:space="preserve"><value>书册 B</value></data>
   <data name="PlacementReady" xml:space="preserve"><value>可放置：左键确认；右键或 Esc 取消。</value></data>
   <data name="PlacementFootprint" xml:space="preserve"><value>{0}　占地 {1}×{2}　位置 ({3},{4})</value></data>
+  <data name="FlightPreparationHelp" xml:space="preserve"><value>预设起飞后的航道（飞行中可再次改变）。</value></data>
+  <data name="FlightPreparationDefault" xml:space="preserve"><value>默认 居中</value></data>
+  <data name="RidgeEngageUnavailable" xml:space="preserve"><value>当前没有可锁定的守卫；继续后可按正常方式靠近并寻找目标。</value></data>
+  <data name="RidgeEngageHelp" xml:space="preserve"><value>迎战会立即锁定当前可达守卫，自动接近并攻击；战斗仍会受伤。也可继续自行行动。</value></data>
+  <data name="RidgeEngageButton" xml:space="preserve"><value>锁定守卫并迎战</value></data>
   <data name="FlightMouseHelp" xml:space="preserve"><value>点击选择航道和速度；键盘 A/D/W/S 优先。</value></data>
   <data name="FlightLaneLabel" xml:space="preserve"><value>航道</value></data>
   <data name="FlightLaneLeft" xml:space="preserve"><value>左避</value></data>
