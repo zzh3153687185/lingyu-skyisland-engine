@@ -68,6 +68,37 @@ public sealed class DawnCombatTargetSelectionTests
     }
 
     [TestMethod]
+    public void ArrivalPromptSelectsOnlyALivingVisibleGuardianOnTheRidgeWithinEightTiles()
+    {
+        var mossling=Enemy("moss",61);
+        var guardian=Enemy("guardian",68);
+        guardian.TypeId="dawn.enemy.guardian";
+        var targets=new[]{mossling,guardian};
+        Vector2 arrival=new(60,0);
+        Assert.AreSame(guardian,DawnSession.FindRidgeArrivalGuardian(targets,arrival,_=>true));
+        Assert.IsNull(DawnSession.FindRidgeArrivalGuardian(targets,arrival,e=>e.Id!="guardian"));
+        guardian.X=68.001;
+        Assert.IsNull(DawnSession.FindRidgeArrivalGuardian(targets,arrival,_=>true));
+        guardian.X=67;guardian.Defeated=true;
+        Assert.IsNull(DawnSession.FindRidgeArrivalGuardian(targets,arrival,_=>true));
+        guardian.Defeated=false;guardian.HP=0;
+        Assert.IsNull(DawnSession.FindRidgeArrivalGuardian(targets,arrival,_=>true));
+    }
+
+    [TestMethod]
+    public void ArrivalPromptRejectsOtherAreasAndRequeriesWithoutMutatingData()
+    {
+        var guardian=Enemy("guardian",44);guardian.TypeId="dawn.enemy.guardian";
+        Assert.IsNull(DawnSession.FindRidgeArrivalGuardian(new[]{guardian},new Vector2(43,0),_=>true));
+        guardian.X=67;
+        string before=JsonSerializer.Serialize(guardian);
+        Assert.AreSame(guardian,DawnSession.FindRidgeArrivalGuardian(new[]{guardian},new Vector2(60,0),_=>true));
+        Assert.AreEqual(before,JsonSerializer.Serialize(guardian));
+        guardian.X=69;
+        Assert.IsNull(DawnSession.FindRidgeArrivalGuardian(new[]{guardian},new Vector2(60,0),_=>true));
+    }
+
+    [TestMethod]
     public void EachQueryUsesCurrentPositionsAndDeathsAndDoesNotMutateEnemyData()
     {
         var first=Enemy("first",2);var second=Enemy("second",4);var targets=new[]{first,second};

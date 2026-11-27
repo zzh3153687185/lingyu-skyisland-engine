@@ -53,7 +53,7 @@ public sealed partial class DawnSession
             if(result.Success){_save.TalismanClaimed=true;Dialogue(new[]{"DialogueTalisman"},Save);}else Result(result);return;
         }
         if(Distance(18,-18,Position)<2){SetOverlay("portal");return;}
-        if(Distance(27,0,Position)<2||Distance(60,0,Position)<2){SetOverlay("flight");return;}
+        if(Distance(27,0,Position)<2||Distance(60,0,Position)<2){_flightPreparation.Open();SetOverlay("flight");return;}
         if(Distance(150,0,Position)<2&&_save.ChapterComplete){Dialogue(new[]{"DialogueArrival"},()=>SetOverlay("ending"));return;}
         string? device=NearbyDevice();
         if(device is not null){_selectedDevice=device;SetOverlay("device");return;}
@@ -187,7 +187,7 @@ public sealed partial class DawnSession
         var result=_sim.TryReserveFlightEnergy(requireReturnReserve);if(!result.Success){Result(result);return;}
         _flightDeparture=Position;_flightReservedEnergy=before-_sim.State.BatteryEnergy;
         _flightOrigin=Position;_flightTarget=Position.X>48?new vec2(27,0):new vec2(60,0);
-        _flying=true;_flightReturning=false;_flightProgress=0;_flightLane=0;ResetFlightControls();SetOverlay("");Save();
+        _flying=true;_flightReturning=false;_flightProgress=0;_flightLane=0;ResetFlightControls();_flightMouseLaneTarget=_flightPreparation.Consume();SetOverlay("");Save();
         _audio.Play(DawnAudioCue.FlightTakeoff);
     }
     private DawnActionResult CheckFlightReturn()
@@ -226,7 +226,7 @@ public sealed partial class DawnSession
         {
             bool firstArrival=!_save.RidgeArrived;
             _save.RidgeArrived=true;_sim.RecordGameplayEvent("flight_arrival","dawn.ridge");_sim.RecordDiscovery("dawn.ridge",true);
-            if(firstArrival)Dialogue(new[]{"DialogueGuardian"});
+            if(firstArrival)Dialogue(new[]{"DialogueGuardian"},firstRidgeArrival:true);
         }
         Save();
     }

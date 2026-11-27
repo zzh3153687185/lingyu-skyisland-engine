@@ -141,12 +141,13 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     {
         string previous=_overlayBeforePause;_overlayBeforePause="";SetOverlay(previous);
     }
-    private void Dialogue(string[] keys,Action? done=null)
-    {_dialogue=keys;_dialogueIndex=0;_dialogueDone=done;SetOverlay("dialogue");}
+    private bool _firstRidgeArrivalPrompt;
+    private void Dialogue(string[] keys,Action? done=null,bool firstRidgeArrival=false)
+    {_dialogue=keys;_dialogueIndex=0;_dialogueDone=done;_firstRidgeArrivalPrompt=firstRidgeArrival;SetOverlay("dialogue");}
     private void AdvanceDialogue()
     {
         if(++_dialogueIndex<_dialogue.Length)return;
-        SetOverlay("");_dialogueDone?.Invoke();_dialogueDone=null;
+        _firstRidgeArrivalPrompt=false;SetOverlay("");_dialogueDone?.Invoke();_dialogueDone=null;
     }
     public override void Update(IFrameEventArgs args)
     {
