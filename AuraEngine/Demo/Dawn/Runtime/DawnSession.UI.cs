@@ -82,8 +82,10 @@ public sealed partial class DawnSession
     {
         DrawQaPauseBadge();
         if(_toastTime<=0)return;
-        _canvas.Box(195,647,890,40,new col(15,29,33,248),.002f);
-        _canvas.Text(_toast,210,659,.9f,DawnCanvas.Amber,.001f);
+        float fade=_reduceLocatorMotion?1:Math.Clamp((float)Math.Min((4-_toastTime)/.12,_toastTime/.22),0,1);
+        _canvas.Box(0,685,1280,35,new col(15,29,33,248)*fade,.002f);
+        _canvas.Box(18,692,3,20,DawnCanvas.Amber*fade,.0015f);
+        _canvas.Text(FitUiText(_toast,1210),32,694,1,DawnCanvas.Ink*fade,.001f);
     }
     private vec2 Project(double x,double y)
     {
@@ -110,22 +112,28 @@ public sealed partial class DawnSession
         DrawPlacementPreview(placement);
         DrawCombatAndTravel();
         DrawTargetCombat(combat.Enemy,combat.Candidate);
-        _canvas.Box(18,18,330,90,new col(12,28,32,235));
-        _canvas.Text(DawnText.Get("Title"),32,28,1.4f,DawnCanvas.Jade);
+        _canvas.Skin("panel_soft",18,18,330,178,.10f);
+        _canvas.Text(DawnText.Get("Region_"+DawnMap.Region(Position.X,Position.Y)),32,28,1.35f,DawnCanvas.Jade);
         _canvas.Text(DawnText.Format("Health",Math.Ceiling(_save.PlayerHP)),32,59);
         _canvas.Box(32,86,280,6,new col(55,51,48));_canvas.Box(32,86,(float)_save.PlayerHP*2.8f,6,new col(192,104,88));
         var pool=_sim.State.EnergyPools.GetValueOrDefault(DawnMap.Area(Position.X));
-        _canvas.Box(18,120,330,76,new col(12,28,32,235));
-        _canvas.Text(DawnText.Format("Energy",pool?.Stored??0,pool?.SupplyPerSecond??0,pool?.DemandPerSecond??0),32,132,.9f);
-        _canvas.Text(DawnText.Format("Battery",_sim.State.BatteryEnergy),32,162,.9f,DawnCanvas.Jade);
+        _canvas.Box(32,103,302,1,new col(72,96,90));
+        _canvas.Text(DawnText.Format("Energy",pool?.Stored??0,pool?.SupplyPerSecond??0,pool?.DemandPerSecond??0),32,116,1);
+        _canvas.Text(DawnText.Format("Battery",_sim.State.BatteryEnergy),32,146,1,DawnCanvas.Jade);
+        for(int i=0;i<5;i++)
+        {
+            float fill=Math.Clamp((float)(_sim.State.BatteryEnergy/DawnSimulation.BatteryCapacity)*5-i,0,1);
+            _canvas.Box(32+i*60,174,55,5,new col(47,63,60));
+            if(fill>0)_canvas.Box(32+i*60,174,55*fill,5,DawnCanvas.Jade,.08f);
+        }
         var quest=_catalog.Quests.Values.FirstOrDefault(q=>!_sim.State.CompletedQuests.Contains(q.Id));
         var questArea=productionPanel?DawnHudLayout.DevicePanelQuest:DawnHudLayout.Quest;
-        _canvas.Box(questArea.X,questArea.Y,questArea.Width,questArea.Height,new col(12,28,32,235));
+        _canvas.Skin("panel_soft",questArea.X,questArea.Y,questArea.Width,questArea.Height,.10f);
         _canvas.Text(FitUiText(quest?.Name??DawnText.Get("ChapterComplete"),questArea.Width-36,1.1f),questArea.X+18,questArea.Y+14,1.1f,DawnCanvas.Amber);
         if(quest is not null)
             UiTextBlock(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),questArea.X+18,questArea.Y+47,questArea.Width-36,1,DawnCanvas.Ink,4,.05f);
         _canvas.Box(0,685,1280,35,new col(12,28,32,235));
-        _canvas.Text(DawnText.Get("ControlsFooter"),20,697,.9f,DawnCanvas.Muted);
+        if(_toastTime<=0)_canvas.Text(DawnText.Get("ControlsFooter"),20,697,.9f,DawnCanvas.Muted);
         DrawQuickbar();
         if(_overlay.Length==0)
         {
@@ -135,7 +143,9 @@ public sealed partial class DawnSession
             string[] keys={"ToolbarInventory","ToolbarCraft","ToolbarBookShort","ToolbarMap","ToolbarLinks","ToolbarPause"};
             string[] panels={"inventory","craft","book","map","links","pause"};
             for(int i=0;i<keys.Length;i++){string panel=panels[i];UiButton(DawnText.Get(keys[i]),368+i*87,18,82,()=>{if(panel=="pause")PauseSession();else SetOverlay(panel=="book"&&!_save.BookAcquired?"controls":panel);},!_flying||panel=="pause");}
-            UiButton(DawnText.Get("ToolbarInteract"),1020,639,242,Interact,!_flying&&_placingType is null&&!_linkingMode);
+            bool canInteract=!_flying&&_placingType is null&&!_linkingMode;
+            UiButton(DawnText.Get("ToolbarInteract"),1020,639,242,Interact,canInteract);
+            _canvas.Picture("Demo/Dawn/Art/UI/ui_interact.png",1220,645,24,24,canInteract?col.White:col.White*.45f,.035f);
             UiButton(DawnText.Get("ToolbarBerry"),18,639,148,()=>Eat("dawn.berry"),!_flying);
             UiButton(DawnText.Get("ToolbarMedicine"),176,639,148,()=>Eat("dawn.healing_paste"),!_flying);
         }
@@ -176,9 +186,11 @@ public sealed partial class DawnSession
             return;
         }
         _canvas.Box(0,0,1280,720,new col(4,13,18,185),.025f);
-        _canvas.Box(190,76,900,565,new col(17,34,39,250),.022f);
+        _canvas.Skin("panel",190,76,900,565,.022f);
         _canvas.Box(190,76,900,3,DawnCanvas.Jade,.020f);
-        _canvas.Text(DawnText.Get("Panel_"+_overlay),216,98,1.5f,DawnCanvas.Jade,.015f);
+        bool pageIcon=_overlay is "inventory" or "craft" or "book" or "links" or "map" or "pause";
+        if(pageIcon)_canvas.Picture("Demo/Dawn/Art/UI/ui_"+_overlay+".png",214,94,32,32,depth:.015f);
+        _canvas.Text(DawnText.Get("Panel_"+_overlay),pageIcon?256:216,98,1.5f,DawnCanvas.Jade,.015f);
         if(_overlay is not "dialogue" and not "dead")UiButton(DawnText.Get("Close"),940,94,120,()=>{if(_overlay=="pause")ResumeSession();else SetOverlay("");});
         switch(_overlay)
         {
@@ -254,7 +266,7 @@ public sealed partial class DawnSession
         for(int i=0;i<12&&_inventoryPage*12+i<inventory.Slots.Count;i++)
         {
             int row=i/4,column=i%4;float x=220+column*210,y=154+row*122;
-            var stack=inventory.Slots[_inventoryPage*12+i];_canvas.Box(x,y,200,112,new Color(29,51,52),.018f);
+            var stack=inventory.Slots[_inventoryPage*12+i];_canvas.Skin(stack is null?"slot_empty":"slot",x,y,200,112,.018f);
             if(stack is null)continue;
             bool icon=_canvas.ItemIcon(stack.ItemId,x+8,y+8,40,40);
             UiTextBlock(_catalog.Items[stack.ItemId].Name,x+(icon?56:8),y+7,icon?136:184,1,maxLines:2,depth:.012f);
@@ -367,10 +379,10 @@ public sealed partial class DawnSession
         var slots=_sim.Inventory.Capture().Slots;
         for(int i=0;i<8;i++)
         {
-            int index=i;float x=350+i*76,y=639;
-            _canvas.Box(x,y,70,45,index==_handSlot?new Color(47,83,75):new Color(18,37,41,235));
+            int index=i;float x=344+i*82,y=639;
+            _canvas.Skin(index==_handSlot?"btn_selected":slots[i] is null?"slot_empty":"slot",x,y,76,45,.08f);
             _canvas.Text((i+1).ToString(),x+5,y+3,.65f,DawnCanvas.Amber);
-            if(_overlay.Length==0)_canvas.HitArea(x,y,70,45,()=>{_handSlot=index;Save();});
+            if(_overlay.Length==0)_canvas.HitArea(x,y,76,45,()=>{_handSlot=index;Save();});
             var item=slots[i];if(item is null)continue;
             _canvas.ItemIcon(item.ItemId,x+24,y+1,22,18,depth:.05f);
             string name=FitUiText(_catalog.Items[item.ItemId].Name,64);
@@ -511,11 +523,41 @@ public sealed partial class DawnSession
         var result=_sim.TryFeedDevice(chest.Id,itemId,amount);
         ReportUiAction(result,DawnText.Format(amount<requested?"StorageDepositedPartial":"StorageDeposited",_catalog.Items[itemId].Name,result.Amount));
     }
+    private readonly record struct SurveyStrip(int X,int Y,int Width,bool Copper);
+    private readonly List<SurveyStrip> _survey=BuildSurvey();
+
+    private static List<SurveyStrip> BuildSurvey()
+    {
+        var strips=new List<SurveyStrip>();
+        for(int y=-25;y<DawnMap.SouthLimit;y++)
+        {
+            for(int x=-38;x<166;)
+            {
+                if(!DawnMap.IsGround(x+.5,y+.5)){x++;continue;}
+                int start=x;
+                bool ore=DawnMap.CopperDeposit(x,y);
+                do { x++; } while(x<166 && DawnMap.IsGround(x+.5,y+.5) && DawnMap.CopperDeposit(x,y)==ore);
+                strips.Add(new(start,y,x-start,ore));
+            }
+        }
+        return strips;
+    }
     private void DrawMap()
     {
+        const int tile=4, originX=391, originY=300;
+        _canvas.Box(216,155,848,374,new col(19,37,42),.020f);
+        var grid=new col(32,51,54);
+        for(int x=originX-4*40;x<1064;x+=40)_canvas.Box(x,155,1,374,grid,.019f);
+        for(int y=originY-3*40;y<529;y+=40)_canvas.Box(216,y,848,1,grid,.019f);
+        foreach(var band in _survey)
+        {
+            int x=originX+band.X*tile,y=originY+band.Y*tile,w=band.Width*tile;
+            _canvas.Box(x,y+3,w,tile,new col(34,54,57),.018f);
+            _canvas.Box(x,y,w,tile,band.Copper?new col(171,121,71):new col(61,91,77),.016f);
+        }
         foreach(var anchor in State.DawnMapAnchors.All.Where(p=>!p.Key.StartsWith("home.")||p.Key is "home.workshop" or "home.takeoff"))
         {
-            var a=anchor.Value;float x=250+(float)(a.X+35)*3.6f,y=300+(float)a.Y*5;
+            var a=anchor.Value;float x=originX+(float)a.X*tile,y=originY+(float)a.Y*tile;
             string label=DawnText.Get(anchor.Key switch
             {
                 "cave.wake"=>"MapCaveEntrance",
@@ -535,7 +577,14 @@ public sealed partial class DawnSession
             _canvas.Box(x,y,8,8,DawnCanvas.Jade,.01f);
             _canvas.Text(label,labelX,labelY,.85f,depth:.008f);
         }
-        _canvas.Box(250+(Position.X+35)*3.6f,300+Position.Y*5,10,10,DawnCanvas.Amber,.005f);
+        _canvas.Box(originX+Position.X*tile,originY+Position.Y*tile,10,10,DawnCanvas.Amber,.005f);
+        _canvas.Text(DawnText.Get("Region_dawn.orefield"),originX+24,originY+22*tile,1,DawnCanvas.Ink,.008f);
+        _canvas.Box(235,497,40,2,DawnCanvas.Muted,.01f);
+        _canvas.Box(235,492,2,7,DawnCanvas.Muted,.01f);
+        _canvas.Box(273,492,2,7,DawnCanvas.Muted,.01f);
+        _canvas.Text(DawnText.Get("SurveyScale"),286,486,1,DawnCanvas.Muted,.01f);
+        _canvas.Box(922,490,12,12,new col(171,121,71),.01f);
+        _canvas.Text(DawnText.Get("SurveyCopperLegend"),944,487,1,DawnCanvas.Ink,.008f);
         _canvas.Text(DawnText.Get("MapHelp"),220,565,1,DawnCanvas.Muted,.01f);
     }
     private void DrawWorldMarkers(DawnHudVisibility hud, DawnDeviceState? locatedDevice, List<rect>? labelObstacles)

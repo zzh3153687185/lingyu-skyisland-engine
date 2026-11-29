@@ -29,13 +29,13 @@ public static class DawnMapAnchors
 
     public static DawnAnchor Get(string id) => All.TryGetValue(id, out var anchor) ? anchor : throw new InvalidDataException($"Unknown Dawn map anchor: {id}");
 
-    public static bool IsOnLand(string regionId, double x, double y)
+    public static bool IsOnLand(string regionId, double x, double y,bool southQuarry=true)
     {
         if (!double.IsFinite(x) || !double.IsFinite(y)) return false;
         if (regionId == "dawn.ridge") return Ellipse(x, y, 67, 0, 12, 10);
         if (regionId == "xuanhuang.arrival") return Ellipse(x, y, 150, 0, 16, 12);
         return regionId is "dawn.cave" or "dawn.cave.seal" or "dawn.homestead" or "dawn.orefield" or "dawn.spring" or "dawn.relic"
-            && Ellipse(x, y, 0, 0, 35, 25);
+            && (Ellipse(x, y, 0, 0, 35, 25) || (southQuarry && DawnMap.OnQuarryBench(x,y)));
     }
 
     public static string RegionAt(double x, double y)

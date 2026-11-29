@@ -13,6 +13,9 @@ public sealed class DawnPlaythroughState
     public string CheckpointId { get; set; } = "dawn.new_game";
     public string SessionId { get; set; } = Guid.NewGuid().ToString("N");
     public string SaveId { get; set; } = Guid.NewGuid().ToString("N");
+    // Legacy copies keep their generated terrain and can still be opened in the previous build.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SouthQuarry { get; set; }
     public int Seed { get; set; } = 73091;
     public DawnSimulationState Simulation { get; set; } = new();
     public string RegionId { get; set; } = "dawn.cave";

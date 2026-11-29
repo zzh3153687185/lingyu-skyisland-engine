@@ -41,6 +41,7 @@ public static class DawnCheckpoints
         inventory.Restore(packed);
         var state = new DawnPlaythroughState
         {
+            SouthQuarry = true,
             RunKind = normal ? "normal" : "developer", IsFixture = !normal, CheckpointId = checkpointId,
             RegionId = row["region_id"], PlayerX = anchor.X, PlayerY = anchor.Y, PlayerHP = 100,
             ResourceNodes = DawnStateConfiguration.ResourceBaseline(catalog), EnemyStates = DawnStateConfiguration.EnemyBaseline(catalog),

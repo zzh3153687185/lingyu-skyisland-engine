@@ -25,6 +25,8 @@ internal sealed class DawnCanvas
     private readonly Dictionary<string, Texture2D> _textures = new(StringComparer.Ordinal);
     private readonly DawnItemIcons _itemIcons = new();
     private Texture2D? _pixel;
+    private (float X,float Y)? _lastHover, _frameHover;
+    private long _hoverStart;
     public float Scale { get; private set; } = 1;
     public vec2 Offset { get; private set; }
     public static readonly col Ink = new(224,231,213), Muted = new(151,172,160), Jade = new(94,190,170), Amber = new(233,181,91);
@@ -33,6 +35,8 @@ internal sealed class DawnCanvas
         var size = GameStates.Global.Window.Size;
         Scale = MathF.Min(size.X/1280f, size.Y/720f);
         Offset = (size - new vec2(1280,720)*Scale)*.5f;
+        _lastHover=_frameHover;
+        _frameHover=null;
         _buttons.Clear();
     }
     public void ClearInput() => _buttons.Clear();
@@ -108,12 +112,40 @@ internal sealed class DawnCanvas
         // quest hints) need coverage filtering; nearest sampling drops whole strokes.
         GameStates.Global.SpriteBatch.DrawString(Fonts.Unifont,text,position,color??Ink,0,vec2.Zero,size*Scale*16f/Fonts.Unifont.Font.LineSpacing,SpriteEffects.None,depth,Shaders.EffTransparent,SamplerState.LinearClamp);
     }
+    private const string UiRoot = "Demo/Dawn/Art/UI/";
+    public void Skin(string asset,float x,float y,float width,float height,float depth)
+    {
+        string path=UiRoot+asset+"_9slice.png";
+        const int border=8;
+        float bx=MathF.Min(border,width/2), by=MathF.Min(border,height/2);
+        Span<float> dx=stackalloc float[] { x,x+bx,x+width-bx,x+width };
+        Span<float> dy=stackalloc float[] { y,y+by,y+height-by,y+height };
+        ReadOnlySpan<int> cut=stackalloc int[] {0,border,32-border,32};
+        for(int row=0;row<3;row++) for(int colIndex=0;colIndex<3;colIndex++)
+        {
+            float w=dx[colIndex+1]-dx[colIndex], h=dy[row+1]-dy[row];
+            if(w<=0||h<=0)continue;
+            Picture(path,dx[colIndex],dy[row],w,h,depth:depth,
+                source:new rect(cut[colIndex],cut[row],cut[colIndex+1]-cut[colIndex],cut[row+1]-cut[row]));
+        }
+    }
     public void Button(string text,float x,float y,float w,Action action,bool enabled=true,string? iconItemId=null)
     {
         vec2 mouse=(MouseSystem.RawPosition-Offset)/Scale;
         rect area=new(x,y,w,38);
-        Box(x,y,w,38,enabled?(area.Contains(mouse)?new col(47,91,84):new col(30,58,55)):new col(29,37,38),.08f);
-        Box(x,y,w,2,enabled?Jade:new col(65,77,75),.07f);
+        bool hover=enabled && area.Contains(mouse);
+        bool pressed=hover && MouseSystem.IsLeftDown();
+        Skin(!enabled?"btn_disabled":pressed?"btn_selected":hover?"btn_hover":"btn_normal",x,y,w,38,.08f);
+        if(hover)
+        {
+            _frameHover=(x,y);
+            long now=System.Diagnostics.Stopwatch.GetTimestamp();
+            if(_lastHover!=_frameHover)_hoverStart=now;
+            float t=Math.Clamp((float)System.Diagnostics.Stopwatch.GetElapsedTime(_hoverStart,now).TotalSeconds/.12f,0,1);
+            float width=(w-16)*(1-(1-t)*(1-t));
+            if(width>0)Box(x+8,y+34,width,1,Jade*.7f,.07f);
+        }
+        if(pressed)y+=1;
         bool icon=iconItemId is not null&&ItemIcon(iconItemId,x+8,y+5,28,28,enabled?col.White:col.White*.45f,.04f);
         Text(text,x+(icon?46:12),y+10,1,enabled?Ink:Muted,.04f);
         if(enabled) _buttons.Add((area,action));

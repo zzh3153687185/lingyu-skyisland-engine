@@ -41,7 +41,7 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         new GroundPoint[] { new(0,0), new(4,-1), new(8,-3), new(11,-3) },
         new GroundPoint[] { new(11,-3), new(16,-1), new(22,0), new(27,0) },
         new GroundPoint[] { new(11,-3), new(12,-8), new(15,-13), new(18,-18) },
-        new GroundPoint[] { new(0,0), new(-1,6), new(1,11), new(3,15) },
+        new GroundPoint[] { new(0,0), new(-1,6), new(1,11), new(3,15), new(7,20), new(4,25), new(-4,29), new(-14,32), new(-21,29) },
         new GroundPoint[] { new(60,0), new(63,1), new(67,0), new(73,-1) },
         new GroundPoint[] { new(145,1), new(150,0), new(156,-2) }
     };
@@ -189,7 +189,7 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
 
         // Shape boundaries are evaluated in world coordinates at each original logical pixel,
         // not randomized once per tile. This eliminates the old square grass/sand checkerboard.
-        for (int y=-30; y<30; y++) for (int x=-40; x<170; x++)
+        for (int y=-30; y<DawnMap.SouthLimit; y++) for (int x=-40; x<170; x++)
         {
             if (!InteriorTile(x,y)) continue;
             var nearby=new List<PathSegment>();
@@ -213,6 +213,12 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                 color=Mix(color,springStone[i],spring);
                 color=Mix(color,ancientStone[i],Math.Max(relic,arrival));
                 color=Mix(color,soil[i],ridge*.6);
+                if (DawnMap.HasSouthQuarry && py>16)
+                {
+                    double shale=SoftOval(px,py,-13,28,14,6,2.4);
+                    double scree=SoftOval(px,py,1,22,16,8,2.0);
+                    color=Mix(color,courtyard[i],Math.Max(shale*.76,scree*.51));
+                }
                 if (DawnMap.CopperDeposit(x,y))
                     color=Mix(color,copperStone[i],CopperCover(px,py));
                 double pathCover=0;
@@ -293,16 +299,15 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
     }
 
     private static bool NearApron(double x,double y)
-        => OvalDistance(x,y,-1,.2,5.4,3.6)>-1.5 || OvalDistance(x,y,-18,-12.1,3.1,2.25)>-1.5
+        => (DawnMap.HasSouthQuarry && y>16 && (OvalDistance(x,y,-13,28,14,6)>-1.5 || OvalDistance(x,y,1,22,16,8)>-1.5))
+            || OvalDistance(x,y,-1,.2,5.4,3.6)>-1.5 || OvalDistance(x,y,-18,-12.1,3.1,2.25)>-1.5
             || OvalDistance(x,y,14,-1.5,9,5.2)>-1.5 || OvalDistance(x,y,18,-18,4,3)>-1.5
             || OvalDistance(x,y,67,0,4.2,3.1)>-1.5 || OvalDistance(x,y,150,0,5.4,3.3)>-1.5;
 
     private static double CopperCover(double x,double y)
     {
-        double a=Math.Min(Math.Min(x-11,15-x),Math.Min(y+5,-1-y));
-        double b=Math.Min(Math.Min(x+7,13-x),Math.Min(y-11,19-y));
-        double edge=Math.Max(a,b);
-        double veins=.30+.13*Math.Sin(x*1.1+Math.Sin(y*.51));
+        double edge=DawnMap.CopperDepth(x,y,DawnMap.HasSouthQuarry);
+        double veins=(y>8?.58:.30)+.13*Math.Sin(x*1.1+Math.Sin(y*.51));
         return PixelWeight(Math.Clamp(edge/.7,0,1)*veins);
     }
 
