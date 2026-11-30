@@ -217,10 +217,15 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                 {
                     double shale=SoftOval(px,py,-13,28,14,6,2.4);
                     double scree=SoftOval(px,py,1,22,16,8,2.0);
-                    color=Mix(color,courtyard[i],Math.Max(shale*.76,scree*.51));
+                    double bank=Math.Clamp((py-16)/2,0,1);
+                    color=Mix(color,courtyard[i],bank*Math.Max(shale*.76,scree*.51));
                 }
                 if (DawnMap.CopperDeposit(x,y))
+                {
                     color=Mix(color,copperStone[i],CopperCover(px,py));
+                    if(DawnMap.HasSouthQuarry && y>=11)
+                        color=PaintExposedCopper(color,px,py);
+                }
                 double pathCover=0;
                 foreach (var segment in nearby)
                 {
@@ -309,6 +314,24 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         double edge=DawnMap.CopperDepth(x,y,DawnMap.HasSouthQuarry);
         double veins=(y>8?.58:.30)+.13*Math.Sin(x*1.1+Math.Sin(y*.51));
         return PixelWeight(Math.Clamp(edge/.7,0,1)*veins);
+    }
+
+    // Fractures follow a continuous world-space strike. Interrupted runs expose
+    // warm ore against a dark bed; the dirt path paints over them below.
+    private static col PaintExposedCopper(col ground,double x,double y)
+    {
+        double depth=DawnMap.CopperDepth(x,y,true);
+        if(depth<=0) return ground;
+        double across=.47*x+.93*y+.31*Math.Sin(.73*x)+.13*Math.Sin(1.83*y);
+        double along=.93*x-.47*y;
+        double layer=Math.Floor(across/1.7);
+        double vein=across-(layer+.5)*1.7;
+        double exposure=Math.Sin(along*1.02+layer*2.7)+.58*Math.Sin(along*1.84-layer);
+        if(exposure<.18 || Math.Abs(vein)>.13) return ground;
+        double coverage=Math.Clamp(depth*2,0,1)*Math.Clamp((exposure-.18)*3,0,1);
+        var mineral=vein<-.065 ? new col(75,67,61) :
+            vein<.035 ? new col(184,119,66) : new col(210,158,92);
+        return Mix(ground,mineral,PixelWeight(coverage));
     }
 
     private static double PixelWeight(double value) => Math.Round(value*6)/6;

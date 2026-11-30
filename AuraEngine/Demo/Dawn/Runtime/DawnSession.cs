@@ -69,7 +69,9 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         AddInstance(_groundArt=new DawnGroundArt(){Surface=SceneData.SurfaceManager.World});
         DawnModule.Current=this;
         Destroy+=(_,_)=>{if(ReferenceEquals(DawnModule.Current,this))DawnModule.Current=null;_audio.Dispose();_canvas.Dispose();_skyCanvas.Dispose();};
-        if(!_save.BookAcquired) Dialogue(new[]{"DialogueWake","DialogueBook"});
+        // Time advances only after the pausing introduction is dismissed. Old saves
+        // already contain this clock, even if the player walked away without the book.
+        if(!_save.BookAcquired && _save.GameSeconds==0) Dialogue(new[]{"DialogueWake","DialogueBook"});
         SyncPlayer(); Save();
     }
     private void SyncPlayer()
