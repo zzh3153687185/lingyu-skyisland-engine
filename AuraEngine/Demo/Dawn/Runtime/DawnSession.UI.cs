@@ -1,4 +1,4 @@
-using AuraEngine.Demo.Dawn.Simulation;
+﻿using AuraEngine.Demo.Dawn.Simulation;
 using AuraEngine.Framework;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
@@ -83,9 +83,11 @@ public sealed partial class DawnSession
         DrawQaPauseBadge();
         if(_toastTime<=0)return;
         float fade=_reduceLocatorMotion?1:Math.Clamp((float)Math.Min((4-_toastTime)/.12,_toastTime/.22),0,1);
-        _canvas.Box(0,685,1280,35,new col(15,29,33,248)*fade,.002f);
-        _canvas.Box(18,692,3,20,DawnCanvas.Amber*fade,.0015f);
-        _canvas.Text(FitUiText(_toast,1210),32,694,1,DawnCanvas.Ink*fade,.001f);
+        col accent=_toastFailure?new col(248,149,119):DawnCanvas.Jade;
+        _canvas.Box(0,685,1280,35,new col(10,24,28,255)*fade,.002f);
+        _canvas.Box(18,691,4,23,accent*fade,.0015f);
+        _canvas.Text(_toastFailure?"!":"·",31,690,1.25f,accent*fade,.001f);
+        _canvas.Text(FitUiText(_toast,1170,1.15f),52,691,1.15f,DawnCanvas.Ink*fade,.001f);
     }
     private vec2 Project(double x,double y)
     {
@@ -97,6 +99,7 @@ public sealed partial class DawnSession
         _canvas.Begin();
         if(_overlay=="portal_transition"){DrawPortalPresentation();DrawActionFeedback();return;}
         if(_overlay=="ending"){DrawChapterEnding();DrawActionFeedback();return;}
+        if(_overlay=="dialogue"){DrawStoryDialogue();DrawActionFeedback();return;}
         var combat=ResolveTargetCombat();
         var placement=ResolvePlacementPreview();
         var productionDevice=ProductionPanelDevice();
@@ -112,6 +115,7 @@ public sealed partial class DawnSession
         DrawPlacementPreview(placement);
         DrawCombatAndTravel();
         DrawTargetCombat(combat.Enemy,combat.Candidate);
+        if(_overlay.Length==0&&!_flying)DrawWorldObjectiveAndGather(hud);
         _canvas.Skin("panel_soft",18,18,330,178,.10f);
         _canvas.Text(DawnText.Get("Region_"+DawnMap.Region(Position.X,Position.Y)),32,28,1.35f,DawnCanvas.Jade);
         _canvas.Text(DawnText.Format("Health",Math.Ceiling(_save.PlayerHP)),32,59);
@@ -129,9 +133,12 @@ public sealed partial class DawnSession
         var quest=_catalog.Quests.Values.FirstOrDefault(q=>!_sim.State.CompletedQuests.Contains(q.Id));
         var questArea=productionPanel?DawnHudLayout.DevicePanelQuest:DawnHudLayout.Quest;
         _canvas.Skin("panel_soft",questArea.X,questArea.Y,questArea.Width,questArea.Height,.10f);
-        _canvas.Text(FitUiText(quest?.Name??DawnText.Get("ChapterComplete"),questArea.Width-36,1.1f),questArea.X+18,questArea.Y+14,1.1f,DawnCanvas.Amber);
+        _canvas.Box(questArea.X+2,questArea.Y+8,3,questArea.Height-16,DawnCanvas.Amber,.09f);
+        int completed=_sim.State.CompletedQuests.Count;
+        _canvas.Text(DawnText.Format("ExhibitObjectiveProgress",completed,_catalog.Quests.Count),questArea.X+18,questArea.Y+10,1,DawnCanvas.Muted);
+        _canvas.Text(FitUiText(quest?.Name??DawnText.Get("ChapterComplete"),questArea.Width-36,1.3f),questArea.X+18,questArea.Y+33,1.3f,DawnCanvas.Amber);
         if(quest is not null)
-            UiTextBlock(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),questArea.X+18,questArea.Y+47,questArea.Width-36,1,DawnCanvas.Ink,4,.05f);
+            UiTextBlock(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),questArea.X+18,questArea.Y+61,questArea.Width-36,1,DawnCanvas.Ink,4,.05f);
         _canvas.Box(0,685,1280,35,new col(12,28,32,235));
         if(_toastTime<=0)_canvas.Text(DawnText.Get("ControlsFooter"),20,697,.9f,DawnCanvas.Muted);
         DrawQuickbar();
@@ -142,7 +149,14 @@ public sealed partial class DawnSession
             _canvas.HitArea(0,685,1280,35,()=>{if(!_flying)SetOverlay("controls");});
             string[] keys={"ToolbarInventory","ToolbarCraft","ToolbarBookShort","ToolbarMap","ToolbarLinks","ToolbarPause"};
             string[] panels={"inventory","craft","book","map","links","pause"};
-            for(int i=0;i<keys.Length;i++){string panel=panels[i];UiButton(DawnText.Get(keys[i]),368+i*87,18,82,()=>{if(panel=="pause")PauseSession();else SetOverlay(panel=="book"&&!_save.BookAcquired?"controls":panel);},!_flying||panel=="pause");}
+            string?[] shortcuts={"I","C","B","M","L",null};
+            for(int i=0;i<keys.Length;i++)
+            {
+                int index=i;string panel=panels[index];float x=368+i*87;
+                string title=DawnText.Get(keys[index]).Split(' ')[0];
+                _canvas.HitArea(x,18,82,38,()=>{});
+                _canvas.Button(title,x,18,82,()=>{if(panel=="pause")PauseSession();else SetOverlay(panel=="book"&&!_save.BookAcquired?"controls":panel);},!_flying||panel=="pause",interfaceIcon:panel,shortcut:shortcuts[index]);
+            }
             bool canInteract=!_flying&&_placingType is null&&!_linkingMode;
             UiButton(DawnText.Get("ToolbarInteract"),1020,639,242,Interact,canInteract);
             _canvas.Picture("Demo/Dawn/Art/UI/ui_interact.png",1220,645,24,24,canInteract?col.White:col.White*.45f,.035f);
@@ -191,7 +205,7 @@ public sealed partial class DawnSession
         bool pageIcon=_overlay is "inventory" or "craft" or "book" or "links" or "map" or "pause";
         if(pageIcon)_canvas.Picture("Demo/Dawn/Art/UI/ui_"+_overlay+".png",214,94,32,32,depth:.015f);
         _canvas.Text(DawnText.Get("Panel_"+_overlay),pageIcon?256:216,98,1.5f,DawnCanvas.Jade,.015f);
-        if(_overlay is not "dialogue" and not "dead")UiButton(DawnText.Get("Close"),940,94,120,()=>{if(_overlay=="pause")ResumeSession();else SetOverlay("");});
+        if(_overlay!="dead")UiButton(DawnText.Get("Close"),940,94,120,()=>{if(_overlay=="pause")ResumeSession();else SetOverlay("");});
         switch(_overlay)
         {
             case "inventory":DrawInventory();break;
@@ -210,15 +224,6 @@ public sealed partial class DawnSession
             case "tuning":DrawTuning();break;
             case "production":DrawProduction();break;
             case "links":DrawLinks();break;
-            case "dialogue":
-                _canvas.Text(DawnText.Get(_dialogue[_dialogueIndex]),225,200,1.2f);
-                if(IsFirstRidgeArrivalPrompt())
-                {
-                    bool targetAvailable=RidgeArrivalGuardian() is not null;
-                    UiTextBlock(DawnText.Get(targetAvailable?"RidgeEngageHelp":"RidgeEngageUnavailable"),225,475,820,1,DawnCanvas.Muted,2);
-                    UiButton(DawnText.Get("RidgeEngageButton"),225,540,440,EngageRidgeArrivalGuardian,targetAvailable);
-                }
-                UiButton(DawnText.Get("NextDialogue"),710,540,320,AdvanceDialogue);break;
             case "pause":
                 _canvas.Text(DawnText.Get("PauseDescription"),220,180,1.1f);
                 UiButton(DawnText.Get("Resume"),220,300,340,ResumeSession);

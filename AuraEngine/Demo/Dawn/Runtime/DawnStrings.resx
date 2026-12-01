@@ -297,4 +297,12 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="DeviceLocatorRemoved"><value>{0} 已拆除</value></data>
   <data name="SurveyCopperLegend" xml:space="preserve"><value>铜矿脉</value></data>
   <data name="SurveyScale" xml:space="preserve"><value>10 格</value></data>
+  <data name="ExhibitObjectiveProgress" xml:space="preserve"><value>当前目标 · 已完成 {0}/{1}</value></data>
+  <data name="ExhibitBookInteract" xml:space="preserve"><value>E  拾取无字书</value></data>
+  <data name="ExhibitBookDistance" xml:space="preserve"><value>{0} 无字书 · {1:F0} 格</value></data>
+  <data name="ExhibitHomeDistance" xml:space="preserve"><value>{0} 溪边工棚 · {1:F0} 格</value></data>
+  <data name="ExhibitGather" xml:space="preserve"><value>采集  {0}</value></data>
+  <data name="ExhibitPlaced" xml:space="preserve"><value>建造完成 · {0}</value></data>
+  <data name="ExhibitNarration" xml:space="preserve"><value>见闻</value></data>
+  <data name="ExhibitStoryPage" xml:space="preserve"><value>{0} / {1}</value></data>
 </root>

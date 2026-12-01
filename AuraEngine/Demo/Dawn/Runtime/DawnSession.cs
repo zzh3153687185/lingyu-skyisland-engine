@@ -27,6 +27,8 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     private string _overlay = "";
     private string _overlayBeforePause = "";
     private string _toast = "";
+    private bool _toastFailure;
+    private double _gatherDuration=1;
     private double _toastTime, _attackCooldown, _foodCooldown, _saveClock;
     private string? _selectedDevice, _placingType, _linkSource, _gatherNode;
     private string? _autoGatherNode;
@@ -121,14 +123,14 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         audio=new{_audio.IsInitialized,_audio.IsAvailable,_audio.IsPaused,_audio.Muted,_audio.FailureReason}
         };
     }
-    private void Toast(string text){_toast=text;_toastTime=4;}
+    private void Toast(string text,bool failure=false){_toast=text;_toastTime=4;_toastFailure=failure;}
     private void Result(DawnActionResult result,DawnAudioCue cue=DawnAudioCue.Interact)
     {
         if(!result.Success)
         {
             string key="Error_"+result.Code;string explanation=DawnText.Get(key);
             if(explanation==key)explanation=DawnText.Get("Error_unknown");
-            Toast(DawnText.Format("ActionFailed",explanation));_audio.Play(DawnAudioCue.Error);
+            Toast(DawnText.Format("ActionFailed",explanation),failure:true);_audio.Play(DawnAudioCue.Error);
             DevelopmentRuntime.Log("dawn.action.failed",result.Code+": "+result.Message);
         }
         else {_audio.Play(cue);Save();}
@@ -307,11 +309,11 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         var node=_autoGatherNode is not null?_save.ResourceNodes.GetValueOrDefault(_autoGatherNode):_save.ResourceNodes.Values.Where(n=>n.Remaining>0&&Distance(n.X,n.Y,mouse)<1.0&&Distance(n.X,n.Y,Position)<=2).OrderBy(n=>Distance(n.X,n.Y,mouse)).FirstOrDefault();
         if(node is null||node.Remaining<=0||Distance(node.X,node.Y,Position)>2){_autoGatherNode=null;_gatherNode=null;_gatherProgress=0;return;}
         bool tool=_sim.Inventory.Count("dawn.crude_tool")>0;
-        if(DawnGatherAction.MissingTool(node,tool,ref _autoGatherNode)){Toast(DawnText.Get("NeedTool"));return;}
+        if(DawnGatherAction.MissingTool(node,tool,ref _autoGatherNode)){Toast(DawnText.Get("NeedTool"),failure:true);return;}
         if(_gatherNode!=node.Id){_gatherNode=node.Id;_gatherProgress=0;}
         _gatherProgress+=dt;
-        double duration=tool&&node.ItemId is "dawn.wood" or "dawn.stone"?.65:1;
-        if(_gatherProgress<duration)return;
+        _gatherDuration=tool&&node.ItemId is "dawn.wood" or "dawn.stone"?.65:1;
+        if(_gatherProgress<_gatherDuration)return;
         var (result,amount)=DawnGatherAction.Attempt(_sim,node,ref _autoGatherNode);
         if(!result.Success){Result(result);_gatherProgress=0;return;}
         _gatherProgress=0;

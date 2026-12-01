@@ -185,6 +185,8 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         col[] springStone=Palette(stone,new col(121,132,123),.32);
         col[] ancientStone=Palette(stone,new col(114,123,118),.40);
         col[] copperStone=Palette(stone,new col(137,112,84),.42);
+        col[] meadow=Palette(grass,new col(139,166,99),.80);
+        col[] shade=Palette(grass,new col(117,145,91),.85);
         var tiles=new List<PaintedTile>();
 
         // Shape boundaries are evaluated in world coordinates at each original logical pixel,
@@ -195,7 +197,7 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
             var nearby=new List<PathSegment>();
             foreach (var segment in Segments)
                 if (SegmentDistance(x+.5,y+.5,segment)<1.8) nearby.Add(segment);
-            if (nearby.Count==0 && !NearApron(x+.5,y+.5) && !DawnMap.CopperDeposit(x,y)) continue;
+            if (nearby.Count==0 && !NearApron(x+.5,y+.5) && !DawnMap.CopperDeposit(x,y) && !NearMeadow(x+.5,y+.5)) continue;
             var pixels=new col[TilePixels*TilePixels];
             bool changed=false,pathTouched=false;
             for (int sy=0; sy<TilePixels; sy++) for (int sx=0; sx<TilePixels; sx++)
@@ -203,6 +205,10 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                 int i=sy*TilePixels+sx;
                 double px=x+(sx+.5)/TilePixels, py=y+(sy+.5)/TilePixels;
                 col color=grass[i];
+                double glade=Math.Max(SoftOval(px,py,-18,-6,11,6,2.4),SoftOval(px,py,-12,7,12,7,2.9));
+                double undergrowth=Math.Max(SoftOval(px,py,-23,4,5,9,2.2),SoftOval(px,py,-8,-16,8,4,2.2));
+                color=Mix(color,meadow[i],glade*.42);
+                color=Mix(color,shade[i],undergrowth*.45);
                 double home=SoftOval(px,py,-1,.2,5.4,3.6,.65);
                 double cave=SoftOval(px,py,-18,-12.1,3.1,2.25,.55);
                 double spring=SoftOval(px,py,14,-1.5,9,5.2,.8);
@@ -302,6 +308,10 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         double edge=OvalDistance(x,y,cx,cy,rx,ry)+.11*Math.Sin(x*.71+y*.29)*Math.Cos(y*.53);
         return PixelWeight(Math.Clamp((edge+feather*.5)/feather,0,1));
     }
+
+    private static bool NearMeadow(double x,double y)
+        => OvalDistance(x,y,-18,-6,11,6)>-2.2 || OvalDistance(x,y,-12,7,12,7)>-2.5
+            || OvalDistance(x,y,-23,4,5,9)>-2 || OvalDistance(x,y,-8,-16,8,4)>-2;
 
     private static bool NearApron(double x,double y)
         => (DawnMap.HasSouthQuarry && y>16 && (OvalDistance(x,y,-13,28,14,6)>-1.5 || OvalDistance(x,y,1,22,16,8)>-1.5))

@@ -25,6 +25,28 @@ public static class DawnScenery
         Small("cave.moss.01","over_grass1.png",-24,-15.4,.8f,.5f),
         Small("cave.moss.02","over_grass0.png",-22.7,-16.3,.8f,.5f),
 
+        // Short grass tufts form loose natural clusters without adding harvest targets.
+        Small("cave.grass.01","over_grass0.png",-24,-20,1.25f,.85f),
+        Small("cave.grass.02","over_grass1.png",-21,-20.6,.85f,.65f),
+        Small("cave.grass.03","over_grass0.png",-15,-20.2,1.15f,.75f),
+        Small("cave.grass.04","over_grass1.png",-27,-5,1.5f,.8f),
+        Small("cave.grass.05","over_grass0.png",-24,-3.2,.95f,.65f),
+        Small("trail.grass.01","over_grass0.png",-12,-2.6,1.4f,.88f),
+        Small("trail.grass.02","over_grass1.png",-14,-1.2,.9f,.7f),
+        Small("trail.grass.03","over_grass1.png",-7,-11,1.4f,.85f),
+        Small("trail.grass.04","over_grass0.png",-9,-13,1.2f,.7f),
+        Small("grove.grass.01","over_grass1.png",-18,2,1.35f,.85f),
+        Small("grove.grass.02","over_grass0.png",-21,3.5,1.1f,.8f),
+        Small("grove.grass.03","over_grass0.png",-17,11,1.4f,.85f),
+        Small("grove.grass.04","over_grass1.png",-15,14,1.1f,.7f),
+        Small("ore.grass.01","over_grass0.png",-21,9,1.15f,.7f),
+        Small("ore.grass.02","over_grass1.png",-19,15,1.4f,.85f),
+        Small("ore.grass.03","over_grass0.png",-23,12.5,.85f,.6f),
+        Small("relic.grass.01","over_grass0.png",21,-12,1.3f,.85f),
+        Small("relic.grass.02","over_grass1.png",25,-10,1.1f,.8f),
+        Small("takeoff.grass.01","over_grass0.png",28,4,1.35f,.85f),
+        Small("takeoff.grass.02","over_grass1.png",28,7,1.05f,.65f),
+
         // A grove off the left edge of the home clearing, not random trees across the work yard.
         Tree("home.grove.01",-16,3,2.5f,3.8f),
         Tree("home.grove.02",-16,7,2.2f,3.6f),

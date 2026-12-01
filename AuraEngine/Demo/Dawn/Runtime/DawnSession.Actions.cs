@@ -43,8 +43,8 @@ public sealed partial class DawnSession
         }
         if(Distance(-23,-12,Position)<2&&!_save.SealOpen)
         {
-            if(_sim.Inventory.Count("dawn.polyhedron_key")==0){Toast(DawnText.Get("DoorNeedsKey"));return;}
-            if(!_sim.State.UnlockedTech.Contains("dawn.tech.ancient")){Toast(DawnText.Get("NeedAncient"));return;}
+            if(_sim.Inventory.Count("dawn.polyhedron_key")==0){Toast(DawnText.Get("DoorNeedsKey"),failure:true);return;}
+            if(!_sim.State.UnlockedTech.Contains("dawn.tech.ancient")){Toast(DawnText.Get("NeedAncient"),failure:true);return;}
             _save.SealOpen=true;_sim.RecordGameplayEvent("opened","dawn.cave.seal");Dialogue(new[]{"DialogueSeal"},Save);return;
         }
         if(_save.SealOpen&&!_save.TalismanClaimed&&Distance(-26,-12,Position)<2)
@@ -58,7 +58,7 @@ public sealed partial class DawnSession
         string? device=NearbyDevice();
         if(device is not null){_selectedDevice=device;SetOverlay("device");return;}
         if(Distance(-16.5,-12,Position)<2||Distance(-2,0,Position)<2){Dialogue(new[]{NextStoryLine()});return;}
-        Toast(DawnText.Get("NothingNearby"));
+        Toast(DawnText.Get("NothingNearby"),failure:true);
     }
     private string NextStoryLine()
     {
@@ -77,13 +77,13 @@ public sealed partial class DawnSession
         if(placement is null)return;
         if(!placement.Check.Success)
         {
-            if(IsPlacementGeometryFailure(placement.Check.Code))Toast(PlacementFeedback(placement.Check));
+            if(IsPlacementGeometryFailure(placement.Check.Code))Toast(PlacementFeedback(placement.Check),failure:true);
             else Result(placement.Check);
             return;
         }
         var result=_sim.TryPlaceDevice(placement.Type.Id,placement.InstanceId,placement.X,placement.Y,placement.Region,placement.Area,placement.OnCopperDeposit);
         Result(result);
-        if(result.Success){_deviceSequence=placement.Sequence;_placingType=null;_selectedDevice=placement.InstanceId;SetOverlay("device");}
+        if(result.Success){_deviceSequence=placement.Sequence;_placingType=null;_selectedDevice=placement.InstanceId;SetOverlay("device");Toast(DawnText.Format("ExhibitPlaced",placement.Type.Name));}
     }
     private void UpdateLinkTarget()=>HandleLinkDrag();
     private bool _linkAwaitingTargetClick;

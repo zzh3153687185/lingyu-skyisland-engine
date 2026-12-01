@@ -129,7 +129,7 @@ internal sealed class DawnCanvas
                 source:new rect(cut[colIndex],cut[row],cut[colIndex+1]-cut[colIndex],cut[row+1]-cut[row]));
         }
     }
-    public void Button(string text,float x,float y,float w,Action action,bool enabled=true,string? iconItemId=null)
+    public void Button(string text,float x,float y,float w,Action action,bool enabled=true,string? iconItemId=null,string? interfaceIcon=null,string? shortcut=null)
     {
         vec2 mouse=(MouseSystem.RawPosition-Offset)/Scale;
         rect area=new(x,y,w,38);
@@ -147,7 +147,10 @@ internal sealed class DawnCanvas
         }
         if(pressed)y+=1;
         bool icon=iconItemId is not null&&ItemIcon(iconItemId,x+8,y+5,28,28,enabled?col.White:col.White*.45f,.04f);
-        Text(text,x+(icon?46:12),y+10,1,enabled?Ink:Muted,.04f);
+        if(interfaceIcon is not null)
+            Picture(UiRoot+"ui_"+interfaceIcon+".png",x+5,y+4,24,24,enabled?col.White:col.White*.45f,.04f);
+        Text(text,x+(icon?46:interfaceIcon is null?12:30),y+10,1,enabled?Ink:Muted,.04f);
+        if(shortcut is not null)Text(shortcut,x+w-13,y+23,.7f,enabled?Amber:Muted,.035f);
         if(enabled) _buttons.Add((area,action));
     }
     public void Picture(string path,float x,float y,float w,float h,col? tint=null,float depth=.06f,rect? source=null)
