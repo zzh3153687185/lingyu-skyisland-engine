@@ -311,7 +311,7 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                         {
                         // An ore image spans two tiles with a continuous signed coordinate.
                         col mineral=vein[sy*64+(x-veinCell*2)*32+sx];
-                        double mask=Math.Clamp(DawnMap.CopperDepth(px,py,true)*2,0,1);
+                        double mask=Math.Clamp(DawnMap.CopperDepth(px,py,true)/1.9,0,1);
                         color=Mix(color,mineral,mask*mineral.A/255.0);
                     }
                 }
@@ -407,7 +407,11 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
     {
         double edge=DawnMap.CopperDepth(x,y,DawnMap.HasSouthQuarry);
         double veins=(y>8?.58:.30)+.13*Math.Sin(x*1.1+Math.Sin(y*.51));
-        return PixelWeight(Math.Clamp(edge/.7,0,1)*veins);
+        // Only colour the real bed, but feather its interior far enough to avoid
+        // a rectangular painted slab around the original south deposit.
+        double feather=Math.Clamp(edge/2.1,0,1);
+        feather=feather*feather*(3-2*feather);
+        return PixelWeight(feather*veins);
     }
 
     private static double PixelWeight(double value) => Math.Round(value*6)/6;

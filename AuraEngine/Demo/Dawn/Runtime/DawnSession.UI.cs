@@ -139,6 +139,12 @@ public sealed partial class DawnSession
         int completed=_sim.State.CompletedQuests.Count;
         _canvas.Text(DawnText.Format("ExhibitObjectiveProgress",completed,_catalog.Quests.Count),questArea.X+40,questArea.Y+10,1,DawnCanvas.Muted);
         _canvas.Text(FitUiText(quest?.Name??DawnText.Get("ChapterComplete"),questArea.Width-36,1.3f),questArea.X+18,questArea.Y+33,1.3f,DawnCanvas.Amber);
+        // The bar is derived from completed quest IDs, not an independent progress counter.
+        int questCount=_catalog.Quests.Count;
+        float progressWidth=questArea.Width-36;
+        _canvas.Box(questArea.X+18,questArea.Y+55,progressWidth,3,new col(44,68,65),.065f);
+        if(questCount>0&&completed>0)
+            _canvas.Box(questArea.X+18,questArea.Y+55,progressWidth*Math.Clamp((float)completed/questCount,0,1),3,DawnCanvas.Amber,.06f);
         if(quest is not null)
             UiTextBlock(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),questArea.X+18,questArea.Y+61,questArea.Width-36,1,DawnCanvas.Ink,4,.05f);
         _canvas.Box(0,685,1280,35,new col(12,28,32,235));
@@ -384,6 +390,8 @@ public sealed partial class DawnSession
     private void DrawQuickbar()
     {
         var slots=_sim.Inventory.Capture().Slots;
+        _canvas.Skin("panel",338,639,662,45,.09f);
+        if(_overlay.Length==0)_canvas.HitArea(338,639,662,45,()=>{});
         for(int i=0;i<8;i++)
         {
             int index=i;float x=344+i*82,y=639;
