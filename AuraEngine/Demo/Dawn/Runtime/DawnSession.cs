@@ -27,7 +27,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     private string _overlay = "";
     private string _overlayBeforePause = "";
     private string _toast = "";
-    private bool _toastFailure;
+    private bool _toastFailure, _toastSuccess;
     private double _gatherDuration=1;
     private double _toastTime, _attackCooldown, _foodCooldown, _saveClock;
     private string? _selectedDevice, _placingType, _linkSource, _gatherNode;
@@ -123,7 +123,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         audio=new{_audio.IsInitialized,_audio.IsAvailable,_audio.IsPaused,_audio.Muted,_audio.FailureReason}
         };
     }
-    private void Toast(string text,bool failure=false){_toast=text;_toastTime=4;_toastFailure=failure;}
+    private void Toast(string text,bool failure=false,bool success=false){_toast=text;_toastTime=4;_toastFailure=failure;_toastSuccess=success&&!failure;}
     private void Result(DawnActionResult result,DawnAudioCue cue=DawnAudioCue.Interact)
     {
         if(!result.Success)
@@ -157,7 +157,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     {
         double dt=Math.Clamp(args.TimeElapsed*.016,0,.1);
         UpdateDawnAudio(dt);
-        _toastTime=Math.Max(0,_toastTime-dt);_attackVisual=Math.Max(0,_attackVisual-(float)dt);
+        _toastTime=Math.Max(0,_toastTime-dt);_gatherConfirmTime=Math.Max(0,_gatherConfirmTime-dt);_attackVisual=Math.Max(0,_attackVisual-(float)dt);
         if(!GameStates.GameOnFocus)
         {
             SceneData.World.GlobalData.TimeFlow=false;
@@ -317,7 +317,8 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         var (result,amount)=DawnGatherAction.Attempt(_sim,node,ref _autoGatherNode);
         if(!result.Success){Result(result);_gatherProgress=0;return;}
         _gatherProgress=0;
-        _audio.Play(DawnAudioCue.Harvest);Toast(DawnText.Format("Gathered",_catalog.Items[node.ItemId].Name,amount));
+        _gatherConfirmPoint=new vec2((float)node.X,(float)node.Y);_gatherConfirmTime=.48;
+        _audio.Play(DawnAudioCue.Harvest);Toast(DawnText.Format("Gathered",_catalog.Items[node.ItemId].Name,amount),success:true);
     }
     private static double Distance(double x,double y,vec2 point)=>Math.Sqrt((point.X-x)*(point.X-x)+(point.Y-y)*(point.Y-y));
 }

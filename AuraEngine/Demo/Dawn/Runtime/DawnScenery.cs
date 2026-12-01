@@ -129,7 +129,8 @@ public static class DawnScenery
     private static DawnSceneryProp Small(string id,string texture,double x,double y,float width,float height)
         => new("dawn.scenery."+id,
             texture.StartsWith("veg_",StringComparison.Ordinal)?"Demo/Dawn/Art/Terrain/"+texture:"Textures/"+texture,
-            x,y,width,height);
+            x,y,texture.StartsWith("veg_",StringComparison.Ordinal)?width*.62f:width,
+            texture.StartsWith("veg_",StringComparison.Ordinal)?height*.62f:height);
 
     private static DawnSceneryProp[] CreateProps()
     {

@@ -76,17 +76,19 @@ public sealed partial class DawnSession
     private void ReportUiAction(DawnActionResult result, string? success = null,DawnAudioCue cue=DawnAudioCue.Interact)
     {
         Result(result,cue);
-        if(result.Success)Toast(success??DawnText.Get("ActionCompleted"));
+        if(result.Success)Toast(success??DawnText.Get("ActionCompleted"),success:true);
     }
     private void DrawActionFeedback()
     {
         DrawQaPauseBadge();
         if(_toastTime<=0)return;
         float fade=_reduceLocatorMotion?1:Math.Clamp((float)Math.Min((4-_toastTime)/.12,_toastTime/.22),0,1);
-        col accent=_toastFailure?new col(248,149,119):DawnCanvas.Jade;
-        _canvas.Skin(_toastFailure?"toast_fail":"toast_ok",18,685,1244,35,.002f);
-        _canvas.Picture("Demo/Dawn/Art/UI/icon_"+(_toastFailure?"fail":"check")+".png",28,688,28,28,col.White*fade,.0015f);
-        _canvas.Text(FitUiText(_toast,1170,1.15f),66,692,1.15f,accent,.001f);
+        col accent=_toastFailure?new col(248,149,119):_toastSuccess?DawnCanvas.Jade:DawnCanvas.Ink;
+        _canvas.Skin(_toastFailure?"toast_fail":_toastSuccess?"toast_ok":"panel_soft",18,685,1244,35,.002f,col.White*fade);
+        if(_toastFailure||_toastSuccess)
+            _canvas.Picture("Demo/Dawn/Art/UI/icon_"+(_toastFailure?"fail":"check")+".png",28,688,28,28,col.White*fade,.0015f);
+        else _canvas.Text("·",34,691,1.2f,accent*fade,.001f);
+        _canvas.Text(FitUiText(_toast,1170,1.15f),66,692,1.15f,accent*fade,.001f);
     }
     private vec2 Project(double x,double y)
     {

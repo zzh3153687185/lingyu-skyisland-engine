@@ -211,6 +211,9 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         var rocks=new col[][] { ReadDressing("ground_rock_a",32,32), ReadDressing("ground_rock_b",32,32) };
         var veins=new col[][] { ReadDressing("ore_vein_surface_sparse",64,32), ReadDressing("ore_vein_surface_cluster",64,32),
             ReadDressing("ore_vein_surface_rich",64,32) };
+        for(int i=0;i<grasses.Length;i++)grasses[i]=Palette(grasses[i],new col(124,157,80),.65);
+        for(int i=0;i<soils.Length;i++)soils[i]=Palette(soils[i],new col(119,114,96),.48);
+        for(int i=0;i<rocks.Length;i++)rocks[i]=Palette(rocks[i],new col(128,128,114),.56);
         var tiles=new List<PaintedTile>();
 
         // Shape boundaries are evaluated in world coordinates at each original logical pixel,
@@ -238,14 +241,16 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                 double undergrowth=Math.Max(SoftOval(px,py,-23,4,5,9,2.2),SoftOval(px,py,-8,-16,8,4,2.2));
                 color=Mix(color,meadow[i],glade*.62);
                 color=Mix(color,shade[i],undergrowth*.67);
-                color=Mix(color,grassDressing[i],Math.Max(glade,undergrowth)*.55);
+                // Preserve the coherent base palette at tile boundaries while retaining detail in the interior.
+                double edgeMix=Math.Clamp(Math.Min(Math.Min(sx,31-sx),Math.Min(sy,31-sy))/5.0,0,1);
+                color=Mix(color,grassDressing[i],Math.Max(glade,undergrowth)*.55*edgeMix);
                 double home=SoftOval(px,py,-1,.2,5.4,3.6,.65);
                 double cave=SoftOval(px,py,-18,-12.1,3.1,2.25,.55);
                 double spring=SoftOval(px,py,14,-1.5,9,5.2,.8);
                 double relic=SoftOval(px,py,18,-18,4,3,.6);
                 double ridge=SoftOval(px,py,67,0,4.2,3.1,.8);
                 double arrival=SoftOval(px,py,150,0,5.4,3.3,.7);
-                color=Mix(color,Mix(courtyard[i],rockDressing[i],.35),Math.Max(home,cave));
+                color=Mix(color,Mix(courtyard[i],rockDressing[i],.35*edgeMix),Math.Max(home,cave));
                 color=Mix(color,springStone[i],spring);
                 color=Mix(color,ancientStone[i],Math.Max(relic,arrival));
                 color=Mix(color,soil[i],ridge*.6);
@@ -254,7 +259,7 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                     double shale=SoftOval(px,py,-13,28,14,6,2.4);
                     double scree=SoftOval(px,py,1,22,16,8,2.0);
                     double bank=Math.Clamp((py-16)/2,0,1);
-                    color=Mix(color,Mix(courtyard[i],rockDressing[i],.72),bank*Math.Max(shale*.76,scree*.51));
+                    color=Mix(color,Mix(courtyard[i],rockDressing[i],.72*edgeMix),bank*Math.Max(shale*.76,scree*.51));
                 }
                 if (DawnMap.CopperDeposit(x,y))
                 {
@@ -274,7 +279,7 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                     pathCover=Math.Max(pathCover,Math.Clamp((width+.12-SegmentDistance(px,py,segment))/.24,0,1));
                 }
                 pathCover=PixelWeight(pathCover);
-                if (pathCover>0) { color=Mix(color,Mix(soil[i],soilDressing[i],.55),pathCover); pathTouched=true; }
+                if (pathCover>0) { color=Mix(color,Mix(soil[i],soilDressing[i],.55*edgeMix),pathCover); pathTouched=true; }
                 pixels[i]=color;
                 changed |= color!=grass[i];
             }

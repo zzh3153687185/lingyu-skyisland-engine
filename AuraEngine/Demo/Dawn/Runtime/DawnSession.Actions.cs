@@ -83,7 +83,7 @@ public sealed partial class DawnSession
         }
         var result=_sim.TryPlaceDevice(placement.Type.Id,placement.InstanceId,placement.X,placement.Y,placement.Region,placement.Area,placement.OnCopperDeposit);
         Result(result);
-        if(result.Success){_deviceSequence=placement.Sequence;_placingType=null;_selectedDevice=placement.InstanceId;SetOverlay("device");Toast(DawnText.Format("ExhibitPlaced",placement.Type.Name));}
+        if(result.Success){_deviceSequence=placement.Sequence;_placingType=null;_selectedDevice=placement.InstanceId;SetOverlay("device");Toast(DawnText.Format("ExhibitPlaced",placement.Type.Name),success:true);}
     }
     private void UpdateLinkTarget()=>HandleLinkDrag();
     private bool _linkAwaitingTargetClick;
@@ -130,7 +130,7 @@ public sealed partial class DawnSession
         string id="dawn.link."+Guid.NewGuid().ToString("N");
         var result=_sim.TryCreateLink(id,sourceId,target.Id,_linkItem);
         Result(result);
-        if(result.Success)Toast(DawnText.Get("LinkCreated"));
+        if(result.Success)Toast(DawnText.Get("LinkCreated"),success:true);
     }
     private int _pathLayoutHash;
     private readonly Dictionary<(string Source,string Target),List<vec2>?> _linkPathCache=new();

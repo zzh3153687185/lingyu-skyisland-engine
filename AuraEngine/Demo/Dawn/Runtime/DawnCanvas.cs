@@ -113,7 +113,7 @@ internal sealed class DawnCanvas
         GameStates.Global.SpriteBatch.DrawString(Fonts.Unifont,text,position,color??Ink,0,vec2.Zero,size*Scale*16f/Fonts.Unifont.Font.LineSpacing,SpriteEffects.None,depth,Shaders.EffTransparent,SamplerState.LinearClamp);
     }
     private const string UiRoot = "Demo/Dawn/Art/UI/";
-    public void Skin(string asset,float x,float y,float width,float height,float depth)
+    public void Skin(string asset,float x,float y,float width,float height,float depth,col? tint=null)
     {
         string path=UiRoot+asset+"_9slice.png";
         int size=Texture(path).Width;
@@ -127,7 +127,7 @@ internal sealed class DawnCanvas
         {
             float w=dx[colIndex+1]-dx[colIndex], h=dy[row+1]-dy[row];
             if(w<=0||h<=0)continue;
-            Picture(path,dx[colIndex],dy[row],w,h,depth:depth,
+            Picture(path,dx[colIndex],dy[row],w,h,tint,depth:depth,
                 source:new rect(cut[colIndex],cut[row],cut[colIndex+1]-cut[colIndex],cut[row+1]-cut[row]));
         }
     }
