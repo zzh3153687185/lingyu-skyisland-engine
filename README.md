@@ -1,5 +1,7 @@
 # 灵域天空岛 · 引擎代码仓
 
+**晨岛 Demo 最新集成：** [demo/dawn](https://github.com/zzh3153687185/lingyu-skyisland-engine/tree/demo/dawn) · [当前版本与协作说明](docs/development/DAWN_INTEGRATION.md)。
+
 本仓保存《灵域天空岛》的 C#、MonoGame、Content 和工程检查。项目由主策个人主导，受邀协作者按任务参与。玩法依据和任务流程在私有协调仓 `lingyu-skyisland-team`；此处的上游引擎能力不代表本项目的玩法已经完成。
 
 本仓从原 AuraEngine 的 `29f15d22674b9e766500a6b9d2ae10885088a5b8` 建立。原作者提交历史保留；后续改动只进入本仓。来源、候选改动取舍和当前验证见 [基线记录](docs/BASELINE.md)。
