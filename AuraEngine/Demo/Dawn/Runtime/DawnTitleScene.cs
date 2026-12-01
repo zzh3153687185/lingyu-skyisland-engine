@@ -33,10 +33,14 @@ public sealed class DawnTitleScene : Scene<DawnTitleScene.TitleData>
             _canvas.Box(-200,-200,1680,1120,new col(12,24,30),.95f);
             _canvas.Picture("Demo/Dawn/Art/sky-v1.png",-20+MathF.Sin(args.SceneTime*.001f)*8,-18,1320,756,col.White,.70f);
             // A cinematic vista belongs here; top-down floor sprites do not float in the sky.
-            _canvas.Box(60,70,430,570,new col(12,29,34,240),.30f);
-            _canvas.Text(DawnText.Get("Title"),95,112,3,DawnCanvas.Jade);
-            _canvas.Text(DawnText.Get("Subtitle"),98,183,1,DawnCanvas.Muted);
-            _canvas.Text(DawnText.Get("TitlePitch"),98,245,1.15f);
+            _canvas.Skin("panel",60,70,430,570,.30f);
+            _canvas.Text(DawnText.Get("Title"),95,105,3.5f,DawnCanvas.Jade);
+            _canvas.Text(DawnText.Get("Subtitle"),98,179,1.2f,DawnCanvas.Muted);
+            _canvas.Box(98,218,350,1,DawnCanvas.Amber,.20f);
+            int row=0;
+            foreach(string line in DawnText.Get("TitlePitch").Split('\n'))
+                _canvas.Text(line,98,240+row++*29,1.25f,DawnCanvas.Ink);
+            _canvas.Box(98,340,350,1,new col(65,101,91),.20f);
             _canvas.Button(DawnText.Get("NewGame"),98,365,350,()=>Try(DawnModule.NewGame));
             _canvas.Button(DawnText.Get("Continue"),98,416,350,()=>Try(()=>DawnModule.Continue()),File.Exists(DawnModule.SavePath));
             if(_error is not null)

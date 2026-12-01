@@ -121,7 +121,7 @@ public sealed partial class DawnSession
         _canvas.Skin("panel",x,y,width,31,.043f);
         if(near)_canvas.Picture("Demo/Dawn/Art/UI/icon_pin.png",x+7,y+5,22,22,depth:.041f);
         else _canvas.Picture("Demo/Dawn/Art/UI/objective_arrows_8.png",x+9,y+7,18,18,depth:.041f,source:new rect(arrow*16,0,16,16));
-        _canvas.Text(label,x+34,y+6,1.12f,near?DawnCanvas.Jade:DawnCanvas.Amber,.040f);
+        _canvas.Text(label,x+34,y+6,1.12f,near?DawnCanvas.Ink:DawnCanvas.Amber,.040f);
         // The pin sits below its label only if the complete footprint clears the HUD.
         if(anchored)_canvas.Picture("Demo/Dawn/Art/UI/objective_marker"+(near?"_near":"")+".png",x+width*.5f-12,y+31,24,32,depth:.043f);
     }
