@@ -173,6 +173,24 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         return pixels;
     }
 
+    private static col[] ReadDressing(string name,int width,int height)
+    {
+        using var stream=File.OpenRead(Path.Combine("Content","Demo/Dawn/Art/Terrain",name+".png"));
+        using var texture=Texture2D.FromStream(GameStates.Global.Device,stream);
+        if(texture.Width!=width||texture.Height!=height)
+            throw new InvalidDataException("Unexpected Dawn ground asset dimensions: "+name);
+        var pixels=new col[width*height];texture.GetData(pixels);
+        return pixels;
+    }
+
+    // Stable across saves, sessions, platform and enumeration order; never uses simulation RNG.
+    internal static int DressingVariant(int x,int y,int count)
+    {
+        uint hash=unchecked((uint)x*0x85ebca6bu^(uint)y*0xc2b2ae35u);
+        hash^=hash>>16;hash=unchecked(hash*0x7feb352du);hash^=hash>>15;
+        return (int)(hash%(uint)count);
+    }
+
     private void BuildMeshes()
     {
         col[] grass=ReadOpaqueTile(Textures.BlockGrass,null,"grass");
@@ -187,6 +205,12 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         col[] copperStone=Palette(stone,new col(137,112,84),.42);
         col[] meadow=Palette(grass,new col(124,157,80),.80);
         col[] shade=Palette(grass,new col(99,129,78),.85);
+        var grasses=new col[][] { ReadDressing("ground_grass_a",32,32), ReadDressing("ground_grass_b",32,32),
+            ReadDressing("ground_grass_c",32,32), ReadDressing("ground_grass_d",32,32) };
+        var soils=new col[][] { ReadDressing("ground_dirt_a",32,32), ReadDressing("ground_dirt_b",32,32) };
+        var rocks=new col[][] { ReadDressing("ground_rock_a",32,32), ReadDressing("ground_rock_b",32,32) };
+        var veins=new col[][] { ReadDressing("ore_vein_surface_sparse",64,32), ReadDressing("ore_vein_surface_cluster",64,32),
+            ReadDressing("ore_vein_surface_rich",64,32) };
         var tiles=new List<PaintedTile>();
 
         // Shape boundaries are evaluated in world coordinates at each original logical pixel,
@@ -199,6 +223,11 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                 if (SegmentDistance(x+.5,y+.5,segment)<1.8) nearby.Add(segment);
             if (nearby.Count==0 && !NearApron(x+.5,y+.5) && !DawnMap.CopperDeposit(x,y) && !NearMeadow(x+.5,y+.5)) continue;
             var pixels=new col[TilePixels*TilePixels];
+            var grassDressing=grasses[DressingVariant(x,y,grasses.Length)];
+            var soilDressing=soils[DressingVariant(x,y,soils.Length)];
+            var rockDressing=rocks[DressingVariant(x,y,rocks.Length)];
+            int veinCell=(int)Math.Floor(x/2.0);
+            var vein=veins[DressingVariant(veinCell,y,veins.Length)];
             bool changed=false,pathTouched=false;
             for (int sy=0; sy<TilePixels; sy++) for (int sx=0; sx<TilePixels; sx++)
             {
@@ -209,13 +238,14 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                 double undergrowth=Math.Max(SoftOval(px,py,-23,4,5,9,2.2),SoftOval(px,py,-8,-16,8,4,2.2));
                 color=Mix(color,meadow[i],glade*.62);
                 color=Mix(color,shade[i],undergrowth*.67);
+                color=Mix(color,grassDressing[i],Math.Max(glade,undergrowth)*.55);
                 double home=SoftOval(px,py,-1,.2,5.4,3.6,.65);
                 double cave=SoftOval(px,py,-18,-12.1,3.1,2.25,.55);
                 double spring=SoftOval(px,py,14,-1.5,9,5.2,.8);
                 double relic=SoftOval(px,py,18,-18,4,3,.6);
                 double ridge=SoftOval(px,py,67,0,4.2,3.1,.8);
                 double arrival=SoftOval(px,py,150,0,5.4,3.3,.7);
-                color=Mix(color,courtyard[i],Math.Max(home,cave));
+                color=Mix(color,Mix(courtyard[i],rockDressing[i],.35),Math.Max(home,cave));
                 color=Mix(color,springStone[i],spring);
                 color=Mix(color,ancientStone[i],Math.Max(relic,arrival));
                 color=Mix(color,soil[i],ridge*.6);
@@ -224,13 +254,18 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                     double shale=SoftOval(px,py,-13,28,14,6,2.4);
                     double scree=SoftOval(px,py,1,22,16,8,2.0);
                     double bank=Math.Clamp((py-16)/2,0,1);
-                    color=Mix(color,courtyard[i],bank*Math.Max(shale*.76,scree*.51));
+                    color=Mix(color,Mix(courtyard[i],rockDressing[i],.72),bank*Math.Max(shale*.76,scree*.51));
                 }
                 if (DawnMap.CopperDeposit(x,y))
                 {
                     color=Mix(color,copperStone[i],CopperCover(px,py));
                     if(DawnMap.HasSouthQuarry && y>=11)
-                        color=PaintExposedCopper(color,px,py);
+                        {
+                        // An ore image spans two tiles with a continuous signed coordinate.
+                        col mineral=vein[sy*64+(x-veinCell*2)*32+sx];
+                        double mask=Math.Clamp(DawnMap.CopperDepth(px,py,true)*2,0,1);
+                        color=Mix(color,mineral,mask*mineral.A/255.0);
+                    }
                 }
                 double pathCover=0;
                 foreach (var segment in nearby)
@@ -239,7 +274,7 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                     pathCover=Math.Max(pathCover,Math.Clamp((width+.12-SegmentDistance(px,py,segment))/.24,0,1));
                 }
                 pathCover=PixelWeight(pathCover);
-                if (pathCover>0) { color=Mix(color,soil[i],pathCover); pathTouched=true; }
+                if (pathCover>0) { color=Mix(color,Mix(soil[i],soilDressing[i],.55),pathCover); pathTouched=true; }
                 pixels[i]=color;
                 changed |= color!=grass[i];
             }
@@ -324,24 +359,6 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         double edge=DawnMap.CopperDepth(x,y,DawnMap.HasSouthQuarry);
         double veins=(y>8?.58:.30)+.13*Math.Sin(x*1.1+Math.Sin(y*.51));
         return PixelWeight(Math.Clamp(edge/.7,0,1)*veins);
-    }
-
-    // Fractures follow a continuous world-space strike. Interrupted runs expose
-    // warm ore against a dark bed; the dirt path paints over them below.
-    private static col PaintExposedCopper(col ground,double x,double y)
-    {
-        double depth=DawnMap.CopperDepth(x,y,true);
-        if(depth<=0) return ground;
-        double across=.47*x+.93*y+.31*Math.Sin(.73*x)+.13*Math.Sin(1.83*y);
-        double along=.93*x-.47*y;
-        double layer=Math.Floor(across/1.7);
-        double vein=across-(layer+.5)*1.7;
-        double exposure=Math.Sin(along*1.02+layer*2.7)+.58*Math.Sin(along*1.84-layer);
-        if(exposure<.18 || Math.Abs(vein)>.13) return ground;
-        double coverage=Math.Clamp(depth*2,0,1)*Math.Clamp((exposure-.18)*3,0,1);
-        var mineral=vein<-.065 ? new col(75,67,61) :
-            vein<.035 ? new col(184,119,66) : new col(210,158,92);
-        return Mix(ground,mineral,PixelWeight(coverage));
     }
 
     private static double PixelWeight(double value) => Math.Round(value*6)/6;

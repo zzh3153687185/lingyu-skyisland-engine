@@ -31,13 +31,13 @@ public static class DawnScenery
         Small("cave.grass.03","over_grass0.png",-15,-20.2,1.15f,.75f),
         Small("cave.grass.04","over_grass1.png",-27,-5,1.5f,.8f),
         Small("cave.grass.05","over_grass0.png",-24,-3.2,.95f,.65f),
-        Small("trail.grass.01","over_grass0.png",-12,-2.6,1.4f,.88f),
+        Small("trail.grass.01","veg_clover_c.png",-12,-2.6,1.4f,.88f),
         Small("trail.grass.02","over_grass1.png",-14,-1.2,.9f,.7f),
         Small("trail.grass.03","over_grass1.png",-7,-11,1.4f,.85f),
         Small("trail.grass.04","over_grass0.png",-9,-13,1.2f,.7f),
-        Small("grove.grass.01","over_grass1.png",-18,2,1.35f,.85f),
+        Small("grove.grass.01","veg_shrub_b.png",-18,2,1.35f,.85f),
         Small("grove.grass.02","over_grass0.png",-21,3.5,1.1f,.8f),
-        Small("grove.grass.03","over_grass0.png",-17,11,1.4f,.85f),
+        Small("grove.grass.03","veg_clover_c.png",-17,11,1.4f,.85f),
         Small("grove.grass.04","over_grass1.png",-15,14,1.1f,.7f),
         Small("ore.grass.01","over_grass0.png",-21,9,1.15f,.7f),
         Small("ore.grass.02","over_grass1.png",-19,15,1.4f,.85f),
@@ -54,20 +54,20 @@ public static class DawnScenery
         Tree("cave.grove.north.02",-8,-15.5,2.3f,3.7f),
         Tree("cave.grove.west.01",-28,-7.5,2.45f,3.8f),
         Tree("cave.grove.west.02",-27,-4.2,2.25f,3.55f),
-        Small("cave.bank.01","over_grass0.png",-25.6,-7.2,2.0f,1.3f),
+        Small("cave.bank.01","veg_fern_a.png",-25.6,-7.2,2.0f,1.3f),
         Small("cave.bank.02","over_grass1.png",-25.9,-5.5,1.5f,1.05f),
-        Small("cave.bank.03","over_grass0.png",-23.4,-4.5,1.65f,1.2f),
+        Small("cave.bank.03","veg_shrub_b.png",-23.4,-4.5,1.65f,1.2f),
         Small("cave.bank.04","over_grass1.png",-22.3,-5.9,1.1f,.85f),
         Small("cave.bank.05","over_grass0.png",-21.5,-3.2,1.45f,1.0f),
-        Small("cave.grove.north.03","over_grass1.png",-10.6,-14.1,1.7f,1.2f),
+        Small("cave.grove.north.03","veg_fern_a.png",-10.6,-14.1,1.7f,1.2f),
         Small("cave.grove.north.04","over_grass0.png",-9,-12.4,2.0f,1.3f),
         Small("cave.grove.north.05","over_grass1.png",-7.6,-11.7,1.3f,.9f),
         Small("cave.grove.north.06","over_grass0.png",-5.7,-14.3,1.55f,1.05f),
-        Small("cave.south.01","over_grass0.png",-19.5,-5.2,1.85f,1.2f),
+        Small("cave.south.01","veg_shrub_b.png",-19.5,-5.2,1.85f,1.2f),
         Small("cave.south.02","over_grass1.png",-18.1,-3.3,1.4f,.9f),
-        Small("cave.south.03","over_grass0.png",-19.8,-1.6,1.35f,.95f),
+        Small("cave.south.03","veg_clover_c.png",-19.8,-1.6,1.35f,.95f),
         Small("cave.south.04","over_grass1.png",-21.2,-.6,1.5f,.95f),
-        Small("trail.understory.01","over_grass0.png",-6.6,-7.7,1.6f,1.1f),
+        Small("trail.understory.01","veg_fern_a.png",-6.6,-7.7,1.6f,1.1f),
         Small("trail.understory.02","over_grass1.png",-7.1,-9.1,1.15f,.8f),
         Small("trail.understory.03","over_grass0.png",-5.5,-10.4,1.45f,.95f),
 
@@ -75,7 +75,7 @@ public static class DawnScenery
         Tree("home.grove.01",-16,3,2.5f,3.8f),
         Tree("home.grove.02",-16,7,2.2f,3.6f),
         Tree("home.grove.03",-13,10,2.4f,3.7f),
-        Small("home.understory.01","over_grass1.png",-15,8,.9f,.6f),
+        Small("home.understory.01","veg_fern_a.png",-15,8,.9f,.6f),
         Small("home.understory.02","over_grass0.png",-14,9.6,.8f,.5f),
         Small("home.flowers.01","over_flower_blue.png",-13.7,5.8,.65f,.65f),
         Small("home.flowers.02","over_flower_blue.png",-14.4,6.4,.55f,.55f),
@@ -84,7 +84,7 @@ public static class DawnScenery
         Tree("spring.grove.01",-1,-15,2.3f,3.6f),
         Tree("spring.grove.02",3,-16,2.5f,3.8f),
         Tree("spring.grove.03",5,-17,2.2f,3.5f),
-        Small("spring.bank.01","over_grass1.png",3.8,-14.2,.9f,.55f),
+        Small("spring.bank.01","veg_reed_e.png",3.8,-14.2,.9f,.55f),
         Small("spring.flowers.01","over_flower_blue.png",.3,-13.5,.65f,.65f),
         Small("spring.flowers.02","over_flower_pink.png",1,-14,.55f,.55f),
 
@@ -127,7 +127,9 @@ public static class DawnScenery
         => new("dawn.scenery."+id,"Textures/over_oak_tree.png",x,y,width,height);
 
     private static DawnSceneryProp Small(string id,string texture,double x,double y,float width,float height)
-        => new("dawn.scenery."+id,"Textures/"+texture,x,y,width,height);
+        => new("dawn.scenery."+id,
+            texture.StartsWith("veg_",StringComparison.Ordinal)?"Demo/Dawn/Art/Terrain/"+texture:"Textures/"+texture,
+            x,y,width,height);
 
     private static DawnSceneryProp[] CreateProps()
     {

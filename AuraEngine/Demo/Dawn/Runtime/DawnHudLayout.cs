@@ -8,9 +8,11 @@ internal readonly record struct DawnHudVisibility(
 
 internal static class DawnHudLayout
 {
+    internal static readonly rect Status = new(18,18,330,132);
+    internal static readonly rect Toolbar = new(368,18,517,38);
     internal static readonly rect DevicePanel = new(816,18,446,612);
     internal static readonly rect Quest = new(900,18,362,142);
-    internal static readonly rect DevicePanelQuest = new(18,208,330,142);
+    internal static readonly rect DevicePanelQuest = new(18,162,330,142);
     internal static readonly rect CombatCard = new(368,96,514,74);
     internal static readonly rect PlacementHint = new(195,510,890,50);
     internal static readonly rect PlacementInfo = new(350,565,660,60);
@@ -24,10 +26,10 @@ internal static class DawnHudLayout
         float left=textX-4,top=textY-2,right=textX+textWidth+4,bottom=top+height;
         if(left<0||top<0||right>1280||bottom>639)return false;
         bool Intersects(rect area) => left<area.Right&&right>area.Left&&top<area.Bottom&&bottom>area.Top;
-        if(Intersects(new rect(18,18,330,178)))return false;
+        if(Intersects(Status))return false;
         if(Intersects(visible.ProductionPanel?DevicePanelQuest:Quest))return false;
         if(visible.ProductionPanel&&Intersects(DevicePanel))return false;
-        if(visible.Toolbar&&Intersects(new rect(368,18,517,38)))return false;
+        if(visible.Toolbar&&Intersects(Toolbar))return false;
         if(visible.DeveloperBadge&&Intersects(new rect(368,64,532,24)))return false;
         if(visible.CombatCard&&Intersects(CombatCard))return false;
         if(visible.PlacementHint&&Intersects(PlacementHint))return false;

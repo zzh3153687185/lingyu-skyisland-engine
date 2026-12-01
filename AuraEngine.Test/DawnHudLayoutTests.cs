@@ -196,4 +196,26 @@ public sealed class DawnHudLayoutTests
         Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(500,240,64,sidePanel));
         Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(100,240,64,Normal));
     }
+    [TestMethod]
+    public void CompactStatusReleasesWorldAboveTheRelocatedQuest()
+    {
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(100,100,64,Normal));
+        Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(100,164,64,Normal));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(100,164,64,Normal with {ProductionPanel=true}));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(420,24,64,Normal with {Toolbar=true}));
+    }
+
+    [TestMethod]
+    public void GroundDressingVariationIsStableAndBounded()
+    {
+        var variants=new System.Collections.Generic.HashSet<int>();
+        for(int y=-30;y<30;y++)for(int x=-40;x<40;x++)
+        {
+            int result=DawnGroundArt.DressingVariant(x,y,4);
+            Assert.IsTrue(result>=0&&result<4);
+            Assert.AreEqual(result,DawnGroundArt.DressingVariant(x,y,4));
+            variants.Add(result);
+        }
+        Assert.AreEqual(4,variants.Count);
+    }
 }

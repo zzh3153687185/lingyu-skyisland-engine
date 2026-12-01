@@ -20,20 +20,34 @@ public sealed partial class DawnSession
 
         _canvas.HitArea(0,0,1280,720,()=>{});
         _canvas.Box(0,0,1280,720,new col(4,13,18,125),.025f);
-        float panelY=ridge?395:450;
+        bool bookPage=key=="DialogueBookTaken";
+        float panelX=elder?300:100, panelY=ridge?390:444;
+        float panelWidth=1180-panelX;
+        _canvas.Skin(bookPage?"book_page":named?"dialog":"narration",panelX,panelY,panelWidth,684-panelY,.022f);
         if(elder)
         {
             var portrait=_canvas.Texture("Demo/Dawn/Art/elder-portrait-v1.png");
-            float height=410,width=height*portrait.Width/portrait.Height;
-            _canvas.Picture(portrait,102,panelY-height+25,width,height,depth:.023f);
+            float height=460,width=height*portrait.Width/portrait.Height;
+            _canvas.Picture(portrait,35,684-height,width,height,depth:.021f);
         }
-        _canvas.Skin("panel",100,panelY,1080,684-panelY,.022f);
-        _canvas.Box(100,panelY,1080,3,DawnCanvas.Jade,.020f);
-        _canvas.Box(126,panelY-31,190,37,new col(25,54,53,255),.018f);
-        _canvas.Box(126,panelY-31,190,2,DawnCanvas.Amber,.015f);
-        _canvas.Text(speaker,142,panelY-22,1.3f,DawnCanvas.Amber,.010f);
-        _canvas.Text(DawnText.Format("ExhibitStoryPage",_dialogueIndex+1,_dialogue.Length),1096,panelY+17,1,DawnCanvas.Muted,.010f);
-        UiTextBlock(body,134,panelY+22,930,1.3f,DawnCanvas.Ink,ridge?5:6,.010f);
+        float textX=elder?415:136;
+        _canvas.Skin("nameplate",textX,panelY-27,196,38,.018f);
+        _canvas.Text(speaker,textX+15,panelY-17,1.3f,DawnCanvas.Amber,.010f);
+        col ink=bookPage?new col(49,56,47):DawnCanvas.Ink;
+        _canvas.Text(DawnText.Format("ExhibitStoryPage",_dialogueIndex+1,_dialogue.Length),1096,panelY+15,1,bookPage?ink:DawnCanvas.Muted,.010f);
+        // The source text is authoritative. Separate the last instruction paragraph visually,
+        // without replacing or reordering it.
+        int instruction=body.LastIndexOf("\n\n",StringComparison.Ordinal);
+        string narrative=instruction>=0?body[..instruction]:body;
+        string guidance=instruction>=0?body[(instruction+2)..]:"";
+        float textWidth=1128-textX;
+        UiTextBlock(narrative,textX,panelY+31,textWidth,1.3f,ink,4,.010f);
+        if(guidance.Length>0)
+        {
+            _canvas.Box(textX,panelY+(ridge?108:127),textWidth,1,bookPage?new col(112,93,57):DawnCanvas.Jade,.015f);
+            _canvas.Picture("Demo/Dawn/Art/UI/objective_arrows_8.png",textX,panelY+(ridge?119:138),18,18,depth:.010f,source:new rect(16,0,16,16));
+            UiTextBlock(guidance,textX+28,panelY+(ridge?117:136),textWidth-28,1,bookPage?ink:DawnCanvas.Amber,2,.010f);
+        }
         if(ridge)
         {
             bool targetAvailable=RidgeArrivalGuardian() is not null;
@@ -64,7 +78,7 @@ public sealed partial class DawnSession
         float width=MathF.Max(124,UiTextWidth(name)+20);
         float x=point.X-width*.5f,y=point.Y-80;
         if(!DawnHudLayout.DeviceLabelAvoidsHud(x,y,width,hud,40))return;
-        _canvas.Box(x,y,width,38,new col(13,29,33,245),.043f);
+        _canvas.Skin("panel",x,y,width,38,.043f);
         _canvas.Text(name,x+8,y+4,1,DawnCanvas.Ink,.041f);
         _canvas.Box(x+8,y+28,width-16,4,new col(62,81,74),.040f);
         float progress=Math.Clamp((float)(_gatherProgress/_gatherDuration),0,1);
@@ -81,17 +95,19 @@ public sealed partial class DawnSession
             direction.X<0 ? (direction.Y<0?"↖":"↙") : (direction.Y<0?"↗":"↘");
         string label=near?DawnText.Get("ExhibitBookInteract"):
             DawnText.Format(book?"ExhibitBookDistance":"ExhibitHomeDistance",arrow,distance);
-        float width=UiTextWidth(label,1.12f)+32;
+        float width=UiTextWidth(label,1.12f)+44;
         float x=point.X-width*.5f,y=point.Y-104;
-        if(!DawnHudLayout.DeviceLabelAvoidsHud(x,y,width,hud,36))
+        if(!DawnHudLayout.DeviceLabelAvoidsHud(x,y,width,hud,64))
         {
             x=Math.Clamp(point.X-width*.5f,360,890-width);
             y=Math.Clamp(point.Y-100,253,465);
-            if(!DawnHudLayout.DeviceLabelAvoidsHud(x,y,width,hud,36))return;
+            if(!DawnHudLayout.DeviceLabelAvoidsHud(x,y,width,hud,64))return;
         }
-        _canvas.Box(x,y,width,31,new col(16,35,39,248),.043f);
-        _canvas.Box(x,y,3,31,DawnCanvas.Amber,.042f);
-        _canvas.Text(label,x+12,y+6,1.12f,near?DawnCanvas.Jade:DawnCanvas.Amber,.040f);
+        _canvas.Skin("nameplate",x,y,width,31,.043f);
+        _canvas.Picture("Demo/Dawn/Art/UI/icon_pin.png",x+7,y+5,22,22,depth:.041f);
+        _canvas.Text(label,x+34,y+6,1.12f,near?DawnCanvas.Jade:DawnCanvas.Amber,.040f);
+        // The pin sits below its label only if the complete footprint clears the HUD.
+        _canvas.Picture("Demo/Dawn/Art/UI/objective_marker"+(near?"_near":"")+".png",x+width*.5f-12,y+31,24,32,depth:.043f);
     }
 }
 

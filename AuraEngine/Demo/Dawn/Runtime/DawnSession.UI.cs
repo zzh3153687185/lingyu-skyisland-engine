@@ -1,4 +1,4 @@
-﻿using AuraEngine.Demo.Dawn.Simulation;
+using AuraEngine.Demo.Dawn.Simulation;
 using AuraEngine.Framework;
 using AuraEngine.Utilities;
 using Microsoft.Xna.Framework;
@@ -84,10 +84,9 @@ public sealed partial class DawnSession
         if(_toastTime<=0)return;
         float fade=_reduceLocatorMotion?1:Math.Clamp((float)Math.Min((4-_toastTime)/.12,_toastTime/.22),0,1);
         col accent=_toastFailure?new col(248,149,119):DawnCanvas.Jade;
-        _canvas.Box(0,685,1280,35,new col(10,24,28,255)*fade,.002f);
-        _canvas.Box(18,691,4,23,accent*fade,.0015f);
-        _canvas.Text(_toastFailure?"!":"·",31,690,1.25f,accent*fade,.001f);
-        _canvas.Text(FitUiText(_toast,1170,1.15f),52,691,1.15f,DawnCanvas.Ink*fade,.001f);
+        _canvas.Skin(_toastFailure?"toast_fail":"toast_ok",18,685,1244,35,.002f);
+        _canvas.Picture("Demo/Dawn/Art/UI/icon_"+(_toastFailure?"fail":"check")+".png",28,688,28,28,col.White*fade,.0015f);
+        _canvas.Text(FitUiText(_toast,1170,1.15f),66,692,1.15f,accent,.001f);
     }
     private vec2 Project(double x,double y)
     {
@@ -116,26 +115,27 @@ public sealed partial class DawnSession
         DrawCombatAndTravel();
         DrawTargetCombat(combat.Enemy,combat.Candidate);
         if(_overlay.Length==0&&!_flying)DrawWorldObjectiveAndGather(hud);
-        _canvas.Skin("panel_soft",18,18,330,178,.10f);
-        _canvas.Text(DawnText.Get("Region_"+DawnMap.Region(Position.X,Position.Y)),32,28,1.35f,DawnCanvas.Jade);
-        _canvas.Text(DawnText.Format("Health",Math.Ceiling(_save.PlayerHP)),32,59);
-        _canvas.Box(32,86,280,6,new col(55,51,48));_canvas.Box(32,86,(float)_save.PlayerHP*2.8f,6,new col(192,104,88));
+        var status=DawnHudLayout.Status;
+        _canvas.Skin("panel",status.X,status.Y,status.Width,status.Height,.10f);
+        _canvas.Text(DawnText.Get("Region_"+DawnMap.Region(Position.X,Position.Y)),32,28,1.3f,DawnCanvas.Jade);
+        _canvas.Text(DawnText.Format("Health",Math.Ceiling(_save.PlayerHP)),32,54);
+        _canvas.Box(32,76,302,6,new col(55,51,48),.09f);
+        _canvas.Box(32,76,Math.Clamp((float)_save.PlayerHP/100,0,1)*302,6,new col(207,112,95),.08f);
         var pool=_sim.State.EnergyPools.GetValueOrDefault(DawnMap.Area(Position.X));
-        _canvas.Box(32,103,302,1,new col(72,96,90));
-        _canvas.Text(DawnText.Format("Energy",pool?.Stored??0,pool?.SupplyPerSecond??0,pool?.DemandPerSecond??0),32,116,1);
-        _canvas.Text(DawnText.Format("Battery",_sim.State.BatteryEnergy),32,146,1,DawnCanvas.Jade);
+        _canvas.Text(FitUiText(DawnText.Format("Energy",pool?.Stored??0,pool?.SupplyPerSecond??0,pool?.DemandPerSecond??0),302),32,89,1);
+        _canvas.Text(DawnText.Format("Battery",_sim.State.BatteryEnergy),32,111,1,DawnCanvas.Jade);
         for(int i=0;i<5;i++)
         {
             float fill=Math.Clamp((float)(_sim.State.BatteryEnergy/DawnSimulation.BatteryCapacity)*5-i,0,1);
-            _canvas.Box(32+i*60,174,55,5,new col(47,63,60));
-            if(fill>0)_canvas.Box(32+i*60,174,55*fill,5,DawnCanvas.Jade,.08f);
+            _canvas.Box(32+i*60,135,55,5,new col(47,63,60),.09f);
+            if(fill>0)_canvas.Box(32+i*60,135,55*fill,5,DawnCanvas.Jade,.08f);
         }
         var quest=_catalog.Quests.Values.FirstOrDefault(q=>!_sim.State.CompletedQuests.Contains(q.Id));
         var questArea=productionPanel?DawnHudLayout.DevicePanelQuest:DawnHudLayout.Quest;
-        _canvas.Skin("panel_soft",questArea.X,questArea.Y,questArea.Width,questArea.Height,.10f);
-        _canvas.Box(questArea.X+2,questArea.Y+8,3,questArea.Height-16,DawnCanvas.Amber,.09f);
+        _canvas.Skin("panel",questArea.X,questArea.Y,questArea.Width,questArea.Height,.10f);
+        _canvas.Picture("Demo/Dawn/Art/UI/icon_quest.png",questArea.X+12,questArea.Y+7,22,22,depth:.05f);
         int completed=_sim.State.CompletedQuests.Count;
-        _canvas.Text(DawnText.Format("ExhibitObjectiveProgress",completed,_catalog.Quests.Count),questArea.X+18,questArea.Y+10,1,DawnCanvas.Muted);
+        _canvas.Text(DawnText.Format("ExhibitObjectiveProgress",completed,_catalog.Quests.Count),questArea.X+40,questArea.Y+10,1,DawnCanvas.Muted);
         _canvas.Text(FitUiText(quest?.Name??DawnText.Get("ChapterComplete"),questArea.Width-36,1.3f),questArea.X+18,questArea.Y+33,1.3f,DawnCanvas.Amber);
         if(quest is not null)
             UiTextBlock(DawnText.Get("Hint_"+quest.Id.Split('.').Last()),questArea.X+18,questArea.Y+61,questArea.Width-36,1,DawnCanvas.Ink,4,.05f);
@@ -144,8 +144,8 @@ public sealed partial class DawnSession
         DrawQuickbar();
         if(_overlay.Length==0)
         {
-            _canvas.HitArea(18,18,330,178,()=>{});
-            _canvas.HitArea(900,18,362,142,()=>{});
+            _canvas.HitArea(status.X,status.Y,status.Width,status.Height,()=>{});
+            _canvas.HitArea(questArea.X,questArea.Y,questArea.Width,questArea.Height,()=>{});
             _canvas.HitArea(0,685,1280,35,()=>{if(!_flying)SetOverlay("controls");});
             string[] keys={"ToolbarInventory","ToolbarCraft","ToolbarBookShort","ToolbarMap","ToolbarLinks","ToolbarPause"};
             string[] panels={"inventory","craft","book","map","links","pause"};
@@ -385,11 +385,11 @@ public sealed partial class DawnSession
         for(int i=0;i<8;i++)
         {
             int index=i;float x=344+i*82,y=639;
-            _canvas.Skin(index==_handSlot?"btn_selected":slots[i] is null?"slot_empty":"slot",x,y,76,45,.08f);
+            _canvas.Skin(index==_handSlot?"slot_selected":slots[i] is null?"slot_empty":"slot",x,y,76,45,.08f);
             _canvas.Text((i+1).ToString(),x+5,y+3,.65f,DawnCanvas.Amber);
             if(_overlay.Length==0)_canvas.HitArea(x,y,76,45,()=>{_handSlot=index;Save();});
             var item=slots[i];if(item is null)continue;
-            _canvas.ItemIcon(item.ItemId,x+24,y+1,22,18,depth:.05f);
+            _canvas.ItemIcon(item.ItemId,x+24,y+2,24,20,depth:.05f);
             string name=FitUiText(_catalog.Items[item.ItemId].Name,64);
             _canvas.Text(name,x+3,y+20,1);_canvas.Text(item.Amount.ToString(),x+48,y+3,.65f,DawnCanvas.Muted);
         }

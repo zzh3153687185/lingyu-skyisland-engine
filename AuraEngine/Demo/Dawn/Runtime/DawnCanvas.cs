@@ -116,11 +116,13 @@ internal sealed class DawnCanvas
     public void Skin(string asset,float x,float y,float width,float height,float depth)
     {
         string path=UiRoot+asset+"_9slice.png";
-        const int border=8;
+        int size=Texture(path).Width;
+        int border=size==48?16:8;
+        if(Texture(path).Height!=size||(size!=32&&size!=48))throw new InvalidDataException("Unsupported UI nine-slice: "+path);
         float bx=MathF.Min(border,width/2), by=MathF.Min(border,height/2);
         Span<float> dx=stackalloc float[] { x,x+bx,x+width-bx,x+width };
         Span<float> dy=stackalloc float[] { y,y+by,y+height-by,y+height };
-        ReadOnlySpan<int> cut=stackalloc int[] {0,border,32-border,32};
+        ReadOnlySpan<int> cut=stackalloc int[] {0,border,size-border,size};
         for(int row=0;row<3;row++) for(int colIndex=0;colIndex<3;colIndex++)
         {
             float w=dx[colIndex+1]-dx[colIndex], h=dy[row+1]-dy[row];
@@ -148,7 +150,7 @@ internal sealed class DawnCanvas
         if(pressed)y+=1;
         bool icon=iconItemId is not null&&ItemIcon(iconItemId,x+8,y+5,28,28,enabled?col.White:col.White*.45f,.04f);
         if(interfaceIcon is not null)
-            Picture(UiRoot+"ui_"+interfaceIcon+".png",x+5,y+4,24,24,enabled?col.White:col.White*.45f,.04f);
+            Picture(UiRoot+"ui_"+interfaceIcon+".png",x+5,y+6,24,24,enabled?col.White:col.White*.45f,.04f);
         Text(text,x+(icon?46:interfaceIcon is null?12:30),y+10,1,enabled?Ink:Muted,.04f);
         if(shortcut is not null)Text(shortcut,x+w-13,y+23,.7f,enabled?Amber:Muted,.035f);
         if(enabled) _buttons.Add((area,action));
