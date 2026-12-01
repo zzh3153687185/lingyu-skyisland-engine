@@ -1,0 +1,474 @@
+{
+  "source": "DAWN-UI-02-R2-Return (offline Opus delivery, approved candidate integration)",
+  "base": "472d570",
+  "packageCommit": "bfbe12011005d8ea974aad1941d7aae56d2bd420",
+  "files": [
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/ground_dirt_a.png",
+      "sourceFile": "assets/terrain/ground_dirt_a.png",
+      "sha256": "b6f8084f2c870f868df536e47d933e8fefdc850f6d09b72340be748f6d4f22f2",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/ground_dirt_b.png",
+      "sourceFile": "assets/terrain/ground_dirt_b.png",
+      "sha256": "b79a1c687885456fd8012ee4219aa7d90588f0446288fcfe425111f19d7382ae",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/ground_grass_a.png",
+      "sourceFile": "assets/terrain/ground_grass_a.png",
+      "sha256": "712b86510b61f1a71b591af9cf4ef0e11e491d1c7dffd33144327ddccdbd5182",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/ground_grass_b.png",
+      "sourceFile": "assets/terrain/ground_grass_b.png",
+      "sha256": "7ee8d30d53fb27149612e6c2b3c3a1abcd99e695ea1eb0702fb80c92af7a809f",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/ground_grass_c.png",
+      "sourceFile": "assets/terrain/ground_grass_c.png",
+      "sha256": "8585f3759703689091bf64aa5eb9af414dbb1a4f7ea93883f2aa8f18dcc61daf",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/ground_grass_d.png",
+      "sourceFile": "assets/terrain/ground_grass_d.png",
+      "sha256": "5dfe7600f3ea5a496d1d7c9be8df81e88ff5b423c16d362c6f7e3cd1a9d7243f",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/ground_rock_a.png",
+      "sourceFile": "assets/terrain/ground_rock_a.png",
+      "sha256": "faf3605d312102b68e6223b40d0a8a96dbbe8c0370cbf812ec02bdb2ac0c7289",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/ground_rock_b.png",
+      "sourceFile": "assets/terrain/ground_rock_b.png",
+      "sha256": "247da23370e01fd090c309540785bd03e05fef7183b47d36abf34d5d63acf2ec",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/ore_vein_surface_cluster.png",
+      "sourceFile": "assets/terrain/ore_vein_surface_cluster.png",
+      "sha256": "abbf101c15a50e8acab6763ec9de19e9f2ec8c0e18faad944ace9c5ea5186c31",
+      "dimensions": [
+        64,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/ore_vein_surface_rich.png",
+      "sourceFile": "assets/terrain/ore_vein_surface_rich.png",
+      "sha256": "e9944f5db8acd736020342c277f8dc39448cffc03056db03066544640c1b43ce",
+      "dimensions": [
+        64,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/ore_vein_surface_sparse.png",
+      "sourceFile": "assets/terrain/ore_vein_surface_sparse.png",
+      "sha256": "c9c1da04a4d8c4801989a65668bce5f851fbf54e1ead0f7362cb4c3ea27a45ab",
+      "dimensions": [
+        64,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/patch_dirt_0.png",
+      "sourceFile": "assets/terrain/patch_dirt_0.png",
+      "sha256": "fc069aede8ab6545794346d75c5d5f3d7f6d1314337b9406fd9dbdb465002a03",
+      "dimensions": [
+        64,
+        48
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/patch_dirt_1.png",
+      "sourceFile": "assets/terrain/patch_dirt_1.png",
+      "sha256": "e82a817a5db8025cbc8ac5c464e3caa805e3cee6c4943ac686df75266d40244d",
+      "dimensions": [
+        64,
+        48
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/patch_rock_0.png",
+      "sourceFile": "assets/terrain/patch_rock_0.png",
+      "sha256": "ae03c3124db6caedee8840a0c3167b0ff50fe75fb71f9c441330d1df1e958d36",
+      "dimensions": [
+        64,
+        48
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/patch_rock_1.png",
+      "sourceFile": "assets/terrain/patch_rock_1.png",
+      "sha256": "1db6f2d150249929439d7372f39b866128ee9cff8c2b0b55c5257c48ba7da085",
+      "dimensions": [
+        64,
+        48
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/veg_clover_c.png",
+      "sourceFile": "assets/terrain/veg_clover_c.png",
+      "sha256": "0c1b515c9993e177f423bb4a14d2b8064c9e0d7b5a5f955163709cdb33d41913",
+      "dimensions": [
+        32,
+        20
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/veg_fern_a.png",
+      "sourceFile": "assets/terrain/veg_fern_a.png",
+      "sha256": "a0f23d6ec0119e15c3a92fcf1d2a5a8cea388dc380bc79e05edec1af999c3af2",
+      "dimensions": [
+        32,
+        28
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/veg_reed_e.png",
+      "sourceFile": "assets/terrain/veg_reed_e.png",
+      "sha256": "1d484dd3e36e22199afd6eaf70754ca3e4e620649e1dc49736b18bf1f54f4da1",
+      "dimensions": [
+        24,
+        36
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/Terrain/veg_shrub_b.png",
+      "sourceFile": "assets/terrain/veg_shrub_b.png",
+      "sha256": "b08e577b9c883ae847a41ede2bb25b1993279caec1f8916cd792a6858da26352",
+      "dimensions": [
+        40,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/book_page_9slice.png",
+      "sourceFile": "assets/dialogue/book_page_9slice.png",
+      "sha256": "1b066b65b9be87c210291148e03bb734074750d2b0922b57cee9f8f108783cb4",
+      "dimensions": [
+        48,
+        48
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/btn_disabled_9slice.png",
+      "sourceFile": "assets/ui/btn_disabled_9slice.png",
+      "sha256": "b472dc7191306e0c0e210b11057ba953ed9d005ceb3c98eacffcbcea340d33b7",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/btn_hover_9slice.png",
+      "sourceFile": "assets/ui/btn_hover_9slice.png",
+      "sha256": "5f534f72d5c9eeb4b59ce6611ca776ce7ea716371b169fa913beff12777a39d3",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/btn_normal_9slice.png",
+      "sourceFile": "assets/ui/btn_normal_9slice.png",
+      "sha256": "67c5b6154be2c9b1288bd1617744f0ff797f0508838ec7d62b0d98c02508b8d4",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/btn_selected_9slice.png",
+      "sourceFile": "assets/ui/btn_selected_9slice.png",
+      "sha256": "9d4be14925d800a8ce18671cda19daaaf93770cbc243c66f3920d09e3d9cb857",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/confirm_burst_4f.png",
+      "sourceFile": "assets/dialogue/confirm_burst_4f.png",
+      "sha256": "a4ba83eb9dafb54e494ade19e9906961e3b6f1fd83e23d2bc40eebbe5c25d04c",
+      "dimensions": [
+        128,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/dialog_9slice.png",
+      "sourceFile": "assets/dialogue/dialog_9slice.png",
+      "sha256": "523276416898baeec8e2af309f2294268154947d8fa2ddb0985a7428d868702e",
+      "dimensions": [
+        48,
+        48
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/icon_check.png",
+      "sourceFile": "assets/ui/icon_check.png",
+      "sha256": "c906cfe950587541adad84cd0b1c1b089cc48f0462035cd9539957ca84484099",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/icon_fail.png",
+      "sourceFile": "assets/ui/icon_fail.png",
+      "sha256": "94dbfabf3d5c5fc4ba23d4890a4fbce17ac6f7f0e44cc59cddd92c6d61197821",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/icon_pin.png",
+      "sourceFile": "assets/ui/icon_pin.png",
+      "sha256": "da77091e32210f490a2fcdb2e440c87a1746df54b1ec38d3caa890ae3949414b",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/icon_quest.png",
+      "sourceFile": "assets/ui/icon_quest.png",
+      "sha256": "34919b40daf4c7171f67a3110d5ff815aa73ae283e1c60999ae355b74ef1aaa7",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/nameplate_9slice.png",
+      "sourceFile": "assets/ui/nameplate_9slice.png",
+      "sha256": "6a67e34a37ed66587bac2df51282ccba7db72fbaa0f8d551d586a6d09d7cd280",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/narration_9slice.png",
+      "sourceFile": "assets/dialogue/narration_9slice.png",
+      "sha256": "0833657a82cf386eb5c8c9e02eda2d36e701d688e62cf1b9265d6258639a7a57",
+      "dimensions": [
+        48,
+        48
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/objective_arrows_8.png",
+      "sourceFile": "assets/dialogue/objective_arrows_8.png",
+      "sha256": "0dca54e92657c896dcc7d5697cb6743b5cb4a54d575031faae844777cee0c4e0",
+      "dimensions": [
+        128,
+        16
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/objective_marker.png",
+      "sourceFile": "assets/dialogue/objective_marker.png",
+      "sha256": "551c85da85244230326fc8c8bbbbb99dffae7dae104fd6bf4dcdccc9f0553321",
+      "dimensions": [
+        24,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/objective_marker_near.png",
+      "sourceFile": "assets/dialogue/objective_marker_near.png",
+      "sha256": "ef1dde6faa995b6ce7d5e16870648943be226044484497c7c13f54ab1bbd4e4f",
+      "dimensions": [
+        24,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/panel_9slice.png",
+      "sourceFile": "assets/ui/panel_9slice.png",
+      "sha256": "517b0778d80008d857f66c56fbffd2a773015fca6ca4e825dc53b2d53a50df54",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/panel_soft_9slice.png",
+      "sourceFile": "assets/ui/panel_soft_9slice.png",
+      "sha256": "c8dcb09b361d38448fce64370c94548595ba4d4311d03097477a443b2d35c83e",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/slot_9slice.png",
+      "sourceFile": "assets/ui/slot_9slice.png",
+      "sha256": "890136970f97917c9bfc3382b01e37fa7be743c03d0873e3102c9cb274ce77c9",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/slot_empty_9slice.png",
+      "sourceFile": "assets/ui/slot_empty_9slice.png",
+      "sha256": "7baa87fe962e2e31855a08952938a299eb5379628586572bd4d5aec140e00583",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/slot_selected_9slice.png",
+      "sourceFile": "assets/ui/slot_selected_9slice.png",
+      "sha256": "f2e912219b38a4e22e9b4bbf646fd64e1d666a320b1bfd8b533c08bad83e98d0",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/toast_fail_9slice.png",
+      "sourceFile": "assets/ui/toast_fail_9slice.png",
+      "sha256": "5d98b9f367919fb26ea9ff7e933358504f8de48e9009129f82780acbec300abb",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/toast_ok_9slice.png",
+      "sourceFile": "assets/ui/toast_ok_9slice.png",
+      "sha256": "fb30f9260a2c538033a05514f7808f6de73c12cdd94922bc81656b58d3b3a437",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/ui_book.png",
+      "sourceFile": "assets/ui/icon_book.png",
+      "sha256": "f41acdc1e549c4316c6a661aa221cfbeab7b31c11feb41d5a3c277770afc1c09",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/ui_craft.png",
+      "sourceFile": "assets/ui/icon_craft.png",
+      "sha256": "024a84e6453e929d73f227fa0ebe03e8d5ec9696e75046705480eb5fa5bc4691",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/ui_interact.png",
+      "sourceFile": "assets/ui/icon_interact.png",
+      "sha256": "565016ac00786bb86c473b054367dfed0d62db40ac9f22e05f2871a5b415d9e5",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/ui_inventory.png",
+      "sourceFile": "assets/ui/icon_inventory.png",
+      "sha256": "391216c4a8178baac4a9640c78754344416af914819aac000fb455fcafa82c1c",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/ui_links.png",
+      "sourceFile": "assets/ui/icon_links.png",
+      "sha256": "41cf89265babf38b4a6f42764c4c2bc91ea4da6599dcdf1f49d5d62ff9c8f816",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/ui_map.png",
+      "sourceFile": "assets/ui/icon_map.png",
+      "sha256": "c34dc0f6cb47880f184e40f6c895b1bafc8bc0df7db3856c38d243438db29055",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    {
+      "engineFile": "AuraEngine/Content/Demo/Dawn/Art/UI/ui_pause.png",
+      "sourceFile": "assets/ui/icon_pause.png",
+      "sha256": "8f34fac0567abea2518c8e1b73d17289a8b370cc1ef2bbac2602ff4bdb193eaa",
+      "dimensions": [
+        32,
+        32
+      ]
+    }
+  ],
+  "nativeEvidence": [
+    {
+      "file": "FINAL_Cave_1280.png",
+      "sha256": "b1ae2532b29e93289bf03393cf7062cbfcc66616aaae713b9b6b76de4ec6ccdf",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "file": "FINAL_MineEdge_1920.png",
+      "sha256": "ee1ebf4e7c64f9d34fc958c60b8c9837109f77e9726e575734b18d147737c8f9",
+      "dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "file": "FINAL_Workshop_1920.png",
+      "sha256": "325917afcc76a679a7fcc11b11e4d4663ef47e148677d9f55ef4ff0744848388",
+      "dimensions": [
+        1920,
+        1080
+      ]
+    }
+  ]
+}
