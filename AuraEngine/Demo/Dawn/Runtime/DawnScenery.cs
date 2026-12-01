@@ -47,6 +47,30 @@ public static class DawnScenery
         Small("takeoff.grass.01","over_grass0.png",28,4,1.35f,.85f),
         Small("takeoff.grass.02","over_grass1.png",28,7,1.05f,.65f),
 
+        // Group the opening's vegetation around three open glades: a low bank
+        // to the west, a tall border to the northeast and an understory south.
+        // The route, all resource nodes and the entrance remain unobstructed.
+        Tree("cave.grove.north.01",-10,-17.5,2.6f,4.0f),
+        Tree("cave.grove.north.02",-8,-15.5,2.3f,3.7f),
+        Tree("cave.grove.west.01",-28,-7.5,2.45f,3.8f),
+        Tree("cave.grove.west.02",-27,-4.2,2.25f,3.55f),
+        Small("cave.bank.01","over_grass0.png",-25.6,-7.2,2.0f,1.3f),
+        Small("cave.bank.02","over_grass1.png",-25.9,-5.5,1.5f,1.05f),
+        Small("cave.bank.03","over_grass0.png",-23.4,-4.5,1.65f,1.2f),
+        Small("cave.bank.04","over_grass1.png",-22.3,-5.9,1.1f,.85f),
+        Small("cave.bank.05","over_grass0.png",-21.5,-3.2,1.45f,1.0f),
+        Small("cave.grove.north.03","over_grass1.png",-10.6,-14.1,1.7f,1.2f),
+        Small("cave.grove.north.04","over_grass0.png",-9,-12.4,2.0f,1.3f),
+        Small("cave.grove.north.05","over_grass1.png",-7.6,-11.7,1.3f,.9f),
+        Small("cave.grove.north.06","over_grass0.png",-5.7,-14.3,1.55f,1.05f),
+        Small("cave.south.01","over_grass0.png",-19.5,-5.2,1.85f,1.2f),
+        Small("cave.south.02","over_grass1.png",-18.1,-3.3,1.4f,.9f),
+        Small("cave.south.03","over_grass0.png",-19.8,-1.6,1.35f,.95f),
+        Small("cave.south.04","over_grass1.png",-21.2,-.6,1.5f,.95f),
+        Small("trail.understory.01","over_grass0.png",-6.6,-7.7,1.6f,1.1f),
+        Small("trail.understory.02","over_grass1.png",-7.1,-9.1,1.15f,.8f),
+        Small("trail.understory.03","over_grass0.png",-5.5,-10.4,1.45f,.95f),
+
         // A grove off the left edge of the home clearing, not random trees across the work yard.
         Tree("home.grove.01",-16,3,2.5f,3.8f),
         Tree("home.grove.02",-16,7,2.2f,3.6f),

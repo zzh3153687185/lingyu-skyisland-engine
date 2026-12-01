@@ -74,9 +74,11 @@ public sealed partial class DawnSession
     private void DrawObjectiveMarker(vec2 point,double distance,bool book,DawnHudVisibility hud)
     {
         bool near=book&&distance<2;
-        string arrow=MathF.Abs(point.X-640)>MathF.Abs(point.Y-360)
-            ? (point.X<640?"←":"→")
-            : (point.Y<360?"↑":"↓");
+        vec2 direction=point-new vec2(640,360);
+        float ax=MathF.Abs(direction.X),ay=MathF.Abs(direction.Y);
+        string arrow=ax>ay*2 ? (direction.X<0?"←":"→") :
+            ay>ax*2 ? (direction.Y<0?"↑":"↓") :
+            direction.X<0 ? (direction.Y<0?"↖":"↙") : (direction.Y<0?"↗":"↘");
         string label=near?DawnText.Get("ExhibitBookInteract"):
             DawnText.Format(book?"ExhibitBookDistance":"ExhibitHomeDistance",arrow,distance);
         float width=UiTextWidth(label,1.12f)+32;
