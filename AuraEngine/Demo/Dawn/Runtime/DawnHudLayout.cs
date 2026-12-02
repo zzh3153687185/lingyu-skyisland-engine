@@ -4,11 +4,13 @@ namespace AuraEngine.Demo.Dawn.Runtime;
 // 1280x720 logical coordinates. Visibility belongs to each frame, not saves.
 internal readonly record struct DawnHudVisibility(
     bool Toolbar, bool DeveloperBadge, bool CombatCard, bool PlacementHint, bool PlacementInfo,
-    bool FlightProgress, bool FlightControls, bool QaIndicator, bool QaPaused, bool ProductionPanel = false);
+    bool FlightProgress, bool FlightControls, bool QaIndicator, bool QaPaused, bool ProductionPanel = false,
+    bool CompactStatus = false);
 
 internal static class DawnHudLayout
 {
     internal static readonly rect Status = new(18,18,330,132);
+    internal static rect StatusBounds(bool showPower) => showPower ? Status : new(Status.X, Status.Y, Status.Width, 62);
     internal static readonly rect Toolbar = new(368,18,517,38);
     internal static readonly rect DevicePanel = new(816,18,446,612);
     internal static readonly rect Quest = new(900,18,362,142);
@@ -26,7 +28,7 @@ internal static class DawnHudLayout
         float left=textX-4,top=textY-2,right=textX+textWidth+4,bottom=top+height;
         if(left<0||top<0||right>1280||bottom>639)return false;
         bool Intersects(rect area) => left<area.Right&&right>area.Left&&top<area.Bottom&&bottom>area.Top;
-        if(Intersects(Status))return false;
+        if(Intersects(StatusBounds(!visible.CompactStatus)))return false;
         if(Intersects(visible.ProductionPanel?DevicePanelQuest:Quest))return false;
         if(visible.ProductionPanel&&Intersects(DevicePanel))return false;
         if(visible.Toolbar&&Intersects(Toolbar))return false;

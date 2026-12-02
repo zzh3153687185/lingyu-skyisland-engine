@@ -16,6 +16,9 @@ public sealed class DawnPlaythroughState
     // Legacy copies keep their generated terrain and can still be opened in the previous build.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool SouthQuarry { get; set; }
+    // Absent on both pre-R3 map editions; their saved chunk files retain their original coast.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool WestTerraces { get; set; }
     public int Seed { get; set; } = 73091;
     public DawnSimulationState Simulation { get; set; } = new();
     public string RegionId { get; set; } = "dawn.cave";

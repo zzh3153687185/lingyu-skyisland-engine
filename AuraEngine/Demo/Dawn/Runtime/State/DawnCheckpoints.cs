@@ -41,10 +41,10 @@ public static class DawnCheckpoints
         inventory.Restore(packed);
         var state = new DawnPlaythroughState
         {
-            SouthQuarry = true,
+            SouthQuarry = true, WestTerraces = true,
             RunKind = normal ? "normal" : "developer", IsFixture = !normal, CheckpointId = checkpointId,
             RegionId = row["region_id"], PlayerX = anchor.X, PlayerY = anchor.Y, PlayerHP = 100,
-            ResourceNodes = DawnStateConfiguration.ResourceBaseline(catalog), EnemyStates = DawnStateConfiguration.EnemyBaseline(catalog),
+            ResourceNodes = DawnStateConfiguration.ResourceBaseline(catalog, westTerraces: true), EnemyStates = DawnStateConfiguration.EnemyBaseline(catalog),
             BookAcquired = supplies.ContainsKey("dawn.book"),
             SealOpen = DawnStateConfiguration.Boolean(row["seal_open"]),
             RidgeArrived = DawnStateConfiguration.Boolean(row["ridge_arrived"]),

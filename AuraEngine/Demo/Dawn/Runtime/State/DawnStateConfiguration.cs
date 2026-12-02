@@ -18,11 +18,14 @@ internal static class DawnStateConfiguration
     internal static long Integer(string value) => long.Parse(value, CultureInfo.InvariantCulture);
     internal static bool Boolean(string value) => bool.Parse(value);
 
-    internal static Dictionary<string, DawnResourceNodeState> ResourceBaseline(DawnCatalog catalog)
+    internal static Dictionary<string, DawnResourceNodeState> ResourceBaseline(DawnCatalog catalog, bool westTerraces)
     {
         var result = new Dictionary<string, DawnResourceNodeState>(StringComparer.Ordinal);
         foreach (var row in Rows(catalog, "resource_nodes.csv"))
         {
+            if (row["map_edition"] == "west_terraces" && !westTerraces) continue;
+            if (row["map_edition"] is not ("base" or "west_terraces"))
+                throw new InvalidDataException("Unknown resource map edition: " + row["map_edition"]);
             var node = new DawnResourceNodeState
             {
                 Id = row["id"], ItemId = row["item_id"], RegionId = row["region_id"],

@@ -20,6 +20,48 @@
   <data name="DeveloperBadge" xml:space="preserve"><value>开发检查点 · {0}</value></data>
   <data name="ActionFailed" xml:space="preserve"><value>操作未完成：{0}</value></data>
   <data name="Cancelled" xml:space="preserve"><value>已取消当前操作</value></data>
+  <data name="JournalFullHealth" xml:space="preserve"><value>生命已满</value></data>
+  <data name="JournalMealCooldown" xml:space="preserve"><value>回复间隔中，返回场景后继续计时。</value></data>
+  <data name="JournalResearchBlocked" xml:space="preserve"><value>尝试研习 · 条件未齐</value></data>
+  <data name="JournalTab_inventory" xml:space="preserve"><value>行囊</value></data>
+  <data name="JournalTab_craft" xml:space="preserve"><value>制作</value></data>
+  <data name="JournalTab_book" xml:space="preserve"><value>无字书</value></data>
+  <data name="JournalKeyGuide" xml:space="preserve"><value>方向键选择　PgUp / PgDn 翻页　Enter 执行当前操作　Esc 返回</value></data>
+  <data name="JournalBagCount" xml:space="preserve"><value>物品格　{0} / {1} 已用</value></data>
+  <data name="JournalKeyItems" xml:space="preserve"><value>关键物</value></data>
+  <data name="JournalNoKeys" xml:space="preserve"><value>尚未获得关键物</value></data>
+  <data name="JournalSlot" xml:space="preserve"><value>物品格 {0:00}</value></data>
+  <data name="JournalEmptySlot" xml:space="preserve"><value>空物品格</value></data>
+  <data name="JournalEmptyHint" xml:space="preserve"><value>采集或制作取得的物品会放入行囊。点选已占用的格子可查看用途。</value></data>
+  <data name="JournalQuantity" xml:space="preserve"><value>此格 {0} 件　堆叠上限 {1}</value></data>
+  <data name="JournalUsage" xml:space="preserve"><value>用途</value></data>
+  <data name="JournalDurability" xml:space="preserve"><value>耐久　{0:0} / {1:0}</value></data>
+  <data name="JournalSource" xml:space="preserve"><value>来源　{0}</value></data>
+  <data name="JournalConsume" xml:space="preserve"><value>使用回复品</value></data>
+  <data name="JournalRecovered" xml:space="preserve"><value>已恢复 {0} 点生命。</value></data>
+  <data name="JournalResearchSuccess" xml:space="preserve"><value>已学会「{0}」。</value></data>
+  <data name="JournalHandRecipes" xml:space="preserve"><value>手工配方</value></data>
+  <data name="JournalHand" xml:space="preserve"><value>手工</value></data>
+  <data name="JournalLocked" xml:space="preserve"><value>未解锁</value></data>
+  <data name="JournalYield" xml:space="preserve"><value>每次产出 {0}　行囊持有 {1}</value></data>
+  <data name="JournalIngredients" xml:space="preserve"><value>材料清单</value></data>
+  <data name="JournalStock" xml:space="preserve"><value>持有 {0} / 需 {1}</value></data>
+  <data name="JournalSufficient" xml:space="preserve"><value>已备齐</value></data>
+  <data name="JournalShortfall" xml:space="preserve"><value>还缺 {0}</value></data>
+  <data name="JournalCraftReady" xml:space="preserve"><value>材料与行囊空间均已备齐。</value></data>
+  <data name="JournalStudies" xml:space="preserve"><value>科技篇目　已学习 {0} / {1}</value></data>
+  <data name="JournalLearned" xml:space="preserve"><value>已学会</value></data>
+  <data name="JournalCost" xml:space="preserve"><value>{0} 点</value></data>
+  <data name="JournalResearchNeeds" xml:space="preserve"><value>研习条件</value></data>
+  <data name="JournalMet" xml:space="preserve"><value>已达成</value></data>
+  <data name="JournalUnmet" xml:space="preserve"><value>未达成</value></data>
+  <data name="JournalPoints" xml:space="preserve"><value>科技点　现有 {0} / 需要 {1}</value></data>
+  <data name="JournalPossess" xml:space="preserve"><value>持有{0}</value></data>
+  <data name="JournalEvent_crafted" xml:space="preserve"><value>制成{0}　{1} / {2}</value></data>
+  <data name="JournalEvent_automation" xml:space="preserve"><value>自动生产{0}　{1} / {2}</value></data>
+  <data name="JournalEvent_gathered" xml:space="preserve"><value>采集{0}　{1} / {2}</value></data>
+  <data name="JournalEvent_device_completed_batch" xml:space="preserve"><value>设备完成生产　{1} / {2} 批</value></data>
+  <data name="JournalEvent_flight_arrival" xml:space="preserve"><value>乘翼抵达{0}　{1} / {2}</value></data>
   <data name="Close" xml:space="preserve"><value>返回</value></data>
   <data name="Save" xml:space="preserve"><value>保存旅程</value></data>
   <data name="Saved" xml:space="preserve"><value>旅程已保存</value></data>
@@ -296,6 +338,9 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="DeviceViewMissingInput"><value>查看缺料</value></data>
   <data name="DeviceLocatorRemoved"><value>{0} 已拆除</value></data>
   <data name="SurveyCopperLegend" xml:space="preserve"><value>铜矿脉</value></data>
+  <data name="MapWestTrail" xml:space="preserve"><value>西坡林道</value></data>
+  <data name="MapTerraceMine" xml:space="preserve"><value>西南采场</value></data>
+  <data name="MapYouAreHere" xml:space="preserve"><value>你的位置</value></data>
   <data name="SurveyScale" xml:space="preserve"><value>10 格</value></data>
   <data name="ExhibitObjectiveProgress" xml:space="preserve"><value>当前目标 · 已完成 {0}/{1}</value></data>
   <data name="ExhibitBookInteract" xml:space="preserve"><value>E  拾取无字书</value></data>
@@ -305,4 +350,35 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="ExhibitPlaced" xml:space="preserve"><value>建造完成 · {0}</value></data>
   <data name="ExhibitNarration" xml:space="preserve"><value>见闻</value></data>
   <data name="ExhibitStoryPage" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="JourneySteps"><value>本阶段　{0} / {1} 项</value></data>
+  <data name="JourneyAmount"><value>已累计　{0} / {1}</value></data>
+  <data name="JourneyStep_key_dawn.book"><value>走到洞中发光的书旁，按 E 拾起。</value></data>
+  <data name="JourneyStep_crafted_dawn.crude_tool"><value>采集原木和石料，在制作页做一把粗制工具。</value></data>
+  <data name="JourneyStep_discovered_dawn.homestead"><value>从晨洞向东南走，到溪边工棚落脚。地图上可以查方向。</value></data>
+  <data name="JourneyStep_crafted_dawn.copper_ingot"><value>放置简易熔炉，选择木燃料熔铜，按配方投料。</value></data>
+  <data name="JourneyStep_powered_device_batch_"><value>在集灵塔覆盖内让装置完成一批灵力配方。</value></data>
+  <data name="JourneyStep_connected_chain_dawn.device.miner&gt;dawn.device.furnace&gt;dawn.device.press"><value>放置矿机、熔炉和压机，依次连接输出口与输入口。</value></data>
+  <data name="JourneyStep_automation_dawn.copper_plate"><value>让铜矿经通路进炉再进压机。保持供灵，等待自动铜板。</value></data>
+  <data name="JourneyStep_crafted_dawn.glider"><value>学会乘风，在总装台装配铜翼飞行器。</value></data>
+  <data name="JourneyStep_crafted_dawn.spirit_battery"><value>在总装台制造随身灵力存储装置。</value></data>
+  <data name="JourneyStep_flight_arrival_dawn.ridge"><value>靠塔充能，前往东岸起飞台，穿过风带抵达风脊。</value></data>
+  <data name="JourneyStep_killed_dawn.enemy.guardian"><value>避开守卫冲锋，趁它停顿时靠近攻击。</value></data>
+  <data name="JourneyStep_key_dawn.polyhedron_key"><value>靠近守卫留下的钥，按 E 拾取。</value></data>
+  <data name="JourneyStep_opened_dawn.cave.seal"><value>学习古代解读，带钥返回晨洞西侧的封印门。</value></data>
+  <data name="JourneyStep_key_dawn.ancient_talisman"><value>进入封印侧室，在古匣旁按 E 取出护符。</value></data>
+  <data name="JourneyStep_arrived_xuanhuang.arrival"><value>带护符前往东北遗迹，在阵心按 E 确认跨界。</value></data>
+  <data name="JourneyStep_consumed_dawn.ancient_talisman"><value>在古代阵心确认消耗护符。</value></data>
+  <data name="NetworkDevices"><value>现场装置　{0}</value></data>
+  <data name="NetworkInspectPower"><value>查看供灵情况</value></data>
+  <data name="NetworkRunning"><value>生产中　{0}</value></data>
+  <data name="NetworkOutput"><value>产物　{0}</value></data>
+  <data name="NetworkEnergy"><value>用能　{0:0.#}</value></data>
+  <data name="NetworkLinks"><value>已连接　{0}</value></data>
+  <data name="NetworkSource"><value>输出端</value></data>
+  <data name="NetworkSink"><value>输入端</value></data>
+  <data name="NetworkBuffer"><value>在途　{0} / 64</value></data>
+  <data name="NetworkLogistics"><value>查看通路</value></data>
+  <data name="NetworkProduction"><value>查看产线</value></data>
+  <data name="NetworkEmptyProduction"><value>放置第一台装置后，这里会列出它的位置、工作状态和最近一分钟的产出。</value></data>
+  <data name="NetworkEmptyLinks"><value>选好装置配方后进入布线，先点供料设备的输出口，再点接收设备的输入口。</value></data>
 </root>

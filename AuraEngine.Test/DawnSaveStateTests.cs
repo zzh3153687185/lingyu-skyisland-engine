@@ -59,7 +59,7 @@ public sealed class DawnSaveStateTests
         Assert.AreEqual(deviceCount, state.Simulation.Devices.Count);
         Assert.AreEqual(expectedPoints, state.Simulation.TechPoints);
         Assert.AreEqual(24, state.Simulation.Inventory.Slots.Count);
-        Assert.AreEqual(24, state.ResourceNodes.Count);
+        Assert.AreEqual(40, state.ResourceNodes.Count);
         Assert.AreEqual(4, state.EnemyStates.Count);
         Assert.IsTrue(state.ResourceNodes.Values.All(n => n.Remaining == n.MaxAmount && n.RespawnSeconds == 0));
         Assert.AreEqual(deviceCount >= 4 ? 100.0 : 0.0, state.Simulation.EnergyPools["dawn.main"].Stored);

@@ -11,7 +11,7 @@ public sealed class DawnArtProjectionTests
         var actual=DawnIslandRim.SouthEdges.ToHashSet();
         Assert.AreEqual(actual.Count,DawnIslandRim.SouthEdges.Count,"No stacked duplicate cliff sprites.");
         var expected=new HashSet<DawnRimEdge>();
-        for(int y=-30;y<=50;y++)for(int x=-40;x<=170;x++)
+        for(int y=-32;y<=76;y++)for(int x=-81;x<=173;x++)
             if(DawnMap.IsGround(x+.5,y+.5)&&!DawnMap.IsGround(x+.5,y+1.5))expected.Add(new(x,y+1));
         Assert.IsTrue(expected.SetEquals(actual));
         Assert.IsTrue(actual.Any(e=>e.X<35));
@@ -31,7 +31,8 @@ public sealed class DawnArtProjectionTests
         Assert.IsTrue(DawnMap.CopperDeposit(-12,27));
         Assert.IsFalse(DawnMap.CopperDeposit(-12,33));
         Assert.IsFalse(DawnMap.IsGround(43,5));
-        Assert.IsFalse(StateLand(-7,43));
+        Assert.IsTrue(StateLand(-7,43));
+        Assert.IsFalse(AuraEngine.Demo.Dawn.Runtime.State.DawnMapAnchors.IsOnLand("dawn.orefield",-7,43,true,false));
         Assert.IsFalse(DawnMap.IsGround(-12,27,false));
         Assert.IsFalse(AuraEngine.Demo.Dawn.Runtime.State.DawnMapAnchors.IsOnLand("dawn.orefield",-12,27,false));
         Assert.IsTrue(DawnMap.CopperDepth(-12,27,false)<0);

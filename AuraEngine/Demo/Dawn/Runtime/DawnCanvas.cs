@@ -29,6 +29,7 @@ internal sealed class DawnCanvas
     private long _hoverStart;
     public float Scale { get; private set; } = 1;
     public vec2 Offset { get; private set; }
+    public bool ReduceMotion { get; set; }
     public static readonly col Ink = new(224,231,213), Muted = new(151,172,160), Jade = new(94,190,170), Amber = new(233,181,91);
     public void Begin()
     {
@@ -90,6 +91,23 @@ internal sealed class DawnCanvas
         try { previous?.Dispose(); }
         catch (Exception error) { DevelopmentRuntime.ReportException(error, "cloud-preview.dispose"); }
     }
+    // Cache the two small premultiplied scrims with other canvas-owned GPU textures.
+    public void Shade(float x, float y, float width, float height, col tint, bool vertical, float depth)
+    {
+        string key = vertical ? ":vertical-scrim" : ":horizontal-scrim";
+        const int samples = 256;
+        if (!_textures.TryGetValue(key, out var gradient))
+        {
+            gradient = new Texture2D(GameStates.Global.Device, vertical ? 1 : samples, vertical ? samples : 1);
+            var pixels = new col[samples];
+            for (int i = 0; i < samples; i++)
+                pixels[i] = col.White * (i / (samples - 1f));
+            gradient.SetData(pixels);
+            _textures.Add(key, gradient);
+        }
+        Picture(gradient, x, y, width, height, tint, depth);
+    }
+
     public void Box(float x,float y,float w,float h,col color,float depth=.10f)
     {
         if(_pixel is null) { _pixel=new(GameStates.Global.Device,1,1); _pixel.SetData(new[]{col.White}); }
@@ -143,11 +161,11 @@ internal sealed class DawnCanvas
             _frameHover=(x,y);
             long now=System.Diagnostics.Stopwatch.GetTimestamp();
             if(_lastHover!=_frameHover)_hoverStart=now;
-            float t=Math.Clamp((float)System.Diagnostics.Stopwatch.GetElapsedTime(_hoverStart,now).TotalSeconds/.12f,0,1);
+            float t=ReduceMotion?1:Math.Clamp((float)System.Diagnostics.Stopwatch.GetElapsedTime(_hoverStart,now).TotalSeconds/.12f,0,1);
             float width=(w-16)*(1-(1-t)*(1-t));
             if(width>0)Box(x+8,y+34,width,1,Jade*.7f,.07f);
         }
-        if(pressed)y+=1;
+        if(pressed&&!ReduceMotion)y+=1;
         bool icon=iconItemId is not null&&ItemIcon(iconItemId,x+8,y+5,28,28,enabled?col.White:col.White*.45f,.04f);
         if(interfaceIcon is not null)
             Picture(UiRoot+"ui_"+interfaceIcon+".png",x+5,y+6,24,24,enabled?col.White:col.White*.45f,.04f);

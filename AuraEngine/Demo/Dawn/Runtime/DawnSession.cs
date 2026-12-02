@@ -135,7 +135,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         }
         else {_audio.Play(cue);Save();}
     }
-    private void SetOverlay(string value){CancelTargetCombat();CancelMouseMove();_autoGatherNode=null;if(value is not "collector_confirm" and not "pause")_collectorDismantleQuote=null;if(value=="device"&&_overlay!="device"){_devicePage=DevicePage.Overview;_deviceFeedback=null;}if(value!="device"&&_overlay=="device")ResetLocator();_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
+    private void SetOverlay(string value){_quotedRecipe=null;CancelTargetCombat();CancelMouseMove();_autoGatherNode=null;if(value is not "collector_confirm" and not "pause")_collectorDismantleQuote=null;if(value=="device"&&_overlay!="device"){_devicePage=DevicePage.Overview;_deviceFeedback=null;}if(value!="device"&&_overlay=="device")ResetLocator();_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
     private void PauseSession()
     {
         if(_overlay=="pause")return;
@@ -189,6 +189,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
             else PauseSession();
             return;
         }
+        if (!consumed && HandleJournalKeys()) return;
         if(_overlay=="dialogue"&&(GameStates.KeyInput.OnPress(Keys.E)||GameStates.KeyInput.OnPress(Keys.Space))) {AdvanceDialogue();return;}
         if(_overlay.Length==0&&!_flying)
         {
@@ -317,7 +318,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         var (result,amount)=DawnGatherAction.Attempt(_sim,node,ref _autoGatherNode);
         if(!result.Success){Result(result);_gatherProgress=0;return;}
         _gatherProgress=0;
-        _gatherConfirmPoint=new vec2((float)node.X,(float)node.Y);_gatherConfirmTime=.48;
+        ConfirmGather(node.ItemId, amount, node.X, node.Y);
         _audio.Play(DawnAudioCue.Harvest);Toast(DawnText.Format("Gathered",_catalog.Items[node.ItemId].Name,amount),success:true);
     }
     private static double Distance(double x,double y,vec2 point)=>Math.Sqrt((point.X-x)*(point.X-x)+(point.Y-y)*(point.Y-y));

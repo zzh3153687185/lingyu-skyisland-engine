@@ -218,4 +218,24 @@ public sealed class DawnHudLayoutTests
         }
         Assert.AreEqual(4,variants.Count);
     }
+
+    [TestMethod]
+    public void EarlyJourneyLeavesTheFuturePowerReadoutAvailableForWorldLabels()
+    {
+        var early = Normal with { CompactStatus = true };
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(64,34,48,early));
+        Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(64,100,48,early));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(64,100,48,Normal));
+    }
+
+    [TestMethod]
+    public void EveryConfiguredJourneyConditionHasAPlayerFacingInstruction()
+    {
+        var catalog = DawnCatalog.LoadCsvDirectory(Path.Combine(DawnLaunchProtocolTests.RepositoryRoot(), "AuraEngine.Test", "Fixtures", "Dawn"));
+        foreach (var condition in catalog.Quests.Values.SelectMany(quest => quest.Conditions))
+        {
+            string key = "JourneyStep_" + condition.EventKind + "_" + condition.Target;
+            Assert.AreNotEqual(key, DawnText.Get(key), key);
+        }
+    }
 }

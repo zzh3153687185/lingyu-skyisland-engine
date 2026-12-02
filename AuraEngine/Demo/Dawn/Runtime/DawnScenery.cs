@@ -102,6 +102,26 @@ public static class DawnScenery
         Tree("ridge.north.01",63,-6,2.3f,3.6f),
         Tree("ridge.north.02",72,-6,2.5f,3.8f),
 
+        // Canopy groups frame the productive grove, the switchback and the two
+        // extraction faces. The widest space stays between them for player machinery.
+        Tree("west.entry.north",-25,5,2.9f,3.4f),
+        Tree("west.grove.north",-44,6,3.2f,3.6f),
+        Tree("west.grove.rim",-51,5,2.7f,3.4f),
+        Tree("west.grove.inner",-46,9,2.4f,3f),
+        Tree("west.grove.toe",-60,16,3f,3.6f),
+        Tree("west.grove.toe2",-61,20,2.6f,3.1f),
+        Tree("west.bend",-46,26,2.6f,3.3f),
+        Tree("west.return",-9,49,2.8f,3.5f),
+        Small("west.bank.reed","veg_reed_e.png",-36,7,2,1.2f),
+        Small("west.bank.fern","veg_fern_a.png",-56,14,2.5f,1.5f),
+        Small("west.bank.clover","veg_clover_c.png",-50,8,2.6f,1.6f),
+        Small("west.bench.scree","over_gravel0.png",-37,30,1.6f,1f),
+        Small("west.bench.strata","over_gravel1.png",-49,39,1.8f,1.1f),
+        Small("west.bench.toe","over_gravel1.png",-52,54,1.7f,1f),
+        Small("west.bench.east","over_gravel0.png",-27,58,1.5f,.9f),
+        Small("west.return.scrub","veg_shrub_b.png",-13,46,2.2f,1.45f),
+        Small("west.return.fern","veg_fern_a.png",-16,56,1.8f,1.3f),
+
         // Two distant silhouettes leave the arrival gateway and walkable ending scene legible.
         Tree("arrival.west",141,-6,2.4f,3.8f),
         Tree("arrival.east",159,5,2.4f,3.7f),
@@ -121,7 +141,10 @@ public static class DawnScenery
         (-5,-4,1.6),(-3,-5,1.6),(2,-7,1.6),(-7,-1,1.6),(-3,5,1.6),(4,6,1.6)
     };
 
-    public static IReadOnlyList<DawnSceneryProp> Props { get; } = Array.AsReadOnly(CreateProps());
+    private static readonly IReadOnlyList<DawnSceneryProp> Original = Array.AsReadOnly(CreateProps(false,false));
+    private static readonly IReadOnlyList<DawnSceneryProp> Quarry = Array.AsReadOnly(CreateProps(true,false));
+    private static readonly IReadOnlyList<DawnSceneryProp> Terraces = Array.AsReadOnly(CreateProps(true,true));
+    public static IReadOnlyList<DawnSceneryProp> Props => DawnMap.HasWestTerraces ? Terraces : DawnMap.HasSouthQuarry ? Quarry : Original;
 
     private static DawnSceneryProp Tree(string id,double x,double y,float width,float height)
         => new("dawn.scenery."+id,"Textures/over_oak_tree.png",x,y,width,height);
@@ -132,14 +155,15 @@ public static class DawnScenery
             x,y,texture.StartsWith("veg_",StringComparison.Ordinal)?width*.62f:width,
             texture.StartsWith("veg_",StringComparison.Ordinal)?height*.62f:height);
 
-    private static DawnSceneryProp[] CreateProps()
+    private static DawnSceneryProp[] CreateProps(bool southQuarry,bool westTerraces)
     {
         var result=new List<DawnSceneryProp>();
         foreach (var prop in Candidates)
         {
-            if (!DawnMap.IsGround(prop.X,prop.Y)) continue;
+            if (!westTerraces && prop.Id.StartsWith("dawn.scenery.west.",StringComparison.Ordinal)) continue;
+            if (!DawnMap.IsGround(prop.X,prop.Y,southQuarry,westTerraces)) continue;
             double radius=Math.Max(.3,prop.Width*.45);
-            if (!prop.MatchesExistingCollision && DawnGroundArt.GuidePathDistance(prop.X,prop.Y)<radius+1.1) continue;
+            if (!prop.MatchesExistingCollision && DawnGroundArt.GuidePathDistance(prop.X,prop.Y,westTerraces)<radius+1.1) continue;
             // Keep this entire zone available for the first production network and later replanning.
             if (OverlapsFootprint(prop,5,-11,20,17,.7)) continue;
             bool reserved=false;
