@@ -13,6 +13,18 @@ public sealed class DawnWestTerracesTests
         Path.Combine(DawnLaunchProtocolTests.RepositoryRoot(), "AuraEngine.Test", "Fixtures", "Dawn"));
 
     [TestMethod]
+    public void WestGroveDoesNotCountAsVisitingTheWorkshop()
+    {
+        Assert.IsFalse(DawnMapAnchors.AtWorkshop(-30,5));
+        Assert.IsTrue(DawnMapAnchors.AtWorkshop(0,0));
+        Assert.AreEqual("MapWestTrail",DawnMapAnchors.PlaceLabel(-30,5,true));
+        Assert.AreEqual("MapTerraceMine",DawnMapAnchors.PlaceLabel(-36,43,true));
+        Assert.AreEqual("Region_dawn.homestead",DawnMapAnchors.PlaceLabel(0,0,true));
+        Assert.AreEqual("Title", DawnMapAnchors.PlaceLabel(-10, 1, true));
+        Assert.AreEqual("Region_" + DawnMap.Region(-30,5),DawnMapAnchors.PlaceLabel(-30,5,false));
+    }
+
+    [TestMethod]
     public void SurveyCoversNewLandAndCopperWithoutRemovingOldCellsOrTouchingTheFlightChannel()
     {
         int oldLand=0, newLand=0, oldOre=0, newOre=0;

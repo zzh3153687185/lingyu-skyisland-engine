@@ -270,7 +270,11 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         UpdateProductionAudio();
         string region=DawnMap.Region(Position.X,Position.Y);
         _save.RegionId=region;
-        if(_sim.EventCount("discovered",region)==0)_sim.RecordDiscovery(region,region is "dawn.ridge" or "xuanhuang.arrival");
+        if ((!_save.WestTerraces || region != "dawn.homestead") && _sim.EventCount("discovered",region)==0)
+            _sim.RecordDiscovery(region,region is "dawn.ridge" or "xuanhuang.arrival");
+        if (_save.WestTerraces && State.DawnMapAnchors.AtWorkshop(Position.X,Position.Y) &&
+            _sim.EventCount("discovered","dawn.homestead")==0)
+            _sim.RecordDiscovery("dawn.homestead",false);
         if(_save.PlayerHP<=0)Die();
         SyncPlayer();
         if(_saveClock>=15)Save();

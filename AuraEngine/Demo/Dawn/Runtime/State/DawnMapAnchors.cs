@@ -52,5 +52,23 @@ public static class DawnMapAnchors
         return "dawn.homestead";
     }
 
+    // Include the path immediately around the workshop's 5 by 4 tile footprint.
+    // Terrain regions describe power supply and can overlap a narrative landmark.
+    internal static bool AtWorkshop(double x, double y)
+    {
+        var anchor = Get("home.workshop");
+        return Math.Abs(x - anchor.X) <= 4 && Math.Abs(y - anchor.Y) <= 3;
+    }
+
+    internal static string PlaceLabel(double x, double y, bool terraces)
+    {
+        string region = RegionAt(x, y);
+        if (!terraces) return "Region_" + region;
+        if (AtWorkshop(x, y)) return "Region_dawn.homestead";
+        if (x < -20 && y >= 0 && DawnMap.OnWestTerraces(x, y))
+            return y >= 29 ? "MapTerraceMine" : "MapWestTrail";
+        return region == "dawn.homestead" ? "Title" : "Region_" + region;
+    }
+
     private static bool Ellipse(double x, double y, double cx, double cy, double rx, double ry) => (x - cx) * (x - cx) / (rx * rx) + (y - cy) * (y - cy) / (ry * ry) <= 1;
 }

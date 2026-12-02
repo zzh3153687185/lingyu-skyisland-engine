@@ -19,7 +19,7 @@ public sealed partial class DawnSession
         _canvas.Skin("panel_soft", status.X, status.Y, status.Width, status.Height, .10f);
         _canvas.Box(status.X, status.Y + 9, 3, status.Height - 18, DawnCanvas.Jade, .08f);
         _canvas.Picture("Demo/Dawn/Art/UI/icon_pin.png", x, y, 24, 24);
-        _canvas.Text(DawnText.Get("Region_" + DawnMap.Region(Position.X, Position.Y)), x + 31, y, 1.35f);
+        _canvas.Text(DawnText.Get(State.DawnMapAnchors.PlaceLabel(Position.X, Position.Y, _save.WestTerraces)), x + 31, y, 1.35f);
         string health = DawnText.Format("Health", Math.Ceiling(_save.PlayerHP));
         _canvas.Text(health, status.Right - 14 - UiTextWidth(health), y + 4, color: DawnCanvas.Ink);
         DrawMeter(x, y + 32, status.Width - 28, 4, _save.PlayerHP / 100d, new col(226, 152, 124));

@@ -84,7 +84,7 @@ public sealed partial class DawnSession
         float baseline = top + 20;
         _canvas.Box(x, baseline + 1, 3, 22, speakerColour, .016f);
         _canvas.Text(speaker, x + 13, baseline, 1.46f, speakerColour, .014f);
-        string place = DawnText.Get("Region_" + DawnMap.Region(Position.X, Position.Y));
+        string place = DawnText.Get(State.DawnMapAnchors.PlaceLabel(Position.X, Position.Y, _save.WestTerraces));
         _canvas.Text(place, x + UiTextWidth(speaker, 1.46f) + 36, baseline + 5, 1, detailColour, .014f);
         if (_dialogue.Length > 1)
             _canvas.Text(DawnText.Format("ExhibitStoryPage", _dialogueIndex + 1, _dialogue.Length),
