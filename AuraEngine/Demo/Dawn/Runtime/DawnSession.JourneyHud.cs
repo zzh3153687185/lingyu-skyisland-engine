@@ -49,7 +49,7 @@ public sealed partial class DawnSession
 
         // The active instruction and its counter follow the same condition as the simulation.
         var next = quest.Conditions.FirstOrDefault(condition => !_sim.ConditionMet(condition));
-        string key = "JourneyStep_" + next?.EventKind + "_" + next?.Target;
+        string key = ProductionHintKey(_sim, next) ?? "JourneyStep_" + next?.EventKind + "_" + next?.Target;
         string action = DawnText.Get(key);
         if (next is null || action == key)
             action = DawnText.Get("Hint_" + quest.Id.Split('.')[^1]);
@@ -60,6 +60,32 @@ public sealed partial class DawnSession
             ? DawnText.Format("JourneyAmount", Math.Min(next.Count, _sim.EventCount(next.EventKind, next.Target)), next.Count)
             : DawnText.Format("JourneySteps", done, quest.Conditions.Count);
         _canvas.Text(detail, left, objective.Bottom - 25, color: DawnCanvas.Muted);
+    }
+
+    internal static string? ProductionHintKey(DawnSimulation sim, DawnCondition? condition)
+    {
+        var tech = sim.State.UnlockedTech;
+        var machines = sim.State.Devices.Values;
+        if (condition?.EventKind == "powered_device_batch")
+        {
+            if (!tech.Contains("dawn.tech.fire")) return "JourneyLearnFire";
+            if (!machines.Any(d => d.TypeId == "dawn.device.spirit_collector"))
+                return sim.Inventory.Count("dawn.spirit_collector") > 0 ? "JourneyPlaceTower" : "JourneyCraftTower";
+            return "JourneyPowerFurnace";
+        }
+        if (condition?.EventKind != "connected_chain" ||
+            condition.Target != "dawn.device.miner>dawn.device.furnace>dawn.device.press") return null;
+
+        if (!tech.Contains("dawn.tech.automation"))
+        {
+            if (!tech.Contains("dawn.tech.metal")) return "JourneyLearnMetal";
+            if (sim.EventCount("crafted", "dawn.copper_plate") > 0) return "JourneyLearnAutomation";
+            if (machines.Any(d => d.TypeId == "dawn.device.press")) return "JourneyFeedPress";
+            return sim.Inventory.Count("dawn.press") > 0 ? "JourneyPlacePress" : "JourneyCraftPress";
+        }
+        if (!machines.Any(d => d.TypeId == "dawn.device.miner"))
+            return sim.Inventory.Count("dawn.miner") > 0 ? "JourneyPlaceMiner" : "JourneyCraftMiner";
+        return null;
     }
 
     private void DrawMeter(float x, float y, float width, float height, double fraction, col fill)

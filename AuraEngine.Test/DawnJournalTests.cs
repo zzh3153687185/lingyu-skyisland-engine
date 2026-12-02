@@ -9,6 +9,39 @@ public sealed class DawnJournalTests
     private static DawnCatalog Catalog() => DawnCatalog.LoadCsvDirectory(Path.Combine(DawnLaunchProtocolTests.RepositoryRoot(), "AuraEngine.Test", "Fixtures", "Dawn"));
 
     [TestMethod]
+    public void ProductionHintsFollowTheFirstPlateBeforeAskingForTheMiner()
+    {
+        var catalog = Catalog();
+        var inventory = new DawnInventory(catalog);
+        var sim = new DawnSimulation(catalog, inventory);
+        var power = catalog.Quests["dawn.quest.power"].Conditions.Single();
+        var chain = catalog.Quests["dawn.quest.automation"].Conditions.First(c => c.EventKind == "connected_chain");
+        Assert.AreEqual("JourneyLearnFire", DawnSession.ProductionHintKey(sim, power));
+        sim.State.UnlockedTech.Add("dawn.tech.fire");
+        Assert.AreEqual("JourneyCraftTower", DawnSession.ProductionHintKey(sim, power));
+        Assert.IsTrue(inventory.TryExchange(new Dictionary<string,long>(), new Dictionary<string,long> { ["dawn.spirit_collector"] = 1 }).Success);
+        Assert.AreEqual("JourneyPlaceTower", DawnSession.ProductionHintKey(sim, power));
+        sim.State.Devices.Add("tower", new() { TypeId = "dawn.device.spirit_collector" });
+        Assert.AreEqual("JourneyPowerFurnace", DawnSession.ProductionHintKey(sim, power));
+
+        Assert.AreEqual("JourneyLearnMetal", DawnSession.ProductionHintKey(sim, chain));
+        sim.State.UnlockedTech.Add("dawn.tech.metal");
+        Assert.AreEqual("JourneyCraftPress", DawnSession.ProductionHintKey(sim, chain));
+        Assert.IsTrue(inventory.TryExchange(new Dictionary<string,long>(), new Dictionary<string,long> { ["dawn.press"] = 1 }).Success);
+        Assert.AreEqual("JourneyPlacePress", DawnSession.ProductionHintKey(sim, chain));
+        sim.State.Devices.Add("press", new() { TypeId = "dawn.device.press" });
+        Assert.AreEqual("JourneyFeedPress", DawnSession.ProductionHintKey(sim, chain));
+        sim.State.EventCounts["crafted:dawn.copper_plate"] = 1;
+        Assert.AreEqual("JourneyLearnAutomation", DawnSession.ProductionHintKey(sim, chain));
+        sim.State.UnlockedTech.Add("dawn.tech.automation");
+        Assert.AreEqual("JourneyCraftMiner", DawnSession.ProductionHintKey(sim, chain));
+        Assert.IsTrue(inventory.TryExchange(new Dictionary<string,long>(), new Dictionary<string,long> { ["dawn.miner"] = 1 }).Success);
+        Assert.AreEqual("JourneyPlaceMiner", DawnSession.ProductionHintKey(sim, chain));
+        sim.State.Devices.Add("miner", new() { TypeId = "dawn.device.miner" });
+        Assert.IsNull(DawnSession.ProductionHintKey(sim, chain));
+    }
+
+    [TestMethod]
     public void LastPartialPageNeverSelectsANonexistentRecipe()
     {
         var cursor = new DawnJournalCursor(6, 1);

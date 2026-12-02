@@ -357,6 +357,17 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="JourneyStep_discovered_dawn.homestead"><value>从晨洞向东南走，到溪边工棚落脚。地图上可以查方向。</value></data>
   <data name="JourneyStep_crafted_dawn.copper_ingot"><value>放置简易熔炉，选择木燃料熔铜，按配方投料。</value></data>
   <data name="JourneyStep_powered_device_batch_"><value>在集灵塔覆盖内让装置完成一批灵力配方。</value></data>
+  <data name="JourneyLearnFire"><value>打开书册，学习「借火集灵」，解锁集灵塔和灵力熔铜。</value></data>
+  <data name="JourneyCraftTower"><value>打开制作页，按集灵塔配方备料，造一座塔。</value></data>
+  <data name="JourneyPlaceTower"><value>从行囊放置集灵塔，选在熔炉旁。铜矿区也能供灵。</value></data>
+  <data name="JourneyPowerFurnace"><value>打开塔旁熔炉，选「灵力熔铜」，在输入页补齐一批铜矿。</value></data>
+  <data name="JourneyLearnMetal"><value>打开书册，学习「金工初识」，解锁压机与铜板。</value></data>
+  <data name="JourneyCraftPress"><value>先用熔炉备好铜锭，在制作页造压机。再留一枚铜锭压板。</value></data>
+  <data name="JourneyPlacePress"><value>从行囊放置压机，选在熔炉旁、集灵塔覆盖内。</value></data>
+  <data name="JourneyFeedPress"><value>打开压机，选「铜板」配方，投入铜锭压出第一块板。</value></data>
+  <data name="JourneyLearnAutomation"><value>首块铜板已制成。打开书册，学习「机巧相续」解锁采矿机。</value></data>
+  <data name="JourneyCraftMiner"><value>打开制作页，按采矿机配方备料，造一台采矿机。</value></data>
+  <data name="JourneyPlaceMiner"><value>从行囊放置采矿机，选在塔覆盖内的铜脉上，靠近熔炉。</value></data>
   <data name="JourneyStep_connected_chain_dawn.device.miner&gt;dawn.device.furnace&gt;dawn.device.press"><value>放置矿机、熔炉和压机，依次连接输出口与输入口。</value></data>
   <data name="JourneyStep_automation_dawn.copper_plate"><value>让铜矿经通路进炉再进压机。保持供灵，等待自动铜板。</value></data>
   <data name="JourneyStep_crafted_dawn.glider"><value>学会乘风，在总装台装配铜翼飞行器。</value></data>
