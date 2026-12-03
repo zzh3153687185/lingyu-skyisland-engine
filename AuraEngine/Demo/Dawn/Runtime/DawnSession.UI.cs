@@ -459,7 +459,8 @@ public sealed partial class DawnSession
             }
             if(!_linkingMode)continue;
             var input=Project(device.X,device.Y+type.Height*.5);var output=Project(device.X+type.Width,device.Y+type.Height*.5);
-            _canvas.Box(input.X-5,input.Y-5,10,10,DawnCanvas.Amber,.04f);_canvas.Box(output.X-5,output.Y-5,10,10,DawnCanvas.Jade,.04f);
+            if(type.InputPorts>0) _canvas.Box(input.X-5,input.Y-5,10,10,DawnCanvas.Amber,.04f);
+            if(type.OutputPorts>0) _canvas.Box(output.X-5,output.Y-5,10,10,DawnCanvas.Jade,.04f);
         }
         foreach(var link in _sim.State.Links.Values)
         {

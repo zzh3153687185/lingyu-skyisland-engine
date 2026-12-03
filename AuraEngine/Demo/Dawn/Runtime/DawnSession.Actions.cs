@@ -94,7 +94,8 @@ public sealed partial class DawnSession
         {
             _linkAwaitingTargetClick=false;
             if(!MouseSystem.IsLeftClick())return;
-            var source=_sim.State.Devices.Values.FirstOrDefault(d=>Distance(d.X+_catalog.Devices[d.TypeId].Width,d.Y+_catalog.Devices[d.TypeId].Height*.5,mouse)<.65);
+            var source=_sim.State.Devices.Values.FirstOrDefault(d=>_catalog.Devices[d.TypeId].OutputPorts>0 &&
+                Distance(d.X+_catalog.Devices[d.TypeId].Width,d.Y+_catalog.Devices[d.TypeId].Height*.5,mouse)<.65);
             if(source is null||Distance(source.X,source.Y,Position)>5){Toast(DawnText.Get("LinkStartHint"));return;}
             var recipe=source.RecipeId is not null&&_catalog.Recipes.TryGetValue(source.RecipeId,out var r)?r:null;
             string item=source.TypeId=="dawn.device.chest"?source.ChestOutputFilter??"":recipe?.Output??"";
@@ -124,7 +125,8 @@ public sealed partial class DawnSession
     {
         string? sourceId=_linkSource;_linkSource=null;_linkAwaitingTargetClick=false;
         if(sourceId is null)return;
-        var target=_sim.State.Devices.Values.FirstOrDefault(d=>d.Id!=sourceId&&Distance(d.X,d.Y+_catalog.Devices[d.TypeId].Height*.5,mouse)<.8);
+        var target=_sim.State.Devices.Values.FirstOrDefault(d=>d.Id!=sourceId && _catalog.Devices[d.TypeId].InputPorts>0 &&
+            Distance(d.X,d.Y+_catalog.Devices[d.TypeId].Height*.5,mouse)<.8);
         if(target is null){Toast(DawnText.Get("LinkSelectionCancelled"));return;}
         if(FindLinkPath(sourceId,target.Id) is null){Toast(DawnText.Get("LinkNoPath"));return;}
         string id="dawn.link."+Guid.NewGuid().ToString("N");
