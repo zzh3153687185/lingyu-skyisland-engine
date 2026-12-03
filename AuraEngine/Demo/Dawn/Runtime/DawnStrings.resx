@@ -198,7 +198,7 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="RemainingBatches" xml:space="preserve"><value>剩余 {0} 批</value></data>
   <data name="BatchSelection" xml:space="preserve"><value>指定批数：{0}</value></data>
   <data name="RepairCostHint" xml:space="preserve"><value>维修每次消耗铜锭1；满耐久不扣。</value></data>
-  <data name="CollectorOperationHelp" xml:space="preserve"><value>供给取决于建塔地区，多个塔取最高值。&#10;半径12格覆盖；共享储能容量100。&#10;携带电池靠近塔时自动充能，设备也会竞争。</value></data>
+  <data name="CollectorOperationHelp" xml:space="preserve"><value>供给取决于建塔地区，多个塔取最高值。&#10;共享储能容量100。缺灵设备应先检查是否在完好塔的12格范围内。&#10;携带电池靠近塔时自动充能，设备也会竞争。</value></data>
   <data name="StorageNoPower" xml:space="preserve"><value>木箱不耗能；输出筛选只影响物流，不限制直接取料。</value></data>
   <data name="CollectorSupply" xml:space="preserve"><value>本塔供给 {0:F1}/秒　公共储能 {1:F1}/100　当前最高供给 {2:F1}/秒</value></data>
   <data name="FuelNoPower" xml:space="preserve"><value>当前配方使用木燃料，无需集灵塔供能。</value></data>
@@ -395,10 +395,10 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="NetworkProduction"><value>查看产线</value></data>
   <data name="NetworkEmptyProduction"><value>放置第一台装置后，这里会列出它的位置、工作状态和最近一分钟的产出。</value></data>
   <data name="NetworkEmptyLinks"><value>选好装置配方后进入布线，先点供料设备的输出口，再点接收设备的输入口。</value></data>
-  <data name="CollectorIdle"><value>区域当前没有用能需求</value></data>
+  <data name="CollectorIdle"><value>已接入的设备当前没有用能需求</value></data>
   <data name="CollectorServing"><value>区域供给满足当前需求</value></data>
   <data name="CollectorDeficit"><value>区域需求超过供给，留意公共储量</value></data>
-  <data name="CollectorFlow"><value>区域实际　供 {0:0.#}/秒　需 {1:0.#}/秒</value></data>
+  <data name="CollectorFlow"><value>区域供给 {0:0.#}/秒　已接入需求 {1:0.#}/秒</value></data>
   <data name="CollectorReserve"><value>公共储量　{0:0.#} / {1:0.#}</value></data>
   <data name="CollectorNoDevices"><value>本区尚无生产设备</value></data>
   <data name="CollectorWear"><value>本塔耐久　{0:0.#} / {1:0.#}</value></data>

@@ -19,12 +19,12 @@ public sealed partial class DawnSession
             {
                 double angle = Math.Tau * i / 96;
                 var point = Project(x + Math.Cos(angle) * DawnSimulation.CollectorRadius, y + Math.Sin(angle) * DawnSimulation.CollectorRadius);
-                _canvas.Box(point.X - 2, point.Y - 2, 4, 4, DawnCanvas.Jade, .05f);
+                _canvas.Box(point.X - 2, point.Y - 2, 4, 4, DawnCanvas.Jade, .2f);
             }
         if (_collectorFocus is not null && _sim.State.Devices.TryGetValue(_collectorFocus, out var machine))
         {
             var bounds = ProjectDeviceBounds(machine);
-            _canvas.Box(bounds.X, bounds.Bottom, bounds.Width, 3, DawnCanvas.Amber, .05f);
+            _canvas.Box(bounds.X, bounds.Bottom, bounds.Width, 3, DawnCanvas.Amber, .2f);
         }
     }
 
@@ -48,7 +48,7 @@ public sealed partial class DawnSession
         Row("pool", DawnText.Format("CollectorReserve", stored, DawnSimulation.EnergyCapacity), 214);
         DrawMeter(837, 253, 401, 5, stored / DawnSimulation.EnergyCapacity, DawnCanvas.Jade);
         UiTextBlock(DawnText.Get("CollectorOperationHelp"), 836, 268, 400, 1, DawnCanvas.Muted, 4);
-        UiButton(DawnText.Get(_showCollectorRadius ? "CollectorHideRange" : "CollectorShowRange"), 836, 345, 400, () => _showCollectorRadius = !_showCollectorRadius);
+        UiButton(DawnText.Get(_showCollectorRadius ? "CollectorHideRange" : "CollectorShowRange"), 836, 345, 400, () => _showCollectorRadius = !_showCollectorRadius, tower.Durability > 0);
 
         var devices = _sim.State.Devices.Values.Where(d => d.AreaId == tower.AreaId &&
             d.TypeId is not "dawn.device.spirit_collector" and not "dawn.device.chest")
@@ -74,7 +74,7 @@ public sealed partial class DawnSession
         }
         if (pages > 1) DrawCompactPages(_deviceInputPage, pages, 836, 451, 399, page => _deviceInputPage = page);
         _canvas.Text(DawnText.Format("CollectorWear", tower.Durability, tower.MaxDurability), 836, 491, 1);
-        UiButton(DawnText.Get("Repair"), 836, 512, 184, () => ReportUiAction(_sim.TryRepairDevice(tower.Id)));
+        UiButton(DawnText.Get("Repair"), 836, 512, 184, () => ReportUiAction(_sim.TryRepairDevice(tower.Id)), tower.Durability < tower.MaxDurability);
         UiButton(DawnText.Get("Dismantle"), 1034, 512, 204, () => RequestDismantle(tower.Id));
         UiButton(DawnText.Get("BeginLinking"), 836, 562, 225, () => { _linkingMode = true; _linkSource = null; SetOverlay(""); });
     }
