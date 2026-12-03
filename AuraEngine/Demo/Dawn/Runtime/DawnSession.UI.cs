@@ -400,9 +400,13 @@ public sealed partial class DawnSession
     private bool HasCollectorCoverage(DawnDeviceState device)
     {
         var type=_catalog.Devices[device.TypeId];double x=device.X+type.Width*.5,y=device.Y+type.Height*.5;
+        return HasCollectorCoverage(device.AreaId, x, y);
+    }
+    private bool HasCollectorCoverage(string areaId, double x, double y)
+    {
         return _sim.State.Devices.Values.Any(t=>
         {
-            if(t.TypeId!="dawn.device.spirit_collector"||t.AreaId!=device.AreaId||t.Durability<=0)return false;
+            if(t.TypeId!="dawn.device.spirit_collector"||t.AreaId!=areaId||t.Durability<=0)return false;
             var tower=_catalog.Devices[t.TypeId];double dx=t.X+tower.Width*.5-x,dy=t.Y+tower.Height*.5-y;
             return dx*dx+dy*dy<=DawnSimulation.CollectorRadius*DawnSimulation.CollectorRadius;
         });
