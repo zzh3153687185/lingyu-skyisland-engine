@@ -17,7 +17,7 @@ public sealed partial class DawnSession
     private DawnDeviceState? ProductionPanelDevice() =>
         _overlay == "device" && _selectedDevice is not null &&
         _sim.State.Devices.TryGetValue(_selectedDevice, out var device) &&
-        device.TypeId is not "dawn.device.chest" and not "dawn.device.spirit_collector" ? device : null;
+        device.TypeId != "dawn.device.chest" ? device : null;
 
     private static string? DeviceStatusIcon(DawnDeviceStatus status) => status switch
     {
@@ -85,6 +85,7 @@ public sealed partial class DawnSession
         if (_deviceUiId != device.Id)
         {
             _deviceUiId = device.Id;
+            _collectorFocus = null;
             _deviceRecipePage = _deviceInputPage = 0;
             _devicePage = DevicePage.Overview;
             _deviceFeedback = null;
@@ -101,6 +102,12 @@ public sealed partial class DawnSession
         _canvas.Text(title, 834, 29, titleSize);
         _canvas.Text(suffix, 838 + UiTextWidth(title, titleSize), 29, titleSize, DawnCanvas.Jade);
         UiButton(DawnText.Get("Close"), 1148, 26, 96, () => SetOverlay(""));
+
+        if (device.TypeId == "dawn.device.spirit_collector")
+        {
+            DrawCollectorPanel(device);
+            return;
+        }
 
         DrawDeviceTab(DevicePage.Overview, "DeviceOverview", 834, 96);
         DrawDeviceTab(DevicePage.Input, "DeviceInput", 938, 96);

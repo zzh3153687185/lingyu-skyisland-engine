@@ -113,6 +113,7 @@ public sealed partial class DawnSession
             _flying,_flying&&_overlay.Length==0,_qaAutoPause&&_overlay.Length==0,_qaPaused,productionPanel,CompactStatus:!ShowJourneyPower);
         var labelObstacles = productionDevice is null ? null : new List<rect>();
         DrawWorldMarkers(hud, productionDevice, labelObstacles);
+        if (productionDevice?.TypeId == "dawn.device.spirit_collector") DrawCollectorRange(productionDevice);
         if (productionDevice is not null) DrawDeviceLocator(productionDevice, hud, labelObstacles!);
         DrawPlacementPreview(placement);
         DrawCombatAndTravel();
