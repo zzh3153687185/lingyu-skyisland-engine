@@ -135,7 +135,26 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         }
         else {_audio.Play(cue);Save();}
     }
-    private void SetOverlay(string value){_craftQuotes.Clear();_lastCraftedRecipe=null;CancelTargetCombat();CancelMouseMove();_autoGatherNode=null;if(value is not "collector_confirm" and not "pause")_collectorDismantleQuote=null;if(value=="device"&&_overlay!="device"){_devicePage=DevicePage.Overview;_deviceFeedback=null;}if(value!="device"&&_overlay=="device")ResetLocator();_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
+    private void SetOverlay(string value)
+    {
+        _craftQuotes.Clear();
+        // Pausing suspends the journal. Its receipt and return button belong to that visit.
+        if (value is not ("craft" or "pause")) _lastCraftedRecipe = null;
+        CancelTargetCombat();
+        CancelMouseMove();
+        _autoGatherNode = null;
+        if (value is not ("collector_confirm" or "pause")) _collectorDismantleQuote = null;
+        if (value == "device" && _overlay != "device")
+        {
+            _devicePage = DevicePage.Overview;
+            _deviceFeedback = null;
+        }
+        if (value != "device" && _overlay == "device") ResetLocator();
+        _overlay = value;
+        _canvas.ClearInput();
+        _gatherNode = null;
+        _gatherProgress = 0;
+    }
     private void PauseSession()
     {
         if(_overlay=="pause")return;
