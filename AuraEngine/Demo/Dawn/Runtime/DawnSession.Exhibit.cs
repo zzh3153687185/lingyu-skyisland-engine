@@ -111,13 +111,10 @@ public sealed partial class DawnSession
         _gatherConfirmTime = .62;
     }
 
-    private void DrawWorldObjectiveAndGather(DawnHudVisibility hud)
+    private void DrawWorldObjectiveAndGather(DawnHudVisibility hud, OpeningGuide? opening)
     {
-        if (!_save.BookAcquired)
-            DrawObjectiveMarker(Project(-18, -12), Distance(-18, -12, Position), true, hud);
-        else if (!_sim.State.CompletedQuests.Contains("dawn.quest.tools") &&
-                 _sim.EventCount("discovered", "dawn.homestead") == 0)
-            DrawObjectiveMarker(Project(0, 0), Distance(0, 0, Position), false, hud);
+        if (opening is { Target: { } target } guide && _gatherNode is null && _gatherConfirmTime <= 0)
+            DrawObjectiveMarker(Project(target.X, target.Y), guide, hud);
 
         // One receipt per successful inventory transaction. It sits clear of the
         // work-in-progress label when the same deposit is harvested repeatedly.
@@ -153,16 +150,15 @@ public sealed partial class DawnSession
         _canvas.Box(labelX + 8, labelY + 28, (labelWidth - 16) * progress, 4, DawnCanvas.Jade, .039f);
     }
 
-    private void DrawObjectiveMarker(vec2 point,double distance,bool book,DawnHudVisibility hud)
+    private void DrawObjectiveMarker(vec2 point, OpeningGuide guide, DawnHudVisibility hud)
     {
-        bool near=book&&distance<2&&_placingType is null&&!_linkingMode;
+        bool near=guide.BookInReach&&_placingType is null&&!_linkingMode;
         vec2 direction=point-new vec2(640,360);
         float ax=MathF.Abs(direction.X),ay=MathF.Abs(direction.Y);
         int arrow=ax>ay*2 ? (direction.X<0?0:1) :
             ay>ax*2 ? (direction.Y<0?2:3) :
             direction.X<0 ? (direction.Y<0?4:5) : (direction.Y<0?6:7);
-        string label=near?DawnText.Get("ExhibitBookInteract"):
-            DawnText.Format(book?"ExhibitBookDistance":"ExhibitHomeDistance","",distance).TrimStart();
+        string label=near?DawnText.Get("ExhibitBookInteract"):guide.Marker;
         float width=UiTextWidth(label,1.12f)+44;
         float x=point.X-width*.5f,y=point.Y-104;
         bool anchored=DawnHudLayout.DeviceLabelAvoidsHud(x,y,width,hud,near?70:64);
@@ -191,11 +187,10 @@ public sealed partial class DawnSession
             return;
         }
         _canvas.Skin("panel",x,y,width,31,.043f);
-        if(near)_canvas.Picture("Demo/Dawn/Art/UI/icon_pin.png",x+7,y+5,22,22,depth:.041f);
-        else _canvas.Picture("Demo/Dawn/Art/UI/objective_arrows_8.png",x+9,y+7,18,18,depth:.041f,source:new rect(arrow*16,0,16,16));
-        _canvas.Text(label,x+34,y+6,1.12f,near?DawnCanvas.Ink:DawnCanvas.Amber,.040f);
+        _canvas.Picture("Demo/Dawn/Art/UI/objective_arrows_8.png",x+9,y+7,18,18,depth:.041f,source:new rect(arrow*16,0,16,16));
+        _canvas.Text(label,x+34,y+6,1.12f,DawnCanvas.Amber,.040f);
         // The pin sits below its label only if the complete footprint clears the HUD.
-        if(anchored)_canvas.Picture("Demo/Dawn/Art/UI/objective_marker"+(near?"_near":"")+".png",x+width*.5f-12,y+31,24,32,depth:.043f);
+        if(anchored)_canvas.Picture("Demo/Dawn/Art/UI/objective_marker.png",x+width*.5f-12,y+31,24,32,depth:.043f);
     }
 }
 

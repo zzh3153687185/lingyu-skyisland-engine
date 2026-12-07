@@ -31,7 +31,7 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
 
     private readonly record struct GroundPoint(double X, double Y);
     private readonly record struct MeshKey(int X, int Y, int Texture, bool Path);
-    private readonly record struct PathSegment(GroundPoint A, GroundPoint B, double Width);
+    private readonly record struct PathSegment(GroundPoint A, GroundPoint B, double Width, bool HaulRoad = false);
     private sealed record PaintedTile(int X, int Y, bool Path, col[] Pixels);
 
     // Visual guides only. All physics and mining still use DawnMap and DawnSession.
@@ -264,6 +264,12 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
             new(-8.3,8.9,2.4,1.8,dirtB), new(-15.7,26.2,3,2.25,rockA),
             new(-5.1,23.6,2.5,1.88,rockB), new(7.2,22.1,2.2,1.65,rockA)
         ];
+        // A fan of broken stone on the uphill side of the loading turn, and loose
+        // soil where the haul road leaves the trees. Exclude these on older islands.
+        if (DawnMap.HasWestTerraces)
+            patches = [.. patches, new(-39.9,34.5,4.4,2.1,rockA), new(-38,35.5,2.4,1.8,rockB),
+                new(-29.4,39.6,3.4,1.7,rockB), new(-47.3,22.7,2.7,1.9,dirtB),
+                new(-51.1,19.6,3.8,2.5,dirtA)];
         const int tilesPerPage = 32 * 32;
         var tiles = new List<PaintedTile>(tilesPerPage);
         bool southQuarry = DawnMap.HasSouthQuarry;
@@ -277,7 +283,7 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
             if (!InteriorTile(x,y)) continue;
             var nearby=new List<PathSegment>();
             foreach (var segment in routes)
-                if (SegmentDistance(x+.5,y+.5,segment)<1.8) nearby.Add(segment);
+                if (SegmentDistance(x+.5,y+.5,segment)<segment.Width+1) nearby.Add(segment);
             bool oreCell = DawnMap.CopperDepth(x+.5,y+.5,southQuarry,westTerraces)>0;
             bool westBank = westTerraces && x < -23 && y < 27 && y > -1;
             bool cutFace = westTerraces && x < -12 && y >= 27 && y <= 61;
@@ -349,14 +355,34 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                     }
                 }
                 foreach(var patch in localPatches)color=patch.Paint(color,px,py);
-                double pathCover=0;
+                double pathCover=0, haulDistance=double.PositiveInfinity;
                 foreach (var segment in nearby)
                 {
+                    double distance=SegmentDistance(px,py,segment);
                     double width=segment.Width+.055*Math.Sin(px*.46+py*.31);
-                    pathCover=Math.Max(pathCover,Math.Clamp((width+.12-SegmentDistance(px,py,segment))/.24,0,1));
+                    pathCover=Math.Max(pathCover,Math.Clamp((width+.12-distance)/.24,0,1));
+                    if (segment.HaulRoad) haulDistance=Math.Min(haulDistance,distance);
                 }
                 pathCover=PixelWeight(pathCover);
-                if (pathCover>0) { color=Mix(color,AddRelief(soil[i],soilDressing[i],.64),pathCover); pathTouched=true; }
+                if (pathCover>0)
+                {
+                    col tread=AddRelief(soil[i],soilDressing[i],.64);
+                    if (haulDistance<1)
+                    {
+                        // The old cart ruts join continuously at bends. Soil relief
+                        // and irregular wear keep them legible as ground, not rails.
+                        double groove=haulDistance-.46-.035*Math.Sin(px*.73+py*.38);
+                        double wear=.63+.28*Math.Sin(px*.39-py*.28);
+                        double shadeBand=Math.Clamp(1-Math.Abs(groove)/.11,0,1);
+                        double lip=Math.Clamp(1-Math.Abs(groove-.13)/.08,0,1);
+                        tread=AddRelief(tread,lip*14-shadeBand*32,wear);
+                    }
+                    // Loose material shows through the haul road on real copper.
+                    // Keep the trace of the deposit visible all the way across a crossing.
+                    double groundCover=oreCell && haulDistance<1.25 ? .70 : 1;
+                    color=Mix(color,tread,pathCover*groundCover);
+                    pathTouched=true;
+                }
                 pixels[i]=color;
                 changed |= color!=grass[i];
             }
@@ -407,8 +433,14 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         var result=new List<PathSegment>();
         for (int p=0; p<paths.Length; p++) for (int i=1; i<paths[p].Length; i++)
             result.Add(new(paths[p][i-1],paths[p][i],p is 3 or 4?.64:.75));
-        foreach (var path in extra) for (int i=1; i<path.Length; i++)
-            result.Add(new(path[i-1],path[i],.68));
+        for (int p=0; p<extra.Length; p++)
+        {
+            // The grove switchback continues from the loading turn to the deepest
+            // western face. The eastern return and home shortcuts are footpaths.
+            bool haulRoad=p is 1 or 3;
+            for (int i=1; i<extra[p].Length; i++)
+                result.Add(new(extra[p][i-1],extra[p][i],haulRoad ? 1.08 : .68,haulRoad));
+        }
         return result.ToArray();
     }
 

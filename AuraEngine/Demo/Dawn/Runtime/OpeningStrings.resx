@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ApproachBook"><value>跟随书的标记。用 WASD 移动，或右键点地面。</value></data>
+  <data name="TakeBook"><value>书就在手边。按 E 或点击书上方的提示拾起。</value></data>
+  <data name="ApproachResource"><value>靠近标记的{0}，左键点击资源采集。</value></data>
+  <data name="Gather"><value>左键点击身旁标记的{0}，材料会收入行囊。</value></data>
+  <data name="FindResource"><value>寻找可采集的{0}，准备制作第一把工具。</value></data>
+  <data name="ResourceDistance"><value>{0} · {1:0} 格</value></data>
+  <data name="CraftTool"><value>打开制作页（C），选中粗制工具，点击制作。</value></data>
+  <data name="MaterialsReady"><value>粗制工具的材料已备齐</value></data>
+</root>

@@ -111,17 +111,21 @@ public sealed partial class DawnSession
             _overlay.Length==0&&(_placingType is not null||_linkingMode),
             placement is not null,
             _flying,_flying&&_overlay.Length==0,_qaAutoPause&&_overlay.Length==0,_qaPaused,productionPanel,CompactStatus:!ShowJourneyPower);
-        var labelObstacles = productionDevice is null ? null : new List<rect>();
+        var labelObstacles = _worldCaptionObstacles;
+        labelObstacles.Clear();
+        foreach (var machine in _sim.State.Devices.Values)
+            labelObstacles.Add(ProjectDeviceBounds(machine));
+        if (productionDevice?.TypeId == "dawn.device.spirit_collector") DrawCollectorRange(productionDevice, hud, labelObstacles);
         DrawWorldMarkers(hud, productionDevice, labelObstacles);
-        if (productionDevice?.TypeId == "dawn.device.spirit_collector") DrawCollectorRange(productionDevice);
-        if (productionDevice is not null) DrawDeviceLocator(productionDevice, hud, labelObstacles!);
+        if (productionDevice is not null) DrawDeviceLocator(productionDevice, hud, labelObstacles);
         DrawPlacementPreview(placement);
         DrawCombatAndTravel();
         DrawTargetCombat(combat.Enemy,combat.Candidate);
-        if(_overlay.Length==0&&!_flying)DrawWorldObjectiveAndGather(hud);
+        var opening = ResolveOpeningGuide(_save, _sim, _catalog, Position);
+        if(_overlay.Length==0&&!_flying)DrawWorldObjectiveAndGather(hud, opening);
         var status = JourneyStatusBounds();
         var questArea=productionPanel?DawnHudLayout.DevicePanelQuest:DawnHudLayout.Quest;
-        DrawJourneyHud(status,questArea);
+        DrawJourneyHud(status,questArea,opening);
         _canvas.Box(0,685,1280,35,new col(12,28,32,235));
         if(_toastTime<=0)_canvas.Text(DawnText.Get("ControlsFooter"),20,697,.9f,DawnCanvas.Muted);
         DrawQuickbar();
@@ -425,17 +429,14 @@ public sealed partial class DawnSession
         var result=_sim.TryFeedDevice(chest.Id,itemId,amount);
         ReportUiAction(result,DawnText.Format(amount<requested?"StorageDepositedPartial":"StorageDeposited",_catalog.Items[itemId].Name,result.Amount));
     }
-    private void DrawWorldMarkers(DawnHudVisibility hud, DawnDeviceState? locatedDevice, List<rect>? labelObstacles)
+    private readonly List<rect> _worldCaptionObstacles = new();
+
+    private void DrawWorldMarkers(DawnHudVisibility hud, DawnDeviceState? locatedDevice, List<rect> labelObstacles)
     {
-        rect? locatedBounds = locatedDevice is null ? null : ProjectDeviceBounds(locatedDevice);
         foreach(var device in _sim.State.Devices.Values)
         {
             var type=_catalog.Devices[device.TypeId];
-            if (device.Id == locatedDevice?.Id) continue;
-            labelObstacles?.Add(ProjectDeviceBounds(device));
-            // Device art extends up to one world unit above its footprint. Anchor
-            // the caption above that area, and measure the actual localized text.
-            vec2 p=Project(device.X+type.Width*.5,device.Y-1);
+            if (device.Id == locatedDevice?.Id || (locatedDevice?.TypeId == "dawn.device.spirit_collector" && device.Id == _collectorFocus)) continue;
             string label=type.Name;
             string? icon=device.Status is DawnDeviceStatus.Working?null:DeviceStatusIcon(device.Status);
             if(icon is not null)
@@ -444,16 +445,13 @@ public sealed partial class DawnSession
                 label=DawnText.Format("DeviceMapStatus",type.Name,DeviceStatusLabel(device,recipe));
             }
             float iconWidth=icon is null?0:20;
-            float labelWidth=UiTextWidth(label,.75f)+iconWidth,labelX=p.X-labelWidth*.5f,labelY=p.Y-20;
-            bool CanDrawLabel(float y) => DawnHudLayout.DeviceLabelAvoidsHud(labelX,y,labelWidth,hud) &&
-                (locatedBounds is not rect selected || !selected.Intersects(new rect(labelX-4,y-2,labelWidth+8,20)));
-            if(!CanDrawLabel(labelY))
-                labelY=locatedBounds is not null ? ProjectDeviceBounds(device).Bottom+4 :
-                    Project(device.X+type.Width*.5,device.Y+type.Height).Y+4;
-            if(CanDrawLabel(labelY))
+            float labelWidth=UiTextWidth(label,.75f)+iconWidth;
+            var bounds=ProjectDeviceBounds(device);
+            if(DawnHudLayout.FindWorldCaption(bounds,labelWidth,hud,labelObstacles) is rect caption)
             {
-                labelObstacles?.Add(new rect(labelX-4,labelY-2,labelWidth+8,20));
-                _canvas.Box(labelX-4,labelY-2,labelWidth+8,20,new col(15,29,33,224),.045f);
+                float labelX=caption.X+4,labelY=caption.Y+2;
+                labelObstacles.Add(caption);
+                _canvas.Box(caption.X,caption.Y,caption.Width,caption.Height,new col(15,29,33,224),.045f);
                 if(icon is not null)
                     _canvas.Picture("Demo/Dawn/Art/DeviceStatus/dawn_status_"+icon+".png",labelX,labelY,16,16,depth:.04f);
                 _canvas.Text(label,labelX+iconWidth,labelY,.75f,DawnCanvas.Ink,.04f);

@@ -406,4 +406,12 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="CollectorOut"><value>本塔覆盖外</value></data>
   <data name="CollectorShowRange"><value>显示本塔覆盖范围</value></data>
   <data name="CollectorHideRange"><value>收起覆盖范围</value></data>
+  <data name="CollectorSelectMachine"><value>本区设备 · 选择一行定位机器</value></data>
+  <data name="CollectorLocated"><value>已选中</value></data>
+  <data name="CollectorDisconnected"><value>设备在供灵范围外</value></data>
+  <data name="CollectorDisconnectedHint"><value>将缺灵设备放进完好塔的12格范围。</value></data>
+  <data name="CollectorRepairHint"><value>用铜锭维修本塔，恢复范围供灵。</value></data>
+  <data name="CollectorDeficitHint"><value>公共储量正在补足差额，可暂停部分设备。</value></data>
+  <data name="CollectorIdleHint"><value>检查下方设备的配方和材料。</value></data>
+  <data name="CollectorServingHint"><value>本区取最高塔供给，多座塔可扩大覆盖。</value></data>
 </root>

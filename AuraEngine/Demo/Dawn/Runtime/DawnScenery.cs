@@ -119,6 +119,15 @@ public static class DawnScenery
         Small("west.bench.strata","over_gravel1.png",-49,39,1.8f,1.1f),
         Small("west.bench.toe","over_gravel1.png",-52,54,1.7f,1f),
         Small("west.bench.east","over_gravel0.png",-27,58,1.5f,.9f),
+        // Three different bank silhouettes orient the approach, loading turn and
+        // far pocket. The low gravel is the same ground scatter seen at takeoff.
+        Small("west.switchback.fern","veg_fern_a.png",-47.4,18.4,2.4f,1.55f),
+        Small("west.switchback.clover","veg_clover_c.png",-46.3,18.8,1.45f,.95f),
+        Small("west.loading.large","over_gravel1.png",-39.9,34.6,1.75f,1.05f),
+        Small("west.loading.small","over_gravel0.png",-38.4,35.6,.75f,.55f),
+        Small("west.loading.scrub","veg_shrub_b.png",-40.7,33.9,1.48f,.95f),
+        Small("west.pocket.fern","veg_fern_a.png",-45.9,56.7,2.3f,1.5f),
+        Small("west.pocket.stone","over_gravel1.png",-47.3,56.4,1.3f,.85f),
         Small("west.return.scrub","veg_shrub_b.png",-13,46,2.2f,1.45f),
         Small("west.return.fern","veg_fern_a.png",-16,56,1.8f,1.3f),
 

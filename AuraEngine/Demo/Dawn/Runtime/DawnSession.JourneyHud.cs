@@ -13,7 +13,7 @@ public sealed partial class DawnSession
 
     private rect JourneyStatusBounds() => DawnHudLayout.StatusBounds(ShowJourneyPower);
 
-    private void DrawJourneyHud(rect status, rect objective)
+    private void DrawJourneyHud(rect status, rect objective, OpeningGuide? opening)
     {
         float x = status.X + 14, y = status.Y + 12;
         _canvas.Skin("panel_soft", status.X, status.Y, status.Width, status.Height, .10f);
@@ -46,6 +46,13 @@ public sealed partial class DawnSession
         _canvas.Text(step, objective.Right - 16 - UiTextWidth(step), objective.Y + 14, color: DawnCanvas.Muted);
         _canvas.Box(left, objective.Y + 42, inner, 1, new col(77, 91, 78), .075f);
         if (quest is null) return;
+        if (opening is { } guide)
+        {
+            UiTextBlock(guide.Instruction, left, objective.Y + 54, inner, 1.08f, DawnCanvas.Ink, 2);
+            _canvas.ItemIcon(guide.Icon, left, objective.Bottom - 39, 29, 29);
+            _canvas.Text(FitUiText(guide.Detail, inner - 38), left + 37, objective.Bottom - 31, 1, DawnCanvas.Jade);
+            return;
+        }
 
         // The active instruction and its counter follow the same condition as the simulation.
         var next = quest.Conditions.FirstOrDefault(condition => !_sim.ConditionMet(condition));

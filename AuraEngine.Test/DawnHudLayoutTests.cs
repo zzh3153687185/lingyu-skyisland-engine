@@ -16,6 +16,19 @@ public sealed class DawnHudLayoutTests
         FlightProgress:false,FlightControls:false,QaIndicator:false,QaPaused:false);
 
     [TestMethod]
+    public void MachineCaptionUsesClearSideWhenNeighbourAndQuestBlockVerticalPositions()
+    {
+        rect machine = new(310, 300, 80, 80);
+        var blocked = new System.Collections.Generic.List<rect> { machine, new(330, 380, 80, 70) };
+        var hud = Normal with { ProductionPanel = true };
+        var caption = DawnHudLayout.FindWorldCaption(machine, 100, hud, blocked);
+        Assert.IsTrue(caption.HasValue);
+        Assert.IsTrue(caption.Value.Left > machine.Right);
+        blocked.Add(caption.Value);
+        Assert.AreNotEqual(caption, DawnHudLayout.FindWorldCaption(machine, 100, hud, blocked));
+    }
+
+    [TestMethod]
     public void DeviceVisibilitySubtractsOnlyTheVisiblePanelOverlap()
     {
         Assert.AreEqual(1f, DawnSession.DeviceVisibleFraction(new(500, 200, 120, 100)));
