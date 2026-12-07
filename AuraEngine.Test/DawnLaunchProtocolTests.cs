@@ -1,6 +1,8 @@
+using AuraEngine.Demo.Dawn.Runtime;
 using AuraEngine.Demo.Dawn.Runtime.State;
 using AuraEngine.Demo.Dawn.Simulation;
 using AuraEngine.DevStudio.Core;
+using AuraEngine.Framework;
 using System.Text.Json;
 
 namespace AuraEngine.Test;
@@ -37,6 +39,94 @@ public sealed class DawnLaunchProtocolTests
         if (!absolute.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !Guid.TryParseExact(Path.GetFileName(absolute), "N", out _))
             throw new InvalidOperationException("Refusing to delete a directory not owned by this test.");
         if (Directory.Exists(absolute)) Directory.Delete(absolute, recursive: true);
+    }
+
+    [TestMethod]
+    public void NormalOpeningRouteResumesWithTheSameGuideResourcesAndTool()
+    {
+        var catalog = DawnCatalog.LoadCsvDirectory(Path.Combine(RepositoryRoot(), "AuraEngine", "Content", "Demo", "Dawn", "Config"));
+        var save = DawnLaunchState.CreateNew(catalog, developer: false);
+        var sim = new DawnSimulation(catalog, new DawnInventory(catalog), save.Simulation);
+        var file = new DawnSaveStore(DawnLaunchState.SavePathFor(Profiles, developer: false), catalog);
+        string saveId = save.SaveId;
+        Vector2f Position() => new((float)save.PlayerX, (float)save.PlayerY);
+        DawnSession.OpeningGuide? Guide() => DawnSession.ResolveOpeningGuide(save, sim, catalog, Position());
+
+        void ContinueFromDisk()
+        {
+            save.Simulation = sim.CaptureState();
+            file.Save(save);
+            save = DawnLaunchState.Continue(Profiles, catalog, developer: false, backup: false);
+            sim = new(catalog, new DawnInventory(catalog), save.Simulation);
+            Assert.AreEqual(saveId, save.SaveId);
+            Assert.AreEqual("normal", save.RunKind);
+            Assert.IsFalse(save.IsFixture);
+        }
+
+        void Visit(Vector2f position)
+        {
+            save.PlayerX = position.X;
+            save.PlayerY = position.Y;
+            DawnSession.RecordExplorationAt(save, sim, position);
+        }
+
+        string GatherAtMarker(string itemId)
+        {
+            var guide = Guide()!;
+            Assert.AreEqual(itemId, guide.Icon);
+            Assert.IsNotNull(guide.Target);
+            Visit(guide.Target.Value);
+            var node = save.ResourceNodes.Values.Single(n => n.ItemId == itemId && n.X == save.PlayerX && n.Y == save.PlayerY);
+            string? target = node.Id;
+            long before = node.Remaining;
+            var (result, amount) = DawnGatherAction.Attempt(sim, node, ref target);
+            Assert.IsTrue(result.Success, result.Code);
+            Assert.AreEqual(before - amount, node.Remaining);
+            return node.Id;
+        }
+
+        Assert.AreEqual("dawn.book", Guide()!.Icon);
+        Visit(Guide()!.Target!.Value);
+        Assert.IsTrue(Guide()!.BookInReach);
+        Assert.IsTrue(sim.GrantKeyItem("dawn.book").Success);
+        save.BookAcquired = true;
+        ContinueFromDisk();
+        Assert.AreEqual(1L, sim.Inventory.Count("dawn.book"));
+        Assert.IsTrue(sim.State.CompletedQuests.Contains("dawn.quest.awaken"));
+        Assert.AreEqual(Vector2f.Zero, Guide()!.Target!.Value);
+        Visit(new(-7, 0)); // In the power region, outside the workshop's discovery bounds.
+        Assert.AreEqual(0L, sim.EventCount("discovered", "dawn.homestead"));
+        Visit(Guide()!.Target!.Value);
+        Assert.AreEqual(1L, sim.EventCount("discovered", "dawn.homestead"));
+        string woodId = GatherAtMarker("dawn.wood");
+        long woodLeft = save.ResourceNodes[woodId].Remaining;
+        long wood = sim.Inventory.Count("dawn.wood");
+        Assert.IsFalse(sim.TryCraftHand("dawn.recipe.crude_tool").Success);
+        ContinueFromDisk();
+        Assert.AreEqual(woodLeft, save.ResourceNodes[woodId].Remaining);
+        Assert.AreEqual(wood, sim.Inventory.Count("dawn.wood"));
+        Assert.AreEqual(0L, sim.EventCount("crafted", "dawn.crude_tool"));
+        GatherAtMarker("dawn.stone");
+        Assert.AreEqual("dawn.crude_tool", Guide()!.Icon);
+        var ore = save.ResourceNodes.Values.First(n => n.ItemId == "dawn.copper_ore");
+        string? oreTarget = ore.Id;
+        Assert.IsTrue(DawnGatherAction.MissingTool(ore, sim.Inventory.Count("dawn.crude_tool") > 0, ref oreTarget));
+        Assert.IsNull(oreTarget);
+        Assert.IsTrue(sim.TryCraftHand("dawn.recipe.crude_tool").Success);
+        save.SelectedSlot = sim.Inventory.Capture().Slots.FindIndex(slot => slot?.ItemId == "dawn.crude_tool");
+        var equipped = DawnEquipmentInspection.Project(sim.Inventory.Capture(), save.SelectedSlot);
+        Assert.IsNotNull(equipped.HeldInstanceId);
+        ContinueFromDisk();
+        Assert.AreEqual(1L, sim.EventCount("crafted", "dawn.crude_tool"));
+        Assert.IsTrue(sim.State.CompletedQuests.Contains("dawn.quest.tools"));
+        Assert.IsNull(Guide());
+        Assert.AreEqual(equipped, DawnEquipmentInspection.Project(sim.Inventory.Capture(), save.SelectedSlot));
+        ore = save.ResourceNodes[ore.Id];
+        oreTarget = ore.Id;
+        Assert.IsFalse(DawnGatherAction.MissingTool(ore, sim.Inventory.Count("dawn.crude_tool") > 0, ref oreTarget));
+        Assert.IsTrue(DawnGatherAction.Attempt(sim, ore, ref oreTarget).Result.Success);
+        Assert.IsTrue(sim.Inventory.Count("dawn.copper_ore") > 0);
+        Assert.IsFalse(File.Exists(DawnLaunchState.SavePathFor(Profiles, developer: true)));
     }
 
     [TestMethod]

@@ -73,6 +73,11 @@ public sealed partial class DawnSession
     {
         var tech = sim.State.UnlockedTech;
         var machines = sim.State.Devices.Values;
+        if (condition is { EventKind: "crafted", Target: "dawn.copper_ingot" })
+        {
+            if (machines.Any(d => d.TypeId == "dawn.device.furnace")) return "JourneyUseFirstFurnace";
+            return sim.Inventory.Count("dawn.furnace") > 0 ? "JourneyPlaceFirstFurnace" : "JourneyCraftFirstFurnace";
+        }
         if (condition?.EventKind == "powered_device_batch")
         {
             if (!tech.Contains("dawn.tech.fire")) return "JourneyLearnFire";

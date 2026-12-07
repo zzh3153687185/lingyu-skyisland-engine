@@ -49,6 +49,13 @@
   <data name="JournalSufficient" xml:space="preserve"><value>已备齐</value></data>
   <data name="JournalShortfall" xml:space="preserve"><value>还缺 {0}</value></data>
   <data name="JournalCraftReady" xml:space="preserve"><value>材料与行囊空间均已备齐。</value></data>
+  <data name="JournalCanCraft"><value>可制作</value></data>
+  <data name="JournalNeedStock"><value>缺材料</value></data>
+  <data name="JournalBagFull"><value>行囊满</value></data>
+  <data name="JournalUnavailable"><value>不可用</value></data>
+  <data name="JournalReturnWorld"><value>返回岛上</value></data>
+  <data name="JournalToolCrafted"><value>粗制工具已放入行囊，采矿时会自动使用。</value></data>
+  <data name="JournalNextBatch"><value>再做一份：{0}</value></data>
   <data name="JournalStudies" xml:space="preserve"><value>科技篇目　已学习 {0} / {1}</value></data>
   <data name="JournalLearned" xml:space="preserve"><value>已学会</value></data>
   <data name="JournalCost" xml:space="preserve"><value>{0} 点</value></data>
@@ -361,6 +368,9 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="JourneyStep_crafted_dawn.copper_ingot"><value>放置简易熔炉，选择木燃料熔铜，按配方投料。</value></data>
   <data name="JourneyStep_powered_device_batch_"><value>在集灵塔覆盖内让装置完成一批灵力配方。</value></data>
   <data name="JourneyLearnFire"><value>打开书册，学习「借火集灵」，解锁集灵塔和灵力熔铜。</value></data>
+  <data name="JourneyCraftFirstFurnace"><value>打开制作页（C），查看简易熔炉。采足木石，造出第一座炉。</value></data>
+  <data name="JourneyPlaceFirstFurnace"><value>打开背包（I），选中简易熔炉并放置在身旁空地。</value></data>
+  <data name="JourneyUseFirstFurnace"><value>去铜脉坡采铜。回炉旁按 E，选择木燃料熔铜并投入铜矿和原木。</value></data>
   <data name="JourneyCraftTower"><value>打开制作页，按集灵塔配方备料，造一座塔。</value></data>
   <data name="JourneyPlaceTower"><value>从行囊放置集灵塔，选在熔炉旁。铜矿区也能供灵。</value></data>
   <data name="JourneyPowerFurnace"><value>打开塔旁熔炉，选「灵力熔铜」，在输入页补齐一批铜矿。</value></data>

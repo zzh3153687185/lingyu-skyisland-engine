@@ -35,6 +35,21 @@ public sealed class DawnJournalTests
     }
 
     [TestMethod]
+    public void FirstIngotGuideFollowsTheFurnaceFromRecipeToInventoryToWorld()
+    {
+        var catalog = Catalog();
+        var inventory = new DawnInventory(catalog);
+        var sim = new DawnSimulation(catalog, inventory);
+        var goal = catalog.Quests["dawn.quest.first_ingot"].Conditions.Single();
+        Assert.AreEqual("JourneyCraftFirstFurnace", DawnSession.ProductionHintKey(sim, goal));
+        Assert.IsTrue(inventory.TryExchange(new Dictionary<string,long>(), catalog.Recipes["dawn.recipe.furnace"].Inputs).Success);
+        Assert.IsTrue(sim.TryCraftHand("dawn.recipe.furnace").Success);
+        Assert.AreEqual("JourneyPlaceFirstFurnace", DawnSession.ProductionHintKey(sim, goal));
+        sim.State.Devices.Add("placed", new() { TypeId = "dawn.device.furnace" });
+        Assert.AreEqual("JourneyUseFirstFurnace", DawnSession.ProductionHintKey(sim, goal));
+    }
+
+    [TestMethod]
     public void ProductionHintsFollowTheFirstPlateBeforeAskingForTheMiner()
     {
         var catalog = Catalog();
@@ -113,6 +128,7 @@ public sealed class DawnJournalTests
         Assert.AreEqual("missing_material", Check().Code);
         inventory.TryExchange(empty, new Dictionary<string, long> { ["dawn.wood"] = 4, ["dawn.stone"] = 3 });
         Assert.AreEqual("inventory_full", Check().Code);
+        Assert.AreEqual("JournalBagFull", DawnSession.CraftStatusKey(Check()));
         Assert.AreEqual(Check().Code, sim.TryCraftHand(recipe.Id).Code);
         Assert.AreEqual(4L, inventory.Count("dawn.wood"));
         inventory.TryExchange(new Dictionary<string, long> { ["dawn.wood"] = 1 }, empty);
@@ -120,6 +136,24 @@ public sealed class DawnJournalTests
         Assert.AreEqual(0L, inventory.Count(recipe.Output));
         Assert.IsTrue(sim.TryCraftHand(recipe.Id).Success);
         Assert.AreEqual(1L, inventory.Count(recipe.Output));
+    }
+
+    [TestMethod]
+    public void CraftListExplainsLockedMissingReadyAndPostCraftStates()
+    {
+        var catalog = Catalog();
+        var inventory = new DawnInventory(catalog);
+        var sim = new DawnSimulation(catalog, inventory);
+        var tool = catalog.Recipes["dawn.recipe.crude_tool"];
+        var locked = catalog.Recipes.Values.First(r => r.Station == "hand" && r.RequiredTechnology is not null);
+        string Status(DawnRecipeDefinition recipe) => DawnSession.CraftStatusKey(DawnSession.InspectHandRecipe(catalog, sim, recipe));
+        Assert.AreEqual("JournalLocked", Status(locked));
+        Assert.AreEqual("JournalNeedStock", Status(tool));
+        Assert.IsTrue(inventory.TryExchange(new Dictionary<string,long>(), tool.Inputs).Success);
+        Assert.AreEqual("JournalCanCraft", Status(tool));
+        Assert.IsTrue(sim.TryCraftHand(tool.Id).Success);
+        Assert.AreEqual("JournalNeedStock", Status(tool));
+        Assert.AreEqual(1L, inventory.Count(tool.Output));
     }
 
     [TestMethod]

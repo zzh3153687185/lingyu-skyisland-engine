@@ -135,7 +135,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         }
         else {_audio.Play(cue);Save();}
     }
-    private void SetOverlay(string value){_quotedRecipe=null;CancelTargetCombat();CancelMouseMove();_autoGatherNode=null;if(value is not "collector_confirm" and not "pause")_collectorDismantleQuote=null;if(value=="device"&&_overlay!="device"){_devicePage=DevicePage.Overview;_deviceFeedback=null;}if(value!="device"&&_overlay=="device")ResetLocator();_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
+    private void SetOverlay(string value){_craftQuotes.Clear();_lastCraftedRecipe=null;CancelTargetCombat();CancelMouseMove();_autoGatherNode=null;if(value is not "collector_confirm" and not "pause")_collectorDismantleQuote=null;if(value=="device"&&_overlay!="device"){_devicePage=DevicePage.Overview;_deviceFeedback=null;}if(value!="device"&&_overlay=="device")ResetLocator();_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
     private void PauseSession()
     {
         if(_overlay=="pause")return;
@@ -268,19 +268,24 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _sim.SetBatteryCharging(!_flying,DawnMap.Area(Position.X),Position.X,Position.Y);
         _sim.Advance(dt);
         UpdateProductionAudio();
-        string region=DawnMap.Region(Position.X,Position.Y);
-        _save.RegionId=region;
-        if ((!_save.WestTerraces || region != "dawn.homestead") && _sim.EventCount("discovered",region)==0)
-            _sim.RecordDiscovery(region,region is "dawn.ridge" or "xuanhuang.arrival");
-        if (_save.WestTerraces && State.DawnMapAnchors.AtWorkshop(Position.X,Position.Y) &&
-            _sim.EventCount("discovered","dawn.homestead")==0)
-            _sim.RecordDiscovery("dawn.homestead",false);
+        RecordExplorationAt(_save, _sim, Position);
         if(_save.PlayerHP<=0)Die();
         SyncPlayer();
         if(_saveClock>=15)Save();
         if(_save.ChapterComplete&&!_save.EndingShown&&_overlay.Length==0){_save.EndingShown=true;SetOverlay("ending");Save();}
         FinishQaFrame(qaBefore);
     }
+    internal static void RecordExplorationAt(DawnPlaythroughState save, DawnSimulation simulation, vec2 position)
+    {
+        string region = DawnMap.Region(position.X, position.Y);
+        save.RegionId = region;
+        if ((!save.WestTerraces || region != "dawn.homestead") && simulation.EventCount("discovered", region) == 0)
+            simulation.RecordDiscovery(region, region is "dawn.ridge" or "xuanhuang.arrival");
+        if (save.WestTerraces && DawnMapAnchors.AtWorkshop(position.X, position.Y) &&
+            simulation.EventCount("discovered", "dawn.homestead") == 0)
+            simulation.RecordDiscovery("dawn.homestead", false);
+    }
+
     private bool CanStand(vec2 p)
     {
         if(!DawnMap.Walkable(p.X,p.Y,_save.SealOpen))return false;

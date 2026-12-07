@@ -170,9 +170,16 @@ public sealed partial class DawnSession
         if (_overlay == "craft" && _recipeCursor.Index < HandRecipes.Length)
         {
             var recipe = HandRecipes[_recipeCursor.Index];
-            if (!RecipeAccessible(recipe)) return;
-            _quotedRecipe = null;
-            ReportUiAction(_sim.TryCraftHand(recipe.Id), DawnText.Format("CraftCompleted", _catalog.Items[recipe.Output].Name, recipe.OutputAmount), DawnAudioCue.Craft);
+            var quote = CraftQuote(recipe);
+            if (!quote.Success)
+            {
+                ReportUiAction(quote);
+                return;
+            }
+            var result = _sim.TryCraftHand(recipe.Id);
+            _craftQuotes.Clear();
+            _lastCraftedRecipe = result.Success ? recipe.Id : null;
+            ReportUiAction(result, DawnText.Format("CraftCompleted", _catalog.Items[recipe.Output].Name, recipe.OutputAmount), DawnAudioCue.Craft);
         }
         else if (_overlay == "book" && _researchCursor.Index < Technologies.Length)
         {
@@ -196,8 +203,6 @@ public sealed partial class DawnSession
         }
     }
 
-    private bool RecipeAccessible(DawnRecipeDefinition recipe) => recipe.RequiredTechnology is null || _sim.State.UnlockedTech.Contains(recipe.RequiredTechnology);
-
     private void DrawCrafting()
     {
         _recipeCursor.SetCount(HandRecipes.Length);
@@ -210,8 +215,8 @@ public sealed partial class DawnSession
             JournalSelect(_recipeCursor, index, 146, y, 358, 49);
             _canvas.ItemIcon(recipe.Output, 157, y + 5, 40, 38);
             _canvas.Text(FitUiText(_catalog.Items[recipe.Output].Name, 193), 208, y + 15);
-            bool open = RecipeAccessible(recipe);
-            _canvas.Text(DawnText.Get(open ? "JournalHand" : "JournalLocked"), 432, y + 15, 1, open ? DawnCanvas.Muted : DawnCanvas.Amber);
+            var quote = CraftQuote(recipe);
+            _canvas.Text(DawnText.Get(CraftStatusKey(quote)), 428, y + 15, 1, quote.Success ? DawnCanvas.Jade : DawnCanvas.Amber);
         }
         PageControls(_recipeCursor, 146, 540, 358);
         var active = HandRecipes[_recipeCursor.Index];
@@ -233,27 +238,45 @@ public sealed partial class DawnSession
             _canvas.Text(owned >= input.Value ? DawnText.Get("JournalSufficient") : DawnText.Format("JournalShortfall", input.Value - owned),
                 982, y + 5, 1, owned >= input.Value ? DawnCanvas.Jade : DawnCanvas.Amber);
         }
-        bool accessible = RecipeAccessible(active);
-        string readiness = accessible ? CraftReadiness(active) : DawnText.Format("RequiresTechnology", _catalog.Technologies[active.RequiredTechnology!].Name);
-        UiTextBlock(readiness, 551, 466, 555, 1, DawnCanvas.Ink, 2);
-        UiButton(DawnText.Format("CraftOutputLabel", output.Name, active.OutputAmount), 550, 532, 562, InvokeJournalAction, accessible);
+        var check = CraftQuote(active);
+        string readiness = check.Code == "technology_locked" ? DawnText.Format("RequiresTechnology", _catalog.Technologies[active.RequiredTechnology!].Name)
+            : DawnText.Get(check.Success ? "JournalCraftReady" : check.Code == "missing_material" ? "CraftMissing" : "Error_" + check.Code);
+        bool justCrafted = _lastCraftedRecipe == active.Id;
+        UiTextBlock(justCrafted ? DawnText.Format("JournalNextBatch", readiness) : readiness, 551, 455, 555, 1,
+            check.Success ? DawnCanvas.Jade : DawnCanvas.Amber, 2);
+        if (justCrafted)
+        {
+            string receipt = active.Output == "dawn.crude_tool" ? DawnText.Get("JournalToolCrafted")
+                : DawnText.Format("CraftCompleted", output.Name, active.OutputAmount);
+            UiTextBlock(receipt, 551, 505, 555, 1, DawnCanvas.Jade, 1);
+            UiButton(DawnText.Get("JournalReturnWorld"), 912, 539, 200, () => SetOverlay(""));
+        }
+        UiButton(DawnText.Format("CraftOutputLabel", output.Name, active.OutputAmount), 550, 539, justCrafted ? 346 : 562, InvokeJournalAction, check.Success);
     }
 
-    private string? _quotedRecipe;
-    private string _quotedReadiness = "";
+    private readonly Dictionary<string, DawnActionResult> _craftQuotes = new();
+    private string? _lastCraftedRecipe;
 
-    private string CraftReadiness(DawnRecipeDefinition recipe)
+    private DawnActionResult CraftQuote(DawnRecipeDefinition recipe)
     {
-        // This page pauses simulation; opening it or invoking its craft command invalidates the displayed quote.
-        if (_quotedRecipe == recipe.Id) return _quotedReadiness;
-        var result = InspectHandRecipe(_catalog, _sim, recipe);
-        _quotedRecipe = recipe.Id;
-        _quotedReadiness = DawnText.Get(result.Success ? "JournalCraftReady" : result.Code == "missing_material" ? "CraftMissing" : "Error_" + result.Code);
-        return _quotedReadiness;
+        // Simulation is paused in the journal. Only a craft command or overlay change invalidates the quotes.
+        if (!_craftQuotes.TryGetValue(recipe.Id, out var quote))
+            _craftQuotes[recipe.Id] = quote = InspectHandRecipe(_catalog, _sim, recipe);
+        return quote;
     }
+
+    internal static string CraftStatusKey(DawnActionResult quote) => quote.Success ? "JournalCanCraft" : quote.Code switch
+    {
+        "technology_locked" => "JournalLocked",
+        "missing_material" => "JournalNeedStock",
+        "inventory_full" => "JournalBagFull",
+        _ => "JournalUnavailable"
+    };
 
     internal static DawnActionResult InspectHandRecipe(DawnCatalog catalog, DawnSimulation simulation, DawnRecipeDefinition recipe)
-        => DawnInventory.TryPlanExchange(catalog, simulation.Inventory.Capture(), recipe.Inputs,
+        => recipe.RequiredTechnology is { } tech && !simulation.State.UnlockedTech.Contains(tech)
+            ? DawnActionResult.Fail("technology_locked", DawnText.Get("Error_technology_locked"))
+            : DawnInventory.TryPlanExchange(catalog, simulation.Inventory.Capture(), recipe.Inputs,
             new Dictionary<string, long> { [recipe.Output] = recipe.OutputAmount }, out _);
 
 
