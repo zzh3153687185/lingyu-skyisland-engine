@@ -9,6 +9,32 @@ public sealed class DawnJournalTests
     private static DawnCatalog Catalog() => DawnCatalog.LoadCsvDirectory(Path.Combine(DawnLaunchProtocolTests.RepositoryRoot(), "AuraEngine.Test", "Fixtures", "Dawn"));
 
     [TestMethod]
+    public void OpeningGuideTracksWorkshopThenLiveIngredientsAndSkipsDepletedNodes()
+    {
+        var catalog = Catalog();
+        var inventory = new DawnInventory(catalog);
+        var sim = new DawnSimulation(catalog, inventory);
+        var save = new AuraEngine.Demo.Dawn.Runtime.State.DawnPlaythroughState();
+        var origin = AuraEngine.Framework.Vector2f.Zero;
+        DawnSession.OpeningGuide Guide() => DawnSession.ResolveOpeningGuide(save, sim, catalog, origin)!;
+        Assert.AreEqual("dawn.book", Guide().Icon);
+        Assert.IsTrue(DawnSession.ResolveOpeningGuide(save, sim, catalog, new(-18, -12))!.BookInReach);
+        save.BookAcquired = true;
+        Assert.AreEqual(origin, Guide().Target!.Value);
+        sim.RecordDiscovery("dawn.homestead", false);
+        save.ResourceNodes.Add("empty", new() { ItemId = "dawn.wood", X = 1, Remaining = 0 });
+        save.ResourceNodes.Add("wood", new() { ItemId = "dawn.wood", X = 4, Remaining = 1 });
+        Assert.AreEqual(4f, Guide().Target!.Value.X);
+        Assert.IsTrue(inventory.TryExchange(new Dictionary<string,long>(), new Dictionary<string,long> { ["dawn.wood"] = 3 }).Success);
+        Assert.AreEqual("dawn.stone", Guide().Icon);
+        Assert.IsNull(Guide().Target);
+        Assert.IsTrue(inventory.TryExchange(new Dictionary<string,long>(), new Dictionary<string,long> { ["dawn.stone"] = 2 }).Success);
+        Assert.AreEqual("dawn.crude_tool", Guide().Icon);
+        Assert.IsTrue(sim.TryCraftHand("dawn.recipe.crude_tool").Success);
+        Assert.IsNull(DawnSession.ResolveOpeningGuide(save, sim, catalog, origin));
+    }
+
+    [TestMethod]
     public void ProductionHintsFollowTheFirstPlateBeforeAskingForTheMiner()
     {
         var catalog = Catalog();
