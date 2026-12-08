@@ -129,6 +129,7 @@ public sealed partial class DawnSession
         _canvas.Box(0,685,1280,35,new col(12,28,32,235));
         if(_toastTime<=0)_canvas.Text(DawnText.Get("ControlsFooter"),20,697,.9f,DawnCanvas.Muted);
         DrawQuickbar();
+        if (_overlay.Length == 0 || productionDevice is not null) DrawClaimReceipt();
         if(_overlay.Length==0)
         {
             _canvas.HitArea(status.X,status.Y,status.Width,status.Height,()=>{});
@@ -441,13 +442,13 @@ public sealed partial class DawnSession
             string? icon=device.Status is DawnDeviceStatus.Working?null:DeviceStatusIcon(device.Status);
             string? outputId = device.Output.Amount > 0 ? device.Output.ItemId : null;
             if (outputId is not null)
-                label = DawnText.Format("DeviceMapStatus", type.Name, DawnText.Get("DeviceOutputReady"));
+                label = DawnText.Format("ClaimMapLabel", type.Name, device.Output.Amount);
             else if(icon is not null)
             {
                 var recipe=device.RecipeId is string recipeId?_catalog.Recipes.GetValueOrDefault(recipeId):null;
                 label=DawnText.Format("DeviceMapStatus",type.Name,DeviceStatusLabel(device,recipe));
             }
-            float iconWidth=icon is null && outputId is null?0:20;
+            float iconWidth=outputId is not null ? 30 : icon is null ? 0 : 20;
             float labelWidth=UiTextWidth(label,.75f)+iconWidth;
             var bounds=ProjectDeviceBounds(device);
             if(DawnHudLayout.FindWorldCaption(bounds,labelWidth,hud,labelObstacles) is rect caption)
@@ -456,10 +457,13 @@ public sealed partial class DawnSession
                 labelObstacles.Add(caption);
                 _canvas.Box(caption.X,caption.Y,caption.Width,caption.Height,new col(15,29,33,224),.045f);
                 if (outputId is not null)
-                    _canvas.ItemIcon(outputId,labelX,labelY,16,16,depth:.04f);
+                {
+                    _canvas.Picture("Demo/Dawn/Art/UI/ui_ready_pip_8.png",labelX,labelY+4,8,8,DawnCanvas.Amber,.04f);
+                    _canvas.ItemIcon(outputId,labelX+10,labelY,16,16,depth:.04f);
+                }
                 else if(icon is not null)
                     _canvas.Picture("Demo/Dawn/Art/DeviceStatus/dawn_status_"+icon+".png",labelX,labelY,16,16,depth:.04f);
-                _canvas.Text(label,labelX+iconWidth,labelY,.75f,DawnCanvas.Ink,.04f);
+                _canvas.Text(label,labelX+iconWidth,labelY,.75f,outputId is null ? DawnCanvas.Ink : DawnCanvas.Amber,.04f);
             }
             if(!_linkingMode)continue;
             var input=Project(device.X,device.Y+type.Height*.5);var output=Project(device.X+type.Width,device.Y+type.Height*.5);

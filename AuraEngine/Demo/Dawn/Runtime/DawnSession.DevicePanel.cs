@@ -141,7 +141,7 @@ public sealed partial class DawnSession
     private void DrawDeviceOverview(DawnDeviceState device, DawnRecipeDefinition? recipe)
     {
         string? outputId = device.Output.Amount > 0 ? device.Output.ItemId : null;
-        var accent = outputId is null ? NetworkStatusTint(device.Status) : DawnCanvas.Jade;
+        var accent = outputId is null ? NetworkStatusTint(device.Status) : DawnCanvas.Amber;
         _canvas.Skin("panel_soft", 834, 122, 410, 124, .087f);
         _canvas.Box(834, 130, 3, 106, accent, .07f);
         string title = DeviceStatusLabel(device, recipe);
@@ -150,7 +150,7 @@ public sealed partial class DawnSession
         if (outputId is not null)
         {
             reason = DawnText.Format("DeviceBatchState", title);
-            title = DawnText.Get("DeviceOutputReady");
+            title = DawnText.Format("DeviceOutputStock", _catalog.Items[outputId].Name, device.Output.Amount);
             if (_canvas.ItemIcon(outputId, 846, 129, 32, 32)) titleX = 886;
         }
         else if (DeviceStatusIcon(device.Status) is string icon)
@@ -163,7 +163,7 @@ public sealed partial class DawnSession
         if (outputId is not null)
         {
             string claim = DawnText.Format("DeviceClaimStock", _catalog.Items[outputId].Name, device.Output.Amount);
-            UiItemButton(outputId, claim, 846, 202, 300, () => TakePanelOutput(device));
+            UiItemButton(outputId, claim, 1024, 202, 216, () => TakePanelOutput(device));
         }
         else switch (device.Status)
         {
@@ -198,7 +198,7 @@ public sealed partial class DawnSession
         DrawDeviceFlowSlot(968, 132, "DeviceRecipes", recipe?.Name ?? DawnText.Get("DeviceUnset"), false,
             () => _devicePage = DevicePage.Recipe);
         _canvas.Text("›", 1103, 276, 1, DawnCanvas.Muted);
-        DrawDeviceFlowSlot(1118, 126, "DeviceOutput", output, blockedOutput, () => TakePanelOutput(device), device.Output.Amount > 0);
+        DrawDeviceFlowSlot(1118, 126, "DeviceOutput", output, blockedOutput || outputId is not null, () => TakePanelOutput(device), device.Output.Amount > 0);
 
         string mode = device.Continuous ? DawnText.Get("Continuous") : DawnText.Format("RemainingBatches", device.RemainingBatches);
         _canvas.Text(FitUiText(mode, 410), 834, 338);
@@ -306,7 +306,21 @@ public sealed partial class DawnSession
 
     private void TakePanelOutput(DawnDeviceState device)
     {
+        string item = device.Output.ItemId;
+        var before = _sim.Inventory.Capture();
         var result = _sim.TryTakeOutput(device.Id);
-        ShowDeviceAction(result, DawnText.Format("DeviceOutputTaken", result.Amount));
+        if (!result.Success)
+        {
+            ShowDeviceAction(result);
+            if (result.Code == "inventory_full") _deviceFeedback = DawnText.Get("ClaimBagFull");
+            return;
+        }
+
+        int slot = SingleClaimSlot(before, _sim.Inventory.Capture(), item);
+        _claim = new(item, result.Amount, slot, LocatorTime);
+        string receipt = DawnText.Format("ClaimStored", _catalog.Items[item].Name, result.Amount);
+        if (slot >= 0) receipt += DawnText.Format("ClaimSlot", slot + 1);
+        if (device.Output.Amount > 0) receipt += DawnText.Format("ClaimRemainder", device.Output.Amount);
+        ShowDeviceAction(result, receipt);
     }
 }

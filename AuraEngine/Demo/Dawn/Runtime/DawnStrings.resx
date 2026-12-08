@@ -427,4 +427,9 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="CollectorDeficitHint"><value>公共储量正在补足差额，可暂停部分设备。</value></data>
   <data name="CollectorIdleHint"><value>检查下方设备的配方和材料。</value></data>
   <data name="CollectorServingHint"><value>本区取最高塔供给，多座塔可扩大覆盖。</value></data>
+  <data name="ClaimBagFull" xml:space="preserve"><value>背包已满。腾出空间后再领取。</value></data>
+  <data name="ClaimStored" xml:space="preserve"><value>{0} × {1} 已放入背包</value></data>
+  <data name="ClaimSlot" xml:space="preserve"><value> · 第 {0} 格</value></data>
+  <data name="ClaimRemainder" xml:space="preserve"><value> · 装置内还剩 {0}</value></data>
+  <data name="ClaimMapLabel" xml:space="preserve"><value>{0} · ×{1} 可领取</value></data>
 </root>
