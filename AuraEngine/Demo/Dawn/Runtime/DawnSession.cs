@@ -135,7 +135,26 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         }
         else {_audio.Play(cue);Save();}
     }
-    private void SetOverlay(string value){CancelTargetCombat();CancelMouseMove();_autoGatherNode=null;if(value is not "collector_confirm" and not "pause")_collectorDismantleQuote=null;if(value=="device"&&_overlay!="device"){_devicePage=DevicePage.Overview;_deviceFeedback=null;}if(value!="device"&&_overlay=="device")ResetLocator();_overlay=value;_canvas.ClearInput();_gatherNode=null;_gatherProgress=0;}
+    private void SetOverlay(string value)
+    {
+        _craftQuotes.Clear();
+        // Pausing suspends the journal. Its receipt and return button belong to that visit.
+        if (value is not ("craft" or "pause")) _lastCraftedRecipe = null;
+        CancelTargetCombat();
+        CancelMouseMove();
+        _autoGatherNode = null;
+        if (value is not ("collector_confirm" or "pause")) _collectorDismantleQuote = null;
+        if (value == "device" && _overlay != "device")
+        {
+            _devicePage = DevicePage.Overview;
+            _deviceFeedback = null;
+        }
+        if (value != "device" && _overlay == "device") ResetLocator();
+        _overlay = value;
+        _canvas.ClearInput();
+        _gatherNode = null;
+        _gatherProgress = 0;
+    }
     private void PauseSession()
     {
         if(_overlay=="pause")return;
@@ -189,6 +208,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
             else PauseSession();
             return;
         }
+        if (!consumed && HandleJournalKeys()) return;
         if(_overlay=="dialogue"&&(GameStates.KeyInput.OnPress(Keys.E)||GameStates.KeyInput.OnPress(Keys.Space))) {AdvanceDialogue();return;}
         if(_overlay.Length==0&&!_flying)
         {
@@ -267,15 +287,24 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _sim.SetBatteryCharging(!_flying,DawnMap.Area(Position.X),Position.X,Position.Y);
         _sim.Advance(dt);
         UpdateProductionAudio();
-        string region=DawnMap.Region(Position.X,Position.Y);
-        _save.RegionId=region;
-        if(_sim.EventCount("discovered",region)==0)_sim.RecordDiscovery(region,region is "dawn.ridge" or "xuanhuang.arrival");
+        RecordExplorationAt(_save, _sim, Position);
         if(_save.PlayerHP<=0)Die();
         SyncPlayer();
         if(_saveClock>=15)Save();
         if(_save.ChapterComplete&&!_save.EndingShown&&_overlay.Length==0){_save.EndingShown=true;SetOverlay("ending");Save();}
         FinishQaFrame(qaBefore);
     }
+    internal static void RecordExplorationAt(DawnPlaythroughState save, DawnSimulation simulation, vec2 position)
+    {
+        string region = DawnMap.Region(position.X, position.Y);
+        save.RegionId = region;
+        if ((!save.WestTerraces || region != "dawn.homestead") && simulation.EventCount("discovered", region) == 0)
+            simulation.RecordDiscovery(region, region is "dawn.ridge" or "xuanhuang.arrival");
+        if (save.WestTerraces && DawnMapAnchors.AtWorkshop(position.X, position.Y) &&
+            simulation.EventCount("discovered", "dawn.homestead") == 0)
+            simulation.RecordDiscovery("dawn.homestead", false);
+    }
+
     private bool CanStand(vec2 p)
     {
         if(!DawnMap.Walkable(p.X,p.Y,_save.SealOpen))return false;
@@ -317,7 +346,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         var (result,amount)=DawnGatherAction.Attempt(_sim,node,ref _autoGatherNode);
         if(!result.Success){Result(result);_gatherProgress=0;return;}
         _gatherProgress=0;
-        _gatherConfirmPoint=new vec2((float)node.X,(float)node.Y);_gatherConfirmTime=.48;
+        ConfirmGather(node.ItemId, amount, node.X, node.Y);
         _audio.Play(DawnAudioCue.Harvest);Toast(DawnText.Format("Gathered",_catalog.Items[node.ItemId].Name,amount),success:true);
     }
     private static double Distance(double x,double y,vec2 point)=>Math.Sqrt((point.X-x)*(point.X-x)+(point.Y-y)*(point.Y-y));

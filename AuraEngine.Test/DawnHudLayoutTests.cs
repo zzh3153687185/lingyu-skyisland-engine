@@ -16,6 +16,19 @@ public sealed class DawnHudLayoutTests
         FlightProgress:false,FlightControls:false,QaIndicator:false,QaPaused:false);
 
     [TestMethod]
+    public void MachineCaptionUsesClearSideWhenNeighbourAndQuestBlockVerticalPositions()
+    {
+        rect machine = new(310, 300, 80, 80);
+        var blocked = new System.Collections.Generic.List<rect> { machine, new(330, 380, 80, 70) };
+        var hud = Normal with { ProductionPanel = true };
+        var caption = DawnHudLayout.FindWorldCaption(machine, 100, hud, blocked);
+        Assert.IsTrue(caption.HasValue);
+        Assert.IsTrue(caption.Value.Left > machine.Right);
+        blocked.Add(caption.Value);
+        Assert.AreNotEqual(caption, DawnHudLayout.FindWorldCaption(machine, 100, hud, blocked));
+    }
+
+    [TestMethod]
     public void DeviceVisibilitySubtractsOnlyTheVisiblePanelOverlap()
     {
         Assert.AreEqual(1f, DawnSession.DeviceVisibleFraction(new(500, 200, 120, 100)));
@@ -217,5 +230,25 @@ public sealed class DawnHudLayoutTests
             variants.Add(result);
         }
         Assert.AreEqual(4,variants.Count);
+    }
+
+    [TestMethod]
+    public void EarlyJourneyLeavesTheFuturePowerReadoutAvailableForWorldLabels()
+    {
+        var early = Normal with { CompactStatus = true };
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(64,34,48,early));
+        Assert.IsTrue(DawnHudLayout.DeviceLabelAvoidsHud(64,100,48,early));
+        Assert.IsFalse(DawnHudLayout.DeviceLabelAvoidsHud(64,100,48,Normal));
+    }
+
+    [TestMethod]
+    public void EveryConfiguredJourneyConditionHasAPlayerFacingInstruction()
+    {
+        var catalog = DawnCatalog.LoadCsvDirectory(Path.Combine(DawnLaunchProtocolTests.RepositoryRoot(), "AuraEngine.Test", "Fixtures", "Dawn"));
+        foreach (var condition in catalog.Quests.Values.SelectMany(quest => quest.Conditions))
+        {
+            string key = "JourneyStep_" + condition.EventKind + "_" + condition.Target;
+            Assert.AreNotEqual(key, DawnText.Get(key), key);
+        }
     }
 }

@@ -11,7 +11,11 @@ public readonly record struct DawnActionResult(bool Success, string Code, string
     public static DawnActionResult Fail(string code, string message) => new(false, code, message);
 }
 
-public sealed record DawnItemDefinition(string Id, string Name, string Category, int StackLimit, bool Critical);
+public sealed record DawnItemDefinition(string Id, string Name, string Category, int StackLimit, bool Critical)
+{
+    public string Source { get; init; } = string.Empty;
+    public string Effect { get; init; } = string.Empty;
+}
 public sealed record DawnRecipeDefinition(string Id, string Name, string Station,
     IReadOnlyDictionary<string, long> Inputs, string Output, int OutputAmount,
     double BaseSeconds, double EnergyPerSecond, string? RequiredTechnology);
@@ -19,7 +23,10 @@ public sealed record DawnDeviceDefinition(string Id, string ItemId, string Name,
     int InputPorts, int OutputPorts, double PowerPerSecond, double Durability, double WearPerBatch);
 public sealed record DawnRegionDefinition(string Id, double EnergySupplyPerSecond, double ProductionRateMultiplier);
 public sealed record DawnTechnologyDefinition(string Id, string Name, int Cost,
-    IReadOnlyList<string> Prerequisites, IReadOnlyList<DawnCondition> Visibility);
+    IReadOnlyList<string> Prerequisites, IReadOnlyList<DawnCondition> Visibility)
+{
+    public string Effect { get; init; } = string.Empty;
+}
 public sealed record DawnQuestDefinition(string Id, string Name, string? Prerequisite,
     IReadOnlyList<DawnCondition> Conditions, int RewardTechPoints);
 public sealed record DawnCondition(string EventKind, string Target, long Count);

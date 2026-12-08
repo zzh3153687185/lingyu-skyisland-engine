@@ -31,7 +31,7 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
 
     private readonly record struct GroundPoint(double X, double Y);
     private readonly record struct MeshKey(int X, int Y, int Texture, bool Path);
-    private readonly record struct PathSegment(GroundPoint A, GroundPoint B, double Width);
+    private readonly record struct PathSegment(GroundPoint A, GroundPoint B, double Width, bool HaulRoad = false);
     private sealed record PaintedTile(int X, int Y, bool Path, col[] Pixels);
 
     // Visual guides only. All physics and mining still use DawnMap and DawnSession.
@@ -45,7 +45,16 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         new GroundPoint[] { new(60,0), new(63,1), new(67,0), new(73,-1) },
         new GroundPoint[] { new(145,1), new(150,0), new(156,-2) }
     };
-    private static readonly PathSegment[] Segments = MakeSegments();
+    private static readonly GroundPoint[][] TerracePaths =
+    {
+        [new(-9,4), new(-17,6), new(-25,9), new(-34,13), new(-45,15), new(-53,17)],
+        [new(-53,17), new(-49,22), new(-41,27), new(-36,34), new(-34,38), new(-30,44)],
+        [new(-21,29), new(-25,32), new(-31,35), new(-34,38)],
+        [new(-30,44), new(-33,48), new(-42,52), new(-48,53)],
+        [new(-30,44), new(-23,49), new(-17,54), new(-12,52), new(-7,46), new(-6,40), new(-9,35), new(-14,32)]
+    };
+    private static readonly PathSegment[] OldSegments = MakeSegments(Paths, []);
+    private static readonly PathSegment[] TerraceSegments = MakeSegments(Paths, TerracePaths);
 
     private sealed class MeshBuilder
     {
@@ -255,17 +264,30 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
             new(-8.3,8.9,2.4,1.8,dirtB), new(-15.7,26.2,3,2.25,rockA),
             new(-5.1,23.6,2.5,1.88,rockB), new(7.2,22.1,2.2,1.65,rockA)
         ];
-        var tiles=new List<PaintedTile>();
+        // A fan of broken stone on the uphill side of the loading turn, and loose
+        // soil where the haul road leaves the trees. Exclude these on older islands.
+        if (DawnMap.HasWestTerraces)
+            patches = [.. patches, new(-39.9,34.5,4.4,2.1,rockA), new(-38,35.5,2.4,1.8,rockB),
+                new(-29.4,39.6,3.4,1.7,rockB), new(-47.3,22.7,2.7,1.9,dirtB),
+                new(-51.1,19.6,3.8,2.5,dirtA)];
+        const int tilesPerPage = 32 * 32;
+        var tiles = new List<PaintedTile>(tilesPerPage);
+        bool southQuarry = DawnMap.HasSouthQuarry;
+        bool westTerraces = DawnMap.HasWestTerraces;
+        var routes = westTerraces ? TerraceSegments : OldSegments;
 
         // Shape boundaries are evaluated in world coordinates at each original logical pixel,
         // not randomized once per tile. This eliminates the old square grass/sand checkerboard.
-        for (int y=-30; y<DawnMap.SouthLimit; y++) for (int x=-40; x<170; x++)
+        for (int y=DawnMap.NorthLimit; y<DawnMap.SouthLimit; y++) for (int x=DawnMap.WestLimit; x<DawnMap.EastLimit; x++)
         {
             if (!InteriorTile(x,y)) continue;
             var nearby=new List<PathSegment>();
-            foreach (var segment in Segments)
-                if (SegmentDistance(x+.5,y+.5,segment)<1.8) nearby.Add(segment);
-            if (nearby.Count==0 && !NearApron(x+.5,y+.5) && !DawnMap.CopperDeposit(x,y) && !NearMeadow(x+.5,y+.5)) continue;
+            foreach (var segment in routes)
+                if (SegmentDistance(x+.5,y+.5,segment)<segment.Width+1) nearby.Add(segment);
+            bool oreCell = DawnMap.CopperDepth(x+.5,y+.5,southQuarry,westTerraces)>0;
+            bool westBank = westTerraces && x < -23 && y < 27 && y > -1;
+            bool cutFace = westTerraces && x < -12 && y >= 27 && y <= 61;
+            if (nearby.Count==0 && !NearApron(x+.5,y+.5) && !oreCell && !NearMeadow(x+.5,y+.5) && !westBank && !cutFace) continue;
             var pixels=new col[TilePixels*TilePixels];
             var grassDressing=grassReliefs[DressingVariant(x,y,grassReliefs.Length)];
             var soilDressing=soilReliefs[DressingVariant(x,y,soilReliefs.Length)];
@@ -297,46 +319,91 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                 color=Mix(color,springStone[i],spring);
                 color=Mix(color,ancientStone[i],Math.Max(relic,arrival));
                 color=Mix(color,soil[i],ridge*.6);
-                if (DawnMap.HasSouthQuarry && py>16)
+                if (westBank)
+                {
+                    // Dark fern banks frame a lighter fork. Feather into the original meadow.
+                    double grove=Math.Max(SoftOval(px,py,-43,8,19,6,4),SoftOval(px,py,-52,20,14,4,3));
+                    color=Mix(color,AddRelief(shade[i],grassDressing[i],.7),grove*.84);
+                }
+                if (cutFace)
+                {
+                    // Exposed pale benches follow the copper strike; sparse talus breaks up the toe.
+                    double strikeY=py+(px+36)*.27;
+                    double rockShelf=SoftOval(px,strikeY,-36,43,24,10,4);
+                    double band=(1+Math.Cos(strikeY*.95+Math.Sin(px*.23)*.7))*.5;
+                    color=Mix(color,AddRelief(courtyard[i],rockDressing[i],.8),rockShelf*(.48+.24*band));
+                    double tail=SoftOval(px,py,-25,55,13,6,3);
+                    color=Mix(color,AddRelief(soil[i],soilDressing[i],.6),tail*.63);
+                }
+                if (southQuarry && py>16)
                 {
                     double shale=SoftOval(px,py,-13,28,14,6,2.4);
                     double scree=SoftOval(px,py,1,22,16,8,2.0);
                     double bank=Math.Clamp((py-16)/2,0,1);
                     color=Mix(color,AddRelief(courtyard[i],rockDressing[i],.85),bank*Math.Max(shale*.76,scree*.51));
                 }
-                if (DawnMap.CopperDeposit(x,y))
+                if (oreCell)
                 {
-                    color=Mix(color,copperStone[i],CopperCover(px,py));
-                    if(DawnMap.HasSouthQuarry && y>=11)
-                        {
+                    double depth=DawnMap.CopperDepth(px,py,southQuarry,westTerraces);
+                    color=Mix(color,copperStone[i],CopperCover(px,py,depth));
+                    if(southQuarry && y>=11)
+                    {
                         // An ore image spans two tiles with a continuous signed coordinate.
                         col mineral=vein[sy*64+(x-veinCell*2)*32+sx];
-                        double mask=Math.Clamp(DawnMap.CopperDepth(px,py,true)/1.9,0,1);
+                        double mask=Math.Clamp(depth/1.9,0,1);
                         color=Mix(color,mineral,mask*mineral.A/255.0);
                     }
                 }
                 foreach(var patch in localPatches)color=patch.Paint(color,px,py);
-                double pathCover=0;
+                double pathCover=0, haulDistance=double.PositiveInfinity;
                 foreach (var segment in nearby)
                 {
+                    double distance=SegmentDistance(px,py,segment);
                     double width=segment.Width+.055*Math.Sin(px*.46+py*.31);
-                    pathCover=Math.Max(pathCover,Math.Clamp((width+.12-SegmentDistance(px,py,segment))/.24,0,1));
+                    pathCover=Math.Max(pathCover,Math.Clamp((width+.12-distance)/.24,0,1));
+                    if (segment.HaulRoad) haulDistance=Math.Min(haulDistance,distance);
                 }
                 pathCover=PixelWeight(pathCover);
-                if (pathCover>0) { color=Mix(color,AddRelief(soil[i],soilDressing[i],.64),pathCover); pathTouched=true; }
+                if (pathCover>0)
+                {
+                    col tread=AddRelief(soil[i],soilDressing[i],.64);
+                    if (haulDistance<1)
+                    {
+                        // The old cart ruts join continuously at bends. Soil relief
+                        // and irregular wear keep them legible as ground, not rails.
+                        double groove=haulDistance-.46-.035*Math.Sin(px*.73+py*.38);
+                        double wear=.63+.28*Math.Sin(px*.39-py*.28);
+                        double shadeBand=Math.Clamp(1-Math.Abs(groove)/.11,0,1);
+                        double lip=Math.Clamp(1-Math.Abs(groove-.13)/.08,0,1);
+                        tread=AddRelief(tread,lip*14-shadeBand*32,wear);
+                    }
+                    // Loose material shows through the haul road on real copper.
+                    // Keep the trace of the deposit visible all the way across a crossing.
+                    double groundCover=oreCell && haulDistance<1.25 ? .70 : 1;
+                    color=Mix(color,tread,pathCover*groundCover);
+                    pathTouched=true;
+                }
                 pixels[i]=color;
                 changed |= color!=grass[i];
             }
             if (changed) tiles.Add(new(x,y,pathTouched,pixels));
+            if (tiles.Count == tilesPerPage)
+            {
+                UploadAtlasPage(tiles);
+                tiles.Clear();
+            }
         }
-        if (tiles.Count==0) return;
+        if (tiles.Count>0) UploadAtlasPage(tiles);
+    }
 
-        // At most 3468 interior cells fit in a <=2040px atlas; use replicated gutters rather
-        // than one texture per path-edge tile. The atlas is cached once, never written to disk.
+    // Retire each page of CPU tile buffers before painting the next. Map area
+    // can grow without growing a texture past 1088 px or retaining all pixels in RAM.
+    private void UploadAtlasPage(List<PaintedTile> tiles)
+    {
+        int textureIndex = _textures.Count;
         const int stride=TilePixels+2;
-        int columns=Math.Min(60,(int)Math.Ceiling(Math.Sqrt(tiles.Count)));
+        int columns=(int)Math.Ceiling(Math.Sqrt(tiles.Count));
         int rows=(tiles.Count+columns-1)/columns;
-        if (rows>60) throw new InvalidOperationException("Dawn ground decoration exceeded its finite map atlas.");
         int atlasWidth=columns*stride, atlasHeight=rows*stride;
         var atlasPixels=new col[atlasWidth*atlasHeight];
         var builders=new Dictionary<MeshKey,MeshBuilder>();
@@ -345,13 +412,13 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
             var tile=tiles[index]; int ox=index%columns*stride+1,oy=index/columns*stride+1;
             for (int py=-1; py<=TilePixels; py++) for (int px=-1; px<=TilePixels; px++)
                 atlasPixels[(oy+py)*atlasWidth+ox+px]=tile.Pixels[Math.Clamp(py,0,TilePixels-1)*TilePixels+Math.Clamp(px,0,TilePixels-1)];
-            var key=new MeshKey((int)Math.Floor((double)tile.X/BucketSize),(int)Math.Floor((double)tile.Y/BucketSize),0,tile.Path);
+            var key=new MeshKey((int)Math.Floor((double)tile.X/BucketSize),(int)Math.Floor((double)tile.Y/BucketSize),textureIndex,tile.Path);
             if (!builders.TryGetValue(key,out var builder)) builders.Add(key,builder=new());
             builder.Tile(tile.X,tile.Y,tile.Path?PathDepth:RegionDepth,
                 new((float)ox/atlasWidth,(float)oy/atlasHeight),
                 new((float)(ox+TilePixels)/atlasWidth,(float)(oy+TilePixels)/atlasHeight));
         }
-        Texture2D atlas=new(GameStates.Global.Device,atlasWidth,atlasHeight,false,SurfaceFormat.Color){Name="DawnGroundComposition"};
+        Texture2D atlas=new(GameStates.Global.Device,atlasWidth,atlasHeight,false,SurfaceFormat.Color){Name="DawnGroundComposition."+textureIndex};
         try { atlas.SetData(atlasPixels); _textures.Add(atlas); }
         catch { atlas.Dispose(); throw; }
         foreach (var pair in builders) _meshes.Add(new GroundMesh(pair.Key,pair.Value));
@@ -361,18 +428,26 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         => DawnMap.IsGround(x+.5,y+.5) && DawnMap.IsGround(x,y) && DawnMap.IsGround(x+1,y)
             && DawnMap.IsGround(x,y+1) && DawnMap.IsGround(x+1,y+1);
 
-    private static PathSegment[] MakeSegments()
+    private static PathSegment[] MakeSegments(GroundPoint[][] paths, GroundPoint[][] extra)
     {
         var result=new List<PathSegment>();
-        for (int p=0; p<Paths.Length; p++) for (int i=1; i<Paths[p].Length; i++)
-            result.Add(new(Paths[p][i-1],Paths[p][i],p is 3 or 4?.64:.75));
+        for (int p=0; p<paths.Length; p++) for (int i=1; i<paths[p].Length; i++)
+            result.Add(new(paths[p][i-1],paths[p][i],p is 3 or 4?.64:.75));
+        for (int p=0; p<extra.Length; p++)
+        {
+            // The grove switchback continues from the loading turn to the deepest
+            // western face. The eastern return and home shortcuts are footpaths.
+            bool haulRoad=p is 1 or 3;
+            for (int i=1; i<extra[p].Length; i++)
+                result.Add(new(extra[p][i-1],extra[p][i],haulRoad ? 1.08 : .68,haulRoad));
+        }
         return result.ToArray();
     }
 
-    internal static double GuidePathDistance(double x,double y)
+    internal static double GuidePathDistance(double x,double y,bool westTerraces)
     {
         double result=double.PositiveInfinity;
-        foreach (var segment in Segments) result=Math.Min(result,SegmentDistance(x,y,segment));
+        foreach (var segment in westTerraces ? TerraceSegments : OldSegments) result=Math.Min(result,SegmentDistance(x,y,segment));
         return result;
     }
 
@@ -403,9 +478,8 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
             || OvalDistance(x,y,14,-1.5,9,5.2)>-1.5 || OvalDistance(x,y,18,-18,4,3)>-1.5
             || OvalDistance(x,y,67,0,4.2,3.1)>-1.5 || OvalDistance(x,y,150,0,5.4,3.3)>-1.5;
 
-    private static double CopperCover(double x,double y)
+    private static double CopperCover(double x,double y,double edge)
     {
-        double edge=DawnMap.CopperDepth(x,y,DawnMap.HasSouthQuarry);
         double veins=(y>8?.58:.30)+.13*Math.Sin(x*1.1+Math.Sin(y*.51));
         // Only colour the real bed, but feather its interior far enough to avoid
         // a rectangular painted slab around the original south deposit.

@@ -97,7 +97,16 @@ public sealed partial class DawnSession
         rect infoArea=DawnHudLayout.PlacementInfo;
         _canvas.Box(infoArea.X,infoArea.Y,infoArea.Width,infoArea.Height,new col(12,28,32,240),.035f);
         _canvas.HitArea(infoArea.X,infoArea.Y,infoArea.Width,infoArea.Height,()=>{});
-        _canvas.Text(DawnText.Format("PlacementFootprint",placement.Type.Name,placement.Type.Width,placement.Type.Height,placement.X,placement.Y),365,574,1,color,.03f);
+        string footprint = DawnText.Format("PlacementFootprint",placement.Type.Name,placement.Type.Width,placement.Type.Height,placement.X,placement.Y);
+        if (placement.Check.Success)
+        {
+            if (placement.Type.Id == "dawn.device.spirit_collector")
+                footprint += DawnText.Format("PlacementTowerSupply", _catalog.Regions[placement.Region].EnergySupplyPerSecond);
+            else if (placement.Type.Id != "dawn.device.chest")
+                footprint += DawnText.Get(HasCollectorCoverage(placement.Area, placement.X + placement.Type.Width * .5,
+                    placement.Y + placement.Type.Height * .5) ? "PlacementInsidePower" : "PlacementOutsidePower");
+        }
+        _canvas.Text(FitUiText(footprint,630),365,574,1,color,.03f);
         _canvas.Text(FitUiText(reason,630),365,598,1,color,.03f);
     }
 }

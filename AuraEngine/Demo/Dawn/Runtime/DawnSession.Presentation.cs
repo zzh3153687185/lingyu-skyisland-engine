@@ -65,65 +65,80 @@ public sealed partial class DawnSession
 
     private void DrawPortalPresentation()
     {
-        float progress=(float)Math.Clamp(_portalPresentationElapsed/PortalPresentationSeconds,0,1);
-        _canvas.HitArea(0,0,1280,720,()=>{});
-        _canvas.Box(-1000,-1000,3280,2720,new col(8,22,29),.10f);
-        _canvas.Picture("Demo/Dawn/Art/cloudsea-overhead-v2.png",-20,-18,1320,756,col.White*(.30f+.30f*progress),.09f);
-        _canvas.Box(0,0,1280,720,new col(4,15,24)*.45f,.08f);
-        float scale=1+.12f*progress;
-        PresentationArt("Demo/Dawn/Art/portal-ground-v2.png",640-240*scale,80-30*progress,480*scale,540*scale,1,.06f);
-        PresentationArt("Demo/Dawn/Art/ancient-talisman-v1.png",578,244,124,170,MathF.Max(0,1-progress*1.6f),.05f);
-        for(int i=0;i<22;i++)
+        float elapsed = (float)(_portalPresentationElapsed / PortalPresentationSeconds);
+        var shot = DawnCrossingShot.Sample(elapsed, _reduceLocatorMotion);
+        _canvas.HitArea(0, 0, 1280, 720, () => {});
+        _canvas.Box(-1000, -1000, 3280, 2720, new col(8, 22, 29), .10f);
+        if (shot.Vista < 1)
         {
-            float phase=(i*.173f+progress*.8f)%1;
-            float x=640+MathF.Sin(i*2.39f+progress*2)*240*(1-phase);
-            float y=620-phase*510;
-            _canvas.Box(x,y,3,3,DawnCanvas.Jade*(.25f+.5f*MathF.Sin(phase*MathF.PI)),.04f);
+            _canvas.Picture(_skyCanvas.Texture("Demo/Dawn/Art/cloudsea-overhead-v2.png"),
+                0, 0, 1280, 720, col.White * .7f, .09f);
+            float size = 408 * shot.GateScale;
+            PresentationArt("Demo/Dawn/Art/portal-ground-v2.png", (1280 - size) / 2, (580 - size) / 2,
+                size, size, depth: .07f);
+            if (shot.Talisman > 0)
+                PresentationArt("Demo/Dawn/Art/ancient-talisman-v1.png", 586, 200, 108, 142, shot.Talisman, .06f);
         }
-        _canvas.Box(0,0,1280,64,new col(5,16,22),.03f);
-        _canvas.Box(0,602,1280,118,new col(5,16,22),.03f);
-        _canvas.Text(DawnText.Get(progress<.55f?"PortalTransitionOpening":"PortalTransitionArrival"),390,627,1.5f,DawnCanvas.Jade,.02f);
-        _canvas.Text(DawnText.Get("PortalTransitionSaved"),390,669,1,DawnCanvas.Muted,.02f);
+        if (shot.Vista > 0)
+            _canvas.Picture("Demo/Dawn/Art/sky-v1.png", 0, 0, 1280, 720, col.White * shot.Vista, .05f);
+        _canvas.Shade(0, 310, 1280, 410, new col(7, 22, 29), true, .04f);
+        _canvas.Box(74, 541, 56, 3, DawnCanvas.Amber, .035f);
+        _canvas.Text(DawnText.Get(shot.Arrival ? "PortalTransitionArrival" : "PortalTransitionOpening"),
+            72, 568, 2.1f, DawnCanvas.Ink, .03f);
+        _canvas.Text(DawnText.Get("PortalTransitionSaved"), 75, 632, 1.12f, DawnCanvas.Ink, .03f);
     }
 
-    private void EndingStat(string title,string value,float x,float y)
+    private void EndingStat(string key, string value, float x, float y)
     {
-        _canvas.Box(x,y,204,70,new col(20,45,48,248),.03f);
-        _canvas.Text(title,x+12,y+9,1,DawnCanvas.Muted,.02f);
-        _canvas.Text(FitUiText(value,180,1.4f),x+12,y+34,1.4f,DawnCanvas.Ink,.02f);
+        var ink = new col(51, 52, 42);
+        _canvas.Text(DawnText.Get(key), x, y, 1.03f, new col(93, 76, 52), .025f);
+        _canvas.Text(FitUiText(value, 192, 1.52f), x, y + 25, 1.52f, ink, .024f);
     }
 
     private void DrawChapterEnding()
     {
-        _canvas.HitArea(0,0,1280,720,()=>{});
-        _canvas.Box(-1000,-1000,3280,2720,new col(10,26,32),.10f);
-        _canvas.Picture("Demo/Dawn/Art/cloudsea-overhead-v2.png",-20,-18,1320,756,col.White*.58f,.09f);
-        _canvas.Box(46,80,414,570,new col(12,30,36,220),.08f);
-        PresentationArt("Demo/Dawn/Art/portal-ground-v2.png",78,120,350,460,1,.07f);
-        PresentationArt("Demo/Dawn/Art/book-v1.png",64,505,120,120,1,.06f);
-        PresentationArt("Demo/Dawn/Art/ancient-key-v1.png",338,534,86,86,1,.06f);
-        _canvas.Text(DawnText.Get("EndingArrivalPlace"),76,96,1.2f,DawnCanvas.Amber,.04f);
-        _canvas.Text(DawnText.Get("CandidateVersion"),76,614,1,DawnCanvas.Muted,.04f);
-        _canvas.Box(488,80,744,570,new col(12,29,35,247),.05f);
-        _canvas.Box(488,80,744,3,DawnCanvas.Jade,.04f);
-        _canvas.Text(DawnText.Get("EndingChapterTitle"),516,102,1.8f,DawnCanvas.Jade,.02f);
-        _canvas.Text(DawnText.Get("EndingArrivalSaved"),516,148,1,DawnCanvas.Amber,.02f);
-        UiTextBlock(DawnText.Get("EndingArrivalNarrative"),516,181,680,1.1f,maxLines:3);
+        _canvas.HitArea(0, 0, 1280, 720, () => {});
+        _canvas.Box(-1000, -1000, 3280, 2720, new col(13, 30, 36), .10f);
+        _canvas.Picture("Demo/Dawn/Art/sky-v1.png", 0, 0, 1280, 720, depth: .09f);
+        _canvas.Shade(0, 160, 1280, 540, new col(7, 23, 30), true, .08f);
+        _canvas.Box(0, 700, 1280, 20, new col(7, 23, 30), .08f);
 
-        long totalSeconds=(long)Math.Floor(_save.GameSeconds);
-        EndingStat(DawnText.Get("EndingStatTime"),DawnText.Format("EndingTimeValue",totalSeconds/60,totalSeconds%60),516,270);
-        EndingStat(DawnText.Get("EndingStatXP"),_sim.State.XP.ToString(),738,270);
-        EndingStat(DawnText.Get("EndingStatAutomation"),_sim.EventCount("automation","dawn.copper_plate").ToString(),960,270);
-        EndingStat(DawnText.Get("EndingStatTechnology"),DawnText.Format("EndingCountValue",_sim.State.UnlockedTech.Count,_catalog.Technologies.Count),516,352);
-        EndingStat(DawnText.Get("EndingStatQuests"),DawnText.Format("EndingCountValue",_sim.State.CompletedQuests.Count,_catalog.Quests.Count),738,352);
-        EndingStat(DawnText.Get("EndingStatDevices"),_sim.State.Devices.Count.ToString(),960,352);
+        _canvas.Text(DawnText.Get("EndingArrivalPlace"), 61, 366, 1.28f, DawnCanvas.Ink, .06f);
+        _canvas.Box(61, 408, 64, 3, DawnCanvas.Amber, .06f);
+        _canvas.Text(DawnText.Get("EndingChapterTitle"), 57, 431, 2.65f, DawnCanvas.Ink, .05f);
+        UiTextBlock(DawnText.Get("EndingArrivalNarrative"), 62, 510, 448, 1.12f, DawnCanvas.Ink, 5);
+        _canvas.Text(DawnText.Get("CandidateVersion"), 62, 656, 1, DawnCanvas.Muted, .03f);
 
-        _canvas.Text(DawnText.Get("EndingFutureTitle"),516,447,1.1f,DawnCanvas.Jade,.02f);
-        UiTextBlock(DawnText.Get("EndingFutureDirection"),516,480,680,1,DawnCanvas.Muted,3);
-        UiButton(DawnText.Get("EndingExplore"),516,590,210,()=>SetOverlay(""));
-        UiButton(DawnText.Get("EndingHome"),738,590,238,()=>{SceneData.PlayerController.Entity.Data.Location=new(0,0);SetOverlay("");Save();});
-        UiButton(DawnText.Get("EndingCapture"),988,590,204,()=>_captureRequested=true);
-        _canvas.Text(DawnText.Get("EndingReviewHelp"),516,666,1,DawnCanvas.Muted,.01f);
+        // A written record of this particular run. All six measurements come directly
+        // from the active save/simulation, including after Continue and chapter review.
+        var ink = new col(48, 53, 44);
+        var bronze = new col(99, 70, 40);
+        const float right = 553;
+        _canvas.Skin("book_page", right, 104, 682, 450, .04f);
+        _canvas.Text(DawnText.Get("EndingArrivalSaved"), right + 31, 140, 1.18f, bronze, .03f);
+        _canvas.Box(right + 31, 177, 620, 1, bronze * .70f, .03f);
+        long seconds = (long)Math.Floor(_save.GameSeconds);
+        EndingStat("EndingStatTime", DawnText.Format("EndingTimeValue", seconds / 60, seconds % 60), right + 32, 199);
+        EndingStat("EndingStatXP", _sim.State.XP.ToString(), right + 245, 199);
+        EndingStat("EndingStatAutomation", _sim.EventCount("automation", "dawn.copper_plate").ToString(), right + 449, 199);
+        EndingStat("EndingStatTechnology", DawnText.Format("EndingCountValue", _sim.State.UnlockedTech.Count,
+            _catalog.Technologies.Count), right + 32, 288);
+        EndingStat("EndingStatQuests", DawnText.Format("EndingCountValue", _sim.State.CompletedQuests.Count,
+            _catalog.Quests.Count), right + 245, 288);
+        EndingStat("EndingStatDevices", _sim.State.Devices.Count.ToString(), right + 449, 288);
+        _canvas.Box(right + 31, 370, 620, 1, bronze * .70f, .03f);
+        _canvas.Text(DawnText.Get("EndingFutureTitle"), right + 32, 399, 1.20f, bronze, .02f);
+        UiTextBlock(DawnText.Get("EndingFutureDirection"), right + 32, 442, 612, 1.05f, ink, 4);
+
+        UiButton(DawnText.Get("EndingExplore"), right, 582, 202, () => SetOverlay(""));
+        UiButton(DawnText.Get("EndingHome"), right + 216, 582, 253, () =>
+        {
+            SceneData.PlayerController.Entity.Data.Location = new(0, 0);
+            SetOverlay("");
+            Save();
+        });
+        UiButton(DawnText.Get("EndingCapture"), right + 483, 582, 199, () => _captureRequested = true);
+        _canvas.Text(DawnText.Get("EndingReviewHelp"), right + 4, 642, 1, DawnCanvas.Ink, .01f);
     }
 
     private readonly DawnCanvas _skyCanvas=new();

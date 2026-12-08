@@ -25,7 +25,11 @@ public sealed class DawnCatalog
         foreach (var row in ReadTable(Path.Combine(directory, "items.csv")))
         {
             string id = row["id"];
-            catalog.Items.Add(id, new(id, row["name"], row["category"], Int(row["stack_limit"]), bool.Parse(row["critical"])));
+            catalog.Items.Add(id, new(id, row["name"], row["category"], Int(row["stack_limit"]), bool.Parse(row["critical"]))
+            {
+                Source = row.GetValueOrDefault("source") ?? string.Empty,
+                Effect = row.GetValueOrDefault("effect") ?? string.Empty
+            });
         }
         foreach (var row in ReadTable(Path.Combine(directory, "recipes.csv")))
         {
@@ -47,7 +51,10 @@ public sealed class DawnCatalog
         foreach (var row in ReadTable(Path.Combine(directory, "technology.csv")))
         {
             string id = row["id"];
-            catalog.Technologies.Add(id, new(id, row["name"], Int(row["cost_points"]), Split(row["prerequisite_ids"]), ParseConditions(row["visibility_condition"])));
+            catalog.Technologies.Add(id, new(id, row["name"], Int(row["cost_points"]), Split(row["prerequisite_ids"]), ParseConditions(row["visibility_condition"]))
+            {
+                Effect = row.GetValueOrDefault("effects") ?? string.Empty
+            });
         }
         foreach (var row in ReadTable(Path.Combine(directory, "quests.csv")))
         {

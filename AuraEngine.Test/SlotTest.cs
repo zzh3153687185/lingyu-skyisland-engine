@@ -1,4 +1,4 @@
-﻿using AuraEngine.Framework;
+using AuraEngine.Framework;
 using AuraEngine.Sandbox;
 using AuraEngine.Sandbox.Slots;
 using Microsoft.Xna.Framework;
@@ -10,30 +10,19 @@ using System.Text;
 
 namespace AuraEngine.Test;
 
-[TestClass]
-public sealed class SlotTest
+[TestClass, DoNotParallelize]
+public sealed class SlotTest : WorldTestFixture
 {
     public class ItemA() : ItemTemplate( )
     { }
     public class ItemB() : ItemTemplate( )
     { }
 
-    /// <summary>
-    /// This method must be called if you are testing logics about rendering. 
-    /// </summary>
-    private static void InitializeGraphics()
-    {
-        Game game = new AuraEngineGame();
-        // use reflect to call game.DoInitialize() 
-        MethodInfo? initMethod = game.GetType().GetMethod("DoInitialize", BindingFlags.NonPublic | BindingFlags.Instance);
-        initMethod?.Invoke(game, null);
-        GameStates.Initialize(game, new MonogameSettings());
-    }
     [TestMethod]
     public void Test()
     {
-        InitializeGraphics();
-        World world = new World(new WorldSettings("test") { Seeds = new() { ChunkSeed = 0 } });
+
+        World world = CreateWorld(new WorldSettings("test") { Seeds = new() { ChunkSeed = 0 } });
         SolidItemContainer container = new(100, 256);
         container.InitializeLocal(world, 0);
         var idt = world.WorldTables;
