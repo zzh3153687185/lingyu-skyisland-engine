@@ -13,6 +13,7 @@ public static class DawnGroundLandmarks
     public static IReadOnlyList<DawnGroundLandmark> All { get; } = new[]
     {
         new DawnGroundLandmark("spring.eye", "Demo/Dawn/Art/spirit-spring-topdown-v2.png", 11, -8.5, 3.6f, 3f),
+        new DawnGroundLandmark("orefield.approach", "Demo/Dawn/Art/Terrain/copper-approach.png", -0.8, 5.5, 2.8f, 1.1f),
         Platform("home.takeoff"),
         Platform("ridge.landing"),
         Array("relic.entrance"),

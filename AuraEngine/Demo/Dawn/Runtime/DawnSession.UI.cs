@@ -439,12 +439,15 @@ public sealed partial class DawnSession
             if (device.Id == locatedDevice?.Id || (locatedDevice?.TypeId == "dawn.device.spirit_collector" && device.Id == _collectorFocus)) continue;
             string label=type.Name;
             string? icon=device.Status is DawnDeviceStatus.Working?null:DeviceStatusIcon(device.Status);
-            if(icon is not null)
+            string? outputId = device.Output.Amount > 0 ? device.Output.ItemId : null;
+            if (outputId is not null)
+                label = DawnText.Format("DeviceMapStatus", type.Name, DawnText.Get("DeviceOutputReady"));
+            else if(icon is not null)
             {
                 var recipe=device.RecipeId is string recipeId?_catalog.Recipes.GetValueOrDefault(recipeId):null;
                 label=DawnText.Format("DeviceMapStatus",type.Name,DeviceStatusLabel(device,recipe));
             }
-            float iconWidth=icon is null?0:20;
+            float iconWidth=icon is null && outputId is null?0:20;
             float labelWidth=UiTextWidth(label,.75f)+iconWidth;
             var bounds=ProjectDeviceBounds(device);
             if(DawnHudLayout.FindWorldCaption(bounds,labelWidth,hud,labelObstacles) is rect caption)
@@ -452,7 +455,9 @@ public sealed partial class DawnSession
                 float labelX=caption.X+4,labelY=caption.Y+2;
                 labelObstacles.Add(caption);
                 _canvas.Box(caption.X,caption.Y,caption.Width,caption.Height,new col(15,29,33,224),.045f);
-                if(icon is not null)
+                if (outputId is not null)
+                    _canvas.ItemIcon(outputId,labelX,labelY,16,16,depth:.04f);
+                else if(icon is not null)
                     _canvas.Picture("Demo/Dawn/Art/DeviceStatus/dawn_status_"+icon+".png",labelX,labelY,16,16,depth:.04f);
                 _canvas.Text(label,labelX+iconWidth,labelY,.75f,DawnCanvas.Ink,.04f);
             }

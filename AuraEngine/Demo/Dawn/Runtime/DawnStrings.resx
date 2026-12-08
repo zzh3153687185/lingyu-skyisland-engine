@@ -332,6 +332,9 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="DeviceOutputSpace" xml:space="preserve"><value>输出槽剩余空间不足以容纳下一批。</value></data>
   <data name="DeviceNeedsInputs" xml:space="preserve"><value>查看输入槽并补齐配方所需材料。</value></data>
   <data name="DevicePausedHint" xml:space="preserve"><value>指定批次已结束，可设置新批次或持续生产。</value></data>
+  <data name="DeviceOutputReady" xml:space="preserve"><value>产物可领取</value></data>
+  <data name="DeviceClaimStock" xml:space="preserve"><value>领取{0} × {1}</value></data>
+  <data name="DeviceBatchState" xml:space="preserve"><value>生产状态：{0}</value></data>
   <data name="DeviceOutputStock" xml:space="preserve"><value>{0} × {1}</value></data>
   <data name="DeviceOutputEmpty" xml:space="preserve"><value>暂无产物</value></data>
   <data name="DeviceUnset" xml:space="preserve"><value>未设配方</value></data>
