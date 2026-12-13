@@ -271,14 +271,21 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="DeviceOverview" xml:space="preserve"><value>概况</value></data>
   <data name="DeviceRecipes" xml:space="preserve"><value>配方</value></data>
   <data name="DeviceDetails" xml:space="preserve"><value>详情</value></data>
-  <data name="DeviceInput" xml:space="preserve"><value>输入</value></data>
-  <data name="DeviceOutput" xml:space="preserve"><value>输出</value></data>
+  <data name="DeviceInput" xml:space="preserve"><value>投料</value></data>
+  <data name="DeviceOutput" xml:space="preserve"><value>成品</value></data>
   <data name="DeviceRecipeLocked" xml:space="preserve"><value>配方未解锁</value></data>
   <data name="DeviceWaitingForPower" xml:space="preserve"><value>等待供灵</value></data>
   <data name="DeviceOutsideCoverage" xml:space="preserve"><value>未被集灵塔覆盖</value></data>
   <data name="DeviceOutputMismatch" xml:space="preserve"><value>输出槽还留有其他产物，请先取出。</value></data>
   <data name="DeviceOutputSpace" xml:space="preserve"><value>输出槽剩余空间不足以容纳下一批。</value></data>
-  <data name="DeviceNeedsInputs" xml:space="preserve"><value>查看输入槽并补齐配方所需材料。</value></data>
+  <data name="DeviceNeedsInputs" xml:space="preserve"><value>在「投料」页补齐本批材料。</value></data>
+  <data name="DeviceStatusWorkingHint"><value>设备正在加工，进度见下方。</value></data>
+  <data name="DeviceCurrentRecipe"><value>当前配方</value></data>
+  <data name="DeviceInputRatio"><value>已投 {0}/{1}</value></data>
+  <data name="DeviceOtherMaterials"><value>另有 {0} 种材料</value></data>
+  <data name="DeviceReadyStock"><value>可取出 ×{0}</value></data>
+  <data name="DeviceBackpackStock"><value>背包 ×{0}</value></data>
+  <data name="DeviceManagement"><value>设备管理</value></data>
   <data name="DevicePausedHint" xml:space="preserve"><value>指定批次已结束，可设置新批次或持续生产。</value></data>
   <data name="DeviceOutputStock" xml:space="preserve"><value>{0} × {1}</value></data>
   <data name="DeviceOutputEmpty" xml:space="preserve"><value>暂无产物</value></data>
