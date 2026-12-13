@@ -17,7 +17,7 @@ public sealed partial class DawnSession
             var trace = pose.Shoulder + new vec2(MathF.Cos(turn) * radius, MathF.Sin(turn) * radius * .74f);
             var point = Project(Position.X + trace.X, Position.Y + trace.Y);
             float size = MathF.Max(1, scale * .10f * (1 - i / 13f));
-            byte opacity = (byte)((126 - 11 * i) * pose.TrailOpacity);
+            int opacity = (int)((126 - 11 * i) * pose.TrailOpacity);
             _canvas.Box(point.X - size / 2, point.Y - size / 2, size, size, new col(241, 219, 159, opacity), .045f);
         }
 

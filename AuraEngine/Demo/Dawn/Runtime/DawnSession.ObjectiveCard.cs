@@ -50,7 +50,7 @@ public sealed partial class DawnSession
     {
         if (quest is null) return;
         _canvas.Text(quest.Name, 220, 161, 1.45f, DawnCanvas.Amber, .012f);
-        var hint = DawnText.Get("Hint_" + quest.Id.Split('.').Last());
+        var hint = DawnText.Get("Hint_" + quest.Id[(quest.Id.LastIndexOf('.') + 1)..]);
         string[] lines = hint.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         for (int i = 0; i < lines.Length; i++)
         {
