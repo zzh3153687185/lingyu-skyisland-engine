@@ -16,12 +16,13 @@ store.Save(world);
 var loaded = store.Load();
 ```
 
-Catalog `SourceDirectory` records the actual runtime CSV directory. It must contain the six simulation tables plus `checkpoints.csv`, `enemies.csv` and `resource_nodes.csv`. Resource layout is versioned candidate data in `Content/Demo/Dawn/Config/resource_nodes.csv`; tests use an exact fixture copy. Wood, stone, herbs and berries regenerate after 120 seconds; hand-mined copper and crystals are finite. Nodes are persistent records: keep an exhausted node with `Remaining=0`, rather than deleting it.
+Catalog `SourceDirectory` records the actual runtime CSV directory. It must contain the six simulation tables plus `checkpoints.csv`, `enemies.csv` and `resource_nodes.csv`. The original resource layout is in `Content/Demo/Dawn/Config/resource_nodes.csv`; tests use an exact fixture copy. `DawnTrees` and `DawnHerbs` supply the additional harvestable plants. Wood, stone, herbs and berries regenerate after 120 seconds; hand-mined copper and crystals are finite. Nodes are persistent records: keep an exhausted node with `Remaining=0`, rather than deleting it.
 
 ## Stable fields
 
 - `DawnPlaythroughState`: `Simulation`, `SaveVersion`, `DemoVersion`, `RunKind` (`normal|developer`), `IsFixture`, `CheckpointId`, `SessionId`, `SaveId`, `Seed`; `RegionId`, `PlayerX/Y`, `PlayerHP`, `FacingX/Y`, `InvulnerabilitySeconds`, `GameSeconds`; `BookAcquired`, `SealOpen`, `GuardianKeyClaimed`, `TalismanClaimed`, `TalismanConsumed`, `RidgeArrived`, `ChapterComplete`, `EndingShown`; `ResourceNodes`, `EnemyStates`, nullable `Grave`.
 - `ResourceNodes`: dictionary keyed by stable `DawnResourceNodeState.Id`. Each node contains `ItemId`, `RegionId`, `X/Y`, `MaxAmount`, `Remaining`, `YieldPerGather`, `RespawnDelaySeconds` and current elapsed `RespawnSeconds` timer while exhausted.
+- Version 2 added scenery trees to `ResourceNodes`; version 3 adds the blue flowers as herbs. Loading an earlier version initializes the plants introduced since that version and keeps existing amounts and timers. The upgraded version is written on the next save.
 - `EnemyStates`: dictionary keyed by stable `DawnEnemyState.Id`. Contains `TypeId`, `RegionId`, `X/Y`, `SpawnX/Y`, `HP`, `Defeated`, `DropClaimed`, `RespawnSeconds`. Guardian remains defeated after death and can never regenerate a key. Ordinary enemy respawn resets its drop-claimed flag.
 - Single `DawnGraveState`: `RegionId`, `X/Y`, `Items` (positive material-only amounts). Death aggregation/collection is performed by the runtime; store no equipment or critical item in the grave.
 - All coordinates/durations are doubles in world tiles/seconds; inventory amounts are integer longs. IDs and state versions must remain exact.

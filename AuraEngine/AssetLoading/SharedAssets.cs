@@ -330,6 +330,9 @@ namespace AuraEngine.AssetLoading
             [Asset(true, "ent_yun_zhu")]
             public static SpriteSet EntityYunZhu { get; internal set; } = null!;
 
+            [Asset(true, "ent_yun_zhu_attack")]
+            public static Texture2D EntityYunZhuAttack { get; internal set; } = null!;
+
             [Asset(true, "blk_set1")]
             public static Texture2D BlockSet1 { get; internal set; } = null!;
 

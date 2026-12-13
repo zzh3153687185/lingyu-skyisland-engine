@@ -11,7 +11,7 @@ public static class DawnPlaythroughValidator
 {
     public static void Validate(DawnPlaythroughState state, DawnCatalog catalog)
     {
-        Check(state is not null && state.SaveVersion == 1 && state.DemoVersion == DawnCatalog.Version, "Unsupported playthrough version. Preserve the original save.");
+        Check(state is not null && state.SaveVersion == DawnPlaythroughState.CurrentSaveVersion && state.DemoVersion == DawnCatalog.Version, "Unsupported playthrough version. Preserve the original save.");
         Check(state.RunKind is "normal" or "developer", "Unknown run kind.");
         Check(state.SelectedSlot>=0&&state.SelectedSlot<8,"Invalid quick-slot selection.");
         Check(state.IsFixture == (state.RunKind == "developer") && DawnCheckpoints.Ids.Contains(state.CheckpointId), "Invalid fixture/checkpoint identity.");

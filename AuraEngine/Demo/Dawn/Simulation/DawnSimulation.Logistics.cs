@@ -122,7 +122,12 @@ public sealed partial class DawnSimulation
         return device.ChestStock.GetValueOrDefault(device.ChestOutputFilter);
     }
 
-    private long InputFree(DawnDeviceState device, string itemId)
+    private const long ManualInputBatchCapacity = 64;
+
+    private static long ManualInputCapacity(long unitsPerBatch) =>
+        unitsPerBatch > long.MaxValue / ManualInputBatchCapacity ? long.MaxValue : unitsPerBatch * ManualInputBatchCapacity;
+
+    private long InputFree(DawnDeviceState device, string itemId, bool manualBatch = false)
     {
         if (!this.TargetCompatible(device, itemId)) return 0;
         if (device.TypeId == "dawn.device.chest")
@@ -134,7 +139,10 @@ public sealed partial class DawnSimulation
             return Math.Max(0, (24 - used) * stackLimit + tailCapacity);
         }
         var recipe = this._catalog.Recipes[device.RecipeId!];
-        return Math.Max(0, recipe.Inputs[itemId] - (device.Inputs.GetValueOrDefault(itemId)?.Amount ?? 0));
+        long units = recipe.Inputs[itemId];
+        // Automatic links fill the next batch. Players may load a larger queue by hand.
+        long capacity = manualBatch ? ManualInputCapacity(units) : units;
+        return Math.Max(0, capacity - (device.Inputs.GetValueOrDefault(itemId)?.Amount ?? 0));
     }
 
     private void AddInput(DawnDeviceState device, string itemId, IEnumerable<DawnMaterialLot> lots)

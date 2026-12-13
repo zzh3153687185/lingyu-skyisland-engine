@@ -108,15 +108,75 @@ public sealed partial class DawnSimulation
         if (!this.State.Devices.TryGetValue(deviceId, out var device) || amount <= 0 || !this._catalog.Items.ContainsKey(itemId) || this._catalog.Items[itemId].Critical)
             return DawnActionResult.Fail("invalid_input", "输入无效。");
         long capacity = this.InputFree(device, itemId);
-        if (amount > capacity) return DawnActionResult.Fail("port_full", "输入口只容纳一次配方用量；箱子需要空余存储格。");
-        var originalInstances = this._catalog.Items[itemId].StackLimit == 1
-            ? this.Inventory.Capture().Slots.Where(s => s?.ItemId == itemId).Take(checked((int)amount))
-                .Select(s => new DawnMaterialLot { Amount = 1, InstanceId = s!.InstanceId, Metadata = s.Metadata?.Clone() }).ToList()
-            : new List<DawnMaterialLot> { new() { Amount = amount, Trace = DawnMaterialTrace.None } };
-        var result = this.Inventory.TryExchange(Amounts(itemId, amount), Empty);
+        if (amount > capacity) return DawnActionResult.Fail("port_full", "输入空间不足。");
+        var result = this.FeedDeviceInputs(device, Amounts(itemId, amount));
+        return result.Success ? DawnActionResult.Ok(amount) : result;
+    }
+
+    internal long AvailableManualFeedBatches(DawnDeviceState device, DawnRecipeDefinition recipe)
+    {
+        if (recipe.Inputs.Count == 0 || !this.RecipeUnlocked(recipe)) return 0;
+        long batches = ManualInputBatchCapacity;
+        foreach (var (item, units) in recipe.Inputs)
+        {
+            if (this._catalog.Items[item].Critical) return 0;
+            long available = Math.Min(this.Inventory.Count(item), this.InputFree(device, item, manualBatch: true));
+            batches = Math.Min(batches, available / units);
+        }
+        return batches;
+    }
+
+    internal DawnActionResult TryFeedDeviceBatches(string deviceId, string recipeId, long batches, bool completePartialBatch = false)
+    {
+        if (!this.State.Devices.TryGetValue(deviceId, out var device) || device.RecipeId != recipeId ||
+            !this._catalog.Recipes.TryGetValue(recipeId, out var recipe) || recipe.Inputs.Count == 0)
+            return DawnActionResult.Fail("invalid_recipe", "请先选择有效的生产配方。");
+        if (!this.RecipeUnlocked(recipe)) return DawnActionResult.Fail("technology_locked", "配方科技尚未解锁。");
+        if (batches <= 0 || (completePartialBatch && batches != 1))
+            return DawnActionResult.Fail("invalid_input", "投料份数无效。");
+
+        var amounts = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var (item, units) in recipe.Inputs)
+        {
+            if (this._catalog.Items[item].Critical) return DawnActionResult.Fail("invalid_input", "关键物品不能投料。");
+            if (completePartialBatch)
+            {
+                long stored = device.Inputs.GetValueOrDefault(item)?.Amount ?? 0;
+                if (stored < units) amounts.Add(item, units - stored);
+                continue;
+            }
+            if (batches > this.InputFree(device, item, manualBatch: true) / units)
+                return DawnActionResult.Fail("port_full", "输入空间不足。");
+            amounts.Add(item, units * batches);
+        }
+        if (amounts.Count == 0) return DawnActionResult.Fail("invalid_input", "当前批次已备齐材料。");
+
+        var result = this.FeedDeviceInputs(device, amounts);
+        return result.Success ? DawnActionResult.Ok(batches) : result;
+    }
+
+    private DawnActionResult FeedDeviceInputs(DawnDeviceState device, IReadOnlyDictionary<string, long> amounts)
+    {
+        DawnInventorySnapshot? snapshot = null;
+        var inputs = new Dictionary<string, List<DawnMaterialLot>>(StringComparer.Ordinal);
+        foreach (var (item, amount) in amounts)
+        {
+            if (this._catalog.Items[item].StackLimit == 1)
+            {
+                snapshot ??= this.Inventory.Capture();
+                inputs.Add(item, snapshot.Slots.Where(stack => stack?.ItemId == item)
+                    .Take((int)Math.Min(amount, snapshot.Slots.Count))
+                    .Select(stack => new DawnMaterialLot { Amount = 1, InstanceId = stack!.InstanceId, Metadata = stack.Metadata?.Clone() }).ToList());
+            }
+            else
+            {
+                inputs.Add(item, [new() { Amount = amount, Trace = DawnMaterialTrace.None }]);
+            }
+        }
+        var result = this.Inventory.TryExchange(amounts, Empty);
         if (!result.Success) return result;
-        this.AddInput(device, itemId, originalInstances);
-        return DawnActionResult.Ok(amount);
+        foreach (var (item, lots) in inputs) this.AddInput(device, item, lots);
+        return result;
     }
 
     public DawnActionResult TryTakeOutput(string deviceId, long amount = long.MaxValue)

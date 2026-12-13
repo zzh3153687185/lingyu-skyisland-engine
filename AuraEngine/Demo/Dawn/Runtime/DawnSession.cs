@@ -157,7 +157,12 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     {
         double dt=Math.Clamp(args.TimeElapsed*.016,0,.1);
         UpdateDawnAudio(dt);
-        _toastTime=Math.Max(0,_toastTime-dt);_gatherConfirmTime=Math.Max(0,_gatherConfirmTime-dt);_attackVisual=Math.Max(0,_attackVisual-(float)dt);
+        _toastTime=Math.Max(0,_toastTime-dt);_gatherConfirmTime=Math.Max(0,_gatherConfirmTime-dt);
+        if (_attackVisual > 0)
+        {
+            _attackVisual = Math.Max(0, _attackVisual - (float)dt);
+            UpdatePlayerAttackSprite();
+        }
         if(!GameStates.GameOnFocus)
         {
             SceneData.World.GlobalData.TimeFlow=false;
@@ -249,7 +254,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
                         if(!TrySelectCombatTarget(mouse))
                         {
                             CancelTargetCombat();
-                            var resource=_save.ResourceNodes.Values.Where(n=>n.Remaining>0&&Distance(n.X,n.Y,mouse)<1&&Distance(n.X,n.Y,Position)<=2).OrderBy(n=>Distance(n.X,n.Y,mouse)).FirstOrDefault();
+                            var resource=FindGatherNode(mouse);
                             _autoGatherNode=resource?.Id;
                             if(resource is null)Attack();else CancelMouseMove();
                         }
@@ -306,8 +311,8 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         if(moved){_autoGatherNode=null;_gatherNode=null;_gatherProgress=0;return;}
         if(_autoGatherNode is null&&!MouseSystem.IsLeftDown()){_gatherNode=null;_gatherProgress=0;return;}
         vec2 mouse=SceneData.PlayerController.MouseHandler.WorldPosition;
-        var node=_autoGatherNode is not null?_save.ResourceNodes.GetValueOrDefault(_autoGatherNode):_save.ResourceNodes.Values.Where(n=>n.Remaining>0&&Distance(n.X,n.Y,mouse)<1.0&&Distance(n.X,n.Y,Position)<=2).OrderBy(n=>Distance(n.X,n.Y,mouse)).FirstOrDefault();
-        if(node is null||node.Remaining<=0||Distance(node.X,node.Y,Position)>2){_autoGatherNode=null;_gatherNode=null;_gatherProgress=0;return;}
+        var node=_autoGatherNode is not null?_save.ResourceNodes.GetValueOrDefault(_autoGatherNode):FindGatherNode(mouse);
+        if(node is null||!IsResourceAvailable(node)||Distance(node.X,node.Y,Position)>2){_autoGatherNode=null;_gatherNode=null;_gatherProgress=0;return;}
         bool tool=_sim.Inventory.Count("dawn.crude_tool")>0;
         if(DawnGatherAction.MissingTool(node,tool,ref _autoGatherNode)){Toast(DawnText.Get("NeedTool"),failure:true);return;}
         if(_gatherNode!=node.Id){_gatherNode=node.Id;_gatherProgress=0;}
@@ -320,5 +325,15 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _gatherConfirmPoint=new vec2((float)node.X,(float)node.Y);_gatherConfirmTime=.48;
         _audio.Play(DawnAudioCue.Harvest);Toast(DawnText.Format("Gathered",_catalog.Items[node.ItemId].Name,amount),success:true);
     }
+    private bool IsResourceAvailable(DawnResourceNodeState node)
+        => node.Remaining > 0 && !DawnScenery.ResourceCoveredByDevice(node.Id, _sim.State.Devices.Values, _catalog);
+
+    private DawnResourceNodeState? FindGatherNode(vec2 mouse)
+        => _save.ResourceNodes.Values
+            .Where(node => Distance(node.X, node.Y, Position) <= 2 &&
+                DawnGatherAction.HitsNode(node, mouse.X, mouse.Y) && IsResourceAvailable(node))
+            .OrderBy(node => Distance(node.X, node.Y, mouse))
+            .FirstOrDefault();
+
     private static double Distance(double x,double y,vec2 point)=>Math.Sqrt((point.X-x)*(point.X-x)+(point.Y-y)*(point.Y-y));
 }

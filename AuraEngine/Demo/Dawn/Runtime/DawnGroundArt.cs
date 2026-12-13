@@ -234,8 +234,9 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
         col[] springStone=Palette(stone,new col(121,132,123),.32);
         col[] ancientStone=Palette(stone,new col(114,123,118),.40);
         col[] copperStone=Palette(stone,new col(137,112,84),.42);
-        col[] meadow=Palette(grass,new col(124,157,80),.80);
-        col[] shade=Palette(grass,new col(99,129,78),.85);
+        col[] meadow=Palette(grass,new col(131,158,82),.53);
+        col[] sunny=Palette(grass,new col(151,169,91),.54);
+        col[] shade=Palette(grass,new col(108,137,79),.54);
         var grasses=new col[][] { ReadDressing("ground_grass_a",32,32), ReadDressing("ground_grass_b",32,32),
             ReadDressing("ground_grass_c",32,32), ReadDressing("ground_grass_d",32,32) };
         var soils=new col[][] { ReadDressing("ground_dirt_a",32,32), ReadDressing("ground_dirt_b",32,32) };
@@ -276,17 +277,23 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
                     localPatches.Add(patch);
             int veinCell=(int)Math.Floor(x/2.0);
             var vein=veins[DressingVariant(veinCell,y,veins.Length)];
+            double turf00 = TurfVariation(x, y), turf10 = TurfVariation(x + 1, y);
+            double turf01 = TurfVariation(x, y + 1), turf11 = TurfVariation(x + 1, y + 1);
             bool changed=false,pathTouched=false;
             for (int sy=0; sy<TilePixels; sy++) for (int sx=0; sx<TilePixels; sx++)
             {
                 int i=sy*TilePixels+sx;
                 double px=x+(sx+.5)/TilePixels, py=y+(sy+.5)/TilePixels;
                 col color=grass[i];
-                double glade=Math.Max(SoftOval(px,py,-18,-6,11,6,2.4),SoftOval(px,py,-12,7,12,7,2.9));
-                double undergrowth=Math.Max(SoftOval(px,py,-23,4,5,9,2.2),SoftOval(px,py,-8,-16,8,4,2.2));
-                color=Mix(color,meadow[i],glade*.62);
-                color=Mix(color,shade[i],undergrowth*.67);
-                color=AddRelief(color,grassDressing[i],Math.Max(glade,undergrowth)*.7);
+                double meadowCover = Math.Max(SoftOval(px, py, -13, -3, 20, 13, 4.4),
+                    SoftOval(px, py, -4, -13, 14, 6, 3.6));
+                double fx = (sx + .5) / TilePixels, fy = (sy + .5) / TilePixels;
+                double patchTone = Lerp(Lerp(turf00, turf10, fx), Lerp(turf01, turf11, fx), fy);
+                double canopy = Math.Max(SoftOval(px, py, -19, 5, 8, 7, 4),
+                    SoftOval(px, py, -12, -15, 9, 4.5, 3));
+                var turf = Mix(meadow[i], sunny[i], .16 + patchTone * .44);
+                turf = Mix(turf, shade[i], canopy * (.20 + (1 - patchTone) * .54));
+                color = Mix(color, AddRelief(turf, grassDressing[i], .26 + patchTone * .34), meadowCover * .92);
                 double home=SoftOval(px,py,-1,.2,5.4,3.6,.65);
                 double cave=SoftOval(px,py,-18,-12.1,3.1,2.25,.55);
                 double spring=SoftOval(px,py,14,-1.5,9,5.2,.8);
@@ -394,8 +401,30 @@ public sealed class DawnGroundArt : GameEntity<IWorldSceneData>
     }
 
     private static bool NearMeadow(double x,double y)
-        => OvalDistance(x,y,-18,-6,11,6)>-2.2 || OvalDistance(x,y,-12,7,12,7)>-2.5
-            || OvalDistance(x,y,-23,4,5,9)>-2 || OvalDistance(x,y,-8,-16,8,4)>-2;
+        => OvalDistance(x,y,-13,-3,20,13)>-3.1 || OvalDistance(x,y,-4,-13,14,6)>-2.8;
+
+    private static double Lerp(double a, double b, double weight) => a + (b - a) * weight;
+
+    internal static double TurfVariation(double x, double y)
+        => ValueNoise(x * .20, y * .20) * .68 + ValueNoise(x * .49 + 7, y * .49 - 3) * .32;
+
+    private static double ValueNoise(double x, double y)
+    {
+        int left = (int)Math.Floor(x), top = (int)Math.Floor(y);
+        double u = x - left, v = y - top;
+        u = u * u * (3 - 2 * u);
+        v = v * v * (3 - 2 * v);
+        return Lerp(Lerp(LatticeValue(left, top), LatticeValue(left + 1, top), u),
+            Lerp(LatticeValue(left, top + 1), LatticeValue(left + 1, top + 1), u), v);
+    }
+
+    private static double LatticeValue(int x, int y)
+    {
+        uint bits = unchecked((uint)x * 0xC2B2AE35u ^ (uint)y * 0x27D4EB2Fu);
+        bits = unchecked((bits ^ (bits >> 16)) * 0x7FEB352Du);
+        bits ^= bits >> 15;
+        return (bits & 0xffffu) / 65535.0;
+    }
 
     private static bool NearApron(double x,double y)
         => (DawnMap.HasSouthQuarry && y>16 && (OvalDistance(x,y,-13,28,14,6)>-1.5 || OvalDistance(x,y,1,22,16,8)>-1.5))

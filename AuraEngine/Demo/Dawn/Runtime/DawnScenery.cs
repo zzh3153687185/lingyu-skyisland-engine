@@ -1,5 +1,7 @@
+using AuraEngine.Demo.Dawn.Simulation;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace AuraEngine.Demo.Dawn.Runtime;
 
@@ -12,16 +14,13 @@ public readonly record struct DawnSceneryProp(
 /// A small, hand-composed set of landmark frames. WorldArt may render these as transient props;
 /// this class never attaches itself to a session, creates resources, or modifies the map.
 /// Hide a prop when OverlapsFootprint finds a player-built device, and reserve resource points
-/// even while their nodes are depleted. Decorative trees/flowers are not harvest targets.
+/// even while their nodes are depleted. Harvestable plants are registered separately.
 /// </summary>
 public static class DawnScenery
 {
     private static readonly DawnSceneryProp[] Candidates =
     {
         // An asymmetric frame around the opening: leave the book, elder, door and exit in light.
-        Tree("cave.west",-26.5,-11,2.4f,3.8f),
-        Tree("cave.north",-23,-18,2.3f,3.6f),
-        Tree("cave.east",-12.5,-16.5,2.2f,3.5f),
         Small("cave.moss.01","over_grass1.png",-24,-15.4,.8f,.5f),
         Small("cave.moss.02","over_grass0.png",-22.7,-16.3,.8f,.5f),
 
@@ -31,13 +30,13 @@ public static class DawnScenery
         Small("cave.grass.03","over_grass0.png",-15,-20.2,1.15f,.75f),
         Small("cave.grass.04","over_grass1.png",-27,-5,1.5f,.8f),
         Small("cave.grass.05","over_grass0.png",-24,-3.2,.95f,.65f),
-        Small("trail.grass.01","veg_clover_c.png",-12,-2.6,1.4f,.88f),
+        Small("trail.grass.01","over_grass0.png",-12,-2.6,1.02f,.68f),
         Small("trail.grass.02","over_grass1.png",-14,-1.2,.9f,.7f),
         Small("trail.grass.03","over_grass1.png",-7,-11,1.4f,.85f),
         Small("trail.grass.04","over_grass0.png",-9,-13,1.2f,.7f),
         Small("grove.grass.01","veg_shrub_b.png",-18,2,1.35f,.85f),
         Small("grove.grass.02","over_grass0.png",-21,3.5,1.1f,.8f),
-        Small("grove.grass.03","veg_clover_c.png",-17,11,1.4f,.85f),
+        Small("grove.grass.03","over_grass1.png",-17,11,1.12f,.69f),
         Small("grove.grass.04","over_grass1.png",-15,14,1.1f,.7f),
         Small("ore.grass.01","over_grass0.png",-21,9,1.15f,.7f),
         Small("ore.grass.02","over_grass1.png",-19,15,1.4f,.85f),
@@ -50,10 +49,6 @@ public static class DawnScenery
         // Group the opening's vegetation around three open glades: a low bank
         // to the west, a tall border to the northeast and an understory south.
         // The route, all resource nodes and the entrance remain unobstructed.
-        Tree("cave.grove.north.01",-10,-17.5,2.6f,4.0f),
-        Tree("cave.grove.north.02",-8,-15.5,2.3f,3.7f),
-        Tree("cave.grove.west.01",-28,-7.5,2.45f,3.8f),
-        Tree("cave.grove.west.02",-27,-4.2,2.25f,3.55f),
         Small("cave.bank.01","veg_fern_a.png",-25.6,-7.2,2.0f,1.3f),
         Small("cave.bank.02","over_grass1.png",-25.9,-5.5,1.5f,1.05f),
         Small("cave.bank.03","veg_shrub_b.png",-23.4,-4.5,1.65f,1.2f),
@@ -65,27 +60,18 @@ public static class DawnScenery
         Small("cave.grove.north.06","over_grass0.png",-5.7,-14.3,1.55f,1.05f),
         Small("cave.south.01","veg_shrub_b.png",-19.5,-5.2,1.85f,1.2f),
         Small("cave.south.02","over_grass1.png",-18.1,-3.3,1.4f,.9f),
-        Small("cave.south.03","veg_clover_c.png",-19.8,-1.6,1.35f,.95f),
+        Small("cave.south.03","veg_fern_a.png",-19.8,-1.6,1.2f,.79f),
         Small("cave.south.04","over_grass1.png",-21.2,-.6,1.5f,.95f),
         Small("trail.understory.01","veg_fern_a.png",-6.6,-7.7,1.6f,1.1f),
         Small("trail.understory.02","over_grass1.png",-7.1,-9.1,1.15f,.8f),
         Small("trail.understory.03","over_grass0.png",-5.5,-10.4,1.45f,.95f),
 
-        // A grove off the left edge of the home clearing, not random trees across the work yard.
-        Tree("home.grove.01",-16,3,2.5f,3.8f),
-        Tree("home.grove.02",-16,7,2.2f,3.6f),
-        Tree("home.grove.03",-13,10,2.4f,3.7f),
+        // Understory at the left edge of the home clearing.
         Small("home.understory.01","veg_fern_a.png",-15,8,.9f,.6f),
         Small("home.understory.02","over_grass0.png",-14,9.6,.8f,.5f),
-        Small("home.flowers.01","over_flower_blue.png",-13.7,5.8,.65f,.65f),
-        Small("home.flowers.02","over_flower_blue.png",-14.4,6.4,.55f,.55f),
 
         // The spring's north bank frames the reserved, empty production apron to its south.
-        Tree("spring.grove.01",-1,-15,2.3f,3.6f),
-        Tree("spring.grove.02",3,-16,2.5f,3.8f),
-        Tree("spring.grove.03",5,-17,2.2f,3.5f),
         Small("spring.bank.01","veg_reed_e.png",3.8,-14.2,.9f,.55f),
-        Small("spring.flowers.01","over_flower_blue.png",.3,-13.5,.65f,.65f),
         Small("spring.flowers.02","over_flower_pink.png",1,-14,.55f,.55f),
 
         // Small outer anchors keep the departure apron open and point along the cliff edge.
@@ -93,19 +79,24 @@ public static class DawnScenery
         Small("takeoff.stone.02","over_gravel0.png",24,7.5,.85f,.65f),
         Small("relic.stone.01","over_gravel1.png",13,-21,1.1f,.8f),
         Small("relic.stone.02","over_gravel0.png",23,-16,.9f,.65f),
-        Small("relic.flowers.01","over_flower_blue.png",22,-18.5,.65f,.65f),
 
         // These two rocks visualize the boulders already present in DawnMap.Walkable.
         // MatchesExistingCollision documents the correspondence; never add another collider.
         new("dawn.scenery.ridge.cover.north","Textures/over_gravel1.png",65,-3,2.4f,1.8f,true),
         new("dawn.scenery.ridge.cover.south","Textures/over_gravel0.png",70,3,2.4f,1.8f,true),
-        Tree("ridge.north.01",63,-6,2.3f,3.6f),
-        Tree("ridge.north.02",72,-6,2.5f,3.8f),
 
-        // Two distant silhouettes leave the arrival gateway and walkable ending scene legible.
-        Tree("arrival.west",141,-6,2.4f,3.8f),
-        Tree("arrival.east",159,5,2.4f,3.7f),
         Small("arrival.flowers.01","over_flower_yellow.png",144,-4,.65f,.65f)
+    };
+
+    private static readonly (string Id, double X, double Y, double Width, double Height, int Count)[] MeadowClusters =
+    {
+        ("cave-bank", -23.7, -5.1, 4.9, 3.8, 25),
+        ("cave-grove", -12.4, -16.3, 6.2, 3.2, 28),
+        ("trail-west", -13.6, -4.8, 5.1, 2.5, 22),
+        ("trail-east", -5.7, -9.6, 4.5, 2.7, 18),
+        ("workshop-grove", -16.7, 7.1, 6.3, 5.0, 34),
+        ("workshop-south", -1.9, 6.3, 5.8, 3.2, 22),
+        ("spring-bank", 1.6, -14.7, 5.2, 2.4, 25)
     };
 
     // The exact current interaction/resource positions are deliberately reserved. The consumer
@@ -123,8 +114,18 @@ public static class DawnScenery
 
     public static IReadOnlyList<DawnSceneryProp> Props { get; } = Array.AsReadOnly(CreateProps());
 
-    private static DawnSceneryProp Tree(string id,double x,double y,float width,float height)
-        => new("dawn.scenery."+id,"Textures/over_oak_tree.png",x,y,width,height);
+    internal static bool TryGetResourcePlacement(string id, out DawnSceneryProp placement)
+        => DawnTrees.Placements.TryGetValue(id, out placement) || DawnHerbs.Placements.TryGetValue(id, out placement);
+
+    internal static bool ResourceCoveredByDevice(string id, IEnumerable<DawnDeviceState> devices, DawnCatalog catalog)
+    {
+        if (!TryGetResourcePlacement(id, out var plant)) return false;
+        return devices.Any(device =>
+        {
+            var type = catalog.Devices[device.TypeId];
+            return OverlapsFootprint(plant, device.X, device.Y, type.Width, type.Height);
+        });
+    }
 
     private static DawnSceneryProp Small(string id,string texture,double x,double y,float width,float height)
         => new("dawn.scenery."+id,
@@ -136,18 +137,44 @@ public static class DawnScenery
     {
         var result=new List<DawnSceneryProp>();
         foreach (var prop in Candidates)
+            if (FitsScenery(prop)) result.Add(prop);
+
+        for (int clusterIndex = 0; clusterIndex < MeadowClusters.Length; clusterIndex++)
         {
-            if (!DawnMap.IsGround(prop.X,prop.Y)) continue;
-            double radius=Math.Max(.3,prop.Width*.45);
-            if (!prop.MatchesExistingCollision && DawnGroundArt.GuidePathDistance(prop.X,prop.Y)<radius+1.1) continue;
-            // Keep this entire zone available for the first production network and later replanning.
-            if (OverlapsFootprint(prop,5,-11,20,17,.7)) continue;
-            bool reserved=false;
-            foreach (var point in ReservedPoints)
-                if (Distance(prop.X,prop.Y,point.X,point.Y)<radius+point.Radius) { reserved=true; break; }
-            if (!reserved) result.Add(prop);
+            var cluster = MeadowClusters[clusterIndex];
+            var random = new Random(73091 + clusterIndex * 89);
+            for (int i = 0; i < cluster.Count; i++)
+            {
+                double angle = i * 2.399963 + random.NextDouble() * .32;
+                double radius = Math.Pow((i + .45) / cluster.Count, .68);
+                double x = cluster.X + Math.Cos(angle) * radius * cluster.Width;
+                double y = cluster.Y + Math.Sin(angle) * radius * cluster.Height;
+                int species = random.Next(12);
+                string texture = species switch
+                {
+                    <= 4 => "over_grass0.png",
+                    <= 8 => "over_grass1.png",
+                    <= 10 => "veg_fern_a.png",
+                    _ => "veg_shrub_b.png"
+                };
+                float size = (float)(.55 + random.NextDouble() * .75);
+                var prop = Small($"meadow.{cluster.Id}.{i}", texture, x, y, size, size * .68f);
+                if (!FitsScenery(prop) || result.Exists(existing => Distance(existing.X, existing.Y, x, y) < .42)) continue;
+                result.Add(prop);
+            }
         }
         return result.ToArray();
+    }
+
+    private static bool FitsScenery(DawnSceneryProp prop)
+    {
+        if (!DawnMap.IsGround(prop.X, prop.Y)) return false;
+        double radius = Math.Max(.3, prop.Width * .45);
+        if (!prop.MatchesExistingCollision && DawnGroundArt.GuidePathDistance(prop.X, prop.Y) < radius + 1.1) return false;
+        if (OverlapsFootprint(prop, 5, -11, 20, 17, .7)) return false;
+        foreach (var point in ReservedPoints)
+            if (Distance(prop.X, prop.Y, point.X, point.Y) < radius + point.Radius) return false;
+        return true;
     }
 
     /// <summary>Caller checks all saved resource nodes, including depleted ones, before drawing.</summary>

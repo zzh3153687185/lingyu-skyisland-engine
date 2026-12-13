@@ -1,3 +1,4 @@
+using AuraEngine.Demo.Dawn.Runtime;
 using AuraEngine.Demo.Dawn.Runtime.State;
 using AuraEngine.Demo.Dawn.Simulation;
 
@@ -42,6 +43,67 @@ public sealed class DawnGatherActionTests
         Assert.IsTrue(result.Success); Assert.AreEqual(node.Id, target);
         Assert.AreEqual(before - amount, node.Remaining); Assert.AreEqual((long)amount, sim.Inventory.Count(node.ItemId));
         Assert.AreEqual((long)amount, sim.EventCount("gathered", node.ItemId));
+    }
+
+    [TestMethod]
+    public void SceneryTreesUseRegularWoodNodesAndCanBeTargetedByTheirCanopy()
+    {
+        var catalog = Catalog();
+        var state = DawnCheckpoints.CreateNormal(catalog);
+        var regularTree = state.ResourceNodes["dawn.resource.wood.01"];
+        Assert.AreEqual(20, state.ResourceNodes.Values.Count(node => node.ItemId == DawnTrees.WoodItemId));
+        foreach (var placement in DawnTrees.Placements.Values)
+        {
+            var tree = state.ResourceNodes[placement.Id];
+            Assert.AreEqual(DawnTrees.WoodItemId, tree.ItemId);
+            Assert.AreEqual(placement.X, tree.X);
+            Assert.AreEqual(placement.Y, tree.Y);
+            Assert.AreEqual(regularTree.YieldPerGather, tree.YieldPerGather);
+            Assert.AreEqual(regularTree.RespawnDelaySeconds, tree.RespawnDelaySeconds);
+            Assert.IsTrue(DawnGatherAction.HitsNode(tree, tree.X, tree.Y - placement.Height * .75));
+            Assert.IsFalse(DawnGatherAction.HitsNode(tree, tree.X, tree.Y - placement.Height - .2));
+        }
+
+        var groveTree = state.ResourceNodes["dawn.resource.tree.home.grove.01"];
+        var simulation = new DawnSimulation(catalog, new DawnInventory(catalog), state.Simulation);
+        string? target = groveTree.Id;
+        Assert.IsFalse(DawnGatherAction.MissingTool(groveTree, false, ref target));
+        var (result, amount) = DawnGatherAction.Attempt(simulation, groveTree, ref target);
+        Assert.IsTrue(result.Success);
+        Assert.AreEqual((long)amount, simulation.Inventory.Count(DawnTrees.WoodItemId));
+        Assert.AreEqual(groveTree.MaxAmount - amount, groveTree.Remaining);
+    }
+
+    [TestMethod]
+    public void ExistingDeviceCanStillOccupyAFormerSceneryLocation()
+    {
+        var catalog = Catalog();
+        const string id = "dawn.resource.tree.home.grove.01";
+        var furnace = new DawnDeviceState { TypeId = "dawn.device.furnace", X = -16, Y = 3 };
+        Assert.IsTrue(DawnScenery.ResourceCoveredByDevice(id, new[] { furnace }, catalog));
+        Assert.IsFalse(DawnScenery.ResourceCoveredByDevice(id, Array.Empty<DawnDeviceState>(), catalog));
+    }
+
+    [TestMethod]
+    public void BlueFlowersYieldTheSameHerbsAsExistingNodes()
+    {
+        var catalog = Catalog();
+        var state = DawnCheckpoints.CreateNormal(catalog);
+        var template = state.ResourceNodes["dawn.resource.herb.01"];
+        Assert.AreEqual(7, state.ResourceNodes.Values.Count(node => node.ItemId == DawnHerbs.ItemId));
+        Assert.IsFalse(DawnScenery.Props.Any(prop => prop.Texture == DawnHerbs.Texture));
+        var simulation = new DawnSimulation(catalog, new DawnInventory(catalog), state.Simulation);
+        foreach (string id in DawnHerbs.Placements.Keys)
+        {
+            var node = state.ResourceNodes[id];
+            Assert.AreEqual(template.MaxAmount, node.MaxAmount);
+            Assert.AreEqual(template.RespawnDelaySeconds, node.RespawnDelaySeconds);
+            string? target = id;
+            var (result, amount) = DawnGatherAction.Attempt(simulation, node, ref target);
+            Assert.IsTrue(result.Success);
+            Assert.AreEqual(template.YieldPerGather, amount);
+        }
+        Assert.AreEqual(4L, simulation.Inventory.Count(DawnHerbs.ItemId));
     }
 
     [TestMethod]
