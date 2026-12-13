@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace AuraEngine.Sandbox.Entities;
 
@@ -34,6 +35,8 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         public float DiggingCountdown { get; set; }
         [JsonIgnore]
         public vec2 SpellTarget { get; set; }
+        [JsonIgnore]
+        public int AttackSprite;
 
         public int InventoryId { get; set; }
         public int EquipmentId { get; set; }
@@ -114,6 +117,12 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
 
     private BreakMagicTemplate template = new BreakMagicTemplate();
 
+    internal static void SetAttackSprite(IPlayerEntityData player, int direction, int frame)
+    {
+        if (player is PlayerEntityData data)
+            Volatile.Write(ref data.AttackSprite, frame == 0 ? 0 : direction * 5 + frame);
+    }
+
     public override void UIUpdate(IWorldEntity self, IUIUpdateArgs args)
     {
         var data = self.Data as PlayerEntityData
@@ -174,9 +183,15 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         }
 
         var uiData = data.UIData;
-        Texture2D rawTexture = Textures.EntityYunZhu[data.MoveDirection];
+        int attackSprite = Volatile.Read(ref data.AttackSprite);
+        int poseDirection = attackSprite > 0 ? attackSprite / 5 : data.MoveDirection;
+        Texture2D rawTexture = Textures.EntityYunZhu[poseDirection];
         uiData.UITexture = rawTexture;
-        if (data.Status is PlayerStatus.Idle or PlayerStatus.Digging)
+        if (attackSprite > 0)
+        {
+            uiData.UICoordSourceXY = new RectangleF(32f * (attackSprite % 5), 0f, 32f, 64f);
+        }
+        else if (data.Status is PlayerStatus.Idle or PlayerStatus.Digging)
         {
             data.MoveFrame = 0.0f;
             uiData.UICoordSourceXY = new RectangleF(0, 0, 32, 64);

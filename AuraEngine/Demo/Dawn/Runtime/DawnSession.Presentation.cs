@@ -181,16 +181,7 @@ public sealed partial class DawnSession
                 }
             }
         }
-        if(_attackVisual>0)
-        {
-            float angle=MathF.Atan2(_facing.Y,_facing.X),progress=1-_attackVisual/.18f;
-            for(int i=0;i<13;i++)
-            {
-                float arc=angle-.9f+progress*1.8f-i*.045f;
-                vec2 point=Project(Position.X+MathF.Cos(arc)*1.1,Position.Y+MathF.Sin(arc)*1.1-.45);
-                _canvas.Box(point.X-3,point.Y-3,6,6,new col(242,225,168,220-i*12),.045f);
-            }
-        }
+        if (_attackVisual > 0) DrawPlayerAttack();
         if(HasMouseMove)
         {
             var target=_mousePath[^1];vec2 point=Project(target.X,target.Y);

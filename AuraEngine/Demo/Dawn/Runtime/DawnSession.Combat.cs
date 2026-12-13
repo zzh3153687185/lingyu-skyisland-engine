@@ -1,5 +1,6 @@
 using AuraEngine.Demo.Dawn.Runtime.State;
 using AuraEngine.Framework;
+using AuraEngine.Sandbox.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,6 +9,10 @@ namespace AuraEngine.Demo.Dawn.Runtime;
 
 public sealed partial class DawnSession
 {
+    private vec2 _attackDirection = vec2.UnitY;
+    private string? _attackWeapon;
+    private bool ArmedAttack => _attackWeapon is "dawn.stone_blade" or "dawn.copper_blade";
+
     private sealed class EnemyBrain
     {
         public string Phase="idle";
@@ -29,10 +34,13 @@ public sealed partial class DawnSession
         if(_attackCooldown>0)return;
         vec2 direction=target-Position;
         if(direction.LengthSquared()>.01)_facing=direction/direction.Length();
-        _attackCooldown=.45;_attackVisual=.18f;
+        _attackDirection = _facing;
+        _attackWeapon = _sim.Inventory.Capture().Slots[_handSlot]?.ItemId;
+        _attackCooldown=.45;
+        _attackVisual=DawnAttackMotion.Duration;
+        UpdatePlayerAttackSprite();
         _audio.Play(DawnAudioCue.Attack);
-        string? held=_sim.Inventory.Capture().Slots[_handSlot]?.ItemId;
-        int damage=held=="dawn.copper_blade"?20:held=="dawn.stone_blade"?12:5;
+        int damage=_attackWeapon=="dawn.copper_blade"?20:_attackWeapon=="dawn.stone_blade"?12:5;
         foreach(var enemy in _save.EnemyStates.Values.Where(e=>!e.Defeated&&(onlyTargetId is null||e.Id==onlyTargetId)))
         {
             vec2 ep=new((float)enemy.X,(float)enemy.Y),delta=ep-Position;
@@ -53,6 +61,12 @@ public sealed partial class DawnSession
             }
             Save();
         }
+    }
+
+    private void UpdatePlayerAttackSprite()
+    {
+        var pose = DawnAttackMotion.Sample(_attackDirection, _attackVisual, ArmedAttack);
+        PlayerEntityTemplate.SetAttackSprite(SceneData.PlayerController.Entity.Data, pose.Direction, pose.BodyFrame);
     }
     private void UpdateEnemies(double dt)
     {

@@ -95,12 +95,12 @@ internal sealed class DawnCanvas
         if(_pixel is null) { _pixel=new(GameStates.Global.Device,1,1); _pixel.SetData(new[]{col.White}); }
         GameStates.Global.SpriteBatch.Draw(_pixel,new rect(Offset+new vec2(x,y)*Scale,new vec2(w,h)*Scale),null,color,0,vec2.Zero,vec2.One,SpriteEffects.None,depth);
     }
-    public void Stroke(vec2 start, vec2 end, float width, col color)
+    public void Stroke(vec2 start, vec2 end, float width, col color, float depth = .10f)
     {
         if (_pixel is null) { _pixel = new(GameStates.Global.Device, 1, 1); _pixel.SetData(new[] { col.White }); }
         var delta = end - start;
         GameStates.Global.SpriteBatch.Draw(_pixel, new rect(Offset + start * Scale, new vec2(delta.Length(), width) * Scale),
-            null, color, MathF.Atan2(delta.Y, delta.X), vec2.Zero, vec2.One, SpriteEffects.None, .10f);
+            null, color, MathF.Atan2(delta.Y, delta.X), vec2.Zero, vec2.One, SpriteEffects.None, depth);
     }
 
     public void Text(string text,float x,float y,float size=1,col? color=null,float depth=.05f)

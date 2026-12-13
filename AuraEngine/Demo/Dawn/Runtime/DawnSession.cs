@@ -157,7 +157,12 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     {
         double dt=Math.Clamp(args.TimeElapsed*.016,0,.1);
         UpdateDawnAudio(dt);
-        _toastTime=Math.Max(0,_toastTime-dt);_gatherConfirmTime=Math.Max(0,_gatherConfirmTime-dt);_attackVisual=Math.Max(0,_attackVisual-(float)dt);
+        _toastTime=Math.Max(0,_toastTime-dt);_gatherConfirmTime=Math.Max(0,_gatherConfirmTime-dt);
+        if (_attackVisual > 0)
+        {
+            _attackVisual = Math.Max(0, _attackVisual - (float)dt);
+            UpdatePlayerAttackSprite();
+        }
         if(!GameStates.GameOnFocus)
         {
             SceneData.World.GlobalData.TimeFlow=false;
