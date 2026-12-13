@@ -30,13 +30,13 @@ public static class DawnScenery
         Small("cave.grass.03","over_grass0.png",-15,-20.2,1.15f,.75f),
         Small("cave.grass.04","over_grass1.png",-27,-5,1.5f,.8f),
         Small("cave.grass.05","over_grass0.png",-24,-3.2,.95f,.65f),
-        Small("trail.grass.01","veg_clover_c.png",-12,-2.6,1.4f,.88f),
+        Small("trail.grass.01","over_grass0.png",-12,-2.6,1.02f,.68f),
         Small("trail.grass.02","over_grass1.png",-14,-1.2,.9f,.7f),
         Small("trail.grass.03","over_grass1.png",-7,-11,1.4f,.85f),
         Small("trail.grass.04","over_grass0.png",-9,-13,1.2f,.7f),
         Small("grove.grass.01","veg_shrub_b.png",-18,2,1.35f,.85f),
         Small("grove.grass.02","over_grass0.png",-21,3.5,1.1f,.8f),
-        Small("grove.grass.03","veg_clover_c.png",-17,11,1.4f,.85f),
+        Small("grove.grass.03","over_grass1.png",-17,11,1.12f,.69f),
         Small("grove.grass.04","over_grass1.png",-15,14,1.1f,.7f),
         Small("ore.grass.01","over_grass0.png",-21,9,1.15f,.7f),
         Small("ore.grass.02","over_grass1.png",-19,15,1.4f,.85f),
@@ -60,7 +60,7 @@ public static class DawnScenery
         Small("cave.grove.north.06","over_grass0.png",-5.7,-14.3,1.55f,1.05f),
         Small("cave.south.01","veg_shrub_b.png",-19.5,-5.2,1.85f,1.2f),
         Small("cave.south.02","over_grass1.png",-18.1,-3.3,1.4f,.9f),
-        Small("cave.south.03","veg_clover_c.png",-19.8,-1.6,1.35f,.95f),
+        Small("cave.south.03","veg_fern_a.png",-19.8,-1.6,1.2f,.79f),
         Small("cave.south.04","over_grass1.png",-21.2,-.6,1.5f,.95f),
         Small("trail.understory.01","veg_fern_a.png",-6.6,-7.7,1.6f,1.1f),
         Small("trail.understory.02","over_grass1.png",-7.1,-9.1,1.15f,.8f),
@@ -86,6 +86,17 @@ public static class DawnScenery
         new("dawn.scenery.ridge.cover.south","Textures/over_gravel0.png",70,3,2.4f,1.8f,true),
 
         Small("arrival.flowers.01","over_flower_yellow.png",144,-4,.65f,.65f)
+    };
+
+    private static readonly (string Id, double X, double Y, double Width, double Height, int Count)[] MeadowClusters =
+    {
+        ("cave-bank", -23.7, -5.1, 4.9, 3.8, 25),
+        ("cave-grove", -12.4, -16.3, 6.2, 3.2, 28),
+        ("trail-west", -13.6, -4.8, 5.1, 2.5, 22),
+        ("trail-east", -5.7, -9.6, 4.5, 2.7, 18),
+        ("workshop-grove", -16.7, 7.1, 6.3, 5.0, 34),
+        ("workshop-south", -1.9, 6.3, 5.8, 3.2, 22),
+        ("spring-bank", 1.6, -14.7, 5.2, 2.4, 25)
     };
 
     // The exact current interaction/resource positions are deliberately reserved. The consumer
@@ -126,18 +137,44 @@ public static class DawnScenery
     {
         var result=new List<DawnSceneryProp>();
         foreach (var prop in Candidates)
+            if (FitsScenery(prop)) result.Add(prop);
+
+        for (int clusterIndex = 0; clusterIndex < MeadowClusters.Length; clusterIndex++)
         {
-            if (!DawnMap.IsGround(prop.X,prop.Y)) continue;
-            double radius=Math.Max(.3,prop.Width*.45);
-            if (!prop.MatchesExistingCollision && DawnGroundArt.GuidePathDistance(prop.X,prop.Y)<radius+1.1) continue;
-            // Keep this entire zone available for the first production network and later replanning.
-            if (OverlapsFootprint(prop,5,-11,20,17,.7)) continue;
-            bool reserved=false;
-            foreach (var point in ReservedPoints)
-                if (Distance(prop.X,prop.Y,point.X,point.Y)<radius+point.Radius) { reserved=true; break; }
-            if (!reserved) result.Add(prop);
+            var cluster = MeadowClusters[clusterIndex];
+            var random = new Random(73091 + clusterIndex * 89);
+            for (int i = 0; i < cluster.Count; i++)
+            {
+                double angle = i * 2.399963 + random.NextDouble() * .32;
+                double radius = Math.Pow((i + .45) / cluster.Count, .68);
+                double x = cluster.X + Math.Cos(angle) * radius * cluster.Width;
+                double y = cluster.Y + Math.Sin(angle) * radius * cluster.Height;
+                int species = random.Next(12);
+                string texture = species switch
+                {
+                    <= 4 => "over_grass0.png",
+                    <= 8 => "over_grass1.png",
+                    <= 10 => "veg_fern_a.png",
+                    _ => "veg_shrub_b.png"
+                };
+                float size = (float)(.55 + random.NextDouble() * .75);
+                var prop = Small($"meadow.{cluster.Id}.{i}", texture, x, y, size, size * .68f);
+                if (!FitsScenery(prop) || result.Exists(existing => Distance(existing.X, existing.Y, x, y) < .42)) continue;
+                result.Add(prop);
+            }
         }
         return result.ToArray();
+    }
+
+    private static bool FitsScenery(DawnSceneryProp prop)
+    {
+        if (!DawnMap.IsGround(prop.X, prop.Y)) return false;
+        double radius = Math.Max(.3, prop.Width * .45);
+        if (!prop.MatchesExistingCollision && DawnGroundArt.GuidePathDistance(prop.X, prop.Y) < radius + 1.1) return false;
+        if (OverlapsFootprint(prop, 5, -11, 20, 17, .7)) return false;
+        foreach (var point in ReservedPoints)
+            if (Distance(prop.X, prop.Y, point.X, point.Y) < radius + point.Radius) return false;
+        return true;
     }
 
     /// <summary>Caller checks all saved resource nodes, including depleted ones, before drawing.</summary>
