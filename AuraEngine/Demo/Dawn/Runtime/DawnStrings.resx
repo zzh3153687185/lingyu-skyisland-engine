@@ -305,4 +305,45 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="ExhibitPlaced" xml:space="preserve"><value>建造完成 · {0}</value></data>
   <data name="ExhibitNarration" xml:space="preserve"><value>见闻</value></data>
   <data name="ExhibitStoryPage" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Panel_objective_guide" xml:space="preserve"><value>目标步骤</value></data>
+  <data name="ObjectiveNext" xml:space="preserve"><value>下一步</value></data>
+  <data name="ObjectiveGuide" xml:space="preserve"><value>查看步骤</value></data>
+  <data name="ObjectiveMaterial" xml:space="preserve"><value>还缺 {0} ×{1}</value></data>
+  <data name="ObjectiveAutomationCount" xml:space="preserve"><value>自动生产 {0}/6 块铜板</value></data>
+  <data name="Objective_Book" xml:space="preserve"><value>靠近并拾取无字书</value></data>
+  <data name="Objective_ReachWorkshop" xml:space="preserve"><value>前往溪边工棚</value></data>
+  <data name="Objective_CraftTool" xml:space="preserve"><value>制作粗制工具</value></data>
+  <data name="Objective_BuildFurnace" xml:space="preserve"><value>制作一台简易熔炉</value></data>
+  <data name="Objective_PlaceFurnace" xml:space="preserve"><value>从背包放置简易熔炉</value></data>
+  <data name="Objective_LearnFire" xml:space="preserve"><value>在书册学习借火集灵</value></data>
+  <data name="Objective_BuildCollector" xml:space="preserve"><value>制作集灵塔</value></data>
+  <data name="Objective_PlaceCollector" xml:space="preserve"><value>在灵泉附近放置集灵塔</value></data>
+  <data name="Objective_LearnMetal" xml:space="preserve"><value>在书册学习金工初识</value></data>
+  <data name="Objective_BuildPress" xml:space="preserve"><value>制作压机</value></data>
+  <data name="Objective_PlacePress" xml:space="preserve"><value>在供灵范围内放置压机</value></data>
+  <data name="Objective_LearnAutomation" xml:space="preserve"><value>在书册学习机巧相续</value></data>
+  <data name="Objective_BuildMiner" xml:space="preserve"><value>制作采矿机</value></data>
+  <data name="Objective_PlaceMiner" xml:space="preserve"><value>把采矿机放到铜矿脉上</value></data>
+  <data name="Objective_LinkProduction" xml:space="preserve"><value>连接采矿机、熔炉和压机</value></data>
+  <data name="Objective_WatchAutomation" xml:space="preserve"><value>检查产线是否运转</value></data>
+  <data name="Objective_LearnFlight" xml:space="preserve"><value>在书册学习乘风初翼</value></data>
+  <data name="Objective_BuildAssembler" xml:space="preserve"><value>制作总装台</value></data>
+  <data name="Objective_PlaceAssembler" xml:space="preserve"><value>在供灵范围内放置总装台</value></data>
+  <data name="Objective_Charge" xml:space="preserve"><value>靠近集灵塔充能</value></data>
+  <data name="Objective_TakeOff" xml:space="preserve"><value>去东侧起飞台准备起飞</value></data>
+  <data name="Objective_FightGuardian" xml:space="preserve"><value>击败风脊守卫</value></data>
+  <data name="Objective_TakeKey" xml:space="preserve"><value>拾取守卫掉落的钥</value></data>
+  <data name="Objective_TakeTalisman" xml:space="preserve"><value>进入封印侧室取得古符</value></data>
+  <data name="Objective_LearnAncient" xml:space="preserve"><value>在书册学习古代解读</value></data>
+  <data name="Objective_OpenSeal" xml:space="preserve"><value>回晨洞西侧打开封印</value></data>
+  <data name="Objective_Cross" xml:space="preserve"><value>到东北遗迹开启传送阵</value></data>
+  <data name="Objective_FollowGuide" xml:space="preserve"><value>查看目标步骤</value></data>
+  <data name="Objective_GatherMaterials" xml:space="preserve"><value>补齐当前缺少的材料</value></data>
+  <data name="Objective_TakeOutput" xml:space="preserve"><value>取出设备内的产物</value></data>
+  <data name="Objective_SelectRecipe" xml:space="preserve"><value>打开设备并选择配方</value></data>
+  <data name="Objective_Repair" xml:space="preserve"><value>维修设备后继续生产</value></data>
+  <data name="Objective_WaitForOutput" xml:space="preserve"><value>等待设备完成这一批</value></data>
+  <data name="Objective_LoadMachine" xml:space="preserve"><value>打开设备并投入材料</value></data>
+  <data name="Objective_StartMachine" xml:space="preserve"><value>设置批数并开始生产</value></data>
+  <data name="Objective_CheckCoverage" xml:space="preserve"><value>检查集灵塔的供灵覆盖</value></data>
 </root>
