@@ -57,7 +57,7 @@ public sealed partial class DawnSimulation
             foreach (var input in device.Inputs!)
             {
                 Check(recipe is not null && recipe.Inputs.ContainsKey(input.Key), "Unexpected production input port.");
-                this.ValidateBuffer(input.Value, input.Key, recipe!.Inputs[input.Key]);
+                this.ValidateBuffer(input.Value, input.Key, ManualInputCapacity(recipe!.Inputs[input.Key]));
                 RegisterBufferInstances(input.Value);
             }
             if (recipe is not null)

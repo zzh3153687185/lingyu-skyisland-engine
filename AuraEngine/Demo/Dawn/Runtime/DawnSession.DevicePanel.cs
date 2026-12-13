@@ -1,15 +1,17 @@
 using AuraEngine.Demo.Dawn.Simulation;
-using System.Collections.Generic;
+using AuraEngine.Framework.Input;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace AuraEngine.Demo.Dawn.Runtime;
 
 public sealed partial class DawnSession
 {
-    private enum DevicePage { Overview, Recipe, Input, Details }
+    private enum DevicePage { Overview, Recipe, Details }
 
     private DevicePage _devicePage;
+    private long _deviceFeedBatches = 1;
     private string? _deviceFeedback;
     private bool _deviceActionSucceeded;
     private double _deviceFeedbackTime;
@@ -38,24 +40,20 @@ public sealed partial class DawnSession
             _ => "Status_" + device.Status
         });
 
-    private string DeviceStatusReason(DawnDeviceState device, DawnRecipeDefinition? recipe) => device.Status switch
+    private string? DeviceStatusReason(DawnDeviceState device, DawnRecipeDefinition? recipe) => device.Status switch
     {
         DawnDeviceStatus.NoEnergy when HasCollectorCoverage(device) => DawnText.Get("DevicePowerWaitingHint"),
         DawnDeviceStatus.NoEnergy => DevicePowerSummary(device),
         DawnDeviceStatus.OutputBlocked when recipe is not null &&
             device.Output.Amount > 0 && device.Output.ItemId != recipe.Output => DawnText.Get("DeviceOutputMismatch"),
         DawnDeviceStatus.OutputBlocked => DawnText.Get("DeviceOutputSpace"),
-        DawnDeviceStatus.MissingInputs => DawnText.Get("DeviceNeedsInputs"),
         DawnDeviceStatus.Paused => DawnText.Get("DevicePausedHint"),
         DawnDeviceStatus.Broken => DawnText.Get("RepairCostHint"),
         DawnDeviceStatus.NoRecipe when recipe?.RequiredTechnology is string tech &&
             _catalog.Technologies.TryGetValue(tech, out var required) => DawnText.Format("RequiresTechnology", required.Name),
         DawnDeviceStatus.NoRecipe => DawnText.Get("SelectRecipeFirst"),
-        _ => DawnText.Get("DeviceStatusWorkingHint")
+        _ => null
     };
-
-    private static long MissingInputAmount(DawnDeviceState device, KeyValuePair<string, long> input) =>
-        Math.Max(0, input.Value - (device.Inputs.GetValueOrDefault(input.Key)?.Amount ?? 0));
 
     private void ShowDeviceAction(DawnActionResult result, string? success = null)
     {
@@ -71,7 +69,8 @@ public sealed partial class DawnSession
         if (_deviceUiId != device.Id)
         {
             _deviceUiId = device.Id;
-            _deviceRecipePage = _deviceInputPage = 0;
+            _deviceRecipePage = 0;
+            _deviceFeedBatches = 1;
             _devicePage = DevicePage.Overview;
             _deviceFeedback = null;
         }
@@ -88,16 +87,14 @@ public sealed partial class DawnSession
         _canvas.Text(suffix, 838 + UiTextWidth(title, titleSize), 29, titleSize, DawnCanvas.Jade);
         UiButton(DawnText.Get("Close"), 1148, 26, 96, () => SetOverlay(""));
 
-        DrawDeviceTab(DevicePage.Overview, "DeviceOverview", 834, 94);
-        DrawDeviceTab(DevicePage.Input, "DeviceInput", 938, 94);
-        DrawDeviceTab(DevicePage.Recipe, "DeviceRecipes", 1042, 96);
-        DrawDeviceTab(DevicePage.Details, "DeviceDetails", 1148, 96);
+        DrawDeviceTab(DevicePage.Overview, "DeviceOverview", 834, 130);
+        DrawDeviceTab(DevicePage.Recipe, "DeviceRecipes", 974, 130);
+        DrawDeviceTab(DevicePage.Details, "DeviceDetails", 1114, 130);
 
         switch (_devicePage)
         {
             case DevicePage.Overview: DrawDeviceOverview(device, recipe); break;
             case DevicePage.Recipe: DrawDeviceRecipes(device); break;
-            case DevicePage.Input: DrawDeviceInputs(device, recipe); break;
             case DevicePage.Details: DrawDeviceDetails(device); break;
         }
 
@@ -120,79 +117,121 @@ public sealed partial class DawnSession
     private void DrawDeviceOverview(DawnDeviceState device, DawnRecipeDefinition? recipe)
     {
         var accent = device.Status == DawnDeviceStatus.Working ? DawnCanvas.Jade : DawnCanvas.Amber;
-        _canvas.Skin("panel_soft", 834, 122, 410, 82, .082f);
-        _canvas.Box(836, 129, 3, 67, accent, .079f);
+        _canvas.Skin("panel_soft", 834, 122, 410, 92, .082f);
+        _canvas.Text(FitUiText(recipe?.Name ?? DawnText.Get("DeviceUnset"), 378, 1.23f), 848, 134, 1.23f);
         string? icon = DeviceStatusIcon(device.Status);
-        if (icon is not null) _canvas.Picture("Demo/Dawn/Art/DeviceStatus/dawn_status_" + icon + ".png", 849, 132, 32, 32);
-        float titleX = icon is null ? 850 : 890;
-        _canvas.Text(FitUiText(DeviceStatusLabel(device, recipe), 1232 - titleX, 1.2f), titleX, 135, 1.2f, accent);
-        UiTextBlock(DeviceStatusReason(device, recipe), 850, 161, 378, 1, DawnCanvas.Muted, 2);
+        if (icon is not null) _canvas.Picture("Demo/Dawn/Art/DeviceStatus/dawn_status_" + icon + ".png", 848, 161, 22, 22);
+        _canvas.Text(DeviceStatusLabel(device, recipe), icon is null ? 848 : 876, 164, 1, accent);
+        if (DeviceStatusReason(device, recipe) is string reason)
+            _canvas.Text(FitUiText(reason, 378), 848, 189, 1, DawnCanvas.Muted);
 
-        _canvas.Box(834, 216, 410, 44, new col(18, 39, 42), .079f);
-        _canvas.Text(DawnText.Get("DeviceCurrentRecipe"), 848, 230, 1, DawnCanvas.Muted);
-        _canvas.Text(FitUiText(recipe?.Name ?? DawnText.Get("DeviceUnset"), 296, 1.1f), 930, 229, 1.1f);
-        DrawDeviceMaterialSummary(device, recipe);
+        DrawDeviceFeedControls(device, recipe);
         DrawDeviceOutputSummary(device, recipe);
 
+        _canvas.Box(834, 454, 410, 1, new col(44, 68, 65));
+        _canvas.Text(DawnText.Get("DeviceProductionPlan"), 834, 466, 1, DawnCanvas.Jade);
         string mode = device.Continuous ? DawnText.Get("Continuous") : DawnText.Format("RemainingBatches", device.RemainingBatches);
-        _canvas.Text(FitUiText(mode, 234), 834, 438);
+        _canvas.Text(FitUiText(mode, 136), 920, 466, 1, DawnCanvas.Muted);
         if (recipe is not null)
         {
             float progress = (float)Math.Clamp(device.ProgressSeconds / recipe.BaseSeconds, 0, 1);
-            _canvas.Text(DawnText.Format("DeviceBatchProgress", device.ProgressSeconds, recipe.BaseSeconds), 1080, 438, 1, DawnCanvas.Muted);
-            _canvas.Box(834, 463, 410, 6, new col(44, 68, 65));
-            if (progress > 0) _canvas.Box(834, 463, 410 * progress, 6, accent);
+            string timing = DawnText.Format("DeviceBatchProgress", device.ProgressSeconds, recipe.BaseSeconds);
+            _canvas.Text(timing, 1244 - UiTextWidth(timing), 466, 1, DawnCanvas.Muted);
+            _canvas.Box(834, 491, 410, 6, new col(44, 68, 65));
+            if (progress > 0) _canvas.Box(834, 491, 410 * progress, 6, accent);
         }
-        UiButton(DawnText.Get("Minus"), 834, 483, 40, () => _limitedCount = Math.Max(0, _limitedCount - 1));
-        _canvas.Text(_limitedCount.ToString(), 885, 493);
-        UiButton(DawnText.Get("Plus"), 928, 483, 40, () => _limitedCount = Math.Min(999, _limitedCount + 1));
-        UiButton(DawnText.Get("DeviceApplyBatch"), 980, 483, 124, () => ShowDeviceAction(_sim.TrySetProductionMode(device.Id, false, _limitedCount)));
-        UiButton(DawnText.Get("SetContinuous"), 1114, 483, 130, () => ShowDeviceAction(_sim.TrySetProductionMode(device.Id, true)));
+        UiButton(DawnText.Get("Minus"), 834, 510, 40, () => _limitedCount = Math.Max(0, _limitedCount - 1), _limitedCount > 0);
+        _canvas.Text(_limitedCount.ToString(), 895 - UiTextWidth(_limitedCount.ToString()) / 2, 521);
+        UiButton(DawnText.Get("Plus"), 918, 510, 40, () => _limitedCount = Math.Min(999, _limitedCount + 1), _limitedCount < 999);
+        UiButton(DawnText.Get("DeviceApplyBatch"), 970, 510, 134, () => ShowDeviceAction(_sim.TrySetProductionMode(device.Id, false, _limitedCount)));
+        UiButton(DawnText.Get("SetContinuous"), 1114, 510, 130, () => ShowDeviceAction(_sim.TrySetProductionMode(device.Id, true)));
     }
 
-    private void DrawDeviceMaterialSummary(DawnDeviceState device, DawnRecipeDefinition? recipe)
+    private void DrawDeviceFeedControls(DawnDeviceState device, DawnRecipeDefinition? recipe)
     {
-        _canvas.Skin("panel_soft", 834, 274, 202, 146, .082f);
-        _canvas.Text(DawnText.Get("DeviceInput"), 847, 286, 1.09f, DawnCanvas.Jade);
+        _canvas.Skin("panel_soft", 834, 226, 266, 158, .082f);
+        _canvas.Text(DawnText.Get("DeviceMaterials"), 847, 237, 1.09f, DawnCanvas.Jade);
         if (recipe is null || recipe.Inputs.Count == 0)
         {
-            UiTextBlock(DawnText.Get(recipe is null ? "DeviceUnset" : "NoManualInput"), 847, 323, 172, maxLines: 2);
+            UiTextBlock(DawnText.Get(recipe is null ? "SelectRecipeFirst" : "NoManualInput"), 847, 272, 240, 1, DawnCanvas.Muted, 2);
             return;
         }
 
-        var inputs = recipe.Inputs.OrderByDescending(input => MissingInputAmount(device, input) > 0).Take(2).ToArray();
-        float y = 313;
-        foreach (var (item, required) in inputs)
+        long max = _sim.AvailableManualFeedBatches(device, recipe);
+        _deviceFeedBatches = Math.Clamp(_deviceFeedBatches, 1, Math.Max(1, max));
+        var inputs = recipe.Inputs.Select(input => (
+            Item: input.Key, Units: input.Value,
+            Stored: device.Inputs.GetValueOrDefault(input.Key)?.Amount ?? 0,
+            Backpack: _sim.Inventory.Count(input.Key))).ToArray();
+        bool completePartialBatch = max == 0 && inputs.Any(input => input.Stored > 0) &&
+            inputs.Any(input => input.Stored < input.Units) &&
+            inputs.All(input => input.Backpack >= input.Units - input.Stored);
+
+        const float storedX = 974, backpackX = 1021, plannedX = 1070;
+        DrawDeviceColumn(DawnText.Get("DeviceMaterialInSlot"), storedX, 263, DawnCanvas.Muted);
+        DrawDeviceColumn(DawnText.Get("DeviceMaterialInBag"), backpackX, 263, DawnCanvas.Muted);
+        DrawDeviceColumn(DawnText.Get("DeviceMaterialToLoad"), plannedX, 263, DawnCanvas.Muted);
+
+        float y = 286;
+        foreach (var (item, units, stored, backpack) in inputs)
         {
-            long stored = device.Inputs.GetValueOrDefault(item)?.Amount ?? 0;
-            bool icon = _canvas.ItemIcon(item, 847, y, 28, 28);
-            float materialX = icon ? 881 : 847;
-            _canvas.Text(FitUiText(_catalog.Items[item].Name, 1021 - materialX), materialX, y);
-            _canvas.Text(DawnText.Format("DeviceInputRatio", stored, required), materialX, y + 16, 1,
-                stored < required ? DawnCanvas.Amber : DawnCanvas.Muted);
-            y += 34;
+            long planned = completePartialBatch ? Math.Max(0, units - stored) : units * _deviceFeedBatches;
+            bool hasIcon = _canvas.ItemIcon(item, 847, y, 26, 26);
+            float materialX = hasIcon ? 878 : 847;
+            _canvas.Text(FitUiText(_catalog.Items[item].Name, 952 - materialX), materialX, y + 5);
+            DrawDeviceColumn(stored.ToString(), storedX, y + 5, DawnCanvas.Ink);
+            DrawDeviceColumn(backpack.ToString(), backpackX, y + 5, DawnCanvas.Muted);
+            DrawDeviceColumn(planned.ToString(), plannedX, y + 5, backpack < planned ? DawnCanvas.Amber : DawnCanvas.Jade);
+            y += 28;
         }
-        if (recipe.Inputs.Count > inputs.Length)
-            _canvas.Text(DawnText.Format("DeviceOtherMaterials", recipe.Inputs.Count - inputs.Length),
-                847, 393, 1, DawnCanvas.Muted);
+
+        UiButton(DawnText.Get("Minus"), 834, 396, 44, () => _deviceFeedBatches--, _deviceFeedBatches > 1);
+        DrawDeviceColumn(DawnText.Format("DeviceFeedQuantity", _deviceFeedBatches), 920, 407, DawnCanvas.Ink);
+        UiButton(DawnText.Get("Plus"), 962, 396, 44, () => _deviceFeedBatches++, _deviceFeedBatches < max);
+        UiButton(DawnText.Get("DeviceMaxFeed"), 1016, 396, 76, () => _deviceFeedBatches = max, _deviceFeedBatches < max);
+        string label = completePartialBatch ? "DeviceCompleteBatch" : "DeviceInput";
+        long quantity = _deviceFeedBatches;
+        UiButton(DawnText.Get(label), 1102, 396, 142, () =>
+        {
+            var result = _sim.TryFeedDeviceBatches(device.Id, recipe.Id, quantity, completePartialBatch);
+            ShowDeviceAction(result, DawnText.Format("DeviceFedBatches", quantity));
+        }, max > 0 || completePartialBatch);
+        if (max > 0 || completePartialBatch) _canvas.Box(1103, 397, 140, 2, DawnCanvas.Jade, .039f);
+        else
+        {
+            string block = inputs.Any(input => input.Backpack < input.Units) ? "DeviceFeedMissing" : "DeviceFeedFull";
+            _canvas.Text(DawnText.Get(block), 834, 437, 1, DawnCanvas.Amber);
+        }
     }
+
+    private void DrawDeviceColumn(string text, float center, float y, col color) =>
+        _canvas.Text(text, center - UiTextWidth(text) / 2, y, 1, color);
 
     private void DrawDeviceOutputSummary(DawnDeviceState device, DawnRecipeDefinition? recipe)
     {
-        _canvas.Skin("panel_soft", 1042, 274, 202, 146, .082f);
-        _canvas.Text(DawnText.Get("DeviceOutput"), 1055, 286, 1.09f, DawnCanvas.Jade);
+        _canvas.Skin("panel_soft", 1110, 226, 134, 158, .082f);
+        _canvas.Text(DawnText.Get("DeviceOutput"), 1123, 237, 1.09f, DawnCanvas.Jade);
         bool ready = device.Output.Amount > 0;
         string? item = ready ? device.Output.ItemId : recipe?.Output;
-        if (item is not null && _catalog.Items.TryGetValue(item, out var output))
+        if (item is null || !_catalog.Items.TryGetValue(item, out var output))
         {
-            bool icon = _canvas.ItemIcon(item, 1054, 310, 44, 44, ready ? col.White : col.White * .50f);
-            float nameX = icon ? 1102 : 1055;
-            _canvas.Text(FitUiText(output.Name, 1231 - nameX), nameX, 316);
-            _canvas.Text(ready ? DawnText.Format("DeviceReadyStock", device.Output.Amount) : DawnText.Get("DeviceOutputEmpty"),
-                nameX, 335, 1, ready ? DawnCanvas.Jade : DawnCanvas.Muted);
+            DrawDeviceColumn(DawnText.Get("DeviceOutputEmpty"), 1177, 298, DawnCanvas.Muted);
+            return;
         }
-        else _canvas.Text(DawnText.Get("DeviceOutputEmpty"), 1055, 330, 1, DawnCanvas.Muted);
-        if (ready) UiButton(DawnText.Get("TakeOutput"), 1055, 370, 176, () => TakePanelOutput(device));
+
+        var slot = new rect(1146, 263, 62, 62);
+        bool hover = ready && slot.Contains((MouseSystem.RawPosition - _canvas.Offset) / _canvas.Scale);
+        bool pressed = hover && MouseSystem.IsLeftDown();
+        float offset = pressed ? 1 : 0;
+        _canvas.Skin(hover ? "btn_hover" : ready ? "slot" : "slot_empty", slot.X, slot.Y, slot.Width, slot.Height, .074f);
+        _canvas.ItemIcon(item, slot.X + 6, slot.Y + 6 + offset, 50, 50, ready ? col.White : col.White * .52f);
+        if (ready)
+        {
+            _canvas.Box(slot.X + 3, slot.Bottom - 3, slot.Width - 6, 2, DawnCanvas.Jade * (hover ? 1f : .54f), .071f);
+            _canvas.HitArea(slot.X, slot.Y, slot.Width, slot.Height, () => TakePanelOutput(device));
+        }
+        DrawDeviceColumn(FitUiText(output.Name, 110), 1177, 332, DawnCanvas.Ink);
+        DrawDeviceColumn(DawnText.Format("DeviceOutputQuantity", device.Output.Amount), 1177, 354, ready ? DawnCanvas.Jade : DawnCanvas.Muted);
     }
 
     private void DrawDeviceMaintenance(DawnDeviceState device)
@@ -237,7 +276,7 @@ public sealed partial class DawnSession
                 {
                     var result = _sim.TrySetRecipe(device.Id, recipe.Id);
                     ShowDeviceAction(result, DawnText.Format("RecipeSelected", recipe.Name));
-                    if (result.Success) { _deviceInputPage = 0; _devicePage = DevicePage.Overview; }
+                    if (result.Success) { _deviceFeedBatches = 1; _devicePage = DevicePage.Overview; }
                 }, unlocked);
             string detail = unlocked ? DawnText.Format("RecipeOutputSummary", _catalog.Items[recipe.Output].Name, recipe.OutputAmount, recipe.BaseSeconds, recipe.EnergyPerSecond)
                 : DawnText.Format("RequiresTechnology", _catalog.Technologies[recipe.RequiredTechnology!].Name);
@@ -245,37 +284,6 @@ public sealed partial class DawnSession
             y += 88;
         }
         if (pages > 1) DrawCompactPages(_deviceRecipePage, pages, 834, 492, 410, page => _deviceRecipePage = page);
-    }
-
-    private void DrawDeviceInputs(DawnDeviceState device, DawnRecipeDefinition? recipe)
-    {
-        if (recipe is null || recipe.Inputs.Count == 0)
-        {
-            UiTextBlock(DawnText.Get(recipe is null ? "SelectRecipeFirst" : "NoManualInput"), 834, 129, 410);
-            return;
-        }
-
-        const int perPage = 4;
-        int pages = (recipe.Inputs.Count + perPage - 1) / perPage;
-        _deviceInputPage = Math.Clamp(_deviceInputPage, 0, pages - 1);
-        float y = 129;
-        foreach (var input in recipe.Inputs.Skip(_deviceInputPage * perPage).Take(perPage))
-        {
-            long stored = device.Inputs.GetValueOrDefault(input.Key)?.Amount ?? 0;
-            long missing = MissingInputAmount(device, input);
-            _canvas.Skin("panel_soft", 834, y, 410, 73, .082f);
-            bool icon = _canvas.ItemIcon(input.Key, 844, y + 15, 40, 40);
-            float nameX = icon ? 892 : 846;
-            _canvas.Text(FitUiText(_catalog.Items[input.Key].Name, 1060 - nameX), nameX, y + 12);
-            _canvas.Text(FitUiText(DawnText.Format("DeviceInputRatio", stored, input.Value), 1060 - nameX),
-                nameX, y + 31, 1, missing > 0 ? DawnCanvas.Amber : DawnCanvas.Jade);
-            _canvas.Text(FitUiText(DawnText.Format("DeviceBackpackStock", _sim.Inventory.Count(input.Key)), 1060 - nameX),
-                nameX, y + 50, 1, DawnCanvas.Muted);
-            UiButton(DawnText.Format("FeedMissing", missing), 1064, y + 17, 168,
-                () => ShowDeviceAction(_sim.TryFeedDevice(device.Id, input.Key, missing)), missing > 0);
-            y += 88;
-        }
-        if (pages > 1) DrawCompactPages(_deviceInputPage, pages, 834, 492, 410, page => _deviceInputPage = page);
     }
 
     private void DrawDeviceDetails(DawnDeviceState device)
@@ -290,6 +298,11 @@ public sealed partial class DawnSession
     private void TakePanelOutput(DawnDeviceState device)
     {
         var result = _sim.TryTakeOutput(device.Id);
-        ShowDeviceAction(result, DawnText.Format("DeviceOutputTaken", result.Amount));
+        if (result.Success)
+        {
+            Result(result);
+            _deviceFeedback = null;
+        }
+        else ShowDeviceAction(result);
     }
 }

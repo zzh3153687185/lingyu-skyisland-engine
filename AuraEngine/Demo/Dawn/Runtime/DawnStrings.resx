@@ -120,7 +120,7 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="Tech_metal"><value>第一块铜 → 压机、铜刃</value></data><data name="Tech_fire"><value>第一块铜 → 集灵塔、灵力炉</value></data><data name="Tech_automation"><value>金工+火工+铜板 → 矿机、总装</value></data><data name="Tech_flight"><value>自动化6铜板 → 铜翼、电池</value></data><data name="Tech_ancient"><value>乘风+抵达风脊+持钥 → 古代阵</value></data><data name="Tech_wood"><value>首次采药草 → 回春膏</value></data><data name="Tech_earth"><value>金工+设备成批 → 更有效维护</value></data>
   <data name="Status_Broken"><value>已损坏</value></data><data name="Status_OutputBlocked"><value>输出堵塞</value></data><data name="Status_NoEnergy"><value>无能源</value></data><data name="Status_Paused"><value>指定次数为零</value></data><data name="Status_NoRecipe"><value>未选配方</value></data><data name="Status_MissingInputs"><value>缺少材料</value></data><data name="Status_Working"><value>生产中</value></data><data name="Status_Storage"><value>存储</value></data><data name="Status_Collecting"><value>汲取灵力</value></data>
   <data name="Region_dawn.cave"><value>晨洞</value></data><data name="Region_dawn.cave.seal"><value>封印侧室</value></data><data name="Region_dawn.homestead"><value>溪边工棚</value></data><data name="Region_dawn.spring"><value>泉眼</value></data><data name="Region_dawn.orefield"><value>铜脉坡</value></data><data name="Region_dawn.ridge"><value>风脊岛</value></data><data name="Region_dawn.relic"><value>古代遗迹</value></data><data name="Region_xuanhuang.arrival"><value>玄黄渡口</value></data>
-  <data name="Error_missing_material"><value>材料不足，请查看配方与背包数量。</value></data><data name="Error_inventory_full" xml:space="preserve"><value>背包没有足够空间；未完成的部分仍留在原处，原料不会预扣。</value></data><data name="Error_technology_locked"><value>请先学习所需科技。</value></data><data name="Error_prerequisite"><value>科技前置尚未满足。</value></data><data name="Error_insufficient_points"><value>科技点不足。</value></data><data name="Error_occupied"><value>装置占地重叠。</value></data><data name="Error_requires_ore"><value>矿机必须放在铜矿脉上。</value></data><data name="Error_port_full" xml:space="preserve"><value>输入口已达一批用量，或木箱没有可用格；请先取料再试。</value></data><data name="Error_output_not_empty"><value>先取空旧输出，再切换配方。</value></data><data name="Error_empty" xml:space="preserve"><value>当前没有可取物品；箱子可直接按物品取料，物流输出需另设筛选。</value></data><data name="Error_already_repaired"><value>无需维护。</value></data><data name="Error_invalid_recipe"><value>配方不适用于当前装置。</value></data><data name="Error_already_learned"><value>已学会该科技。</value></data><data name="Error_no_glider"><value>需要铜翼飞行器。</value></data><data name="Error_no_battery"><value>需要随身灵力存储装置。</value></data><data name="Error_insufficient_energy"><value>装置储能不足，请靠近集灵塔充能。</value></data><data name="Error_buffer_not_empty"><value>通路尚有旧物品，请先取空。</value></data>
+  <data name="Error_missing_material"><value>材料不足，请查看配方与背包数量。</value></data><data name="Error_inventory_full" xml:space="preserve"><value>背包没有足够空间；未完成的部分仍留在原处，原料不会预扣。</value></data><data name="Error_technology_locked"><value>请先学习所需科技。</value></data><data name="Error_prerequisite"><value>科技前置尚未满足。</value></data><data name="Error_insufficient_points"><value>科技点不足。</value></data><data name="Error_occupied"><value>装置占地重叠。</value></data><data name="Error_requires_ore"><value>矿机必须放在铜矿脉上。</value></data><data name="Error_port_full" xml:space="preserve"><value>输入空间不足，请减少投料量或腾出空位。</value></data><data name="Error_output_not_empty"><value>先取空旧输出，再切换配方。</value></data><data name="Error_empty" xml:space="preserve"><value>当前没有可取物品；箱子可直接按物品取料，物流输出需另设筛选。</value></data><data name="Error_already_repaired"><value>无需维护。</value></data><data name="Error_invalid_recipe"><value>配方不适用于当前装置。</value></data><data name="Error_already_learned"><value>已学会该科技。</value></data><data name="Error_no_glider"><value>需要铜翼飞行器。</value></data><data name="Error_no_battery"><value>需要随身灵力存储装置。</value></data><data name="Error_insufficient_energy"><value>装置储能不足，请靠近集灵塔充能。</value></data><data name="Error_buffer_not_empty"><value>通路尚有旧物品，请先取空。</value></data>
   <data name="Panel_storage"><value>木箱 · 实时存储</value></data><data name="Panel_tuning"><value>总装台 · 五行调校</value></data><data name="Panel_production"><value>产线观察 · 实时</value></data>
   <data name="ProductionOverview"><value>查看产线实际状态</value></data><data name="OpenStorage"><value>打开24格存储与物流筛选</value></data><data name="OpenTuning"><value>打开成品实例调校</value></data>
   <data name="StorageDescription" xml:space="preserve"><value>材料每格最多64；装备与设备每格1。木箱24格，界面不暂停。&#10;按所选数量最多存取；全部以现有物品与可用容量为限。</value></data>
@@ -278,13 +278,17 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="DeviceOutsideCoverage" xml:space="preserve"><value>未被集灵塔覆盖</value></data>
   <data name="DeviceOutputMismatch" xml:space="preserve"><value>输出槽还留有其他产物，请先取出。</value></data>
   <data name="DeviceOutputSpace" xml:space="preserve"><value>输出槽剩余空间不足以容纳下一批。</value></data>
-  <data name="DeviceNeedsInputs" xml:space="preserve"><value>在「投料」页补齐本批材料。</value></data>
-  <data name="DeviceStatusWorkingHint"><value>设备正在加工，进度见下方。</value></data>
-  <data name="DeviceCurrentRecipe"><value>当前配方</value></data>
-  <data name="DeviceInputRatio"><value>已投 {0}/{1}</value></data>
-  <data name="DeviceOtherMaterials"><value>另有 {0} 种材料</value></data>
-  <data name="DeviceReadyStock"><value>可取出 ×{0}</value></data>
-  <data name="DeviceBackpackStock"><value>背包 ×{0}</value></data>
+  <data name="DeviceMaterials"><value>材料</value></data>
+  <data name="DeviceMaterialInSlot"><value>槽内</value></data>
+  <data name="DeviceMaterialInBag"><value>背包</value></data>
+  <data name="DeviceMaterialToLoad"><value>本次</value></data>
+  <data name="DeviceFeedQuantity"><value>{0} 份</value></data>
+  <data name="DeviceMaxFeed"><value>最多</value></data>
+  <data name="DeviceCompleteBatch"><value>补齐本批</value></data>
+  <data name="DeviceFedBatches"><value>已投料 {0} 份</value></data>
+  <data name="DeviceFeedMissing"><value>背包材料不足</value></data>
+  <data name="DeviceFeedFull"><value>槽内空间不足</value></data>
+  <data name="DeviceProductionPlan"><value>生产计划</value></data>
   <data name="DeviceManagement"><value>设备管理</value></data>
   <data name="DevicePausedHint" xml:space="preserve"><value>指定批次已结束，可设置新批次或持续生产。</value></data>
   <data name="DeviceOutputStock" xml:space="preserve"><value>{0} × {1}</value></data>
@@ -293,7 +297,7 @@ A / D 调整横向路线，W / S 加速或减速。
   <data name="DeviceInputKinds" xml:space="preserve"><value>{0} 种材料</value></data>
   <data name="DeviceApplyBatch" xml:space="preserve"><value>指定批数</value></data>
   <data name="DeviceDurability" xml:space="preserve"><value>耐久 {0:0.#} / {1:0.#}</value></data>
-  <data name="DeviceOutputTaken" xml:space="preserve"><value>已取出产物 ×{0}</value></data>
+  <data name="DeviceOutputQuantity"><value>×{0}</value></data>
   <data name="DeviceMapStatus" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="DevicePowerWaitingHint"><value>已在集灵塔覆盖内，等待区域分配灵力。</value></data>
   <data name="DeviceBatchProgress"><value>{0:0.0} / {1:0.0} 秒</value></data>

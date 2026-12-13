@@ -245,6 +245,65 @@ public sealed class DawnSimulationTests
     }
 
     [TestMethod, TestCategory("CI")]
+    public void ManualFeedQueuesFourBatchesAndKeepsThemAfterReload()
+    {
+        var s = Create();
+        const string recipeId = "dawn.recipe.fuel_ingot";
+        Place(s, "dawn.device.furnace", "f", 0, 0);
+        Assert.IsTrue(s.TrySetRecipe("f", recipeId).Success);
+        Give(s, "dawn.copper_ore", 8);
+        Give(s, "dawn.wood", 4);
+        Assert.AreEqual(4L, s.AvailableManualFeedBatches(s.State.Devices["f"], Catalog().Recipes[recipeId]));
+
+        Assert.AreEqual(4L, s.TryFeedDeviceBatches("f", recipeId, 4).Amount);
+        Assert.AreEqual(0L, s.Inventory.Count("dawn.copper_ore"));
+        Assert.AreEqual(0L, s.Inventory.Count("dawn.wood"));
+        var loaded = Create();
+        loaded.RestoreState(s.CaptureState());
+        Assert.AreEqual(8L, loaded.State.Devices["f"].Inputs["dawn.copper_ore"].Amount);
+        Assert.AreEqual(4L, loaded.State.Devices["f"].Inputs["dawn.wood"].Amount);
+
+        loaded.Advance(16);
+        Assert.AreEqual(4L, loaded.TryTakeOutput("f").Amount);
+        Assert.AreEqual(4L, loaded.Inventory.Count("dawn.copper_ingot"));
+        Assert.AreEqual(0L, loaded.State.Devices["f"].Output.Amount);
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void InvalidManualFeedLeavesBothInventoryAndPortsUnchanged()
+    {
+        var s = Create();
+        const string recipeId = "dawn.recipe.fuel_ingot";
+        Place(s, "dawn.device.furnace", "f", 0, 0);
+        Assert.IsTrue(s.TrySetRecipe("f", recipeId).Success);
+        Give(s, "dawn.copper_ore", 8);
+        Give(s, "dawn.wood", 3);
+        string before = Json(s);
+
+        Assert.AreEqual("missing_material", s.TryFeedDeviceBatches("f", recipeId, 4).Code);
+        Assert.AreEqual("port_full", s.TryFeedDeviceBatches("f", recipeId, long.MaxValue).Code);
+        Assert.AreEqual("invalid_recipe", s.TryFeedDeviceBatches("f", "dawn.recipe.spirit_ingot", 1).Code);
+        Assert.AreEqual(before, Json(s));
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void ManualFeedCanCompleteAPartialBatchWithoutTakingAnAlreadyLoadedMaterial()
+    {
+        var s = Create();
+        const string recipeId = "dawn.recipe.fuel_ingot";
+        Place(s, "dawn.device.furnace", "f", 0, 0);
+        Assert.IsTrue(s.TrySetRecipe("f", recipeId).Success);
+        Give(s, "dawn.copper_ore", 2);
+        Assert.IsTrue(s.TryFeedDevice("f", "dawn.copper_ore", 2).Success);
+        Give(s, "dawn.wood", 1);
+
+        Assert.IsTrue(s.TryFeedDeviceBatches("f", recipeId, 1, completePartialBatch: true).Success);
+        Assert.AreEqual(2L, s.State.Devices["f"].Inputs["dawn.copper_ore"].Amount);
+        Assert.AreEqual(1L, s.State.Devices["f"].Inputs["dawn.wood"].Amount);
+        Assert.AreEqual(0L, s.Inventory.Count("dawn.wood"));
+    }
+
+    [TestMethod, TestCategory("CI")]
     public void ReducingLimitedCountDoesNotCancelAlreadyStartedBatch()
     {
         var s = Create();
