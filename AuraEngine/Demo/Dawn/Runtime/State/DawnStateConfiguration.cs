@@ -32,7 +32,29 @@ internal static class DawnStateConfiguration
             };
             result.Add(node.Id, node);
         }
+        var wood = result["dawn.resource.wood.01"];
+        foreach (var tree in DawnTrees.Placements.Values)
+        {
+            result.Add(tree.Id, new DawnResourceNodeState
+            {
+                Id = tree.Id, ItemId = wood.ItemId, RegionId = DawnMapAnchors.RegionAt(tree.X, tree.Y),
+                X = tree.X, Y = tree.Y, MaxAmount = wood.MaxAmount, Remaining = wood.MaxAmount,
+                YieldPerGather = wood.YieldPerGather, RespawnDelaySeconds = wood.RespawnDelaySeconds
+            });
+        }
         return result;
+    }
+
+    internal static void UpgradeTreeResources(DawnPlaythroughState state, DawnCatalog catalog)
+    {
+        if (state.SaveVersion != 1 || state.ResourceNodes is null) return;
+        var baseline = ResourceBaseline(catalog);
+        foreach (var id in DawnTrees.Placements.Keys)
+        {
+            if (!state.ResourceNodes.TryAdd(id, baseline[id]))
+                throw new InvalidDataException("Legacy resource snapshot contains a tree from a newer save version.");
+        }
+        state.SaveVersion = DawnPlaythroughState.CurrentSaveVersion;
     }
 
     internal static Dictionary<string, double> EnemyMaxHP(DawnCatalog catalog) => Rows(catalog, "enemies.csv").ToDictionary(r => r["id"], r => Number(r["hp"]), StringComparer.Ordinal);

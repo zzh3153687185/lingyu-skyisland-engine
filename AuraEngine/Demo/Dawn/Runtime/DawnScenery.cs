@@ -12,16 +12,13 @@ public readonly record struct DawnSceneryProp(
 /// A small, hand-composed set of landmark frames. WorldArt may render these as transient props;
 /// this class never attaches itself to a session, creates resources, or modifies the map.
 /// Hide a prop when OverlapsFootprint finds a player-built device, and reserve resource points
-/// even while their nodes are depleted. Decorative trees/flowers are not harvest targets.
+/// even while their nodes are depleted. Harvestable trees are registered separately.
 /// </summary>
 public static class DawnScenery
 {
     private static readonly DawnSceneryProp[] Candidates =
     {
         // An asymmetric frame around the opening: leave the book, elder, door and exit in light.
-        Tree("cave.west",-26.5,-11,2.4f,3.8f),
-        Tree("cave.north",-23,-18,2.3f,3.6f),
-        Tree("cave.east",-12.5,-16.5,2.2f,3.5f),
         Small("cave.moss.01","over_grass1.png",-24,-15.4,.8f,.5f),
         Small("cave.moss.02","over_grass0.png",-22.7,-16.3,.8f,.5f),
 
@@ -50,10 +47,6 @@ public static class DawnScenery
         // Group the opening's vegetation around three open glades: a low bank
         // to the west, a tall border to the northeast and an understory south.
         // The route, all resource nodes and the entrance remain unobstructed.
-        Tree("cave.grove.north.01",-10,-17.5,2.6f,4.0f),
-        Tree("cave.grove.north.02",-8,-15.5,2.3f,3.7f),
-        Tree("cave.grove.west.01",-28,-7.5,2.45f,3.8f),
-        Tree("cave.grove.west.02",-27,-4.2,2.25f,3.55f),
         Small("cave.bank.01","veg_fern_a.png",-25.6,-7.2,2.0f,1.3f),
         Small("cave.bank.02","over_grass1.png",-25.9,-5.5,1.5f,1.05f),
         Small("cave.bank.03","veg_shrub_b.png",-23.4,-4.5,1.65f,1.2f),
@@ -71,19 +64,13 @@ public static class DawnScenery
         Small("trail.understory.02","over_grass1.png",-7.1,-9.1,1.15f,.8f),
         Small("trail.understory.03","over_grass0.png",-5.5,-10.4,1.45f,.95f),
 
-        // A grove off the left edge of the home clearing, not random trees across the work yard.
-        Tree("home.grove.01",-16,3,2.5f,3.8f),
-        Tree("home.grove.02",-16,7,2.2f,3.6f),
-        Tree("home.grove.03",-13,10,2.4f,3.7f),
+        // Understory at the left edge of the home clearing.
         Small("home.understory.01","veg_fern_a.png",-15,8,.9f,.6f),
         Small("home.understory.02","over_grass0.png",-14,9.6,.8f,.5f),
         Small("home.flowers.01","over_flower_blue.png",-13.7,5.8,.65f,.65f),
         Small("home.flowers.02","over_flower_blue.png",-14.4,6.4,.55f,.55f),
 
         // The spring's north bank frames the reserved, empty production apron to its south.
-        Tree("spring.grove.01",-1,-15,2.3f,3.6f),
-        Tree("spring.grove.02",3,-16,2.5f,3.8f),
-        Tree("spring.grove.03",5,-17,2.2f,3.5f),
         Small("spring.bank.01","veg_reed_e.png",3.8,-14.2,.9f,.55f),
         Small("spring.flowers.01","over_flower_blue.png",.3,-13.5,.65f,.65f),
         Small("spring.flowers.02","over_flower_pink.png",1,-14,.55f,.55f),
@@ -99,12 +86,7 @@ public static class DawnScenery
         // MatchesExistingCollision documents the correspondence; never add another collider.
         new("dawn.scenery.ridge.cover.north","Textures/over_gravel1.png",65,-3,2.4f,1.8f,true),
         new("dawn.scenery.ridge.cover.south","Textures/over_gravel0.png",70,3,2.4f,1.8f,true),
-        Tree("ridge.north.01",63,-6,2.3f,3.6f),
-        Tree("ridge.north.02",72,-6,2.5f,3.8f),
 
-        // Two distant silhouettes leave the arrival gateway and walkable ending scene legible.
-        Tree("arrival.west",141,-6,2.4f,3.8f),
-        Tree("arrival.east",159,5,2.4f,3.7f),
         Small("arrival.flowers.01","over_flower_yellow.png",144,-4,.65f,.65f)
     };
 
@@ -122,9 +104,6 @@ public static class DawnScenery
     };
 
     public static IReadOnlyList<DawnSceneryProp> Props { get; } = Array.AsReadOnly(CreateProps());
-
-    private static DawnSceneryProp Tree(string id,double x,double y,float width,float height)
-        => new("dawn.scenery."+id,"Textures/over_oak_tree.png",x,y,width,height);
 
     private static DawnSceneryProp Small(string id,string texture,double x,double y,float width,float height)
         => new("dawn.scenery."+id,

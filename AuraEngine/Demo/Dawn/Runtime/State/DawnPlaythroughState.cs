@@ -6,14 +6,15 @@ namespace AuraEngine.Demo.Dawn.Runtime.State;
 
 public sealed class DawnPlaythroughState
 {
-    public int SaveVersion { get; set; } = 1;
+    internal const int CurrentSaveVersion = 2;
+    public int SaveVersion { get; set; } = CurrentSaveVersion;
     public string DemoVersion { get; set; } = DawnCatalog.Version;
     public string RunKind { get; set; } = "normal";
     public bool IsFixture { get; set; }
     public string CheckpointId { get; set; } = "dawn.new_game";
     public string SessionId { get; set; } = Guid.NewGuid().ToString("N");
     public string SaveId { get; set; } = Guid.NewGuid().ToString("N");
-    // Legacy copies keep their generated terrain and can still be opened in the previous build.
+    // Legacy copies keep their generated terrain when opened in a newer build.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool SouthQuarry { get; set; }
     public int Seed { get; set; } = 73091;

@@ -1,3 +1,4 @@
+using AuraEngine.Demo.Dawn.Runtime;
 using AuraEngine.Demo.Dawn.Runtime.State;
 using AuraEngine.Demo.Dawn.Simulation;
 using System.Text.Json;
@@ -59,7 +60,7 @@ public sealed class DawnSaveStateTests
         Assert.AreEqual(deviceCount, state.Simulation.Devices.Count);
         Assert.AreEqual(expectedPoints, state.Simulation.TechPoints);
         Assert.AreEqual(24, state.Simulation.Inventory.Slots.Count);
-        Assert.AreEqual(24, state.ResourceNodes.Count);
+        Assert.AreEqual(40, state.ResourceNodes.Count);
         Assert.AreEqual(4, state.EnemyStates.Count);
         Assert.IsTrue(state.ResourceNodes.Values.All(n => n.Remaining == n.MaxAmount && n.RespawnSeconds == 0));
         Assert.AreEqual(deviceCount >= 4 ? 100.0 : 0.0, state.Simulation.EnergyPools["dawn.main"].Stored);
@@ -155,6 +156,62 @@ public sealed class DawnSaveStateTests
         Assert.IsFalse(File.Exists(store.TempPath));
         File.WriteAllText(store.TempPath, "{interrupted temporary write");
         Assert.AreEqual(75.0, store.Load().PlayerHP, "An incomplete temp file must never replace a valid main file during load.");
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void PreviousSaveAddsSceneryTreesAndKeepsExistingGatherProgress()
+    {
+        var catalog = Catalog();
+        using var temp = new TempSave();
+        var store = new DawnSaveStore(temp.SavePath, catalog);
+        var state = DawnCheckpoints.CreateNormal(catalog);
+        var oldTree = state.ResourceNodes["dawn.resource.wood.01"];
+        oldTree.Remaining = 0;
+        oldTree.RespawnSeconds = 12;
+        var legacy = JsonSerializer.SerializeToNode(state)!.AsObject();
+        legacy["SaveVersion"] = 1;
+        var legacyResources = legacy["ResourceNodes"]!.AsObject();
+        foreach (string id in DawnTrees.Placements.Keys) legacyResources.Remove(id);
+        string original = legacy.ToJsonString();
+        File.WriteAllText(temp.SavePath, original);
+
+        var upgraded = store.Load();
+        Assert.AreEqual(original, File.ReadAllText(temp.SavePath));
+        Assert.AreEqual(DawnPlaythroughState.CurrentSaveVersion, upgraded.SaveVersion);
+        Assert.AreEqual(state.SaveId, upgraded.SaveId);
+        Assert.AreEqual(0L, upgraded.ResourceNodes[oldTree.Id].Remaining);
+        Assert.AreEqual(12d, upgraded.ResourceNodes[oldTree.Id].RespawnSeconds);
+        var addedTree = upgraded.ResourceNodes["dawn.resource.tree.home.grove.01"];
+        Assert.AreEqual(oldTree.MaxAmount, addedTree.Remaining);
+
+        addedTree.Remaining -= addedTree.YieldPerGather;
+        store.Save(upgraded);
+        Assert.AreEqual(original, File.ReadAllText(store.BackupPath));
+        Assert.AreEqual(addedTree.Remaining, store.Load().ResourceNodes[addedTree.Id].Remaining);
+    }
+
+    [TestMethod, TestCategory("CI")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void UpgradeDoesNotRestoreMissingNodesInDamagedSaves(bool legacy)
+    {
+        var catalog = Catalog();
+        using var temp = new TempSave();
+        var state = JsonSerializer.SerializeToNode(DawnCheckpoints.CreateNormal(catalog))!.AsObject();
+        var nodes = state["ResourceNodes"]!.AsObject();
+        if (legacy)
+        {
+            state["SaveVersion"] = 1;
+            foreach (string id in DawnTrees.Placements.Keys) nodes.Remove(id);
+            nodes.Remove("dawn.resource.wood.01");
+        }
+        else nodes.Remove("dawn.resource.tree.home.grove.01");
+        string damaged = state.ToJsonString();
+        File.WriteAllText(temp.SavePath, damaged);
+
+        var store = new DawnSaveStore(temp.SavePath, catalog);
+        Assert.ThrowsException<InvalidDataException>(() => store.Load());
+        Assert.AreEqual(damaged, File.ReadAllText(temp.SavePath));
     }
 
     [TestMethod, TestCategory("CI")]
