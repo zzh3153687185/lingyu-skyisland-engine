@@ -47,7 +47,7 @@ public sealed class DawnObjectiveHintsTests
 
         sim.State.UnlockedTech.Add("dawn.tech.fire");
         var output = sim.State.Devices["home.furnace"].Output;
-        output.Add("dawn.copper_ingot", 1);
+        output.Add("dawn.copper_ingot", 1, DawnMaterialTrace.None);
         Assert.AreEqual(DawnText.Get("Objective_TakeOutput"), Next().Text);
     }
 }
