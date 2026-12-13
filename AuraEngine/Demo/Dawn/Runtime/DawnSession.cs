@@ -321,7 +321,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _audio.Play(DawnAudioCue.Harvest);Toast(DawnText.Format("Gathered",_catalog.Items[node.ItemId].Name,amount),success:true);
     }
     private bool IsResourceAvailable(DawnResourceNodeState node)
-        => node.Remaining > 0 && !DawnTrees.CoveredByDevice(node.Id, _sim.State.Devices.Values, _catalog);
+        => node.Remaining > 0 && !DawnScenery.ResourceCoveredByDevice(node.Id, _sim.State.Devices.Values, _catalog);
 
     private DawnResourceNodeState? FindGatherNode(vec2 mouse)
         => _save.ResourceNodes.Values

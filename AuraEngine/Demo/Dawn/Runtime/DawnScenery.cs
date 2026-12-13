@@ -1,5 +1,7 @@
+using AuraEngine.Demo.Dawn.Simulation;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace AuraEngine.Demo.Dawn.Runtime;
 
@@ -12,7 +14,7 @@ public readonly record struct DawnSceneryProp(
 /// A small, hand-composed set of landmark frames. WorldArt may render these as transient props;
 /// this class never attaches itself to a session, creates resources, or modifies the map.
 /// Hide a prop when OverlapsFootprint finds a player-built device, and reserve resource points
-/// even while their nodes are depleted. Harvestable trees are registered separately.
+/// even while their nodes are depleted. Harvestable plants are registered separately.
 /// </summary>
 public static class DawnScenery
 {
@@ -67,12 +69,9 @@ public static class DawnScenery
         // Understory at the left edge of the home clearing.
         Small("home.understory.01","veg_fern_a.png",-15,8,.9f,.6f),
         Small("home.understory.02","over_grass0.png",-14,9.6,.8f,.5f),
-        Small("home.flowers.01","over_flower_blue.png",-13.7,5.8,.65f,.65f),
-        Small("home.flowers.02","over_flower_blue.png",-14.4,6.4,.55f,.55f),
 
         // The spring's north bank frames the reserved, empty production apron to its south.
         Small("spring.bank.01","veg_reed_e.png",3.8,-14.2,.9f,.55f),
-        Small("spring.flowers.01","over_flower_blue.png",.3,-13.5,.65f,.65f),
         Small("spring.flowers.02","over_flower_pink.png",1,-14,.55f,.55f),
 
         // Small outer anchors keep the departure apron open and point along the cliff edge.
@@ -80,7 +79,6 @@ public static class DawnScenery
         Small("takeoff.stone.02","over_gravel0.png",24,7.5,.85f,.65f),
         Small("relic.stone.01","over_gravel1.png",13,-21,1.1f,.8f),
         Small("relic.stone.02","over_gravel0.png",23,-16,.9f,.65f),
-        Small("relic.flowers.01","over_flower_blue.png",22,-18.5,.65f,.65f),
 
         // These two rocks visualize the boulders already present in DawnMap.Walkable.
         // MatchesExistingCollision documents the correspondence; never add another collider.
@@ -104,6 +102,19 @@ public static class DawnScenery
     };
 
     public static IReadOnlyList<DawnSceneryProp> Props { get; } = Array.AsReadOnly(CreateProps());
+
+    internal static bool TryGetResourcePlacement(string id, out DawnSceneryProp placement)
+        => DawnTrees.Placements.TryGetValue(id, out placement) || DawnHerbs.Placements.TryGetValue(id, out placement);
+
+    internal static bool ResourceCoveredByDevice(string id, IEnumerable<DawnDeviceState> devices, DawnCatalog catalog)
+    {
+        if (!TryGetResourcePlacement(id, out var plant)) return false;
+        return devices.Any(device =>
+        {
+            var type = catalog.Devices[device.TypeId];
+            return OverlapsFootprint(plant, device.X, device.Y, type.Width, type.Height);
+        });
+    }
 
     private static DawnSceneryProp Small(string id,string texture,double x,double y,float width,float height)
         => new("dawn.scenery."+id,

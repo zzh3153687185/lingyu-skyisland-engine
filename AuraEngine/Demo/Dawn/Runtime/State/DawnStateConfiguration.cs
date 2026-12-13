@@ -32,27 +32,36 @@ internal static class DawnStateConfiguration
             };
             result.Add(node.Id, node);
         }
-        var wood = result["dawn.resource.wood.01"];
-        foreach (var tree in DawnTrees.Placements.Values)
-        {
-            result.Add(tree.Id, new DawnResourceNodeState
-            {
-                Id = tree.Id, ItemId = wood.ItemId, RegionId = DawnMapAnchors.RegionAt(tree.X, tree.Y),
-                X = tree.X, Y = tree.Y, MaxAmount = wood.MaxAmount, Remaining = wood.MaxAmount,
-                YieldPerGather = wood.YieldPerGather, RespawnDelaySeconds = wood.RespawnDelaySeconds
-            });
-        }
+        AddSceneryResources(result, DawnTrees.Placements.Values, result["dawn.resource.wood.01"]);
+        AddSceneryResources(result, DawnHerbs.Placements.Values, result["dawn.resource.herb.01"]);
         return result;
     }
 
-    internal static void UpgradeTreeResources(DawnPlaythroughState state, DawnCatalog catalog)
+    private static void AddSceneryResources(Dictionary<string, DawnResourceNodeState> resources,
+        IEnumerable<DawnSceneryProp> placements, DawnResourceNodeState template)
     {
-        if (state.SaveVersion != 1 || state.ResourceNodes is null) return;
+        foreach (var placement in placements)
+        {
+            resources.Add(placement.Id, new DawnResourceNodeState
+            {
+                Id = placement.Id, ItemId = template.ItemId, RegionId = DawnMapAnchors.RegionAt(placement.X, placement.Y),
+                X = placement.X, Y = placement.Y, MaxAmount = template.MaxAmount, Remaining = template.MaxAmount,
+                YieldPerGather = template.YieldPerGather, RespawnDelaySeconds = template.RespawnDelaySeconds
+            });
+        }
+    }
+
+    internal static void UpgradeSceneryResources(DawnPlaythroughState state, DawnCatalog catalog)
+    {
+        if (state.SaveVersion is not (1 or 2) || state.ResourceNodes is null) return;
         var baseline = ResourceBaseline(catalog);
-        foreach (var id in DawnTrees.Placements.Keys)
+        var added = state.SaveVersion == 1
+            ? DawnTrees.Placements.Keys.Concat(DawnHerbs.Placements.Keys)
+            : DawnHerbs.Placements.Keys;
+        foreach (string id in added)
         {
             if (!state.ResourceNodes.TryAdd(id, baseline[id]))
-                throw new InvalidDataException("Legacy resource snapshot contains a tree from a newer save version.");
+                throw new InvalidDataException("Legacy resource snapshot contains a plant from a newer save version.");
         }
         state.SaveVersion = DawnPlaythroughState.CurrentSaveVersion;
     }

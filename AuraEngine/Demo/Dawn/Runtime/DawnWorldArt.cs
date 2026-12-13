@@ -104,14 +104,19 @@ public sealed partial class DawnSession
             {
                 // Keep the sealed door and talisman clear of small decorative props.
                 if(DawnScenery.OverlapsPoint(scenery,-23,-12,1.6)||DawnScenery.OverlapsPoint(scenery,-26,-12,1.6))continue;
-                // Understory can remain under the same trees after they become resources.
-                if(session._save.ResourceNodes.Values.Any(n=>!DawnTrees.Placements.ContainsKey(n.Id)&&DawnScenery.OverlapsPoint(scenery,n.X,n.Y)))continue;
+                // Understory can remain around plants that were previously scenery.
+                if(session._save.ResourceNodes.Values.Any(n=>!DawnScenery.TryGetResourcePlacement(n.Id,out _)&&DawnScenery.OverlapsPoint(scenery,n.X,n.Y)))continue;
                 if(session._sim.State.Devices.Values.Any(d=>DawnScenery.OverlapsFootprint(scenery,d.X,d.Y,session._catalog.Devices[d.TypeId].Width,session._catalog.Devices[d.TypeId].Height)))continue;
                 Prop(scenery.Id,scenery.Texture,scenery.X,scenery.Y,scenery.Width,scenery.Height);
             }
             foreach(var node in session._save.ResourceNodes.Values)
             {
                 if(!session.IsResourceAvailable(node))continue;
+                if(DawnHerbs.Placements.TryGetValue(node.Id,out var herb))
+                {
+                    Prop(node.Id,herb.Texture,node.X,node.Y,herb.Width,herb.Height);
+                    continue;
+                }
                 if(node.ItemId==DawnTrees.WoodItemId)
                 {
                     var (width,height)=DawnTrees.Size(node.Id);
@@ -122,7 +127,7 @@ public sealed partial class DawnSession
                 {
                     "dawn.stone"=>"Textures/item_gravel.png",
                     "dawn.copper_ore"=>"Demo/Dawn/Art/copper-ore-v1.png",
-                    "dawn.herb"=>"Textures/over_flower_blue.png",
+                    DawnHerbs.ItemId=>DawnHerbs.Texture,
                     "dawn.spirit_crystal"=>"Demo/Dawn/Art/spirit-crystal-v1.png",
                     _=>"Textures/over_flower_red.png"
                 };

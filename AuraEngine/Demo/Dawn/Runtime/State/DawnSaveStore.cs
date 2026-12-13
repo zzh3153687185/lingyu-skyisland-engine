@@ -96,7 +96,7 @@ public sealed class DawnSaveStore
             foreach (string field in new[] { "SaveVersion", "DemoVersion", "RunKind", "CheckpointId", "SessionId", "SaveId", "Seed", "Simulation", "RegionId", "PlayerX", "PlayerY", "PlayerHP", "GameSeconds", "ResourceNodes", "EnemyStates" })
                 if (!document.RootElement.TryGetProperty(field, out _)) throw new InvalidDataException("Required save field is missing: " + field);
             var state = JsonSerializer.Deserialize<DawnPlaythroughState>(json, JsonOptions) ?? throw new InvalidDataException("Dawn save is null.");
-            DawnStateConfiguration.UpgradeTreeResources(state, this._catalog);
+            DawnStateConfiguration.UpgradeSceneryResources(state, this._catalog);
             DawnPlaythroughValidator.Validate(state, this._catalog);
             return state;
         }

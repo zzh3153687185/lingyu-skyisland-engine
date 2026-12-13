@@ -80,8 +80,30 @@ public sealed class DawnGatherActionTests
         var catalog = Catalog();
         const string id = "dawn.resource.tree.home.grove.01";
         var furnace = new DawnDeviceState { TypeId = "dawn.device.furnace", X = -16, Y = 3 };
-        Assert.IsTrue(DawnTrees.CoveredByDevice(id, new[] { furnace }, catalog));
-        Assert.IsFalse(DawnTrees.CoveredByDevice(id, Array.Empty<DawnDeviceState>(), catalog));
+        Assert.IsTrue(DawnScenery.ResourceCoveredByDevice(id, new[] { furnace }, catalog));
+        Assert.IsFalse(DawnScenery.ResourceCoveredByDevice(id, Array.Empty<DawnDeviceState>(), catalog));
+    }
+
+    [TestMethod]
+    public void BlueFlowersYieldTheSameHerbsAsExistingNodes()
+    {
+        var catalog = Catalog();
+        var state = DawnCheckpoints.CreateNormal(catalog);
+        var template = state.ResourceNodes["dawn.resource.herb.01"];
+        Assert.AreEqual(7, state.ResourceNodes.Values.Count(node => node.ItemId == DawnHerbs.ItemId));
+        Assert.IsFalse(DawnScenery.Props.Any(prop => prop.Texture == DawnHerbs.Texture));
+        var simulation = new DawnSimulation(catalog, new DawnInventory(catalog), state.Simulation);
+        foreach (string id in DawnHerbs.Placements.Keys)
+        {
+            var node = state.ResourceNodes[id];
+            Assert.AreEqual(template.MaxAmount, node.MaxAmount);
+            Assert.AreEqual(template.RespawnDelaySeconds, node.RespawnDelaySeconds);
+            string? target = id;
+            var (result, amount) = DawnGatherAction.Attempt(simulation, node, ref target);
+            Assert.IsTrue(result.Success);
+            Assert.AreEqual(template.YieldPerGather, amount);
+        }
+        Assert.AreEqual(4L, simulation.Inventory.Count(DawnHerbs.ItemId));
     }
 
     [TestMethod]

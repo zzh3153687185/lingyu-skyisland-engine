@@ -60,7 +60,7 @@ public sealed class DawnSaveStateTests
         Assert.AreEqual(deviceCount, state.Simulation.Devices.Count);
         Assert.AreEqual(expectedPoints, state.Simulation.TechPoints);
         Assert.AreEqual(24, state.Simulation.Inventory.Slots.Count);
-        Assert.AreEqual(40, state.ResourceNodes.Count);
+        Assert.AreEqual(44, state.ResourceNodes.Count);
         Assert.AreEqual(4, state.EnemyStates.Count);
         Assert.IsTrue(state.ResourceNodes.Values.All(n => n.Remaining == n.MaxAmount && n.RespawnSeconds == 0));
         Assert.AreEqual(deviceCount >= 4 ? 100.0 : 0.0, state.Simulation.EnergyPools["dawn.main"].Stored);
@@ -171,7 +171,7 @@ public sealed class DawnSaveStateTests
         var legacy = JsonSerializer.SerializeToNode(state)!.AsObject();
         legacy["SaveVersion"] = 1;
         var legacyResources = legacy["ResourceNodes"]!.AsObject();
-        foreach (string id in DawnTrees.Placements.Keys) legacyResources.Remove(id);
+        foreach (string id in DawnTrees.Placements.Keys.Concat(DawnHerbs.Placements.Keys)) legacyResources.Remove(id);
         string original = legacy.ToJsonString();
         File.WriteAllText(temp.SavePath, original);
 
@@ -191,6 +191,30 @@ public sealed class DawnSaveStateTests
     }
 
     [TestMethod, TestCategory("CI")]
+    public void VersionTwoSaveKeepsTreeAndHerbProgressWhileAddingBlueFlowers()
+    {
+        var catalog = Catalog();
+        using var temp = new TempSave();
+        var state = DawnCheckpoints.CreateNormal(catalog);
+        const string treeId = "dawn.resource.tree.home.grove.01";
+        const string herbId = "dawn.resource.herb.01";
+        state.ResourceNodes[treeId].Remaining = 7;
+        state.ResourceNodes[herbId].Remaining = 0;
+        state.ResourceNodes[herbId].RespawnSeconds = 21;
+        var legacy = JsonSerializer.SerializeToNode(state)!.AsObject();
+        legacy["SaveVersion"] = 2;
+        foreach (string id in DawnHerbs.Placements.Keys) legacy["ResourceNodes"]!.AsObject().Remove(id);
+        File.WriteAllText(temp.SavePath, legacy.ToJsonString());
+
+        var loaded = new DawnSaveStore(temp.SavePath, catalog).Load();
+        Assert.AreEqual(DawnPlaythroughState.CurrentSaveVersion, loaded.SaveVersion);
+        Assert.AreEqual(7L, loaded.ResourceNodes[treeId].Remaining);
+        Assert.AreEqual(0L, loaded.ResourceNodes[herbId].Remaining);
+        Assert.AreEqual(21d, loaded.ResourceNodes[herbId].RespawnSeconds);
+        Assert.IsTrue(DawnHerbs.Placements.Keys.All(id => loaded.ResourceNodes[id].Remaining == 6));
+    }
+
+    [TestMethod, TestCategory("CI")]
     [DataRow(true)]
     [DataRow(false)]
     public void UpgradeDoesNotRestoreMissingNodesInDamagedSaves(bool legacy)
@@ -202,10 +226,10 @@ public sealed class DawnSaveStateTests
         if (legacy)
         {
             state["SaveVersion"] = 1;
-            foreach (string id in DawnTrees.Placements.Keys) nodes.Remove(id);
+            foreach (string id in DawnTrees.Placements.Keys.Concat(DawnHerbs.Placements.Keys)) nodes.Remove(id);
             nodes.Remove("dawn.resource.wood.01");
         }
-        else nodes.Remove("dawn.resource.tree.home.grove.01");
+        else nodes.Remove("dawn.resource.herb.home.flowers.01");
         string damaged = state.ToJsonString();
         File.WriteAllText(temp.SavePath, damaged);
 

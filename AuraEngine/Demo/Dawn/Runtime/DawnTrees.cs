@@ -1,4 +1,3 @@
-using AuraEngine.Demo.Dawn.Simulation;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -40,14 +39,4 @@ internal static class DawnTrees
     internal static (float Width, float Height) Size(string id)
         => Placements.TryGetValue(id, out var tree) ? (tree.Width, tree.Height) : (2f, 3f);
 
-    // Preserve the existing behavior when a device occupies a former scenery location.
-    internal static bool CoveredByDevice(string id, IEnumerable<DawnDeviceState> devices, DawnCatalog catalog)
-    {
-        if (!Placements.TryGetValue(id, out var tree)) return false;
-        return devices.Any(device =>
-        {
-            var type = catalog.Devices[device.TypeId];
-            return DawnScenery.OverlapsFootprint(tree, device.X, device.Y, type.Width, type.Height);
-        });
-    }
 }

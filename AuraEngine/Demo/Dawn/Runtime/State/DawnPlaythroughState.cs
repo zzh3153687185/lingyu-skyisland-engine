@@ -6,7 +6,7 @@ namespace AuraEngine.Demo.Dawn.Runtime.State;
 
 public sealed class DawnPlaythroughState
 {
-    internal const int CurrentSaveVersion = 2;
+    internal const int CurrentSaveVersion = 3;
     public int SaveVersion { get; set; } = CurrentSaveVersion;
     public string DemoVersion { get; set; } = DawnCatalog.Version;
     public string RunKind { get; set; } = "normal";
