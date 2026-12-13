@@ -36,7 +36,7 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         [JsonIgnore]
         public vec2 SpellTarget { get; set; }
         [JsonIgnore]
-        public int AttackSprite;
+        public int AttackSprite = -1;
 
         public int InventoryId { get; set; }
         public int EquipmentId { get; set; }
@@ -117,10 +117,10 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
 
     private BreakMagicTemplate template = new BreakMagicTemplate();
 
-    internal static void SetAttackSprite(IPlayerEntityData player, int direction, int frame)
+    internal static void SetAttackSprite(IPlayerEntityData player, int sprite)
     {
         if (player is PlayerEntityData data)
-            Volatile.Write(ref data.AttackSprite, frame == 0 ? 0 : direction * 5 + frame);
+            Volatile.Write(ref data.AttackSprite, sprite);
     }
 
     public override void UIUpdate(IWorldEntity self, IUIUpdateArgs args)
@@ -184,34 +184,40 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
 
         var uiData = data.UIData;
         int attackSprite = Volatile.Read(ref data.AttackSprite);
-        int poseDirection = attackSprite > 0 ? attackSprite / 5 : data.MoveDirection;
-        Texture2D rawTexture = Textures.EntityYunZhu[poseDirection];
-        uiData.UITexture = rawTexture;
-        if (attackSprite > 0)
+        if (attackSprite >= 0)
         {
-            uiData.UICoordSourceXY = new RectangleF(32f * (attackSprite % 5), 0f, 32f, 64f);
-        }
-        else if (data.Status is PlayerStatus.Idle or PlayerStatus.Digging)
-        {
-            data.MoveFrame = 0.0f;
-            uiData.UICoordSourceXY = new RectangleF(0, 0, 32, 64);
+            // Attack cells have extra horizontal room for the blade, with the same feet anchor as movement.
+            if (data.Status == PlayerStatus.Idle) data.MoveDirection = attackSprite / 4 % 4;
+            uiData.UITexture = Textures.EntityYunZhuAttack;
+            uiData.UICoordSourceXY = new RectangleF(64f * (attackSprite % 4), 64f * (attackSprite / 4), 64f, 64f);
+            uiData.UISize = new(2, 2);
         }
         else
         {
-            uiData.UICoordSourceXY = new RectangleF(32f + 32f * MathF.Floor(data.MoveFrame % 4.0f), 0f, 32f, 64f);
+            Texture2D rawTexture = Textures.EntityYunZhu[data.MoveDirection];
+            uiData.UITexture = rawTexture;
+            if (data.Status is PlayerStatus.Idle or PlayerStatus.Digging)
+            {
+                data.MoveFrame = 0.0f;
+                uiData.UICoordSourceXY = new RectangleF(0, 0, 32, 64);
+            }
+            else
+            {
+                uiData.UICoordSourceXY = new RectangleF(32f + 32f * MathF.Floor(data.MoveFrame % 4.0f), 0f, 32f, 64f);
+            }
+            if (Textures.EntityYunZhu.MipmapAtlasGenerated)
+            {
+                var atlas = Textures.EntityYunZhu.MippedAtlas;
+                uiData.UITexture = atlas.AtlasTexture;
+                uiData.UICoordSourceXY = atlas.GetXY(rawTexture, uiData.UICoordSourceXY);
+            }
+            else
+            {
+                var offlineQueue = args.OfflineRenderQueue;
+                offlineQueue.InsertTaskNoRepeat(this._atlasMipRender ??= CreateRenderTask());
+            }
+            uiData.UISize = new(1, 2);
         }
-        if (Textures.EntityYunZhu.MipmapAtlasGenerated)
-        {
-            var atlas = Textures.EntityYunZhu.MippedAtlas;
-            uiData.UITexture = atlas.AtlasTexture;
-            uiData.UICoordSourceXY = atlas.GetXY(rawTexture, uiData.UICoordSourceXY);
-        }
-        else
-        {
-            var offlineQueue = args.OfflineRenderQueue;
-            offlineQueue.InsertTaskNoRepeat(this._atlasMipRender ??= CreateRenderTask());
-        }
-        uiData.UISize = new(1, 2);
         uiData.UVAnchor = new(0.5f, 1);
         uiData.ZOffset = -0.35f;
         uiData.ZMode = ZMode.Vertical;

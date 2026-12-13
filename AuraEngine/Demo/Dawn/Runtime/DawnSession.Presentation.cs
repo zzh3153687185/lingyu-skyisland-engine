@@ -181,7 +181,6 @@ public sealed partial class DawnSession
                 }
             }
         }
-        if (_attackVisual > 0) DrawPlayerAttack();
         if(HasMouseMove)
         {
             var target=_mousePath[^1];vec2 point=Project(target.X,target.Y);

@@ -10,8 +10,7 @@ namespace AuraEngine.Demo.Dawn.Runtime;
 public sealed partial class DawnSession
 {
     private vec2 _attackDirection = vec2.UnitY;
-    private string? _attackWeapon;
-    private bool ArmedAttack => _attackWeapon is "dawn.stone_blade" or "dawn.copper_blade";
+    private DawnAttackStyle _attackStyle;
 
     private sealed class EnemyBrain
     {
@@ -35,12 +34,17 @@ public sealed partial class DawnSession
         vec2 direction=target-Position;
         if(direction.LengthSquared()>.01)_facing=direction/direction.Length();
         _attackDirection = _facing;
-        _attackWeapon = _sim.Inventory.Capture().Slots[_handSlot]?.ItemId;
+        _attackStyle = _sim.Inventory.Capture().Slots[_handSlot]?.ItemId switch
+        {
+            "dawn.copper_blade" => DawnAttackStyle.CopperBlade,
+            "dawn.stone_blade" => DawnAttackStyle.StoneBlade,
+            _ => DawnAttackStyle.Unarmed
+        };
         _attackCooldown=.45;
         _attackVisual=DawnAttackMotion.Duration;
         UpdatePlayerAttackSprite();
         _audio.Play(DawnAudioCue.Attack);
-        int damage=_attackWeapon=="dawn.copper_blade"?20:_attackWeapon=="dawn.stone_blade"?12:5;
+        int damage = _attackStyle switch { DawnAttackStyle.CopperBlade => 20, DawnAttackStyle.StoneBlade => 12, _ => 5 };
         foreach(var enemy in _save.EnemyStates.Values.Where(e=>!e.Defeated&&(onlyTargetId is null||e.Id==onlyTargetId)))
         {
             vec2 ep=new((float)enemy.X,(float)enemy.Y),delta=ep-Position;
@@ -65,8 +69,8 @@ public sealed partial class DawnSession
 
     private void UpdatePlayerAttackSprite()
     {
-        var pose = DawnAttackMotion.Sample(_attackDirection, _attackVisual, ArmedAttack);
-        PlayerEntityTemplate.SetAttackSprite(SceneData.PlayerController.Entity.Data, pose.Direction, pose.BodyFrame);
+        int sprite = DawnAttackMotion.SpriteIndex(_attackDirection, _attackVisual, _attackStyle);
+        PlayerEntityTemplate.SetAttackSprite(SceneData.PlayerController.Entity.Data, sprite);
     }
     private void UpdateEnemies(double dt)
     {
