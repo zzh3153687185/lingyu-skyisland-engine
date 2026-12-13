@@ -102,19 +102,24 @@ public sealed partial class DawnSession
             // Ancient arrays are flat ground art at their actual interaction anchors.
             foreach(var scenery in DawnScenery.Props)
             {
-                // In particular the west tree at (-26.5,-11) used to cover the
-                // talisman and approaching player. These are art-only clearings.
+                // Keep the sealed door and talisman clear of small decorative props.
                 if(DawnScenery.OverlapsPoint(scenery,-23,-12,1.6)||DawnScenery.OverlapsPoint(scenery,-26,-12,1.6))continue;
-                if(session._save.ResourceNodes.Values.Any(n=>DawnScenery.OverlapsPoint(scenery,n.X,n.Y)))continue;
+                // Understory can remain under the same trees after they become resources.
+                if(session._save.ResourceNodes.Values.Any(n=>!DawnTrees.Placements.ContainsKey(n.Id)&&DawnScenery.OverlapsPoint(scenery,n.X,n.Y)))continue;
                 if(session._sim.State.Devices.Values.Any(d=>DawnScenery.OverlapsFootprint(scenery,d.X,d.Y,session._catalog.Devices[d.TypeId].Width,session._catalog.Devices[d.TypeId].Height)))continue;
                 Prop(scenery.Id,scenery.Texture,scenery.X,scenery.Y,scenery.Width,scenery.Height);
             }
             foreach(var node in session._save.ResourceNodes.Values)
             {
-                if(node.Remaining<=0)continue;
+                if(!session.IsResourceAvailable(node))continue;
+                if(node.ItemId==DawnTrees.WoodItemId)
+                {
+                    var (width,height)=DawnTrees.Size(node.Id);
+                    Prop(node.Id,DawnTrees.Texture,node.X,node.Y,width,height);
+                    continue;
+                }
                 string tex=node.ItemId switch
                 {
-                    "dawn.wood"=>"Textures/over_oak_tree.png",
                     "dawn.stone"=>"Textures/item_gravel.png",
                     "dawn.copper_ore"=>"Demo/Dawn/Art/copper-ore-v1.png",
                     "dawn.herb"=>"Textures/over_flower_blue.png",
@@ -125,7 +130,7 @@ public sealed partial class DawnSession
                     // A recognizable pile, cropped to opaque pixels; keep its foot and gather target unchanged.
                     Prop(node.Id,tex,node.X,node.Y,1.2f,.8f,new rect(2,7,28,18),preserveAspect:true);
                 else
-                    Prop(node.Id,tex,node.X,node.Y,node.ItemId=="dawn.wood"?2:1,node.ItemId=="dawn.wood"?3:1);
+                    Prop(node.Id,tex,node.X,node.Y,1,1);
             }
             foreach(var device in session._sim.State.Devices.Values)
             {

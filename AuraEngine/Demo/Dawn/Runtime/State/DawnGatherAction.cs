@@ -7,6 +7,15 @@ namespace AuraEngine.Demo.Dawn.Runtime.State;
 /// <summary>Shared single-gather transaction and automatic-intent handling.</summary>
 internal static class DawnGatherAction
 {
+    internal static bool HitsNode(DawnResourceNodeState node, double x, double y)
+    {
+        double dx = x - node.X, dy = y - node.Y;
+        if (dx * dx + dy * dy < 1) return true;
+        if (node.ItemId != DawnTrees.WoodItemId) return false;
+        var (width, height) = DawnTrees.Size(node.Id);
+        return Math.Abs(dx) <= width * .5 && dy >= -height && dy <= 0;
+    }
+
     internal static bool MissingTool(DawnResourceNodeState node, bool hasTool, ref string? autoTarget)
     {
         if (node.ItemId != "dawn.copper_ore" || hasTool) return false;
