@@ -26,6 +26,7 @@ public static class IdentitySettingsLib
     public static KeyIdentitySolution Cancel { get; private set; } = GenIdentity(new(KeyIdentity.Cancel, Keys.X, Keys.LeftShift));
     public static KeyIdentitySolution Alternate { get; private set; } = GenIdentity(new(KeyIdentity.Alternate, Keys.Space));
     public static KeyIdentitySolution Confirm { get; private set; } = GenIdentity(new(KeyIdentity.Confirm, Keys.Enter, Keys.Z));
+    public static KeyIdentitySolution Jump { get; private set; } = GenIdentity(new(KeyIdentity.Jump, Keys.Space));
 
     public static KeyIdentitySolution Right { get; private set; } = GenIdentity(new(KeyIdentity.Right, Keys.Right));
     public static KeyIdentitySolution Down { get; private set; } = GenIdentity(new(KeyIdentity.Down, Keys.Down));

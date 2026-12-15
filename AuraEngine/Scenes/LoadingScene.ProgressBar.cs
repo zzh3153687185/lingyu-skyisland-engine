@@ -91,6 +91,8 @@ internal sealed partial class LoadingScene
 
         private void ApplyShaders()
         {
+            if (!AssetLoadingStates.HeavyContentLoaded) return;
+
             vec2 uv = new(0.5f, 0.4f);
             var seismic = new ShaderProduction<SeismicShader>(
                 this.SceneData.ShaderManager.Create<SeismicShader>()

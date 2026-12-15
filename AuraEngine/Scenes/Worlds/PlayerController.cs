@@ -52,11 +52,11 @@ public partial class WorldScene
                 var dat = player.Entity.Data;
 
                 if (dat.MoveDirection == 1)
-                    this._centre = dat.Location + new vec2(0.3f, -0.63f);
+                    this._centre = dat.Location + new vec2(0.3f, -0.63f - dat.JumpHeight);
                 else if (dat.MoveDirection == 3)
-                    this._centre = dat.Location + new vec2(-0.3f, -0.63f);
+                    this._centre = dat.Location + new vec2(-0.3f, -0.63f - dat.JumpHeight);
                 else
-                    this._centre = dat.Location + new vec2(0f, -0.55f);
+                    this._centre = dat.Location + new vec2(0f, -0.55f - dat.JumpHeight);
 
                 this._visible = dat.Status == PlayerEntityTemplate.PlayerStatus.Idle;
             }
@@ -169,22 +169,27 @@ public partial class WorldScene
 
             var playerInventory = this._playerInventoryView!;
 
+            var settings = GlobalSettings.Instance;
             float speed = 0.04f;
-            if (GameStates.KeyInput.Hold(Keys.Right))
+            if (GameStates.KeyInput.Hold(settings.MoveRightKey) || GameStates.KeyInput.Hold(Keys.Right))
             {
                 this.Entity.Data.Location += vec2.UnitX * speed * args.TimeElapsed;
             }
-            if (GameStates.KeyInput.Hold(Keys.Left))
+            if (GameStates.KeyInput.Hold(settings.MoveLeftKey) || GameStates.KeyInput.Hold(Keys.Left))
             {
                 this.Entity.Data.Location -= vec2.UnitX * speed * args.TimeElapsed;
             }
-            if (GameStates.KeyInput.Hold(Keys.Down))
+            if (GameStates.KeyInput.Hold(settings.MoveDownKey) || GameStates.KeyInput.Hold(Keys.Down))
             {
                 this.Entity.Data.Location += vec2.UnitY * speed * args.TimeElapsed;
             }
-            if (GameStates.KeyInput.Hold(Keys.Up))
+            if (GameStates.KeyInput.Hold(settings.MoveUpKey) || GameStates.KeyInput.Hold(Keys.Up))
             {
                 this.Entity.Data.Location -= vec2.UnitY * speed * args.TimeElapsed;
+            }
+            if (GameStates.KeyInput.OnPress(settings.JumpKey) || GameStates.KeyInput.OnPress(KeyIdentity.Jump))
+            {
+                this.Entity.Data.TriggerJump();
             }
             for (int i = 0; i < _switchItemKeys.Length; i++)
             {
@@ -192,6 +197,11 @@ public partial class WorldScene
                 {
                     this.HandSlotId = i;
                 }
+            }
+            int clickedSlot = playerInventory.GetClickedSlotIndex();
+            if (clickedSlot >= 0 && clickedSlot < PlayerEntityTemplate.PlayerInventory.REAL_SLOT_COUNT)
+            {
+                this.HandSlotId = clickedSlot;
             }
             this.Entity.Data.SetHandSlot(this.SceneData.SyncInteractManager.ContainerBuffer, this.HandSlotId);
         }

@@ -18,7 +18,8 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         Idle = 0,
         Walk = 1,
         DiggingPrepare = 2,
-        Digging = 3
+        Digging = 3,
+        Jump = 4
     }
     private sealed class PlayerEntityData : InitiativeEntityData, IPlayerEntityData
     {
@@ -30,6 +31,12 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         public float MoveFrame { get; set; } = 0;
         [JsonIgnore]
         public PlayerStatus Status { get; set; } = PlayerStatus.Idle;
+        [JsonIgnore]
+        public float JumpHeight { get; set; } = 0f;
+        [JsonIgnore]
+        public float VerticalVelocity { get; set; } = 0f;
+        [JsonIgnore]
+        public bool IsJumping => this.JumpHeight > 0f || this.VerticalVelocity > 0f;
         [JsonIgnore]
         public float DiggingCountdown { get; set; }
         [JsonIgnore]
@@ -92,6 +99,14 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
             };
         } 
 
+        public void TriggerJump()
+        {
+            if (this.IsJumping || this.Status == PlayerStatus.Digging || this.Status == PlayerStatus.DiggingPrepare)
+                return;
+            this.VerticalVelocity = 0.14f;
+            this.Status = PlayerStatus.Jump;
+        }
+
         public void SetHandSlot(IContainerBuffer containerBuffer, int slotId)
         {
             this.HandSlotItemId = containerBuffer.Access<PlayerInventory>(this.InventoryId).Slots[slotId].Stored.ItemId;
@@ -121,6 +136,18 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
          
         vec2 velocity = data.Location - data.OldLocation;
         var entities = args.WorldBufferProvider.EntityBuffer;
+
+        const float gravity = 0.011f;
+        if (data.IsJumping)
+        {
+            data.JumpHeight += data.VerticalVelocity * args.TimeElapsed;
+            data.VerticalVelocity -= gravity * args.TimeElapsed;
+            if (data.JumpHeight <= 0f)
+            {
+                data.JumpHeight = 0f;
+                data.VerticalVelocity = 0f;
+            }
+        }
 
         if (data.Status == PlayerStatus.DiggingPrepare)
         {
@@ -166,11 +193,11 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
                 data.MoveFrame += args.TimeElapsed * 0.13f;
             }
             data.OldLocation = data.Location;
-            data.Status = PlayerStatus.Walk;
+            data.Status = data.IsJumping ? PlayerStatus.Jump : PlayerStatus.Walk;
         }
         else
         {
-            data.Status = PlayerStatus.Idle;
+            data.Status = data.IsJumping ? PlayerStatus.Jump : PlayerStatus.Idle;
         }
 
         var uiData = data.UIData;
@@ -180,6 +207,10 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
         {
             data.MoveFrame = 0.0f;
             uiData.UICoordSourceXY = new RectangleF(0, 0, 32, 64);
+        }
+        else if (data.Status == PlayerStatus.Jump)
+        {
+            uiData.UICoordSourceXY = new RectangleF(64f, 0f, 32f, 64f);
         }
         else
         {
@@ -197,7 +228,7 @@ public sealed class PlayerEntityTemplate : InitiativeEntityTemplate
             offlineQueue.InsertTaskNoRepeat(this._atlasMipRender ??= CreateRenderTask());
         }
         uiData.UISize = new(1, 2);
-        uiData.UVAnchor = new(0.5f, 1);
+        uiData.UVAnchor = new(0.5f, 1.0f + data.JumpHeight * 0.5f);
         uiData.ZOffset = -0.35f;
         uiData.ZMode = ZMode.Vertical;
         data.RotationDeg = 0.0f;

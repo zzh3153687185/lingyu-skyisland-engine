@@ -1,4 +1,5 @@
 ﻿using AuraEngine.Framework;
+using AuraEngine.Framework.Input;
 using AuraEngine.Framework.Objects;
 using AuraEngine.Sandbox;
 using AuraEngine.Sandbox.Entities;
@@ -39,6 +40,13 @@ public class PlayerInventoryView(IWorldEntity<IPlayerEntityData> entity) : Conta
         this.SetSlots(slots[..realSlotCount]);
         this.ExtraSlot = slots[realSlotCount];
         this._inventory = null;
+    }
+
+    public int GetClickedSlotIndex()
+    {
+        if (!MouseSystem.IsLeftClick())
+            return -1;
+        return this.GetHoveredSlotIndex();
     }
 
     public IItemSlot? ExtraSlot { get; private set; }

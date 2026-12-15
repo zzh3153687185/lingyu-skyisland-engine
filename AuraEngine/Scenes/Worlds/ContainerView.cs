@@ -253,6 +253,16 @@ public class ContainerView : AuraControl<object, IWorldSceneData>
             if (y == this.LineCount) break;
         }
     }
+    public int GetHoveredSlotIndex()
+    {
+        for (int i = this.TopLineIndex; i < this._slots.Length; i++)
+        {
+            if (this._slots[i].Hover)
+                return i;
+        }
+        return -1;
+    }
+
     public override void Update(IFrameEventArgs args)
     {
         foreach (var slot in this._slots) slot.Update(args);

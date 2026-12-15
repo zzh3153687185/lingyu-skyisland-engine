@@ -9,7 +9,8 @@ public enum KeyIdentity
 
     Cancel = 4,
     Confirm = 5,
-    Alternate = 6, 
+    Alternate = 6,
+    Jump = 7,
 
     ItemBar1 = 11,
     ItemBar2 = 12,

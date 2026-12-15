@@ -95,7 +95,7 @@ namespace AuraEngine.Utilities
                     StartInfo = new ProcessStartInfo
                     {
                         FileName = "dotnet",
-                        Arguments = "tool install -g dotnet-mgfxc",
+                        Arguments = "tool install -g dotnet-mgfxc --version 3.8.4.1",
                         RedirectStandardOutput = true,
                         RedirectStandardError = true,
                         UseShellExecute = false,
@@ -150,8 +150,17 @@ namespace AuraEngine.Utilities
             string currentHash = GetFileHash(path);
             string? previousHash = ReadPreviousHash(hashPath);
 
-            if (currentHash == previousHash)
-                return new Effect(GameStates.Global.Device, File.ReadAllBytes(outputPath));
+            if (currentHash == previousHash && File.Exists(outputPath))
+            {
+                try
+                {
+                    return new Effect(GameStates.Global.Device, File.ReadAllBytes(outputPath));
+                }
+                catch
+                {
+                    // Cached .mfgxo is invalid or from an incompatible MonoGame version; recompile below.
+                }
+            }
 
             Exception? ex = CompileShader(path, outputPath);
             if (ex != null) throw ex;

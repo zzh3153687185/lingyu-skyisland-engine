@@ -121,11 +121,33 @@ public partial class WorldScene
                 var recipeExecuter = currentRecipe.Executer;
                 var buf = this.SceneData.SyncInteractManager;
                 var inventory = buf.ContainerBuffer.Access<ItemContainer>(entityData.InventoryId);
+                IDType[] matIds = new IDType[currentRecipe.Materials.Count];
+                for (int i = 0; i < matIds.Length; i++)
+                {
+                    var mat = currentRecipe.Materials[i];
+                    IDType matId = buf.IdTable.TryGetIdForItem(mat.ItemNamespaceIdentifier);
+                    if (matId == IDType.MaxValue)
+                        return;
+
+                    long available = 0;
+                    foreach (var slot in inventory.Slots)
+                    {
+                        if (slot.Port != 0 || slot.Stored == ItemRegistery.None) continue;
+                        if (slot.Stored.ItemId != matId) continue;
+                        if (mat.Tag != null && slot.Stored.Tag != mat.Tag) continue;
+                        available += slot.Stored.Count;
+                    }
+                    if (available < mat.Count)
+                        return;
+
+                    matIds[i] = matId;
+                }
+
                 ItemRegistery[] items = new ItemRegistery[currentRecipe.Materials.Count];
                 for (int i = 0; i < items.Length; i++)
                 {
                     var mat = currentRecipe.Materials[i];
-                    items[i] = inventory.Fetch(0, buf.IdTable.GetIdForItem(mat.ItemNamespaceIdentifier), mat.Tag, mat.Count);
+                    items[i] = inventory.Fetch(0, matIds[i], mat.Tag, mat.Count);
                 }
                 foreach(var item in currentRecipe.Results)
                 {

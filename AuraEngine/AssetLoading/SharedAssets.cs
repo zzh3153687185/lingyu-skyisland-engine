@@ -1,4 +1,4 @@
-﻿using AuraEngine.Framework;
+using AuraEngine.Framework;
 using AuraEngine.Framework.Initialize;
 using AuraEngine.Framework.Render;
 using AuraEngine.Utilities;
@@ -72,8 +72,14 @@ namespace AuraEngine.AssetLoading
 
             foreach (var (type, assetAttribute) in assetContainers)
             {
-                LoadIn(Path.Combine(loader.RootDirectory, Path.Combine(assetAttribute.Paths)), loader, type, heavy);
-                loader.RootDirectory = root;
+                try
+                {
+                    LoadIn(Path.Combine(loader.RootDirectory, Path.Combine(assetAttribute.Paths)), loader, type, heavy);
+                }
+                finally
+                {
+                    loader.RootDirectory = root;
+                }
 
                 // temporarily we have not so much heavy content
                 // to test the loading scene async we sleep in the loading thread.

@@ -433,12 +433,16 @@ public partial class WorldScene
 
             private void ApplyRecipe()
             {
+                if (this._craftableCount <= 0)
+                    return;
                 if (this._filteredRecipes.Count == 0 || this._recipePage >= this._filteredRecipes.Count)
                     return;
 
                 IRecipeInfo currentRecipe = this._filteredRecipes[this._recipePage];
                 var entityData = this.SceneData.PlayerController.Entity.Data;
                 this.SceneData.SyncInteractManager.InitiativeInteracter.RunCraftRecipe(currentRecipe, entityData);
+
+                this._inventoryAccessTimer = 0f;
             }
 
             private int CalculateCraftableCount(IRecipeInfo recipe)
