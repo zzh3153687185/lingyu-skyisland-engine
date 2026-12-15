@@ -20,6 +20,7 @@ public static class DawnPlaythroughValidator
         Check(state.Simulation is not null && state.ResourceNodes is not null && state.EnemyStates is not null, "Missing complete world state.");
         Check(state.RegionId is not null && catalog.Regions.ContainsKey(state.RegionId) && DawnMapAnchors.IsOnLand(state.RegionId, state.PlayerX, state.PlayerY,state.SouthQuarry), "Player position is outside the registered playable island.");
         Check(Finite(state.PlayerHP) && state.PlayerHP >= 0 && state.PlayerHP <= 100 && Finite(state.GameSeconds) && state.GameSeconds >= 0 && Finite(state.FacingX) && Finite(state.FacingY) && Finite(state.InvulnerabilitySeconds) && state.InvulnerabilitySeconds >= 0, "Invalid player/time state.");
+        Check(state.Simulation.Inventory?.Slots?.Count == 24, "A Dawn playthrough requires 24 inventory slots.");
         var inventory = new DawnInventory(catalog);
         _ = new DawnSimulation(catalog, inventory, state.Simulation);
         long available = state.Simulation.XP / 25 + state.Simulation.CompletedQuests.Sum(q => (long)catalog.Quests[q].RewardTechPoints)

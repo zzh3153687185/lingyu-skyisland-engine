@@ -9,6 +9,46 @@ namespace AuraEngine.Test;
 [TestClass]
 public sealed class DawnSaveStateTests
 {
+    [TestMethod, TestCategory("CI")]
+    public void OversizedSavePreservesReadableMainAndBackup()
+    {
+        using var temp = new TempSave();
+        var catalog = Catalog();
+        var store = new DawnSaveStore(temp.SavePath, catalog);
+        var state = DawnCheckpoints.Create("dawn.new_game", catalog);
+        store.Save(state);
+        state.GameSeconds = 1;
+        store.Save(state);
+        state.Simulation.EventCounts[new string('a', 16 * 1024 * 1024)] = 1;
+
+        Assert.ThrowsException<InvalidDataException>(() => store.Save(state));
+        Assert.AreEqual(1d, store.Load().GameSeconds);
+        Assert.AreEqual(0d, store.LoadBackup().GameSeconds);
+        Assert.IsFalse(File.Exists(store.TempPath));
+    }
+
+    [TestMethod, TestCategory("CI")]
+    [DataRow(1)]
+    [DataRow(25)]
+    public void InvalidInventorySizeRequiresExplicitBackupRecovery(int count)
+    {
+        using var temp = new TempSave();
+        var catalog = Catalog();
+        var store = new DawnSaveStore(temp.SavePath, catalog);
+        var state = DawnCheckpoints.Create("dawn.new_game", catalog);
+        store.Save(state);
+        store.Save(state);
+        var json = JsonNode.Parse(File.ReadAllText(store.MainPath))!;
+        json["Simulation"]!["Inventory"]!["Slots"] = new JsonArray(new JsonNode?[count]);
+        File.WriteAllText(store.MainPath, json.ToJsonString());
+
+        Assert.ThrowsException<InvalidDataException>(() => store.Load());
+        Assert.ThrowsException<InvalidDataException>(() => store.Save(state));
+        store.Save(store.LoadBackup());
+        Assert.AreEqual(24, store.Load().Simulation.Inventory.Slots.Count);
+        Assert.IsTrue(File.Exists(store.LastRecoveryArchivePath));
+    }
+
     private static DawnCatalog Catalog()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
