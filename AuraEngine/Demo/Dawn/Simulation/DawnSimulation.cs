@@ -363,7 +363,8 @@ public sealed partial class DawnSimulation
         while (this.State.StepRemainder + 1e-9 >= FixedStepSeconds)
         {
             this.State.StepRemainder = Math.Max(0, this.State.StepRemainder - FixedStepSeconds);
-            this.State.ElapsedSeconds += FixedStepSeconds;
+            // Keep the 0.1 s clock on its tick grid so whole-second samples never fall into the previous second.
+            this.State.ElapsedSeconds = Math.Round(this.State.ElapsedSeconds + FixedStepSeconds, 1);
             this.Step(FixedStepSeconds);
         }
     }
