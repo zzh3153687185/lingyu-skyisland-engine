@@ -78,10 +78,18 @@ public sealed class DawnInventory : IDawnInventory
             }
             for (int i = 0; i < planned.Slots.Count && remaining > 0; i++)
             {
-                var stack = planned.Slots[i];
+                DawnItemStack? stack = planned.Slots[i];
                 if (stack?.ItemId != output.Key) continue;
                 long moved = Math.Min(remaining, item.StackLimit - stack.Amount);
                 stack.Amount += moved; remaining -= moved;
+            }
+            if (item.StackLimit > 1)
+            {
+                bool hasExistingStack = planned.Slots.Any(x => x?.ItemId == output.Key);
+                if (hasExistingStack && remaining > 0)
+                {
+                    return DawnActionResult.Fail("stack_limit_reached", "该物品已达单格堆叠上限（64），无法继续获取。");
+                }
             }
             for (int i = 0; i < planned.Slots.Count && remaining > 0; i++)
             {
@@ -91,16 +99,40 @@ public sealed class DawnInventory : IDawnInventory
                 if (item.StackLimit == 1)
                 {
                     planned.Slots[i]!.InstanceId = output.Key + "/" + planned.NextInstanceSequence++;
-                    var deviceType = catalog.Devices.Values.FirstOrDefault(d => d.ItemId == output.Key);
+                    DawnDeviceDefinition? deviceType = catalog.Devices.Values.FirstOrDefault(d => d.ItemId == output.Key);
                     double durability = deviceType?.Durability ?? 100;
                     planned.Slots[i]!.Metadata = new() { Durability = durability, MaxDurability = durability };
                 }
                 remaining -= moved;
+                if (item.StackLimit > 1 && remaining > 0)
+                {
+                    return DawnActionResult.Fail("stack_limit_reached", "该物品已达单格堆叠上限（64），无法继续获取。");
+                }
             }
             if (remaining > 0) return DawnActionResult.Fail("inventory_full", "背包空间不足，未消耗任何材料。");
         }
+        CompactSlots(planned.Slots);
         after = planned;
         return DawnActionResult.Ok();
+    }
+
+    public static void CompactSlots(IList<DawnItemStack?> slots)
+    {
+        int writeIndex = 0;
+        for (int readIndex = 0; readIndex < slots.Count; readIndex++)
+        {
+            DawnItemStack? stack = slots[readIndex];
+            if (stack is null)
+            {
+                continue;
+            }
+            if (writeIndex != readIndex)
+            {
+                slots[writeIndex] = stack;
+                slots[readIndex] = null;
+            }
+            writeIndex++;
+        }
     }
 
     public static void ValidateSnapshot(DawnCatalog catalog, DawnInventorySnapshot snapshot)

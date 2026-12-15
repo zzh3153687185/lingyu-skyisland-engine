@@ -18,11 +18,25 @@ internal static class DawnGatherAction
         DawnSimulation simulation, DawnResourceNodeState node, ref string? autoTarget)
     {
         int amount = (int)Math.Min(node.YieldPerGather, node.Remaining);
-        var result = simulation.Inventory.TryExchange(new Dictionary<string,long>(),
-            new Dictionary<string,long> { { node.ItemId, amount } });
+        DawnActionResult result = simulation.Inventory.TryExchange(new Dictionary<string, long>(),
+            new Dictionary<string, long> { { node.ItemId, amount } });
+        if (!result.Success && result.Code == "stack_limit_reached" && amount > 1)
+        {
+            for (int partial = amount - 1; partial >= 1; partial--)
+            {
+                DawnActionResult partialResult = simulation.Inventory.TryExchange(new Dictionary<string, long>(),
+                    new Dictionary<string, long> { { node.ItemId, partial } });
+                if (partialResult.Success)
+                {
+                    amount = partial;
+                    result = partialResult;
+                    break;
+                }
+            }
+        }
         if (!result.Success)
         {
-            if (result.Code == "inventory_full") autoTarget = null;
+            if (result.Code is "inventory_full" or "stack_limit_reached") autoTarget = null;
             return (result, amount);
         }
         node.Remaining -= amount;

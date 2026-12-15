@@ -165,19 +165,40 @@ public sealed partial class DawnSession
     }
     private void Equip(string instanceId)
     {
-        var inventory=_sim.Inventory.Capture();int index=inventory.Slots.FindIndex(i=>i?.InstanceId==instanceId);
-        if(index<0)return;var item=inventory.Slots[index]!;
+        DawnInventorySnapshot inventory=_sim.Inventory.Capture();int index=inventory.Slots.FindIndex(i=>i?.InstanceId==instanceId);
+        if(index<0)return;DawnItemStack item=inventory.Slots[index]!;
         if(item.ItemId=="dawn.glider")
         {
             int first=inventory.Slots.FindIndex(i=>i?.ItemId=="dawn.glider");
             (inventory.Slots[first],inventory.Slots[index])=(inventory.Slots[index],inventory.Slots[first]);
         }
-        else if(_catalog.Items[item.ItemId].Category=="weapon")
+        else if(_catalog.Items[item.ItemId].Category is "weapon" or "tool")
         {
-            if(index<8)_handSlot=index;
-            else (inventory.Slots[_handSlot],inventory.Slots[index])=(inventory.Slots[index],inventory.Slots[_handSlot]);
+            if(index<8)
+            {
+                SelectHandSlot(index,inventory.Slots);
+            }
+            else if(inventory.Slots[_handSlot] is not null)
+            {
+                (inventory.Slots[_handSlot],inventory.Slots[index])=(inventory.Slots[index],inventory.Slots[_handSlot]);
+                SelectHandSlot(_handSlot,inventory.Slots);
+            }
+            else
+            {
+                DawnInventory.CompactSlots(inventory.Slots);
+                int compactedIndex=inventory.Slots.FindIndex(i=>i?.InstanceId==instanceId);
+                if(compactedIndex>=8)
+                {
+                    (inventory.Slots[7],inventory.Slots[compactedIndex])=(inventory.Slots[compactedIndex],inventory.Slots[7]);
+                    compactedIndex=7;
+                }
+                SelectHandSlot(compactedIndex,inventory.Slots);
+            }
         }
-        _sim.Inventory.Restore(inventory);Toast(DawnText.Format("Equipped",_catalog.Items[item.ItemId].Name));Save();
+        DawnInventory.CompactSlots(inventory.Slots);
+        _sim.Inventory.Restore(inventory);
+        SyncHandSlotWithInventory(inventory.Slots);
+        Toast(DawnText.Format("Equipped",_catalog.Items[item.ItemId].Name));Save();
     }
     private void StartFlight()
     {

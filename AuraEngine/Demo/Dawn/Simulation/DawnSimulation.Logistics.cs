@@ -60,7 +60,13 @@ public sealed partial class DawnSimulation
             var plan = DawnInventory.TryPlanExchange(this._catalog, snapshot, Empty, Amounts(itemId, mid), out _);
             if (plan.Success) low = mid; else high = mid - 1;
         }
-        if (low == 0) return DawnActionResult.Fail("inventory_full", "背包没有可用空间。");
+        if (low == 0)
+        {
+            DawnActionResult probe = DawnInventory.TryPlanExchange(this._catalog, snapshot, Empty, Amounts(itemId, 1), out _);
+            return probe.Code == "stack_limit_reached"
+                ? probe
+                : DawnActionResult.Fail("inventory_full", "背包没有可用空间。");
+        }
         var result = DawnInventory.TryPlanExchange(this._catalog, snapshot, Empty, Amounts(itemId, low), out var planned);
         if (!result.Success) return result;
         long toMove = low;

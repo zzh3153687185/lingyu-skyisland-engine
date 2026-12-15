@@ -47,6 +47,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
     private double _flightReservedEnergy;
     private float _attackVisual;
     private int _storagePage, _tuningPage, _handSlot;
+    private string? _trackedHandItemId, _trackedHandInstanceId;
     private long _limitedCount=1;
     private string? _tuningTarget;
     private bool _captureRequested;
@@ -59,8 +60,8 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         SceneData.SurfaceManager.WorldUI.RenderOrder=Microsoft.Xna.Framework.Graphics.SpriteSortMode.Deferred;
         _catalog=DawnModule.LoadCatalog();
         _save=DawnModule.Pending ?? throw new InvalidOperationException("Dawn scene has no prepared playthrough state.");
-        _handSlot=_save.SelectedSlot;
         _sim=new(_catalog,new DawnInventory(_catalog),_save.Simulation);
+        SelectHandSlot(_save.SelectedSlot,_sim.Inventory.Capture().Slots);
         InitializeDawnAudio();
         _store=new(DawnModule.SavePath,_catalog);
         SceneData.PlayerController.Entity.Data.Location=new((float)_save.PlayerX,(float)_save.PlayerY);
@@ -217,7 +218,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         }
         else if(_overlay.Length==0)
         {
-            for(int slot=0;slot<8;slot++)if(GameStates.KeyInput.OnPress((Keys)((int)Keys.D1+slot)))_handSlot=slot;
+            for(int slot=0;slot<8;slot++)if(GameStates.KeyInput.OnPress((Keys)((int)Keys.D1+slot)))SelectHandSlot(slot);
             if(MouseSystem.IsRightClick()&&!_canvas.IsPointerOverControl())
             {
                 CancelTargetCombat();
@@ -271,6 +272,7 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _save.RegionId=region;
         if(_sim.EventCount("discovered",region)==0)_sim.RecordDiscovery(region,region is "dawn.ridge" or "xuanhuang.arrival");
         if(_save.PlayerHP<=0)Die();
+        SyncHandSlotWithInventory(_sim.Inventory.Capture().Slots);
         SyncPlayer();
         if(_saveClock>=15)Save();
         if(_save.ChapterComplete&&!_save.EndingShown&&_overlay.Length==0){_save.EndingShown=true;SetOverlay("ending");Save();}
@@ -320,5 +322,80 @@ public sealed partial class DawnSession : GameEntity<IWorldSceneData>
         _gatherConfirmPoint=new vec2((float)node.X,(float)node.Y);_gatherConfirmTime=.48;
         _audio.Play(DawnAudioCue.Harvest);Toast(DawnText.Format("Gathered",_catalog.Items[node.ItemId].Name,amount),success:true);
     }
+    private void SelectHandSlot(int slotIndex, IReadOnlyList<DawnItemStack?>? slots = null)
+    {
+        _handSlot = Math.Clamp(slotIndex, 0, 7);
+        IReadOnlyList<DawnItemStack?> currentSlots = slots ?? _sim.Inventory.Capture().Slots;
+        DawnItemStack? stack = _handSlot < currentSlots.Count ? currentSlots[_handSlot] : null;
+        _trackedHandItemId = stack?.ItemId;
+        _trackedHandInstanceId = stack?.InstanceId;
+    }
+
+    private void SyncHandSlotWithInventory(IReadOnlyList<DawnItemStack?> slots)
+    {
+        _handSlot = Math.Clamp(_handSlot, 0, 7);
+        DawnItemStack? current = _handSlot < slots.Count ? slots[_handSlot] : null;
+        if (_trackedHandItemId is null)
+        {
+            _trackedHandItemId = current?.ItemId;
+            _trackedHandInstanceId = current?.InstanceId;
+            return;
+        }
+        if (current is not null && current.ItemId == _trackedHandItemId && current.InstanceId == _trackedHandInstanceId)
+        {
+            return;
+        }
+        int matchedIndex = -1;
+        if (_trackedHandInstanceId is not null)
+        {
+            for (int i = 0; i < slots.Count && i < 8; i++)
+            {
+                if (slots[i]?.InstanceId == _trackedHandInstanceId)
+                {
+                    matchedIndex = i;
+                    break;
+                }
+            }
+        }
+        else
+        {
+            for (int i = 0; i < slots.Count && i < 8; i++)
+            {
+                if (slots[i]?.ItemId == _trackedHandItemId)
+                {
+                    matchedIndex = i;
+                    break;
+                }
+            }
+        }
+        if (matchedIndex >= 0)
+        {
+            _handSlot = matchedIndex;
+            current = slots[_handSlot];
+        }
+        _trackedHandItemId = current?.ItemId;
+        _trackedHandInstanceId = current?.InstanceId;
+    }
+
+    internal string? EquippedToolOrWeaponId()
+    {
+        DawnInventorySnapshot inventory = _sim.Inventory.Capture();
+        if (_handSlot < 0 || _handSlot >= inventory.Slots.Count || _handSlot >= 8)
+        {
+            return null;
+        }
+        DawnItemStack? held = inventory.Slots[_handSlot];
+        if (held is null || !_catalog.Items.TryGetValue(held.ItemId, out DawnItemDefinition? definition))
+        {
+            return null;
+        }
+        return definition.Category is "tool" or "weapon" ? held.ItemId : null;
+    }
+
+    internal bool IsUsingHeldToolOrWeapon => _attackVisual > 0f || _gatherNode is not null;
+    internal float AttackVisualRemaining => _attackVisual;
+    internal double GatherProgress => _gatherProgress;
+    internal vec2 FacingDirection => _facing;
+
     private static double Distance(double x,double y,vec2 point)=>Math.Sqrt((point.X-x)*(point.X-x)+(point.Y-y)*(point.Y-y));
 }

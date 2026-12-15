@@ -286,7 +286,7 @@ public sealed partial class DawnSession
             _canvas.Text(stack.Amount.ToString(),x+8,y+50,1,DawnCanvas.Amber,.012f);
             var device=_catalog.Devices.Values.FirstOrDefault(d=>d.ItemId==stack.ItemId);
             if(device is not null)UiButton(DawnText.Get("Place"),x+6,y+70,188,()=>{_placingType=device.Id;SetOverlay("");});
-            else if(_catalog.Items[stack.ItemId].Category=="weapon"||stack.ItemId=="dawn.glider")
+            else if(_catalog.Items[stack.ItemId].Category is "weapon" or "tool"||stack.ItemId=="dawn.glider")
             {string instance=stack.InstanceId!;UiButton(DawnText.Get("Equip"),x+6,y+70,188,()=>Equip(instance));}
         }
         DrawPages(_inventoryPage,pages,530,p=>_inventoryPage=p);
@@ -389,7 +389,8 @@ public sealed partial class DawnSession
     }
     private void DrawQuickbar()
     {
-        var slots=_sim.Inventory.Capture().Slots;
+        List<DawnItemStack?> slots=_sim.Inventory.Capture().Slots;
+        SyncHandSlotWithInventory(slots);
         _canvas.Skin("panel",338,639,662,45,.09f);
         if(_overlay.Length==0)_canvas.HitArea(338,639,662,45,()=>{});
         for(int i=0;i<8;i++)
@@ -397,7 +398,7 @@ public sealed partial class DawnSession
             int index=i;float x=344+i*82,y=639;
             _canvas.Skin(index==_handSlot?"slot_selected":slots[i] is null?"slot_empty":"slot",x,y,76,45,.08f);
             _canvas.Text((i+1).ToString(),x+5,y+3,.65f,DawnCanvas.Amber);
-            if(_overlay.Length==0)_canvas.HitArea(x,y,76,45,()=>{_handSlot=index;Save();});
+            if(_overlay.Length==0)_canvas.HitArea(x,y,76,45,()=>{SelectHandSlot(index,slots);Save();});
             var item=slots[i];if(item is null)continue;
             _canvas.ItemIcon(item.ItemId,x+24,y+2,24,20,depth:.05f);
             string name=FitUiText(_catalog.Items[item.ItemId].Name,64);

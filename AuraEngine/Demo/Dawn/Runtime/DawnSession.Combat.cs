@@ -32,7 +32,7 @@ public sealed partial class DawnSession
         _attackCooldown=.45;_attackVisual=.18f;
         _audio.Play(DawnAudioCue.Attack);
         string? held=_sim.Inventory.Capture().Slots[_handSlot]?.ItemId;
-        int damage=held=="dawn.copper_blade"?20:held=="dawn.stone_blade"?12:5;
+        int damage=held=="dawn.copper_blade"?20:held=="dawn.stone_blade"?12:held=="dawn.crude_tool"?9:5;
         foreach(var enemy in _save.EnemyStates.Values.Where(e=>!e.Defeated&&(onlyTargetId is null||e.Id==onlyTargetId)))
         {
             vec2 ep=new((float)enemy.X,(float)enemy.Y),delta=ep-Position;
