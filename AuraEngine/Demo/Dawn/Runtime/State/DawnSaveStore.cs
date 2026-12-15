@@ -10,6 +10,7 @@ namespace AuraEngine.Demo.Dawn.Runtime.State;
 /// <summary>Atomic local saves. Backup recovery requires an explicit LoadBackup call.</summary>
 public sealed class DawnSaveStore
 {
+    private const int MaxSaveBytes = 16 * 1024 * 1024;
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
     private readonly object _sync = new();
     private readonly DawnCatalog _catalog;
@@ -46,7 +47,8 @@ public sealed class DawnSaveStore
         lock (this._sync)
         {
             DawnPlaythroughValidator.Validate(state, this._catalog);
-            byte[] data = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(state, JsonOptions));
+            byte[] data = JsonSerializer.SerializeToUtf8Bytes(state, JsonOptions);
+            CheckSaveSize(data.Length);
             bool existing = File.Exists(this.MainPath);
             bool corrupt = false;
             if (existing)
@@ -84,10 +86,15 @@ public sealed class DawnSaveStore
         }
     }
 
+    private static void CheckSaveSize(long bytes)
+    {
+        if (bytes > MaxSaveBytes) throw new InvalidDataException("Dawn save exceeds the supported size.");
+    }
+
     private DawnPlaythroughState ReadValidated(string path)
     {
         if (!File.Exists(path)) throw new FileNotFoundException("Dawn save not found; no automatic new-game or backup replacement was performed.", path);
-        if (new FileInfo(path).Length > 16 * 1024 * 1024) throw new InvalidDataException("Dawn save exceeds the supported size.");
+        CheckSaveSize(new FileInfo(path).Length);
         try
         {
             string json = File.ReadAllText(path, Encoding.UTF8);
