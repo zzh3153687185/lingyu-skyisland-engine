@@ -29,7 +29,7 @@ public sealed partial class DawnSimulation
             foreach (var lot in buffer.Lots)
             {
                 if (lot.InstanceId is null) { Check(lot.Metadata is null, "Metadata requires an equipment identity."); continue; }
-                Check(lot.Amount == 1 && this._catalog.Items[buffer.ItemId].StackLimit == 1 && instanceIds.Add(lot.InstanceId), "Duplicate/invalid buffered equipment identity.");
+                Check(!string.IsNullOrWhiteSpace(lot.InstanceId) && lot.Amount == 1 && this._catalog.Items[buffer.ItemId].StackLimit == 1 && instanceIds.Add(lot.InstanceId), "Duplicate/invalid buffered equipment identity.");
                 ValidateSequence(lot.InstanceId, state.Inventory.NextInstanceSequence);
                 DawnInventory.ValidateInstanceMetadata(this._catalog, buffer.ItemId, lot.Metadata);
             }
@@ -43,9 +43,11 @@ public sealed partial class DawnSimulation
             Check(this._catalog.Devices.TryGetValue(device!.TypeId, out var type) && this._catalog.Regions.ContainsKey(device.RegionId), "Unknown device type/region.");
             Check(!string.IsNullOrWhiteSpace(device.EquipmentInstanceId) && instanceIds.Add(device.EquipmentInstanceId), "Duplicate or missing equipment instance identity.");
             ValidateSequence(device.EquipmentInstanceId, state.Inventory.NextInstanceSequence);
-            Check(FiniteNonnegative(device.Durability) && double.IsFinite(device.MaxDurability) && device.MaxDurability > 0 && device.Durability <= device.MaxDurability, "Invalid device durability.");
-            double expectedMax = type!.Durability * (device.EarthTuned ? 1.25 : 1);
-            Check(Math.Abs(device.MaxDurability - expectedMax) < 1e-7, "Device tuning and durability metadata disagree.");
+            DawnInventory.ValidateInstanceMetadata(this._catalog, type!.ItemId, new DawnInstanceMetadata
+            {
+                Durability = device.Durability, MaxDurability = device.MaxDurability,
+                TuningId = device.EarthTuned ? "dawn.tuning.earth" : "dawn.tuning.none"
+            });
             Check(FiniteNonnegative(device.ProgressSeconds) && device.RemainingBatches >= 0 && device.TotalBatches >= 0 && device.OutputRoundRobin >= 0 && FiniteNonnegative(device.TotalEnergySpent) && Enum.IsDefined(device.Status), "Invalid production state.");
             Check(device.Inputs is not null && device.Output is not null && device.ChestStock is not null && device.RecentProduction is not null, "Device collections cannot be null.");
             DawnRecipeDefinition? recipe = null;

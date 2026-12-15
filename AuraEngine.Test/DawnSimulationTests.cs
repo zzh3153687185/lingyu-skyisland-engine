@@ -69,6 +69,72 @@ public sealed class DawnSimulationTests
     }
 
     [TestMethod, TestCategory("CI")]
+    public void RestoringRelayFilterCompletesAutomationImmediatelyAndOnlyOnce()
+    {
+        const string quest = "dawn.quest.automation";
+        var s = Line();
+        Assert.IsTrue(s.TryDismantleLink("ingot").Success);
+        Place(s, "dawn.device.chest", "relay", 16, 4);
+        Assert.IsTrue(s.TrySetChestFilter("relay", "dawn.copper_ingot").Success);
+        Assert.IsTrue(s.TryCreateLink("in", "furnace", "relay", "dawn.copper_ingot").Success);
+        Assert.IsTrue(s.TryCreateLink("out", "relay", "press", "dawn.copper_ingot").Success);
+        s.Advance(60);
+        Assert.IsTrue(s.EventCount("automation", "dawn.copper_plate") >= 6);
+        if (s.State.Links["out"].Buffer.Amount > 0) Assert.IsTrue(s.TryTakeLinkBuffer("out").Success);
+        Assert.IsTrue(s.TrySetChestFilter("relay", "dawn.stone").Success);
+        s.RecordDiscovery("dawn.homestead", false);
+        Give(s, "dawn.wood", 3);
+        Give(s, "dawn.stone", 2);
+        Assert.IsTrue(s.TryCraftHand("dawn.recipe.crude_tool").Success);
+        Assert.IsTrue(s.GrantKeyItem("dawn.book").Success);
+        Assert.IsTrue(s.State.CompletedQuests.Contains("dawn.quest.power"));
+        Assert.IsFalse(s.State.CompletedQuests.Contains(quest));
+        long points = s.State.TechPoints;
+        Assert.IsTrue(s.TrySetChestFilter("relay", "dawn.copper_ingot").Success);
+        Assert.IsTrue(Catalog().Quests[quest].Conditions.All(s.ConditionMet));
+        Assert.IsTrue(s.State.CompletedQuests.Contains(quest));
+        Assert.IsTrue(s.TrySetChestFilter("relay", "dawn.copper_ingot").Success);
+        Assert.IsTrue(s.TrySetChestFilter("relay", "dawn.stone").Success);
+        Assert.IsTrue(s.TrySetChestFilter("relay", "dawn.copper_ingot").Success);
+        Assert.AreEqual(points + Catalog().Quests[quest].RewardTechPoints, s.State.TechPoints);
+    }
+
+    [TestMethod, TestCategory("CI")]
+    [DataRow("dawn.device.chest")]
+    [DataRow("dawn.device.spirit_collector")]
+    public void RejectEarthTuningOnNonProductionDevicesBeforeDismantle(string type)
+    {
+        var s = Create();
+        UnlockForProduction(s);
+        Place(s, type, "device", 0, 0);
+        string before = Json(s);
+        var snapshot = s.CaptureState();
+        snapshot.Devices["device"].EarthTuned = true;
+        snapshot.Devices["device"].MaxDurability *= 1.25;
+        Assert.ThrowsException<InvalidDataException>(() => s.RestoreState(snapshot));
+        Assert.AreEqual(before, Json(s));
+        Assert.IsTrue(s.TryDismantleDevice("device", s.QuoteCollectorDismantle("device")).Success);
+    }
+
+    [TestMethod, TestCategory("CI")]
+    [DataRow("")]
+    [DataRow("   ")]
+    public void RejectBlankEquipmentIdentityBeforeChestRetrieval(string id)
+    {
+        var s = Create();
+        Place(s, "dawn.device.chest", "chest", 0, 0);
+        Give(s, "dawn.furnace", 1);
+        Assert.IsTrue(s.TryFeedDevice("chest", "dawn.furnace", 1).Success);
+        string before = Json(s);
+        var snapshot = s.CaptureState();
+        snapshot.Devices["chest"].ChestStock["dawn.furnace"].Lots.Single().InstanceId = id;
+        Assert.ThrowsException<InvalidDataException>(() => s.RestoreState(snapshot));
+        Assert.AreEqual(before, Json(s));
+        Assert.IsTrue(s.TryTakeChestItem("chest", "dawn.furnace").Success);
+    }
+
+
+    [TestMethod, TestCategory("CI")]
     public void ReviewedCsvCatalogResolvesAndRequiresActualFlightForAncientResearch()
     {
         var c = Catalog();

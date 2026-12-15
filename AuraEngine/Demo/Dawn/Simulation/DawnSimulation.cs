@@ -134,7 +134,9 @@ public sealed partial class DawnSimulation
             return DawnActionResult.Fail("buffer_not_empty", "旧物品仍在输出通路中，请先取空。");
         if (device.Output.Amount > 0 && device.Output.ItemId != itemId)
             return DawnActionResult.Fail("output_not_empty", "请先取空旧输出。");
+        if (device.ChestOutputFilter == itemId) return DawnActionResult.Ok();
         device.ChestOutputFilter = itemId;
+        this.EvaluateQuests();
         return DawnActionResult.Ok();
     }
 
