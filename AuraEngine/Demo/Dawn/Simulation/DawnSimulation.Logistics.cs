@@ -84,7 +84,9 @@ public sealed partial class DawnSimulation
         {
             var buffer = this.SourceBuffer(source);
             if (buffer is null || buffer.Amount == 0) continue;
-            var links = this.State.Links.Values.Where(l => l.SourceId == source.Id && l.ItemId == buffer.ItemId)
+            // A recipe change can invalidate a receiver while its link still holds cargo.
+            var links = this.State.Links.Values.Where(l => l.SourceId == source.Id && l.ItemId == buffer.ItemId
+                    && this.State.Devices.TryGetValue(l.TargetId, out var target) && this.TargetCompatible(target, l.ItemId))
                 .OrderBy(l => l.Id, StringComparer.Ordinal).ToList();
             if (links.Count == 0) continue;
             int first = Math.Abs(source.OutputRoundRobin % links.Count);

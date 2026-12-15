@@ -69,6 +69,53 @@ public sealed class DawnSimulationTests
     }
 
     [TestMethod, TestCategory("CI")]
+    public void RecipeChangeStopsNewDeliveriesToIncompatibleLinkAndKeepsQueuedWood()
+    {
+        var s = Create();
+        UnlockForProduction(s);
+        Place(s, "dawn.device.chest", "source", 0, 0);
+        Place(s, "dawn.device.furnace", "f", 2, 0);
+        Assert.IsTrue(s.TrySetChestFilter("source", "dawn.wood").Success);
+        Assert.IsTrue(s.TrySetRecipe("f", "dawn.recipe.fuel_ingot").Success);
+        Assert.IsTrue(s.TryCreateLink("wood", "source", "f", "dawn.wood").Success);
+        Give(s, "dawn.wood", 5);
+        Assert.IsTrue(s.TryFeedDevice("source", "dawn.wood", 2).Success);
+        s.Advance(0.1);
+        var link = s.State.Links["wood"];
+        Assert.AreEqual(1L, link.Buffer.Amount);
+
+        Assert.IsTrue(s.TrySetRecipe("f", "dawn.recipe.spirit_ingot").Success);
+        Assert.IsTrue(s.TryFeedDevice("source", "dawn.wood", 3).Success);
+        s.Advance(0.1);
+        Assert.AreEqual(1L, link.Buffer.Amount);
+        Assert.AreEqual(3L, s.State.Devices["source"].ChestStock["dawn.wood"].Amount);
+        Assert.IsTrue(s.TrySetRecipe("f", "dawn.recipe.fuel_ingot").Success);
+        s.Advance(0.1);
+        Assert.AreEqual(1L, s.State.Devices["f"].Inputs["dawn.wood"].Amount);
+        Assert.AreEqual(3L, link.Buffer.Amount);
+        Assert.AreEqual(1L, s.Inventory.Count("dawn.wood"));
+    }
+
+    [TestMethod, TestCategory("CI")]
+    public void WholeSecondOutputStaysInProductionHistoryUntilItsSixtiethSecond()
+    {
+        var s = Create();
+        const string recipe = "dawn.recipe.fuel_ingot";
+        Place(s, "dawn.device.furnace", "f", 0, 0);
+        Assert.IsTrue(s.TrySetRecipe("f", recipe).Success);
+        Give(s, "dawn.copper_ore", 4);
+        Give(s, "dawn.wood", 2);
+        Assert.IsTrue(s.TryFeedDeviceBatches("f", recipe, 2).Success);
+        s.Advance(8);
+        var furnace = s.State.Devices["f"];
+        Assert.AreEqual(2L, furnace.Output.Amount);
+        s.Advance(59.9);
+        Assert.AreEqual(1L, furnace.Last60SecondsOutput);
+        s.Advance(0.1);
+        Assert.AreEqual(0L, furnace.Last60SecondsOutput);
+    }
+
+    [TestMethod, TestCategory("CI")]
     public void ReviewedCsvCatalogResolvesAndRequiresActualFlightForAncientResearch()
     {
         var c = Catalog();
