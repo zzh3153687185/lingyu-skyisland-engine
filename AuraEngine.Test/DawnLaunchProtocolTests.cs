@@ -40,6 +40,45 @@ public sealed class DawnLaunchProtocolTests
     }
 
     [TestMethod]
+    [DataRow("tuning")]
+    [DataRow("identity")]
+    public void InvalidChestDataAllowsExplicitBackupRecovery(string defect)
+    {
+        var catalog = Catalog();
+        string path = DawnLaunchState.SavePathFor(Profiles, false);
+        var store = new DawnSaveStore(path, catalog);
+        var state = DawnLaunchState.CreateNew(catalog, false);
+        var sim = new DawnSimulation(catalog, new DawnInventory(catalog), state.Simulation);
+        Assert.IsTrue(sim.Inventory.TryExchange(new Dictionary<string, long>(),
+            new Dictionary<string, long> { ["dawn.chest"] = 1, ["dawn.furnace"] = 1 }).Success);
+        Assert.IsTrue(sim.TryPlaceDevice("dawn.device.chest", "box", 0, 0, "dawn.homestead", "dawn.main").Success);
+        Assert.IsTrue(sim.TryFeedDevice("box", "dawn.furnace", 1).Success);
+        state.Simulation = sim.CaptureState();
+        store.Save(state);
+        store.Save(state);
+        byte[] backup = File.ReadAllBytes(store.BackupPath);
+        var box = state.Simulation.Devices["box"];
+        if (defect == "tuning")
+        {
+            box.EarthTuned = true;
+            box.MaxDurability *= 1.25;
+        }
+        else box.ChestStock["dawn.furnace"].Lots.Single().InstanceId = " ";
+        string broken = Json(state);
+        File.WriteAllText(path, broken);
+        Assert.ThrowsException<InvalidDataException>(() => DawnLaunchState.Continue(Profiles, catalog, false, backup: false));
+        Assert.AreEqual(broken, File.ReadAllText(path));
+        var recovered = DawnLaunchState.Continue(Profiles, catalog, false, backup: true);
+        CollectionAssert.AreEqual(backup, File.ReadAllBytes(store.BackupPath));
+        var restored = new DawnSimulation(catalog, new DawnInventory(catalog), recovered.Simulation);
+        Assert.IsTrue(restored.TryTakeChestItem("box", "dawn.furnace").Success);
+        Assert.IsTrue(restored.TryDismantleDevice("box").Success);
+        Assert.AreEqual(1L, restored.Inventory.Count("dawn.furnace"));
+        Assert.AreEqual(1L, restored.Inventory.Count("dawn.chest"));
+    }
+
+
+    [TestMethod]
     public void StudioManifestAndPackagedCheckpointTableExposeExactlyTheRuntimeEightNodes()
     {
         var manifest = StudioManifest.Read(Path.Combine(RepositoryRoot(), "development", "versions.json"));
