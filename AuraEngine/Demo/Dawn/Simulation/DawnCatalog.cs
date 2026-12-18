@@ -65,7 +65,11 @@ public sealed class DawnCatalog
         foreach (var device in this.Devices.Values)
         {
             Require(this.Items.ContainsKey(device.ItemId), $"Unknown device item {device.ItemId}.");
-            Require(device.Width > 0 && device.Height > 0 && device.Durability > 0 && device.WearPerBatch >= 0, $"Invalid device geometry/durability {device.Id}.");
+            Require(device.Width > 0 && device.Height > 0 && device.InputPorts >= 0 && device.OutputPorts >= 0,
+                $"Invalid dimensions or port count for {device.Id}.");
+            Require(double.IsFinite(device.PowerPerSecond) && device.PowerPerSecond >= 0, $"Invalid power for {device.Id}.");
+            Require(double.IsFinite(device.Durability) && device.Durability > 0, $"Invalid durability for {device.Id}.");
+            Require(double.IsFinite(device.WearPerBatch) && device.WearPerBatch >= 0, $"Invalid wear for {device.Id}.");
         }
         foreach (var region in this.Regions.Values)
             Require(double.IsFinite(region.EnergySupplyPerSecond) && region.EnergySupplyPerSecond >= 0 && double.IsFinite(region.ProductionRateMultiplier) && region.ProductionRateMultiplier > 0, $"Invalid region rates {region.Id}.");
