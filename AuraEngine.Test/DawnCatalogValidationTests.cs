@@ -45,4 +45,28 @@ public sealed class DawnCatalogValidationTests
         var error = Assert.ThrowsException<InvalidDataException>(catalog.Validate);
         StringAssert.Contains(error.Message, id);
     }
+
+    [TestMethod]
+    [DataRow(false, false)]
+    [DataRow(true, false)]
+    [DataRow(false, true)]
+    [DataRow(true, true)]
+    public void DependencyErrorsIdentifyMissingReferenceOrCycle(bool technology, bool cycle)
+    {
+        var catalog = new DawnCatalog();
+        string end = cycle ? "first" : "missing";
+        if (technology)
+        {
+            catalog.Technologies.Add("first", new("first", "A", 0, ["second"], []));
+            catalog.Technologies.Add("second", new("second", "B", 0, [end], []));
+        }
+        else
+        {
+            catalog.Quests.Add("first", new("first", "A", "second", [], 0));
+            catalog.Quests.Add("second", new("second", "B", end, [], 0));
+        }
+        var error = Assert.ThrowsException<InvalidDataException>(catalog.Validate);
+        StringAssert.Contains(error.Message, end);
+        if (!cycle) StringAssert.Contains(error.Message, "second");
+    }
 }

@@ -84,16 +84,26 @@ public sealed class DawnCatalog
             if (recipe.Station != "hand")
                 Require(recipe.Inputs.Count <= this.Devices[recipe.Station].InputPorts, $"Too many input ports in {recipe.Id}.");
         }
+        // Resolve every edge before walking the graph, including forward references.
         foreach (var technology in this.Technologies.Values)
         {
-            Require(technology.Cost >= 0 && technology.Prerequisites.All(this.Technologies.ContainsKey), $"Invalid prerequisites for {technology.Id}.");
-            CheckAcyclic(technology.Id, x => this.Technologies[x].Prerequisites, new(), new());
+            Require(technology.Cost >= 0, $"Invalid cost for {technology.Id}.");
+            foreach (string parent in technology.Prerequisites)
+                Require(this.Technologies.ContainsKey(parent), $"Unknown prerequisite {parent} for {technology.Id}.");
         }
         foreach (var quest in this.Quests.Values)
         {
-            Require(quest.RewardTechPoints >= 0 && (quest.Prerequisite is null || this.Quests.ContainsKey(quest.Prerequisite)), $"Invalid quest {quest.Id}.");
-            CheckAcyclic(quest.Id, x => this.Quests[x].Prerequisite is string p ? new[] { p } : Array.Empty<string>(), new(), new());
+            Require(quest.RewardTechPoints >= 0, $"Invalid reward for {quest.Id}.");
+            if (quest.Prerequisite is string parent)
+                Require(this.Quests.ContainsKey(parent), $"Unknown prerequisite {parent} for {quest.Id}.");
         }
+
+        var visitedTechnologies = new HashSet<string>();
+        foreach (string id in this.Technologies.Keys)
+            CheckAcyclic(id, x => this.Technologies[x].Prerequisites, new(), visitedTechnologies);
+        var visitedQuests = new HashSet<string>();
+        foreach (string id in this.Quests.Keys)
+            CheckAcyclic(id, x => this.Quests[x].Prerequisite is string p ? new[] { p } : Array.Empty<string>(), new(), visitedQuests);
     }
 
     public static Dictionary<string, long> ParseAmounts(string value)
