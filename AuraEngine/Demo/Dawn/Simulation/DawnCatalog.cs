@@ -154,7 +154,7 @@ public sealed class DawnCatalog
     // Quoted commas, escaped quotes, CRLF and a UTF-8 BOM are supported.
     internal static IEnumerable<Dictionary<string, string>> ReadTable(string path)
     {
-        var rows = ParseCsv(File.ReadAllText(path, Encoding.UTF8)).Where(x => x.Any(v => v.Length > 0)).ToList();
+        var rows = ParseCsv(File.ReadAllText(path, Encoding.UTF8), path).Where(x => x.Any(v => v.Length > 0)).ToList();
         if (rows.Count == 0) throw new InvalidDataException($"Empty table: {path}");
         string[] header = rows[0];
         header[0] = header[0].TrimStart('\uFEFF');
@@ -166,29 +166,37 @@ public sealed class DawnCatalog
         }
     }
 
-    private static IEnumerable<string[]> ParseCsv(string text)
+    private static IEnumerable<string[]> ParseCsv(string text, string path)
     {
         var row = new List<string>();
         var cell = new StringBuilder();
         bool quoted = false;
+        bool closed = false;
+        int record = 1;
         for (int i = 0; i < text.Length; i++)
         {
             char c = text[i];
+            if (closed && c is not (',' or '\r' or '\n'))
+                throw new InvalidDataException($"Unexpected text after closing quote at {path}:{record}.");
             if (c == '"')
             {
                 if (quoted && i + 1 < text.Length && text[i + 1] == '"') { cell.Append('"'); i++; }
-                else quoted = !quoted;
+                else if (quoted) { quoted = false; closed = true; }
+                else if (cell.Length == 0) quoted = true;
+                else throw new InvalidDataException($"Unexpected quote in unquoted field at {path}:{record}.");
             }
-            else if (!quoted && c == ',') { row.Add(cell.ToString()); cell.Clear(); }
+            else if (!quoted && c == ',') { row.Add(cell.ToString()); cell.Clear(); closed = false; }
             else if (!quoted && (c == '\r' || c == '\n'))
             {
                 if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n') i++;
                 row.Add(cell.ToString()); cell.Clear();
                 yield return row.ToArray(); row.Clear();
+                closed = false;
+                record++;
             }
             else cell.Append(c);
         }
-        if (quoted) throw new InvalidDataException("Unterminated CSV quotation.");
-        if (cell.Length > 0 || row.Count > 0) { row.Add(cell.ToString()); yield return row.ToArray(); }
+        if (quoted) throw new InvalidDataException($"Unterminated CSV quotation at {path}:{record}.");
+        if (closed || cell.Length > 0 || row.Count > 0) { row.Add(cell.ToString()); yield return row.ToArray(); }
     }
 }

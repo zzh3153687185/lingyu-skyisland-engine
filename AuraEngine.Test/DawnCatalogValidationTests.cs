@@ -69,4 +69,40 @@ public sealed class DawnCatalogValidationTests
         StringAssert.Contains(error.Message, end);
         if (!cycle) StringAssert.Contains(error.Message, "second");
     }
+
+    [TestMethod]
+    [DataRow("bad\"name\"")]
+    [DataRow("\"name\"tail")]
+    [DataRow("\"unfinished")]
+    public void MalformedQuotesIdentifyTableAndRecord(string name)
+    {
+        var error = Assert.ThrowsException<InvalidDataException>(() => LoadWithName(name));
+        StringAssert.Contains(error.Message, "items.csv:2");
+    }
+
+    [TestMethod]
+    public void QuotedNamePreservesCommaEscapedQuotesAndNewline()
+    {
+        var catalog = LoadWithName("\"矿石,\"\"铜\"\"\r\n原料\"");
+        Assert.AreEqual("矿石,\"铜\"\r\n原料", catalog.Items["dawn.wood"].Name);
+    }
+
+    private static DawnCatalog LoadWithName(string name)
+    {
+        string source = Catalog().SourceDirectory!;
+        var temp = Directory.CreateTempSubdirectory("dawn-catalog-");
+        try
+        {
+            foreach (string file in Directory.EnumerateFiles(source, "*.csv"))
+                File.Copy(file, Path.Combine(temp.FullName, Path.GetFileName(file)));
+            string path = Path.Combine(temp.FullName, "items.csv");
+            string csv = File.ReadAllText(path);
+            File.WriteAllText(path, csv.Replace("dawn.wood,原木,", $"dawn.wood,{name},"), System.Text.Encoding.UTF8);
+            return DawnCatalog.LoadCsvDirectory(temp.FullName);
+        }
+        finally
+        {
+            temp.Delete(recursive: true);
+        }
+    }
 }
