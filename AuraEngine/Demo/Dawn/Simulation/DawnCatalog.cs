@@ -100,7 +100,9 @@ public sealed class DawnCatalog
             int colon = entry.LastIndexOf(':');
             if (colon <= 0 || !long.TryParse(entry.Substring(colon + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out long amount) || amount <= 0)
                 throw new InvalidDataException($"Invalid amount entry: {entry}");
-            result.Add(entry.Substring(0, colon), amount);
+            string itemId = entry.Substring(0, colon);
+            if (!result.TryAdd(itemId, amount))
+                throw new InvalidDataException($"Duplicate material in recipe inputs: {itemId}");
         }
         return result;
     }
