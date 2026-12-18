@@ -90,6 +90,8 @@ public sealed class DawnInventory : IDawnInventory
                 planned.Slots[i] = new() { ItemId = output.Key, Amount = moved };
                 if (item.StackLimit == 1)
                 {
+                    if (planned.NextInstanceSequence == long.MaxValue)
+                        return DawnActionResult.Fail("instance_sequence_exhausted", "装备或建筑编号已用尽，未消耗任何材料。");
                     planned.Slots[i]!.InstanceId = output.Key + "/" + planned.NextInstanceSequence++;
                     var deviceType = catalog.Devices.Values.FirstOrDefault(d => d.ItemId == output.Key);
                     double durability = deviceType?.Durability ?? 100;
