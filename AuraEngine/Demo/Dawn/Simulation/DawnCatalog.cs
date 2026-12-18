@@ -65,7 +65,11 @@ public sealed class DawnCatalog
         foreach (var device in this.Devices.Values)
         {
             Require(this.Items.ContainsKey(device.ItemId), $"Unknown device item {device.ItemId}.");
-            Require(device.Width > 0 && device.Height > 0 && device.Durability > 0 && device.WearPerBatch >= 0, $"Invalid device geometry/durability {device.Id}.");
+            Require(device.Width > 0 && device.Height > 0 && device.InputPorts >= 0 && device.OutputPorts >= 0,
+                $"Invalid dimensions or port count for {device.Id}.");
+            Require(double.IsFinite(device.PowerPerSecond) && device.PowerPerSecond >= 0, $"Invalid power for {device.Id}.");
+            Require(double.IsFinite(device.Durability) && device.Durability > 0, $"Invalid durability for {device.Id}.");
+            Require(double.IsFinite(device.WearPerBatch) && device.WearPerBatch >= 0, $"Invalid wear for {device.Id}.");
         }
         foreach (var region in this.Regions.Values)
             Require(double.IsFinite(region.EnergySupplyPerSecond) && region.EnergySupplyPerSecond >= 0 && double.IsFinite(region.ProductionRateMultiplier) && region.ProductionRateMultiplier > 0, $"Invalid region rates {region.Id}.");
@@ -80,16 +84,26 @@ public sealed class DawnCatalog
             if (recipe.Station != "hand")
                 Require(recipe.Inputs.Count <= this.Devices[recipe.Station].InputPorts, $"Too many input ports in {recipe.Id}.");
         }
+        // Resolve every edge before walking the graph, including forward references.
         foreach (var technology in this.Technologies.Values)
         {
-            Require(technology.Cost >= 0 && technology.Prerequisites.All(this.Technologies.ContainsKey), $"Invalid prerequisites for {technology.Id}.");
-            CheckAcyclic(technology.Id, x => this.Technologies[x].Prerequisites, new(), new());
+            Require(technology.Cost >= 0, $"Invalid cost for {technology.Id}.");
+            foreach (string parent in technology.Prerequisites)
+                Require(this.Technologies.ContainsKey(parent), $"Unknown prerequisite {parent} for {technology.Id}.");
         }
         foreach (var quest in this.Quests.Values)
         {
-            Require(quest.RewardTechPoints >= 0 && (quest.Prerequisite is null || this.Quests.ContainsKey(quest.Prerequisite)), $"Invalid quest {quest.Id}.");
-            CheckAcyclic(quest.Id, x => this.Quests[x].Prerequisite is string p ? new[] { p } : Array.Empty<string>(), new(), new());
+            Require(quest.RewardTechPoints >= 0, $"Invalid reward for {quest.Id}.");
+            if (quest.Prerequisite is string parent)
+                Require(this.Quests.ContainsKey(parent), $"Unknown prerequisite {parent} for {quest.Id}.");
         }
+
+        var visitedTechnologies = new HashSet<string>();
+        foreach (string id in this.Technologies.Keys)
+            CheckAcyclic(id, x => this.Technologies[x].Prerequisites, new(), visitedTechnologies);
+        var visitedQuests = new HashSet<string>();
+        foreach (string id in this.Quests.Keys)
+            CheckAcyclic(id, x => this.Quests[x].Prerequisite is string p ? new[] { p } : Array.Empty<string>(), new(), visitedQuests);
     }
 
     public static Dictionary<string, long> ParseAmounts(string value)
@@ -140,7 +154,7 @@ public sealed class DawnCatalog
     // Quoted commas, escaped quotes, CRLF and a UTF-8 BOM are supported.
     internal static IEnumerable<Dictionary<string, string>> ReadTable(string path)
     {
-        var rows = ParseCsv(File.ReadAllText(path, Encoding.UTF8)).Where(x => x.Any(v => v.Length > 0)).ToList();
+        var rows = ParseCsv(File.ReadAllText(path, Encoding.UTF8), path).Where(x => x.Any(v => v.Length > 0)).ToList();
         if (rows.Count == 0) throw new InvalidDataException($"Empty table: {path}");
         string[] header = rows[0];
         header[0] = header[0].TrimStart('\uFEFF');
@@ -152,29 +166,37 @@ public sealed class DawnCatalog
         }
     }
 
-    private static IEnumerable<string[]> ParseCsv(string text)
+    private static IEnumerable<string[]> ParseCsv(string text, string path)
     {
         var row = new List<string>();
         var cell = new StringBuilder();
         bool quoted = false;
+        bool closed = false;
+        int record = 1;
         for (int i = 0; i < text.Length; i++)
         {
             char c = text[i];
+            if (closed && c is not (',' or '\r' or '\n'))
+                throw new InvalidDataException($"Unexpected text after closing quote at {path}:{record}.");
             if (c == '"')
             {
                 if (quoted && i + 1 < text.Length && text[i + 1] == '"') { cell.Append('"'); i++; }
-                else quoted = !quoted;
+                else if (quoted) { quoted = false; closed = true; }
+                else if (cell.Length == 0) quoted = true;
+                else throw new InvalidDataException($"Unexpected quote in unquoted field at {path}:{record}.");
             }
-            else if (!quoted && c == ',') { row.Add(cell.ToString()); cell.Clear(); }
+            else if (!quoted && c == ',') { row.Add(cell.ToString()); cell.Clear(); closed = false; }
             else if (!quoted && (c == '\r' || c == '\n'))
             {
                 if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n') i++;
                 row.Add(cell.ToString()); cell.Clear();
                 yield return row.ToArray(); row.Clear();
+                closed = false;
+                record++;
             }
             else cell.Append(c);
         }
-        if (quoted) throw new InvalidDataException("Unterminated CSV quotation.");
-        if (cell.Length > 0 || row.Count > 0) { row.Add(cell.ToString()); yield return row.ToArray(); }
+        if (quoted) throw new InvalidDataException($"Unterminated CSV quotation at {path}:{record}.");
+        if (closed || cell.Length > 0 || row.Count > 0) { row.Add(cell.ToString()); yield return row.ToArray(); }
     }
 }
